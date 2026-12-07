@@ -52,6 +52,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 ## Belgeler
 
 - [`docs/decisions.md`](docs/decisions.md): ortak sözlük ve kararlar
+- [`docs/enums.md`](docs/enums.md): bütün enum değerlerinin tek tablosu
 - [`docs/mongo-design.md`](docs/mongo-design.md): MongoDB tasarım özeti (24 koleksiyon)
 - [`docs/plan/`](docs/plan/): kişi bazlı görev kartları
 - [`docs/instructor-answers.md`](docs/instructor-answers.md): hocanın cevapları ve açık sorular

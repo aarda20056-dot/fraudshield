@@ -1,5 +1,12 @@
 # Ortak sözlük ve kararlar (v2) — tüm kartlar buna uyar
 
+> **Değişiklik kuralı (ORT-02 ile donduruldu).** Bu dosyada ve `contracts/` altındaki sözleşmelerde ad, uç, alan ya da enum değişikliği yalnızca şöyle yapılır:
+> 1. Bu dosyaya (ve gerekiyorsa ilgili sözleşme dosyasına) PR açılır; PR başlığı `[ORT-02]` ya da ilgili kart kimliğiyle başlar.
+> 2. Değişiklikten etkilenen her kişi PR'ı onaylar (sahipler §1 ve §3'teki tablolarda).
+> 3. Birleştirildiği gün ekip kanalında duyurulur.
+>
+> Sohbette verilen karar bu dosyaya işlenene kadar geçerli sayılmaz. Çelişki olursa §13 geçerlidir. Enum değerlerinin tek tablosu: [`enums.md`](enums.md).
+
 Kural: kod, klasör, uç, alan, koleksiyon, enum adları **İngilizce**. Arayüz metinleri, belgeler ve kart açıklamaları Türkçe. Mongo ve JSON alanları camelCase (Python betikleri dahil); yalnızca .proto alanları snake_case.
 
 ## 1. Depo, servisler, portlar
@@ -93,7 +100,7 @@ DB kullanıcıları: gateway_rw, link_check_rw, notification_rw, complaint_soap_
 Grafik ↔ pipeline eşlemesi: weekly-by-category, top-reported-numbers, malicious-domains ve summary uçlarının her biri bir pipeline'a ve ön yüzde bir grafiğe/kutucuğa karşılık gelir (4 = 4).
 
 ## 9. Tek sahipli işler (çift iş yok)
-- Veri etiketleme: tek kart, **Kişi 1 ve Kişi 3** yapar (≈2.500 spam mesajı; kişi başı ≈1.250 + ortak 100 kalibrasyon mesajı; Cohen kappa ≥ 0,70). Diğerleri etiketlemez. Kılavuz `docs/labeling-guide.md`, sütunlar sample_id, text, label.
+- Veri etiketleme: tek kart, **Kişi 1 ve Kişi 3** yapar (≈2.500 spam mesajı; 100 kalibrasyon mesajı havuzdan ayrılır, kalan ikiye bölünür: kişi başı ≈1.200 (bkz. §13.3); Cohen kappa ≥ 0,70). Diğerleri etiketlemez. Kılavuz `docs/labeling-guide.md`, sütunlar sample_id, text, label.
 - training_samples aktarımı: yalnız Kişi 1. Kişi 4'ün seed betiği bu koleksiyona dokunmaz.
 - Depo kurulumu: ORT-01. NoSQL raporu: Kişi 4. SOA raporu: Kişi 2 derler, Kişi 3 protokol karşılaştırmasını yazar. Demo senaryosu ve kanıt tablosu: ortak kartlar; kişisel kartlar yalnızca girdi verir.
 
@@ -133,7 +140,7 @@ Her kişi **tam 12 kart**: Aşama 0→2, 1→2, 2→3, 3→2, 4→2, 5→1. Her 
 - Kipler: `MODEL_BACKEND=real|stub`, `SAFE_BROWSING_MODE=live|mock`, `VITE_USE_MOCKS=true|false`. Gateway `GET /health` kökte (/api/v1 dışında): `{status, modes{modelBackend, safeBrowsingMode}, modelVersion, services{}}`; MODEL_BACKEND compose'ta gateway'e de verilir. Ön yüzün sahte kipi ön yüzdeki göstergeden ve ağ sekmesinden doğrulanır. Swagger UI: /api/v1/docs.
 - Yenileme belirteci istek gövdesinde, ömrü 7 gün. Sayfalama zarfı: `{items, page, limit, total}`.
 - `steps[].name`: classify, link_check, reported_number, persist, notify. `roles` izin adları `<module>:<action>`.
-- Risk birleştirme: link verdict `malicious` ise riskScore en az 70'e çekilir; gönderen `reported_numbers`'ta varsa yalnızca `recommendations`'a uyarı eklenir. link-check'e ulaşılamazsa analiz sürer: verdict unknown, source null.
+- Risk birleştirme: link verdict `malicious` ise riskScore en az `risk.highThreshold` değerine (varsayılan 70) çekilir (bkz. §13.5); gönderen `reported_numbers`'ta varsa yalnızca `recommendations`'a uyarı eklenir. link-check'e ulaşılamazsa analiz sürer: verdict unknown, source null.
 - Bildirim: `POST /internal/notifications` yanıtı `{notificationIds[], recipientCount}`; `familyNotified = recipientCount > 0`. Alıcı: HIGH_RISK_DETECTED → kullanıcının gruplarındaki guardian üyeler; FAMILY_INVITE → payload.email; COMPLAINT_STATUS_CHANGED → userId'nin kendisi. Okundu işareti: gateway `PATCH /internal/notifications/:id/read` ve `POST /internal/notifications/read-all` uçlarına iletir, readAt'i notification servisi yazar (gateway_rw notifications'ta yalnız okur). Bildirim kaydı ve e-posta mesaj metni taşımaz; metin yalnızca GET /family-alerts yanıtında shareMessageText açıksa eklenir.
 - Aile: davetli `guardian` olur; `invites[] {email, token, role, expiresAt, acceptedAt}`. GET /family-alerts family modülündedir. `users.preferences {notifications{email, inApp}, shareMessageText}`; PUT /users/me/notification-preferences gövdesi `{email, inApp, shareMessageText}`.
 - İhbar: `complaintNo` biçimi `CMP-<yıl>-<8 karakter>`; kurum tarafında durum zamanlayıcıyla ilerler (STATUS_STEP_SECONDS, varsayılan 60) ve demo için elle ilerletme betiği vardır. complaint-soap kapalıysa 502 `COMPLAINT_SERVICE_UNAVAILABLE`, kayıt `failed`; `failed` kayıt aynı clientReferenceNo ile yeniden denenebilir, diğer durumlarda 409. GET /complaints/:id yanıtında `rawSoapEnvelope {request, response}`. `complaints.reportedNumber` alanını Kişi 2 yazar.

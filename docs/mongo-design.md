@@ -1,6 +1,6 @@
 # Dolandırıcılık Kalkanı — MongoDB Tasarım Özeti (Kişi 4)
 
-Kesin kaynak: `plan/DECISIONS.md` §8 ve §13 (çelişkide §13 geçerli). Veritabanı `fraudshield` · imaj `mongo:7.0` (standalone, auth açık) · **24 koleksiyon = 23 collection + 1 timeseries** (`risk_events`); `system.*` ve view sayılmaz. GridFS (`evidence`) opsiyonel, sayıya dahil değil.
+Kesin kaynak: [`docs/decisions.md`](decisions.md) §8 ve §13 (çelişkide §13 geçerli). Veritabanı `fraudshield` · imaj `mongo:7.0` (standalone, auth açık) · **24 koleksiyon = 23 collection + 1 timeseries** (`risk_events`); `system.*` ve view sayılmaz. GridFS (`evidence`) opsiyonel, sayıya dahil değil.
 Adlar İngilizce: koleksiyon snake_case, alan camelCase. Ortak Mongoose modelleri, pipeline üreticileri ve `recordAnalysisStats()` yardımcısı `packages/db-models/` altında; betikler `db/` (init, seed, aggregations, evidence); belgeler `docs/nosql/`; kanıt çıktıları `docs/evidence/mongo/`.
 
 ## 1. Koleksiyonlar
