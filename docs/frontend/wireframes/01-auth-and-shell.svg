@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 690" width="1220" height="690" font-family="Segoe UI, Arial, sans-serif">
+  <title>01 Auth and Shell Wireframe</title>
+  <rect x="0" y="0" width="1220" height="690" fill="#F8FAFC"/>
+  <text x="24" y="34" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">01 — Uygulama Kabuğu (AppLayout), Giriş (/login), Kayıt (/register), /403 ve 404</text>
+  <text x="24" y="56" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Masaüstü (1280 px) yan menü + Mobil (360 px) alt gezinme • Üst çubukta ModeIndicator (/health) ve NotificationBell</text>
+  <text x="24" y="86" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Masaüstü (1280 px) — AppLayout + /login</text>
+  <rect x="24" y="96" width="820" height="440" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <rect x="24" y="96" width="820" height="46" rx="4" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="38" y="124" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="start">Dolandırıcılık Kalkanı</text>
+  <rect x="574" y="105" width="145" height="28" rx="4" fill="#FACC15" stroke="#FACC15" stroke-width="1.5"/>
+  <text x="647" y="123" font-size="11" font-weight="bold" fill="#1E293B" text-anchor="middle">ModeIndicator (kip)</text>
+  <rect x="729" y="105" width="44" height="28" rx="4" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="751" y="123" font-size="11" font-weight="normal" fill="#FFFFFF" text-anchor="middle">Zil (2)</text>
+  <rect x="782" y="105" width="50" height="28" rx="4" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="807" y="123" font-size="11" font-weight="normal" fill="#FFFFFF" text-anchor="middle">Çıkış</text>
+  <rect x="24" y="142" width="190" height="394" rx="0" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="38" y="170" font-size="12" font-weight="bold" fill="#334155" text-anchor="start">Kullanıcı Menüsü:</text>
+  <text x="38" y="196" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• Mesaj Kontrol (/analyze)</text>
+  <text x="38" y="220" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• Geçmiş (/history)</text>
+  <text x="38" y="244" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• Ailem (/family)</text>
+  <text x="38" y="268" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• İhbarlarım (/complaints)</text>
+  <text x="38" y="292" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• Bildirimler (/notifications)</text>
+  <text x="38" y="316" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• Öğren (/education)</text>
+  <text x="38" y="340" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• Ayarlar (/settings)</text>
+  <line x1="36" y1="358" x2="198" y2="358" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="38" y="380" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="start">Admin Menüsü (role=admin):</text>
+  <text x="38" y="404" font-size="12" font-weight="normal" fill="#1E3A5F" text-anchor="start">• İstatistikler (/admin/stats)</text>
+  <text x="38" y="428" font-size="12" font-weight="normal" fill="#1E3A5F" text-anchor="start">• Geri Bildirimler</text>
+  <text x="38" y="452" font-size="12" font-weight="normal" fill="#1E3A5F" text-anchor="start">• Sistem Ayarları</text>
+  <rect x="280" y="175" width="480" height="320" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="304" y="208" font-size="15" font-weight="bold" fill="#0F172A" text-anchor="start">Giriş Yap (/login) — POST /auth/login</text>
+  <text x="304" y="238" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">E-posta adresi (görünür etiket)</text>
+  <rect x="304" y="246" width="432" height="42" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="304" y="312" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Şifre (görünür etiket) + [Şifreyi göster]</text>
+  <rect x="304" y="320" width="340" height="42" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="652" y="320" width="84" height="42" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="694.0" y="346.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Göster</text>
+  <text x="304" y="382" font-size="12" font-weight="normal" fill="#B91C1C" text-anchor="start">Hata: 'E-posta ya da şifre hatalı'</text>
+  <rect x="304" y="402" width="432" height="48" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="520.0" y="431.0" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Giriş Yap (48 px tek ana eylem)</text>
+  <text x="304" y="474" font-size="12" font-weight="normal" fill="#1D4ED8" text-anchor="start">Hesabınız yok mu? Kayıt Ol (/register)</text>
+  <text x="872" y="86" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Mobil (360 px) — /register + Alt Gezinme</text>
+  <rect x="872" y="96" width="320" height="440" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <rect x="872" y="96" width="320" height="46" rx="4" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="886" y="124" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="start">Dolandırıcılık Kalkanı</text>
+  <rect x="1067" y="105" width="70" height="28" rx="4" fill="#FACC15" stroke="#FACC15" stroke-width="1.5"/>
+  <text x="1102" y="123" font-size="11" font-weight="bold" fill="#1E293B" text-anchor="middle">Kip</text>
+  <rect x="1144" y="105" width="38" height="28" rx="4" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="1163" y="123" font-size="11" font-weight="normal" fill="#FFFFFF" text-anchor="middle">Zil</text>
+  <text x="890" y="172" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Kayıt Ol (/register)</text>
+  <text x="890" y="194" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Ad Soyad</text>
+  <rect x="890" y="200" width="284" height="36" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="890" y="254" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">E-posta</text>
+  <rect x="890" y="260" width="284" height="36" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="890" y="314" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Şifre + Şifre Tekrarı [Göster]</text>
+  <rect x="890" y="320" width="284" height="36" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="890" y="372" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Hesap türü seçimi yok (role=user)</text>
+  <rect x="890" y="388" width="284" height="48" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="1032.0" y="417.0" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Kayıt Ol (POST /auth/register)</text>
+  <rect x="872" y="486" width="320" height="50" rx="0" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="902" y="516" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">Kontrol</text>
+  <text x="972" y="516" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Geçmiş</text>
+  <text x="1038" y="516" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Ailem</text>
+  <text x="1098" y="516" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">İhbar</text>
+  <text x="1148" y="516" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Diğer</text>
+  <rect x="24" y="560" width="565" height="110" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="44" y="590" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">/403 — Erişim Yetkiniz Yok (ForbiddenView)</text>
+  <text x="44" y="616" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">user hesabıyla /admin/* açılınca yönlenir. Tek eylem: [Ana Sayfaya Dön -&gt; /analyze]</text>
+  <rect x="44" y="628" width="210" height="34" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="149.0" y="650.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Mesaj Kontrol'e Dön</text>
+  <rect x="610" y="560" width="582" height="110" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="630" y="590" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">404 — Sayfa Bulunamadı (/:pathMatch(.*)*)</text>
+  <text x="630" y="616" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Geçersiz rota veya bulunamayan içerik. Tek eylem: [Ana Sayfaya Dön -&gt; /analyze]</text>
+  <rect x="630" y="628" width="210" height="34" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="735.0" y="650.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Mesaj Kontrol'e Dön</text>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 845" width="1230" height="845" font-family="Segoe UI, Arial, sans-serif">
+  <title>02 Analyze Screen 4 States Wireframe</title>
+  <rect x="0" y="0" width="1230" height="845" fill="#F8FAFC"/>
+  <text x="24" y="34" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">02 — Mesaj Kontrol (/analyze) — 4 Durum: Boş, Yükleniyor, Sonuç, Hata</text>
+  <text x="24" y="56" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">POST /messages/analyze {text, sender, channel} • v-html yok • Linkler tıklanamaz • Risk eşiği ön yüzde hesaplanmaz</text>
+  <text x="24" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">(a) Boş Durum — Masaüstü (1280 px) &amp; Mobil (360 px) düzeni aynı dikey akış</text>
+  <rect x="24" y="96" width="580" height="320" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="42" y="124" font-size="15" font-weight="bold" fill="#0F172A" text-anchor="start">Mesaj Kontrol</text>
+  <rect x="410" y="106" width="174" height="36" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="497.0" y="129.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Panodan yapıştır</text>
+  <text x="42" y="152" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Şüpheli Mesaj Metni (min 6 satır, sayaç: 0/2000)</text>
+  <rect x="42" y="160" width="542" height="92" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="42" y="274" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Gönderen (isteğe bağlı)</text>
+  <rect x="42" y="282" width="260" height="38" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="322" y="274" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Mesaj nereden geldi? (channel)</text>
+  <rect x="322" y="282" width="262" height="38" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="334" y="306" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">[SMS (varsayılan)] | WhatsApp | E-posta</text>
+  <rect x="42" y="342" width="542" height="48" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="313.0" y="371.0" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Kontrol Et (48 px Tek Ana Eylem)</text>
+  <text x="628" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">(b) Yükleniyor Durumu (Buton kilitli)</text>
+  <rect x="628" y="96" width="580" height="145" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <rect x="648" y="118" width="540" height="48" rx="6" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="918" y="147" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">Mesajınız inceleniyor… (Yükleniyor göstergesi)</text>
+  <text x="648" y="190" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">• Düğme ve form alanları kilitlenir; çift gönderim engellenir.</text>
+  <text x="648" y="212" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">• İptal / zaman aşımı durumunda errorMessages.js Türkçe hata gösterir.</text>
+  <text x="628" y="262" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">(d) Hata Durumu (503 ML_UNAVAILABLE — ErrorBox)</text>
+  <rect x="628" y="272" width="580" height="144" rx="6" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="648" y="302" font-size="15" font-weight="bold" fill="#7F1D1D" text-anchor="start">Şu an mesajınızı inceleyemiyoruz</text>
+  <text x="648" y="326" font-size="12" font-weight="normal" fill="#7F1D1D" text-anchor="start">Yapay zekâ servisine geçici olarak ulaşılamadı. Kayıt oluşturulmadı.</text>
+  <text x="648" y="348" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="start">İstek Kimliği (requestId): req-9a8b7c6d</text>
+  <rect x="648" y="362" width="160" height="40" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="728.0" y="387.0" font-size="12" font-weight="bold" fill="#7F1D1D" text-anchor="middle">Tekrar dene</text>
+  <text x="24" y="444" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">(c) Sonuç Durumu — ResultCard + RiskIndicator + HighlightedText + LinkResultList + Açılır TechnicalDetailPanel</text>
+  <rect x="24" y="454" width="1184" height="370" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <rect x="44" y="472" width="1144" height="62" rx="6" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.5"/>
+  <rect x="58" y="486" width="130" height="34" rx="4" fill="#B91C1C" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="123" y="508" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Yüksek Risk (92/100)</text>
+  <text x="204" y="500" font-size="14" font-weight="bold" fill="#7F1D1D" text-anchor="start">Tehlikeli! Dolandırıcılık şüphesi yüksek. — Tür: Dolandırıcılık (fraud)</text>
+  <text x="204" y="522" font-size="12" font-weight="normal" fill="#7F1D1D" text-anchor="start">role='status' • Ailenize haber verildi (familyNotified: true)</text>
+  <rect x="44" y="548" width="560" height="118" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="60" y="572" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">HighlightedText (&lt;mark&gt; vurgulu, v-html YOK):</text>
+  <text x="60" y="598" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">"Sayın müşterimiz [hesabınız bloke] edildi, [hemen tıklayın] ..."</text>
+  <text x="60" y="622" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Etiketler: Kurum Taklidi · Aciliyet Baskısı</text>
+  <text x="60" y="644" font-size="12" font-weight="normal" fill="#1D4ED8" text-anchor="start">Link: [Bu tür dolandırıcılığı öğren -&gt; /education/:slug]</text>
+  <rect x="620" y="548" width="568" height="118" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="636" y="572" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">LinkResultList (Düz metin, TIKLANAMAZ) &amp; Ne Yapmalıyım?</text>
+  <text x="636" y="598" font-size="12" font-weight="normal" fill="#B91C1C" text-anchor="start">• hxxp://sahte-kargo.test  [Tehlikeli / malicious]</text>
+  <text x="636" y="622" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">• Öneriler: Linke tıklamayın; bu numara daha önce ihbar edilmiş.</text>
+  <text x="636" y="646" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="start">• Düğmeler: [İhbar et]  [Sonuç doğru]  [Bu sonuç yanlış]  [Yeni mesaj]</text>
+  <rect x="44" y="680" width="1144" height="126" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="60" y="704" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">TechnicalDetailPanel (Varsayılan kapalı açılır panel — Demo kanıtı)</text>
+  <text x="60" y="728" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">modelVersion: tfidf-lr-v1.0  |  id: 66a1...  |  createdAt: 08.12.2026 21:00</text>
+  <text x="60" y="752" font-size="12" font-weight="normal" fill="#0F172A" text-anchor="start">Adımlar (steps[]): classify (Sınıflandırma: 18 ms) · link_check (Link kontrolü: 112 ms) · reported_number (3 ms) · persist (9 ms) · notify (21 ms)</text>
+  <text x="60" y="776" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Link Kaynakları (source): safe_browsing | blacklist | cache | Kontrol edilemedi (null)</text>
+</svg>

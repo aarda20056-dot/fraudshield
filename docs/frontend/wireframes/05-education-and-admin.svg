@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 710" width="1212" height="710" font-family="Segoe UI, Arial, sans-serif">
+  <title>05 Education and Admin Wireframe</title>
+  <rect x="0" y="0" width="1212" height="710" fill="#F8FAFC"/>
+  <text x="24" y="34" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">05 — Eğitim (/education, /education/:slug) ve Admin (/admin/stats, /admin/feedback, /admin/settings)</text>
+  <text x="24" y="56" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Admin rotaları yalnız role=admin (user -&gt; /403) • /admin/stats 4=4 pipeline eşlemesi + Tablo görünümü</text>
+  <text x="24" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/education &amp; /education/:slug (GET /education-contents)</text>
+  <rect x="24" y="96" width="570" height="210" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="42" y="124" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">Dolandırıcılık Rehberi (Büyük Kartlar)</text>
+  <rect x="42" y="138" width="255" height="74" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="54" y="164" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Sahte Kargo SMS'leri</text>
+  <text x="54" y="188" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">categorySlug: suspicious-link</text>
+  <rect x="315" y="138" width="255" height="74" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="327" y="164" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Sahte Savcı / Kurum Aramaları</text>
+  <text x="327" y="188" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">categorySlug: institution-imp...</text>
+  <text x="42" y="240" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/education/:slug -&gt; Düz metin gövde (v-html YOK), bilinmeyen slug -&gt; 404</text>
+  <text x="42" y="266" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Mobilde (360 px) kartlar tek sütunda alt alta dizilir.</text>
+  <text x="618" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/feedback &amp; /admin/settings (Yalnız admin)</text>
+  <rect x="618" y="96" width="570" height="210" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="636" y="124" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/feedback — GET /admin/feedback?status=pending</text>
+  <text x="636" y="148" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Mesaj özeti | Model: reklam | Önerilen: fraud | [Onayla] [Reddet] (ConfirmDialog)</text>
+  <line x1="636" y1="166" x2="1170" y2="166" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="636" y="190" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/settings — GET, PUT /admin/settings (yalnız 2 anahtar)</text>
+  <text x="636" y="214" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">risk.mediumThreshold [ 40 ]   risk.highThreshold [ 70 ]   [Kaydet] [Varsayılana dön]</text>
+  <rect x="636" y="226" width="175" height="22" rx="2" fill="#15803D" stroke="#15803D" stroke-width="1.5"/>
+  <text x="723" y="241" font-size="10" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Düşük (0-39)</text>
+  <rect x="811" y="226" width="175" height="22" rx="2" fill="#FACC15" stroke="#FACC15" stroke-width="1.5"/>
+  <text x="898" y="241" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">Orta (40-69)</text>
+  <rect x="986" y="226" width="175" height="22" rx="2" fill="#B91C1C" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="1073" y="241" font-size="10" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Yüksek (70-100)</text>
+  <text x="636" y="276" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Not: Değişiklik en geç 60 sn içinde yeni analizlere yansır.</text>
+  <text x="24" y="336" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/stats — 4 Stats Ucu = 4 Grafik/Kutucuk (Chart.js + vue-chartjs)</text>
+  <rect x="24" y="346" width="1164" height="340" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="42" y="376" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Filtreler: [Son 4 / 8 / 12 hafta (weeks=8)]   [İlk 5 / 10 / 20 (limit=10)]   [Yenile]</text>
+  <rect x="42" y="394" width="1128" height="70" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="56" y="418" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">1. SummaryTiles &lt;- GET /stats/summary?weeks= (Kaynak: daily_stats -&gt; summary pipeline)</text>
+  <text x="56" y="444" font-size="12" font-weight="normal" fill="#1E3A5F" text-anchor="start">Toplam: 50.000  |  Normal / Reklam / Dolandırıcılık  |  Fraud Oranı: %15,2  |  Etkin Model: v1.0</text>
+  <rect x="42" y="480" width="366" height="186" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="56" y="504" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">2. WeeklyByCategoryChart (Yığılmış Sütun)</text>
+  <text x="56" y="524" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">&lt;- GET /stats/weekly-by-category</text>
+  <text x="56" y="544" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Kaynak: risk_events</text>
+  <rect x="56" y="616" width="165" height="34" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="138.5" y="638.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Tablo olarak göster</text>
+  <rect x="424" y="480" width="366" height="186" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="438" y="504" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">3. TopReportedNumbersChart (Yatay Çubuk)</text>
+  <text x="438" y="524" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">&lt;- GET /stats/top-reported-numbers</text>
+  <text x="438" y="544" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Kaynak: complaints + reported_numbers</text>
+  <text x="438" y="564" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">(Numaralar pipeline'dan maskeli gelir)</text>
+  <rect x="438" y="616" width="165" height="34" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="520.5" y="638.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Tablo olarak göster</text>
+  <rect x="806" y="480" width="364" height="186" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="820" y="504" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">4. MaliciousDomainsChart (Yatay Çubuk)</text>
+  <text x="820" y="524" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">&lt;- GET /stats/malicious-domains</text>
+  <text x="820" y="544" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Kaynak: messages.links[]</text>
+  <text x="820" y="564" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">(Alan adları düz metin, tıklanamaz)</text>
+  <rect x="820" y="616" width="165" height="34" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="902.5" y="638.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Tablo olarak göster</text>
+</svg>
