@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 715" width="1212" height="715" font-family="Segoe UI, Arial, sans-serif">
+  <title>04 Family Notifications Settings Wireframe</title>
+  <rect x="0" y="0" width="1212" height="715" fill="#F8FAFC"/>
+  <text x="24" y="34" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">04 — Aile (/family, /family/invites/:token), Bildirimler (/notifications) ve Ayarlar (/settings)</text>
+  <text x="24" y="56" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/family görünürlüğü üyelik rolüne (protected | guardian) bağlıdır, JWT role değil • Bildirimler 30 sn polling</text>
+  <text x="24" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/family — protected + guardian Bölümleri (GET /family-groups/mine &amp; /family-alerts)</text>
+  <rect x="24" y="96" width="570" height="320" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="42" y="124" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Ailem (protected bölümü — grup yoksa EmptyState + 'Aile grubu kur')</text>
+  <rect x="42" y="136" width="534" height="118" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="54" y="158" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Üyeler: Ayşe Y. (Korunan) · Mehmet Y. (Koruyucu)   [Çıkar -&gt; ConfirmDialog]</text>
+  <text x="54" y="182" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Bekleyen Davet: mehmet@ornek.com — Durum: Davet gönderildi (token gizli)</text>
+  <text x="54" y="208" font-size="11" font-weight="normal" fill="#1E3A5F" text-anchor="start">Davet Formu: [E-posta] + [Davet Gönder] (davetli her zaman guardian olur)</text>
+  <text x="42" y="276" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Yakınlarımın Uyarıları (guardian bölümü — GET /family-alerts)</text>
+  <rect x="42" y="286" width="534" height="114" rx="6" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.5"/>
+  <text x="54" y="310" font-size="12" font-weight="bold" fill="#7F1D1D" text-anchor="start">08.12.2026 • Ayşe Yılmaz • [Yüksek Risk] • Dolandırıcılık</text>
+  <text x="54" y="334" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="start">shareMessageText=false -&gt; 'Mesaj metni paylaşılmadı' (gizlilik koruması)</text>
+  <text x="54" y="356" font-size="11" font-weight="normal" fill="#7F1D1D" text-anchor="start">shareMessageText=true  -&gt; Yalnız bu uçta metin gösterilir</text>
+  <text x="618" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/family/invites/:token &amp; /notifications (30 sn polling)</text>
+  <rect x="618" y="96" width="570" height="126" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="636" y="124" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/family/invites/:token (POST /family-invites/:token/accept)</text>
+  <text x="636" y="148" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Giriş yoksa /login?redirect=... -&gt; Kabul sonrası guardian olarak /family'ye gider.</text>
+  <rect x="636" y="164" width="180" height="42" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="726.0" y="190.0" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Daveti kabul et</text>
+  <rect x="828" y="164" width="130" height="42" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="893.0" y="190.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Vazgeç (Ana Sayfa)</text>
+  <rect x="618" y="240" width="570" height="176" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="636" y="268" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/notifications — Bildirim Merkezi (GET /notifications)</text>
+  <rect x="990" y="248" width="180" height="36" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="1080.0" y="271.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Tümünü okundu say</text>
+  <text x="636" y="298" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">• [Okunmadı] Yüksek Riskli Mesaj Tespit Edildi -&gt; /family</text>
+  <text x="636" y="324" font-size="11" font-weight="bold" fill="#0F172A" text-anchor="start">• [Okunmadı] İhbar Durumu Güncellendi -&gt; /complaints/:id</text>
+  <text x="636" y="350" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">• [Okundu]   Aile Grubu Daveti -&gt; /family (mesaj metni taşımaz)</text>
+  <text x="636" y="386" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Zil sayacı readAt === null kayıtlardan sayılır (sekme gizliyken durur)</text>
+  <text x="24" y="444" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/settings — 5 Bölüm (Profil, Bildirim Tercihleri, Paylaşım, Cihazlarım, Görünüm)</text>
+  <rect x="24" y="454" width="1164" height="240" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <rect x="42" y="474" width="360" height="198" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="58" y="500" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">1. Profil (GET, PATCH /users/me)</text>
+  <text x="58" y="526" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">Ad Soyad: [Muhammet Aydın]  [Kaydet]</text>
+  <text x="58" y="566" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">5. Görünüm (localStorage)</text>
+  <text x="58" y="592" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[Anahtar] Daha büyük yazı (18 px -&gt; 21 px)</text>
+  <rect x="422" y="474" width="370" height="198" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="438" y="500" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">2. Bildirim &amp; 3. Paylaşım (PUT /notification-preferences)</text>
+  <text x="438" y="528" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[x] E-posta ile haber ver (email)</text>
+  <text x="438" y="554" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">[x] Uygulama içinde göster (inApp)</text>
+  <text x="438" y="580" font-size="11" font-weight="normal" fill="#B91C1C" text-anchor="start">[ ] Mesaj metnini ailemle paylaş (shareMessageText)</text>
+  <text x="438" y="606" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Açarken ConfirmDialog ile açık onay ister; SMS yok.</text>
+  <rect x="438" y="624" width="160" height="36" rx="6" fill="#1E3A5F" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="518.0" y="647.0" font-size="12" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Tercihleri Kaydet</text>
+  <rect x="812" y="474" width="356" height="198" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="828" y="500" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">4. Cihazlarım (GET /users/me/devices)</text>
+  <text x="828" y="528" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Salt okunur liste (silme ucu yok):</text>
+  <text x="828" y="554" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">• Chrome / Windows — Son görülme: ...</text>
+  <text x="828" y="580" font-size="11" font-weight="normal" fill="#0F172A" text-anchor="start">• Safari / iOS — Son görülme: ...</text>
+  <text x="828" y="614" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Boşsa EmptyState; 5 listede Skeleton + ErrorBox.</text>
+</svg>
