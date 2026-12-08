@@ -36,11 +36,13 @@ Herkes ilk PR'ında kendi satırını doldurur.
 | Kişi 2 | | | Gateway çekirdeği, link-check, compose ve CI |
 | Kişi 3 | | | complaint-soap, notification, family ve notifications modülleri |
 | Kişi 4 | | | MongoDB, stats, education ve admin modülleri |
-| Kişi 5 | | | Vue ön yüz |
+| Kişi 5 | Muhammet Mücahit Aydın | @Mucahit7288 | Vue ön yüz |
 
 ## Nasıl çalıştırılır
 
 > Kişi 2 dolduracak (docker-compose ve CI kartı).
+
+- **Ön yüz (`frontend/`):** Node.js 26.x LTS (`v26.14.0`, bkz. `frontend/.nvmrc`). Ayrıntılar için [`frontend/README.md`](frontend/README.md).
 
 ## Kurallar
 
