@@ -1,0 +1,30 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000071"
+    },
+    "urlHash": "sha256:5e2b8f1c0a9d7e3b4c6f2a1d0e9b8c7a",
+    "url": "http://guvenli-giris.example/dogrula",
+    "domain": "guvenli-giris.example",
+    "verdict": "malicious",
+    "source": "safe_browsing",
+    "rawResponse": {
+      "matches": [
+        {
+          "threatType": "SOCIAL_ENGINEERING",
+          "platformType": "ANY_PLATFORM",
+          "threat": {
+            "url": "http://guvenli-giris.example/dogrula"
+          },
+          "cacheDuration": "300s"
+        }
+      ]
+    },
+    "checkedAt": {
+      "$date": "2026-12-09T09:15:00Z"
+    },
+    "expiresAt": {
+      "$date": "2026-12-09T09:20:00Z"
+    }
+  }
+]

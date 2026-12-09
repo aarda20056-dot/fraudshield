@@ -1,0 +1,551 @@
+openapi: 3.0.3
+info:
+  title: FraudShield gateway — Kişi 4 uçları (stats, education, admin) taslağı
+  version: 0.1.0-k4-02
+  description: |
+    K4-02 girdisi. contracts/openapi/gateway.yaml (sahibi Kişi 2) için 10 ucun şema taslağı ve örnek yanıtları.
+    `paths` ve `components` bölümleri o dosyaya aynen taşınabilir; adlar docs/decisions.md §3 ve §13 ile aynıdır.
+    Kişi 2'nin sahte yanıtları ve Kişi 5'in sahte API'si buradaki `example` değerlerini kullanabilir.
+    Son hâl K4-08 (stats) ve K4-09 (education, admin) kartlarında verilecek.
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: stats
+    description: Yalnız admin. Her uç tek bir aggregation pipeline'ına ve ön yüzde tek bir grafiğe karşılık gelir (4 = 4).
+  - name: education
+    description: Giriş yapmış her role açık.
+  - name: admin
+    description: Yalnız admin. Her yazma işlemi audit_logs kaydı düşer.
+
+paths:
+  /stats/summary:
+    get:
+      tags: [stats]
+      summary: Özet kutucukları (kaynak daily_stats)
+      operationId: getStatsSummary
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+      responses:
+        '200':
+          description: Son `weeks` haftanın özeti
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsSummary' }
+              example:
+                weeks: 8
+                total: 50214
+                byLabel: { normal: 30110, advertisement: 12570, fraud: 7534 }
+                byRiskLevel: { low: 36020, medium: 6670, high: 7524 }
+                fraudRate: 0.150
+                activeModelVersion: v1.0
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /stats/weekly-by-category:
+    get:
+      tags: [stats]
+      summary: Haftalık kategori dağılımı, yığılmış sütun (kaynak risk_events)
+      operationId: getStatsWeeklyByCategory
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+      responses:
+        '200':
+          description: >
+            Hafta başlangıcı pazartesi, saat dilimi Europe/Istanbul. Veri olmayan haftalar 0 ile doldurulur;
+            her serinin `counts` dizisi `weekStarts` ile aynı uzunluktadır.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsWeeklyByCategory' }
+              example:
+                weeks: 3
+                weekStarts: ['2026-11-23', '2026-11-30', '2026-12-07']
+                series:
+                  - { slug: credential-request, name: 'Şifre / kimlik isteme', parentSlug: bank-phishing, counts: [112, 98, 131] }
+                  - { slug: prize-reward, name: 'Ödül / hediye', parentSlug: null, counts: [64, 70, 0] }
+                  - { slug: other, name: 'Diğer', parentSlug: null, counts: [20, 17, 25] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /stats/top-reported-numbers:
+    get:
+      tags: [stats]
+      summary: En çok ihbar edilen numaralar, yatay çubuk (kaynak complaints + reported_numbers)
+      operationId: getStatsTopReportedNumbers
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Numaralar maskelenmiş döner (KVKK).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsTopReportedNumbers' }
+              example:
+                weeks: 8
+                limit: 2
+                items:
+                  - maskedNumber: '+90 5** *** ** 23'
+                    total: 14
+                    weeks: [{ weekStart: '2026-11-30', count: 5 }, { weekStart: '2026-12-07', count: 9 }]
+                    reportCount: 31
+                    firstReportedAt: '2026-10-02T08:14:00Z'
+                  - maskedNumber: '+90 5** *** ** 08'
+                    total: 9
+                    weeks: [{ weekStart: '2026-12-07', count: 9 }]
+                    reportCount: 9
+                    firstReportedAt: '2026-12-07T10:40:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /stats/malicious-domains:
+    get:
+      tags: [stats]
+      summary: Mesajlardaki zararlı alan adları, yatay çubuk (kaynak messages.links[])
+      operationId: getStatsMaliciousDomains
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: links[].verdict = malicious olan URL'lerin alan adına göre sayımı
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsMaliciousDomains' }
+              example:
+                weeks: 8
+                limit: 2
+                items:
+                  - { domain: guvenli-giris.example, count: 412, isBlacklisted: true, blacklistSource: safe_browsing }
+                  - { domain: kargo-takip.test, count: 97, isBlacklisted: true, blacklistSource: seed }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /education-contents:
+    get:
+      tags: [education]
+      summary: Eğitim içerikleri listesi (body dönmez)
+      operationId: listEducationContents
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+        - name: category
+          in: query
+          description: scam_categories.slug (= education_contents.categorySlug)
+          schema: { type: string, example: credential-request }
+      responses:
+        '200':
+          description: Sayfalı liste
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageEnvelope'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/EducationContentSummary' }
+              example:
+                items:
+                  - slug: sifre-isteyen-mesajlar
+                    title: Şifrenizi isteyen mesajlara dikkat
+                    summary: Bankalar ve kurumlar SMS ile şifre, SMS kodu ya da kart bilgisi istemez.
+                    categorySlug: credential-request
+                    tags: [banka, şifre, oltalama]
+                    publishedAt: '2026-11-25T08:00:00Z'
+                page: 1
+                limit: 20
+                total: 8
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /education-contents/{slug}:
+    get:
+      tags: [education]
+      summary: Tek eğitim içeriği
+      operationId: getEducationContent
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string, example: sifre-isteyen-mesajlar }
+      responses:
+        '200':
+          description: İçerik (Markdown body dahil)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EducationContent' }
+              example:
+                slug: sifre-isteyen-mesajlar
+                title: Şifrenizi isteyen mesajlara dikkat
+                summary: Bankalar ve kurumlar SMS ile şifre, SMS kodu ya da kart bilgisi istemez.
+                body: "## Nasıl anlaşılır?\nMesaj aciliyet duygusu yaratır...\n\n## Ne yapmalı?\nBağlantıya tıklamayın, kurumu resmi numarasından arayın, mesajı ihbar edin."
+                categorySlug: credential-request
+                tags: [banka, şifre, oltalama]
+                publishedAt: '2026-11-25T08:00:00Z'
+                updatedAt: '2026-11-25T08:00:00Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/feedback:
+    get:
+      tags: [admin]
+      summary: Geri bildirim listesi (onay kuyruğu)
+      operationId: listAdminFeedback
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/FeedbackStatus' }
+          example: pending
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: >
+            messageText user_feedback'teki kopyadır; modelLabel messageId üzerinden messages.analysis.label'dan gelir.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageEnvelope'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Feedback' }
+              example:
+                items:
+                  - id: 6650a0000000000000000161
+                    messageId: 6650a0000000000000000052
+                    messageText: Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.
+                    modelLabel: advertisement
+                    isCorrect: false
+                    suggestedLabel: normal
+                    note: Bildiğim mağaza, reklam değil bilgilendirme.
+                    status: pending
+                    reviewedBy: null
+                    reviewedAt: null
+                    createdAt: '2026-12-08T14:05:00Z'
+                page: 1
+                limit: 20
+                total: 1
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/feedback/{id}:
+    patch:
+      tags: [admin]
+      summary: Geri bildirimi onayla ya da reddet
+      description: >
+        Yalnız status = pending olan kayıt güncellenir; karar verilmiş kayıtta 409.
+        reviewedBy ve reviewedAt yazılır; usedInModelVersion alanına dokunulmaz (onu ml_service yazar).
+      operationId: reviewAdminFeedback
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/ObjectId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [approved, rejected] }
+            example: { status: approved }
+      responses:
+        '200':
+          description: Güncellenmiş kayıt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Feedback' }
+              example:
+                id: 6650a0000000000000000161
+                messageId: 6650a0000000000000000052
+                messageText: Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.
+                modelLabel: advertisement
+                isCorrect: false
+                suggestedLabel: normal
+                note: Bildiğim mağaza, reklam değil bilgilendirme.
+                status: approved
+                reviewedBy: 6650a0000000000000000003
+                reviewedAt: '2026-12-09T11:00:00Z'
+                createdAt: '2026-12-08T14:05:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/settings:
+    get:
+      tags: [admin]
+      summary: Risk eşiklerini oku
+      operationId: getAdminSettings
+      responses:
+        '200':
+          description: settings koleksiyonundaki iki anahtar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+              example: { risk.mediumThreshold: 40, risk.highThreshold: 70 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [admin]
+      summary: Risk eşiklerini güncelle
+      description: >
+        Yalnız bu iki anahtar kabul edilir (bilinmeyen anahtar 400). Kural 0 < risk.mediumThreshold < risk.highThreshold <= 100.
+        Gateway eşikleri 60 sn önbellekle okur; değişiklik en geç 60 sn sonra riskLevel hesabına yansır.
+      operationId: updateAdminSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Settings' }
+            example: { risk.mediumThreshold: 45, risk.highThreshold: 75 }
+      responses:
+        '200':
+          description: Yeni değerler
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+              example: { risk.mediumThreshold: 45, risk.highThreshold: 75 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Weeks:
+      name: weeks
+      in: query
+      description: Geriye doğru kaç hafta (varsayılan 8)
+      schema: { type: integer, minimum: 1, maximum: 26, default: 8 }
+    Limit:
+      name: limit
+      in: query
+      description: En çok kaç öğe (varsayılan 10)
+      schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageLimit:
+      name: limit
+      in: query
+      description: Sayfa boyutu (sayfalı listeler)
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    BadRequest:
+      description: Geçersiz parametre ya da gövde
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: VALIDATION_ERROR, message: 'weeks 1 ile 26 arasında olmalı', details: { field: weeks }, requestId: req_01JEX4M9Q7T2 }
+    Unauthorized:
+      description: Erişim belirteci yok ya da süresi dolmuş
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Rol yetersiz (admin gerekli)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Kayıt yok
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Kayıt için daha önce karar verilmiş
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    ObjectId:
+      type: string
+      pattern: '^[0-9a-f]{24}$'
+      example: 6650a0000000000000000161
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        details: { nullable: true }
+        requestId: { type: string }
+    PageEnvelope:
+      type: object
+      required: [items, page, limit, total]
+      properties:
+        items: { type: array, items: {} }
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+    Label:
+      type: string
+      enum: [normal, advertisement, fraud]
+    FeedbackStatus:
+      type: string
+      enum: [pending, approved, rejected]
+
+    StatsSummary:
+      type: object
+      required: [weeks, total, byLabel, byRiskLevel, fraudRate, activeModelVersion]
+      properties:
+        weeks: { type: integer }
+        total: { type: integer, minimum: 0 }
+        byLabel:
+          type: object
+          required: [normal, advertisement, fraud]
+          properties:
+            normal: { type: integer }
+            advertisement: { type: integer }
+            fraud: { type: integer }
+        byRiskLevel:
+          type: object
+          required: [low, medium, high]
+          properties:
+            low: { type: integer }
+            medium: { type: integer }
+            high: { type: integer }
+        fraudRate:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: byLabel.fraud / total, 3 basamağa yuvarlanmış; total 0 ise 0
+        activeModelVersion:
+          type: string
+          nullable: true
+          description: model_versions içinde isActive = true olan kaydın version değeri
+
+    StatsWeeklyByCategory:
+      type: object
+      required: [weeks, weekStarts, series]
+      properties:
+        weeks: { type: integer }
+        weekStarts:
+          type: array
+          description: Pazartesi tarihleri (Europe/Istanbul), eskiden yeniye
+          items: { type: string, format: date }
+        series:
+          type: array
+          items:
+            type: object
+            required: [slug, name, counts]
+            properties:
+              slug: { type: string, description: scam_categories.slug }
+              name: { type: string }
+              parentSlug: { type: string, nullable: true }
+              counts:
+                type: array
+                items: { type: integer, minimum: 0 }
+
+    StatsTopReportedNumbers:
+      type: object
+      required: [weeks, limit, items]
+      properties:
+        weeks: { type: integer }
+        limit: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [maskedNumber, total, weeks]
+            properties:
+              maskedNumber: { type: string, example: '+90 5** *** ** 23' }
+              total: { type: integer, description: Seçilen haftalardaki ihbar sayısı }
+              weeks:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    weekStart: { type: string, format: date }
+                    count: { type: integer }
+              reportCount: { type: integer, description: reported_numbers'taki tüm zamanlar sayacı }
+              firstReportedAt: { type: string, format: date-time }
+
+    StatsMaliciousDomains:
+      type: object
+      required: [weeks, limit, items]
+      properties:
+        weeks: { type: integer }
+        limit: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [domain, count, isBlacklisted]
+            properties:
+              domain: { type: string }
+              count: { type: integer }
+              isBlacklisted: { type: boolean }
+              blacklistSource:
+                type: string
+                nullable: true
+                enum: [seed, safe_browsing, null]
+
+    EducationContentSummary:
+      type: object
+      required: [slug, title, summary, categorySlug]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        categorySlug: { type: string }
+        tags: { type: array, items: { type: string } }
+        publishedAt: { type: string, format: date-time }
+    EducationContent:
+      allOf:
+        - $ref: '#/components/schemas/EducationContentSummary'
+        - type: object
+          required: [body]
+          properties:
+            body: { type: string, description: Markdown }
+            updatedAt: { type: string, format: date-time }
+
+    Feedback:
+      type: object
+      required: [id, messageId, messageText, isCorrect, status, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        messageId: { $ref: '#/components/schemas/ObjectId' }
+        messageText: { type: string }
+        modelLabel: { $ref: '#/components/schemas/Label' }
+        isCorrect: { type: boolean }
+        suggestedLabel:
+          type: string
+          nullable: true
+          enum: [normal, advertisement, fraud, null]
+        note: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/FeedbackStatus' }
+        reviewedBy: { type: string, nullable: true, pattern: '^[0-9a-f]{24}$' }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    Settings:
+      type: object
+      additionalProperties: false
+      properties:
+        risk.mediumThreshold: { type: integer, minimum: 1, maximum: 99, default: 40 }
+        risk.highThreshold: { type: integer, minimum: 2, maximum: 100, default: 70 }

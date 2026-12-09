@@ -1,0 +1,69 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000181"
+    },
+    "version": "v1.0",
+    "algorithm": "tfidf+logreg",
+    "hyperparams": {
+      "ngramRange": [
+        1,
+        2
+      ],
+      "maxFeatures": 50000,
+      "C": 4.0,
+      "classWeight": "balanced"
+    },
+    "datasetVersion": "dataset_v1",
+    "datasetHash": "sha256:8d2e4f6a1c3b5d7e9f0a2c4e6b8d0f1a",
+    "classCounts": {
+      "normal": 1810,
+      "advertisement": 640,
+      "fraud": 1150
+    },
+    "metrics": {
+      "macroF1": 0.91,
+      "perClass": [
+        {
+          "label": "normal",
+          "precision": 0.95,
+          "recall": 0.96,
+          "f1": 0.95
+        },
+        {
+          "label": "advertisement",
+          "precision": 0.86,
+          "recall": 0.83,
+          "f1": 0.84
+        },
+        {
+          "label": "fraud",
+          "precision": 0.93,
+          "recall": 0.94,
+          "f1": 0.93
+        }
+      ],
+      "confusionMatrix": [
+        [
+          261,
+          8,
+          3
+        ],
+        [
+          12,
+          80,
+          4
+        ],
+        [
+          4,
+          6,
+          162
+        ]
+      ]
+    },
+    "isActive": true,
+    "trainedAt": {
+      "$date": "2026-12-04T16:30:00Z"
+    }
+  }
+]

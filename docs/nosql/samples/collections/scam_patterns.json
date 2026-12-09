@@ -1,0 +1,24 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000091"
+    },
+    "code": "CRED-001",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "(şifre|parola|sms kodu)(nizi|nızı)?\\s*(giriniz|gönderin|paylaşın)",
+    "weight": 0.9,
+    "isActive": true
+  },
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000092"
+    },
+    "code": "URG-001",
+    "categorySlug": "urgency",
+    "type": "keyword",
+    "pattern": "acil",
+    "weight": 0.6,
+    "isActive": true
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "email": "ayse.demo@example.com",
+    "passwordHash": "$2b$10$C6UzMDM.H6dfI/f/IKcEeO5Z1h9pP0x0Qe1tS3fA2iJ3wqzv7yW9e",
+    "fullName": "Ayşe Demo",
+    "phone": "+905550000047",
+    "role": "user",
+    "preferences": {
+      "notifications": {
+        "email": true,
+        "inApp": true
+      },
+      "shareMessageText": false
+    },
+    "lastLoginAt": {
+      "$date": "2026-12-09T09:12:00Z"
+    },
+    "createdAt": {
+      "$date": "2026-11-20T10:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-09T09:12:00Z"
+    }
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000141"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000002"
+    },
+    "eventType": "HIGH_RISK_DETECTED",
+    "channel": "in_app",
+    "payload": {
+      "messageId": "6650a0000000000000000051",
+      "riskScore": 92,
+      "riskLevel": "high",
+      "label": "fraud"
+    },
+    "status": "sent",
+    "attempts": 1,
+    "nextAttemptAt": null,
+    "lastError": null,
+    "readAt": null,
+    "sentAt": {
+      "$date": "2026-12-09T09:15:01Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-09T09:15:01Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000142"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000002"
+    },
+    "eventType": "HIGH_RISK_DETECTED",
+    "channel": "email",
+    "payload": {
+      "messageId": "6650a0000000000000000051",
+      "riskScore": 92,
+      "riskLevel": "high",
+      "label": "fraud"
+    },
+    "status": "queued",
+    "attempts": 1,
+    "nextAttemptAt": {
+      "$date": "2026-12-09T09:16:01Z"
+    },
+    "lastError": "connect ECONNREFUSED mailpit:1025",
+    "readAt": null,
+    "sentAt": null,
+    "createdAt": {
+      "$date": "2026-12-09T09:15:01Z"
+    }
+  }
+]

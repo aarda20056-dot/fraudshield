@@ -1,0 +1,51 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000121"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "messageId": {
+      "$oid": "6650a0000000000000000051"
+    },
+    "reportedNumber": "+905550000123",
+    "category": "credential-request",
+    "clientReferenceNo": "6650a0000000000000000051",
+    "complaintNo": "CMP-2026-7K2Q9XHB",
+    "status": "in_review",
+    "statusHistory": [
+      {
+        "status": "pending",
+        "at": {
+          "$date": "2026-12-09T09:20:00Z"
+        },
+        "note": null
+      },
+      {
+        "status": "received",
+        "at": {
+          "$date": "2026-12-09T09:20:01Z"
+        },
+        "note": "CreateComplaint OK"
+      },
+      {
+        "status": "in_review",
+        "at": {
+          "$date": "2026-12-09T09:21:00Z"
+        },
+        "note": "GetComplaintStatus: IN_REVIEW"
+      }
+    ],
+    "rawSoapEnvelope": {
+      "request": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:c=\"urn:fraudshield:complaint:v1\"><soapenv:Body><c:CreateComplaintRequest><c:clientReferenceNo>6650a0000000000000000051</c:clientReferenceNo><c:reportedNumber>+905550000123</c:reportedNumber>...</c:CreateComplaintRequest></soapenv:Body></soapenv:Envelope>",
+      "response": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:c=\"urn:fraudshield:complaint:v1\"><soapenv:Body><c:CreateComplaintResponse><c:complaintNo>CMP-2026-7K2Q9XHB</c:complaintNo><c:status>RECEIVED</c:status>...</c:CreateComplaintResponse></soapenv:Body></soapenv:Envelope>"
+    },
+    "createdAt": {
+      "$date": "2026-12-09T09:20:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-09T09:21:00Z"
+    }
+  }
+]

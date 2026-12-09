@@ -1,0 +1,21 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000011"
+    },
+    "name": "user",
+    "permissions": [
+      "messages:analyze",
+      "messages:read",
+      "messages:feedback",
+      "complaints:create",
+      "complaints:read",
+      "family:manage",
+      "notifications:read",
+      "education:read"
+    ],
+    "createdAt": {
+      "$date": "2026-11-20T10:00:00Z"
+    }
+  }
+]

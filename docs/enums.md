@@ -101,6 +101,19 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 | `/health.services` anahtarları | `mongo` · `mlService` · `linkCheck` · `notification` · `complaintSoap` |
 | Stats parametreleri | `weeks` 1-26 (varsayılan 8) · `limit` 1-50 (varsayılan 10) |
 
+## Mongo'ya özgü değerler (K4-02)
+
+Kart metinlerinde geçen ve yalnız veritabanında görülen değerler. Ayrıntı ve örnek belgeler: [`nosql/data-model.md`](nosql/data-model.md).
+
+| Enum | Değerler | Nerede | Sahibi |
+|---|---|---|---|
+| `messages.senderKind` | `phone` · `alphanumeric` | messages (yalnız sms; `sender` değerinden türetilir) | Kişi 4 (model), Kişi 2 (yazar) |
+| `blacklisted_domains.source` | `seed` · `safe_browsing` | blacklisted_domains | Kişi 2 / Kişi 4 |
+| `training_samples.source` | `turkish_sms` · `collected` · `synthetic` · `feedback` | training_samples | Kişi 1 |
+| `training_samples.split` | `train` · `val` · `test` | training_samples | Kişi 1 |
+| `audit_logs.action` biçimi | `<module>.<işlem>` (ör. `auth.login.success`, `auth.login.failure`, `complaints.create`, `admin.feedback.review`, `admin.settings.update`) | audit_logs | Kişi 2 (yazar) · *(öneri; toplantıda onaylanacak)* |
+| `daily_stats` sayaç anahtarları | `totals.label.{normal, advertisement, fraud}` · `totals.riskLevel.{low, medium, high}` · `totals.channel.{sms, whatsapp, email}` · `hourly.<"00"-"23">` | daily_stats (`recordAnalysisStats()`) | Kişi 4 |
+
 ## Toplantıda kapatılacak açık noktalar
 
 1. `LABEL_UNSPECIFIED` gelirse gateway ne döner? (öneri: 502, loglanır)

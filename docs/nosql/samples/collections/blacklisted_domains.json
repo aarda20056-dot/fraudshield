@@ -1,0 +1,14 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000111"
+    },
+    "domain": "guvenli-giris.example",
+    "source": "safe_browsing",
+    "isActive": true,
+    "note": "Safe Browsing SOCIAL_ENGINEERING",
+    "addedAt": {
+      "$date": "2026-12-09T09:15:00Z"
+    }
+  }
+]
