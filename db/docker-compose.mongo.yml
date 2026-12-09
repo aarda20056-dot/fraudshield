@@ -1,0 +1,40 @@
+# MongoDB servis bloğu (Kişi 4, K4-01).
+# docker-compose.yml dosyasının sahibi Kişi 2'dir. Bu blok oraya iki yoldan biriyle alınır:
+#   1) Kök docker-compose.yml içinde:   include: [db/docker-compose.mongo.yml]
+#   2) Aşağıdaki "mongo" servisini ve "mongo_data" volume'unu kopyalayıp yolları ./db/init yaparak.
+# Tek başına çalıştırma (depo kökünden):
+#   docker compose --env-file .env -f db/docker-compose.mongo.yml up -d mongo
+# Init betikleri yalnızca volume boşken çalışır; init değişince: ... down -v
+name: fraudshield
+
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: fraudshield-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ADMIN_PASSWORD:?MONGO_ADMIN_PASSWORD .env içinde tanımlı olmalı}
+      MONGO_INITDB_DATABASE: fraudshield
+      # 00-users.js bu parolaları process.env üzerinden okur (betiğe gömülmez).
+      MONGO_GATEWAY_PASSWORD: ${MONGO_GATEWAY_PASSWORD:?}
+      MONGO_LINK_CHECK_PASSWORD: ${MONGO_LINK_CHECK_PASSWORD:?}
+      MONGO_NOTIFICATION_PASSWORD: ${MONGO_NOTIFICATION_PASSWORD:?}
+      MONGO_COMPLAINT_SOAP_PASSWORD: ${MONGO_COMPLAINT_SOAP_PASSWORD:?}
+      MONGO_ML_SERVICE_PASSWORD: ${MONGO_ML_SERVICE_PASSWORD:?}
+      MONGO_ANALYST_PASSWORD: ${MONGO_ANALYST_PASSWORD:?}
+    ports:
+      # Yalnızca yerel makineye açık (Compass ve mongosh için).
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1}).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  mongo_data:

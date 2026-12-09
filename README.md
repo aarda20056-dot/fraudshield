@@ -35,7 +35,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 | Kişi 1 | | | Veri seti, ML modeli, gRPC ml-service |
 | Kişi 2 | | | Gateway çekirdeği, link-check, compose ve CI |
 | Kişi 3 | | | complaint-soap, notification, family ve notifications modülleri |
-| Kişi 4 | | | MongoDB, stats, education ve admin modülleri |
+| Kişi 4 | Erdem Murat | @ERDMRT | MongoDB, stats, education ve admin modülleri |
 | Kişi 5 | Muhammet Mücahit Aydın | @Mucahit7288 | Vue ön yüz |
 
 ## Nasıl çalıştırılır
