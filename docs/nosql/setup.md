@@ -5,7 +5,10 @@
 **Çalıştırma** (depo kökünden; kök `docker-compose.yml` gelene kadar):
 
 ```bash
-cp .env.example .env                       # parolaları değiştirin
+cp .env.example .env
+# MONGO_*_PASSWORD satırlarını rastgele doldur (ya da elle yaz):
+for v in ADMIN GATEWAY LINK_CHECK NOTIFICATION COMPLAINT_SOAP ML_SERVICE ANALYST; do
+  sed -i "s|^MONGO_${v}_PASSWORD=$|MONGO_${v}_PASSWORD=$(openssl rand -hex 16)|" .env; done
 docker compose --env-file .env -f db/docker-compose.mongo.yml up -d mongo
 docker compose --env-file .env -f db/docker-compose.mongo.yml ps   # STATUS: healthy
 bash db/evidence/01-setup.sh               # kanıtlar: docs/evidence/mongo/01-setup/

@@ -55,7 +55,8 @@ AN_URI="mongodb://analyst_ro:${MONGO_ANALYST_PASSWORD}@localhost:27017/fraudshie
   msh "mongodb://localhost:27017/fraudshield" --eval 'try { printjson(db.getCollectionNames()); print("SONUÇ: KABUL EDİLDİ (HATA)"); } catch (e) { print("Hata:", e.codeName || "", e.message); print("SONUÇ: REDDEDİLDİ (OK)"); }'
   echo
   echo "## 2) Yanlış parolayla gateway_rw"
-  out=$(msh "mongodb://gateway_rw:yanlis-parola@localhost:27017/fraudshield?authSource=fraudshield" --eval 'db.runCommand({ping:1})')
+  WRONG="x$RANDOM$RANDOM"   # her koşuda rastgele, gerçek parolayla eşleşmez
+  out=$(msh "mongodb://gateway_rw:${WRONG}@localhost:27017/fraudshield?authSource=fraudshield" --eval 'db.runCommand({ping:1})')
   echo "$out"
   if echo "$out" | grep -qi "Authentication failed"; then echo "SONUÇ: REDDEDİLDİ (OK)"; else echo "SONUÇ: BEKLENMEYEN ÇIKTI"; fi
   echo

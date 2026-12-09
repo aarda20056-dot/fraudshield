@@ -1,10 +1,10 @@
 # admin olarak bağlantı: ping, sürüm, kullanıcılar
-# tarih: 2026-12-09T14:33:31Z
+# tarih: 2026-12-09T14:35:37Z
 # komut: mongosh -u admin (authSource=admin)
 
 ping: {"ok":1}
 version: 7.0.50
-process: mongod | host: be496d776bf8
+process: mongod | host: 67ce93c882b4
 replication (standalone ise yok): "standalone"
 
 -- admin veritabanı kullanıcıları --
