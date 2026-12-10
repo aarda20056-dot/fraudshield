@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "id": "6650a0000000000000000051",
+      "channel": "sms",
+      "sender": "+905550000123",
+      "textPreview": "Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris…",
+      "label": "fraud",
+      "riskScore": 92,
+      "riskLevel": "high",
+      "createdAt": "2026-12-09T09:15:00Z"
+    },
+    {
+      "id": "6650a0000000000000000052",
+      "channel": "whatsapp",
+      "sender": "+905550000456",
+      "textPreview": "Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.",
+      "label": "advertisement",
+      "riskScore": 35,
+      "riskLevel": "low",
+      "createdAt": "2026-12-08T14:02:00Z"
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 2
+}

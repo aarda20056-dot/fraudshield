@@ -1,0 +1,58 @@
+{
+  "id": "6650a0000000000000000051",
+  "text": "Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris.example/dogrula adresine girip şifrenizi giriniz. Acil!",
+  "sender": "+905550000123",
+  "channel": "sms",
+  "label": "fraud",
+  "riskScore": 92,
+  "riskLevel": "high",
+  "modelVersion": "v1.0",
+  "triggers": [
+    {
+      "term": "şifrenizi",
+      "category": "credential-request",
+      "weight": 0.9
+    },
+    {
+      "term": "Acil",
+      "category": "urgency",
+      "weight": 0.6
+    }
+  ],
+  "links": [
+    {
+      "url": "http://guvenli-giris.example/dogrula",
+      "verdict": "malicious",
+      "source": "safe_browsing"
+    }
+  ],
+  "recommendations": [
+    "Bağlantıya tıklamayın ve şifrenizi kimseyle paylaşmayın.",
+    "Bankanızı kartınızın arkasındaki resmi numaradan arayın.",
+    "Mesajı ihbar edebilirsiniz."
+  ],
+  "familyNotified": true,
+  "steps": [
+    {
+      "name": "classify",
+      "durationMs": 41
+    },
+    {
+      "name": "link_check",
+      "durationMs": 212
+    },
+    {
+      "name": "reported_number",
+      "durationMs": 3
+    },
+    {
+      "name": "persist",
+      "durationMs": 9
+    },
+    {
+      "name": "notify",
+      "durationMs": 27
+    }
+  ],
+  "createdAt": "2026-12-09T09:15:00Z"
+}
