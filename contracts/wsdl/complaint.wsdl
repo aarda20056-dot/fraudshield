@@ -172,4 +172,44 @@
     </xsd:schema>
   </wsdl:types>
 
+  <!-- İletiler: her biri tek parçalı, parça adı "parameters" (wrapped biçeminin kuralı) -->
+
+  <wsdl:message name="CreateComplaintInput">
+    <wsdl:part name="parameters" element="tns:CreateComplaint"/>
+  </wsdl:message>
+  <wsdl:message name="CreateComplaintOutput">
+    <wsdl:part name="parameters" element="tns:CreateComplaintResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetComplaintStatusInput">
+    <wsdl:part name="parameters" element="tns:GetComplaintStatus"/>
+  </wsdl:message>
+  <wsdl:message name="GetComplaintStatusOutput">
+    <wsdl:part name="parameters" element="tns:GetComplaintStatusResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ComplaintFaultMessage">
+    <wsdl:part name="fault" element="tns:ComplaintFault"/>
+  </wsdl:message>
+
+  <wsdl:portType name="ComplaintPortType">
+    <wsdl:operation name="CreateComplaint">
+      <wsdl:documentation>
+        Yeni ihbar kaydı açar ve complaintNo üretir. Aynı clientReferenceNo ile yinelenen istek
+        yeni kayıt açmaz, ilk kaydın complaintNo, status ve receivedAt değerlerini döndürür.
+        Hatalar: INVALID_REQUEST (eksik ya da kısıta uymayan alan), INTERNAL_ERROR.
+      </wsdl:documentation>
+      <wsdl:input message="tns:CreateComplaintInput"/>
+      <wsdl:output message="tns:CreateComplaintOutput"/>
+      <wsdl:fault name="ComplaintFault" message="tns:ComplaintFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetComplaintStatus">
+      <wsdl:documentation>
+        İhbarın güncel durumunu ve son değişim zamanını döndürür.
+        Hatalar: COMPLAINT_NOT_FOUND (kayıt yok), INVALID_REQUEST (complaintNo biçimi hatalı), INTERNAL_ERROR.
+      </wsdl:documentation>
+      <wsdl:input message="tns:GetComplaintStatusInput"/>
+      <wsdl:output message="tns:GetComplaintStatusOutput"/>
+      <wsdl:fault name="ComplaintFault" message="tns:ComplaintFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
 </wsdl:definitions>
