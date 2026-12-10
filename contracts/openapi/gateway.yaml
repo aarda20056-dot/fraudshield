@@ -527,6 +527,7 @@ paths:
                   - { name: persist, durationMs: 9 }
                   - { name: notify, durationMs: 27 }
                 createdAt: '2026-12-09T09:15:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -788,6 +789,7 @@ paths:
                   response: <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="urn:fraudshield:complaint:v1"><soapenv:Body><c:CreateComplaintResponse><c:complaintNo>CMP-2026-7K2Q9XHB</c:complaintNo><c:status>RECEIVED</c:status><c:receivedAt>2026-12-09T09:20:01Z</c:receivedAt></c:CreateComplaintResponse></soapenv:Body></soapenv:Envelope>
                 createdAt: '2026-12-09T09:20:00Z'
                 updatedAt: '2026-12-09T09:21:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -872,6 +874,7 @@ paths:
       responses:
         '200':
           description: Davet kabul edildi (şema K3-02'de)
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -895,6 +898,7 @@ paths:
       responses:
         '204':
           description: Üye çıkarıldı
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -962,6 +966,7 @@ paths:
       responses:
         '200':
           description: Bildirim okundu (şema K3-02'de)
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
