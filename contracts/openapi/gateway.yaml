@@ -7,13 +7,13 @@ info:
 
     - Taban yol `/api/v1`; Swagger UI `/api/v1/docs`.
     - `docs/decisions.md` §3 tablosundaki 35 operasyonun hepsi bu dosyadadır. auth, messages ve
-      complaints grupları (14 operasyon) tamdır; family ve notifications grupları Kişi 3'ün, stats,
-      education ve admin grupları Kişi 4'ün PR'larıyla tamamlanır.
+      complaints (14 operasyon, Kişi 2) ile family ve notifications (11 operasyon, Kişi 3; ayrıntı
+      `docs/notification-contract.md`) grupları tamdır; stats, education ve admin grupları Kişi 4'ün
+      PR'larıyla tamamlanır.
     - Kökteki `GET /health` ucu `/api/v1` dışında olduğu için operasyon olarak yazılmaz; yanıtı
       `components.schemas.Health` şemasıdır.
     - Her operasyon `x-owner` (modülü yazan kişi), `x-role` (en düşük uygulama rolü: `public`,
       `user` ya da `admin`) ve korumalı uçlarda `x-permission` (`<module>:<action>`) taşır.
-      `x-status: draft` olan operasyonların gövdesini sahibi doldurur.
     - Kurallar, hata kodları ve izin tablosu: `docs/api-conventions.md`.
 servers:
   - url: /api/v1
