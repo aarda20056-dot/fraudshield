@@ -33,7 +33,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 | Kişi | Ad Soyad | GitHub | Alan |
 |---|---|---|---|
 | Kişi 1 | | | Veri seti, ML modeli, gRPC ml-service |
-| Kişi 2 | | | Gateway çekirdeği, link-check, compose ve CI |
+| Kişi 2 | Hasan Recep Müslim | @HasanMuslim | Gateway çekirdeği, link-check, compose ve CI |
 | Kişi 3 | | | complaint-soap, notification, family ve notifications modülleri |
 | Kişi 4 | Erdem Murat | @ERDMRT | MongoDB, stats, education ve admin modülleri |
 | Kişi 5 | Muhammet Mücahit Aydın | @Mucahit7288 | Vue ön yüz |
@@ -55,6 +55,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 
 - [`docs/decisions.md`](docs/decisions.md): ortak sözlük ve kararlar
 - [`docs/enums.md`](docs/enums.md): bütün enum değerlerinin tek tablosu
+- [`docs/api-conventions.md`](docs/api-conventions.md): REST kuralları, hata kodları, izin tablosu ve `/health` (sözleşme: [`contracts/openapi/gateway.yaml`](contracts/openapi/gateway.yaml))
 - [`docs/mongo-design.md`](docs/mongo-design.md): MongoDB tasarım özeti (24 koleksiyon)
 - [`docs/plan/`](docs/plan/): kişi bazlı görev kartları
 - [`docs/instructor-answers.md`](docs/instructor-answers.md): hocanın cevapları ve açık sorular
