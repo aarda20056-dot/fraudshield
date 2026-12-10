@@ -148,3 +148,49 @@ alıcı = userId, hesabı olmayan davetlide payload.email
 
 30 sn'lik zamanlayıcı `status = queued` ve `nextAttemptAt <= şimdi` olan kayıtları yeniden dener (`{nextAttemptAt: 1}` kısmi indeksi). Şablon bulunamazsa kayıt denenmeden `failed` olur ve loglanır.
 
+## 5. Dahili okundu uçları
+
+Gateway `notifications` koleksiyonuna yazamaz; okundu isteğini oturumdaki kullanıcının kimliğiyle bu uçlara iletir.
+
+| Uç | Gövde | Başarı | Hata |
+|---|---|---|---|
+| `PATCH /internal/notifications/:id/read` | `{userId}` | 200 `{id, readAt}` | 404 `NOT_FOUND`: kayıt yok, başkasına ait ya da `in_app` değil · 400 `VALIDATION_ERROR` |
+| `POST /internal/notifications/read-all` | `{userId}` | 200 `{updatedCount}` | 400 `VALIDATION_ERROR` |
+
+- Yalnızca `userId`'ye ait `in_app` kayıtlarında `readAt` yazılır. Zaten okunmuş kayıtta `readAt` **değişmez** ve aynı değer döner (işlem tekrarlanabilir).
+- `read-all` yalnızca `readAt: null` kayıtları günceller; `updatedCount` bu turda işaretlenen sayıdır.
+- İki uç da `X-Request-Id` başlığını loglar.
+
+## 6. Şablonlar: `notification_templates` (3 olay × 2 kanal = 6 belge)
+
+Belge: `{eventType, channel, subject, body, variables[], updatedAt}`; `{eventType, channel}` benzersizdir. Metinler Handlebars ile, yalnızca çift süslü (`{{ad}}`, HTML kaçışlı) yer tutucuyla doldurulur. Metin mongosh ile değiştirilince kod değişmeden yeni metin gider. Türkçe metinleri Kişi 3 yazar, Kişi 4'ün seed betiği yükler (K3-06).
+
+`subject` e-postada konu satırı, `in_app` kanalında bildirim başlığıdır.
+
+| # | eventType | channel | subject | variables |
+|---|---|---|---|---|
+| 1 | HIGH_RISK_DETECTED | email | Yakınınıza şüpheli bir mesaj geldi | recipientName, protectedName, riskScore, appUrl |
+| 2 | HIGH_RISK_DETECTED | in_app | {{protectedName}} şüpheli bir mesaj aldı | protectedName, riskScore |
+| 3 | FAMILY_INVITE | email | {{inviterName}} sizi aile grubuna davet etti | inviterName, groupName, inviteUrl, expiresAt |
+| 4 | FAMILY_INVITE | in_app | {{inviterName}} sizi aile grubuna davet etti | inviterName, groupName, inviteUrl |
+| 5 | COMPLAINT_STATUS_CHANGED | email | İhbarınızın durumu değişti: {{complaintNo}} | recipientName, complaintNo, statusText, appUrl |
+| 6 | COMPLAINT_STATUS_CHANGED | in_app | İhbarınızın durumu değişti | complaintNo, statusText |
+
+Değişkenlerin kaynağı:
+
+| Değişken | Kaynak |
+|---|---|
+| recipientName, protectedName, inviterName | `users.fullName` (alıcı, olayın `userId`'si) |
+| groupName | `family_groups.name` (`payload.groupId`) |
+| riskScore, complaintNo | payload |
+| statusText | `payload.status` değerinin Türkçesi: `in_review` → incelemeye alındı, `resolved` → sonuçlandı, `rejected` → reddedildi |
+| inviteUrl | `<FRONTEND_BASE_URL>/family/invites/<token>` |
+| expiresAt | `family_groups.invites[].expiresAt`, gün.ay.yıl biçiminde |
+| appUrl | `FRONTEND_BASE_URL` |
+
+Kurallar:
+
+- 4 numaralı şablon yalnızca davetlinin hesabı varsa kullanılır.
+- Metinler yaşlı bir aile bireyinin anlayacağı dilde ve **tek net tavsiyeyle** yazılır ("Bağlantılara tıklamayın, kendisini arayın").
+- Şüpheli mesajın metni ve içindeki link hiçbir şablona **girmez**; uyarının kendisi zarar vermemelidir.
+
