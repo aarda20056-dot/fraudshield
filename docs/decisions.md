@@ -77,7 +77,7 @@ Dahili uç `POST /internal/link-check {urls[]}`. Sıra: `blacklisted_domains` �
 | messages (gömülü analysis özeti, links[]; kanala göre polimorfik) | gateway messages | geçmiş ekranı |
 | analysis_results (triggers, matchedPatternIds, steps) | gateway messages | detay ekranı, stats |
 | link_checks (TTL önbellek) | link-check | link-check |
-| scam_categories (ağaç) | seed | stats, education, ml-service kategori kodları |
+| scam_categories (ağaç) | seed | stats, education (ml-service kategoriyi scam_patterns.categorySlug alanından alır) |
 | scam_patterns | seed (Kişi 1'in kalıp listesinden) | ml-service açılışta yükler; gateway pattern_code → matchedPatternIds eşler |
 | reported_numbers | gateway complaints (upsert, sayaç) | analiz akışı (gönderen daha önce ihbar edilmiş mi), stats |
 | blacklisted_domains | seed + link-check | link-check |

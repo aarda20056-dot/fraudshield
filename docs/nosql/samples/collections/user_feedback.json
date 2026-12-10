@@ -10,9 +10,9 @@
       "$oid": "6650a0000000000000000052"
     },
     "messageText": "Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.",
-    "isCorrect": true,
-    "suggestedLabel": null,
-    "note": "Doğru, reklam.",
+    "isCorrect": false,
+    "suggestedLabel": "normal",
+    "note": "Bildiğim mağaza, reklam değil bilgilendirme.",
     "status": "approved",
     "reviewedBy": {
       "$oid": "6650a0000000000000000003"

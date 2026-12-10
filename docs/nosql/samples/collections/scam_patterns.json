@@ -6,7 +6,7 @@
     "code": "CRED-001",
     "categorySlug": "credential-request",
     "type": "regex",
-    "pattern": "(şifre|parola|sms kodu)(nizi|nızı)?\\s*(giriniz|gönderin|paylaşın)",
+    "pattern": "(sifre|parola|sms kodu)(nizi)?\\s*(giriniz|gonderin|paylasin)",
     "weight": 0.9,
     "isActive": true
   },

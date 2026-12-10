@@ -15,7 +15,7 @@ Adlar İngilizce: koleksiyon snake_case, alan camelCase. Ortak Mongoose modeller
 | 6 | messages | userId, text, sender, channel, kanala özel alanlar, analysis{}, links[] | Polimorfik (channel); bire çok gömülü; users'a referans | gateway messages | geçmiş ekranı; stats (malicious-domains) |
 | 7 | analysis_results | messageId, label, probabilities{}, riskScore, riskLevel, modelVersion, triggers[], matchedPatternIds[], steps[] | Referanslı; scam_patterns ile çoka çok | gateway messages | detay ekranı; sağlama pipeline'ı |
 | 8 | link_checks | urlHash, url, verdict, rawResponse{}, expiresAt | Önbellek + TTL | link-check | link-check |
-| 9 | scam_categories | slug, name, parentId, ancestors[], level (seed'de `other` kategorisi de bulunur) | Ağaç | seed | stats, education, ml-service kategori kodları |
+| 9 | scam_categories | slug, name, parentId, ancestors[], level (seed'de `other` kategorisi de bulunur) | Ağaç | seed | stats, education (ml-service okumaz; kategori scam_patterns.categorySlug alanından) |
 | 10 | scam_patterns | code, categorySlug, type, pattern, weight, isActive | Arama tablosu | seed (`services/ml-service/patterns/scam_patterns.json`) | ml-service açılışta yükler; gateway pattern_code → matchedPatternIds |
 | 11 | reported_numbers | number (= complaints.reportedNumber), reportCount, firstReportedAt, lastReportedAt | Sayaç (upsert) | gateway complaints | analiz akışı (yalnız recommendations uyarısı); stats |
 | 12 | blacklisted_domains | domain, source, isActive, addedAt | Arama tablosu | seed + link-check | link-check; stats ($lookup) |

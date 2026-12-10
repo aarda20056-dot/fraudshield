@@ -126,7 +126,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
   "_id": { "$oid": "6650a0000000000000000041" },
   "userId": { "$oid": "6650a0000000000000000001" },
   "deviceId": { "$oid": "6650a0000000000000000031" },
-  "refreshTokenHash": "sha256:9c0e5a1f3b7d2e48c6a1f0b9d3e7c2a5",
+  "refreshTokenHash": "fd38351c89b74b5401e341c67263f9eef5a702e77cf1ce7c3d24d17a1f3bda75",
   "expiresAt": { "$date": "2026-12-16T09:12:00Z" },
   "createdAt": { "$date": "2026-12-09T09:12:00Z" }
 }
@@ -239,7 +239,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 ```json
 {
   "_id": { "$oid": "6650a0000000000000000071" },
-  "urlHash": "sha256:5e2b8f1c0a9d7e3b4c6f2a1d0e9b8c7a",
+  "urlHash": "8e1fa411ee68209f3de67e54649e952360838f9c53ad614a7ceaa3df12a95d0e",
   "url": "http://guvenli-giris.example/dogrula",
   "domain": "guvenli-giris.example",
   "verdict": "malicious",
@@ -256,7 +256,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 - **Amaç:** Dolandırıcılık kategorileri. Ağaç 3 seviyeli ve yaklaşık 25 düğümlüdür (seed). Tetikleyicisi olmayan analiz ve ihbarlar için ayrıca `other` kategorisi vardır.
 - **Ana alanlar:** `slug` (anahtar, benzersiz), `name`, `parentId` → scam_categories, `ancestors[]` (ataların slug'ları, kökten aşağı), `level`.
 - **Karar:** **Ağaç**, iki yapı birlikte tutulur. `parentId` ebeveyn referansıdır ve `$graphLookup` bunu kullanır. `ancestors[]` ata dizisidir ve alt ağacı tek bir indeksli sorguyla bulmayı sağlar: `{ancestors: 'phishing'}`. Ata dizisinde slug tutulur: okunabilir olur ve diğer koleksiyonlar da kategoriye slug ile bağlanır (`scam_patterns.categorySlug`, `education_contents.categorySlug`, `complaints.category`, `risk_events.meta.category`).
-- **Yazan:** seed. **Okuyan:** stats (`$lookup`, `$graphLookup`), education, ml-service (kategori kodları).
+- **Yazan:** seed. **Okuyan:** stats (`$lookup`, `$graphLookup`), education. ml-service bu koleksiyonu okumaz: kategoriyi yalnız `scam_patterns.categorySlug` alanından alır ve slug değerleri Kişi 1'in kalıp dosyasından gelir (K1-03). Slug'ın adını ve üst kategorisini stats ve education bulur. Tetikleyici yoksa `other` değerini ml-service değil gateway koyar.
 
 ```json
 [
@@ -275,13 +275,13 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 
 - **Amaç:** Kural tabanlı tetikleyiciler. ml-service açılışta yükler, gateway `pattern_code` değerini `matchedPatternIds` alanına eşler.
 - **Ana alanlar (§13.3, birebir):** `code` (benzersiz), `categorySlug` → scam_categories.slug, `type` (`keyword | regex`), `pattern`, `weight`, `isActive`.
-- **Karar:** Arama tablosu. Kategoriye slug ile bağlanır. Belgeler `services/ml-service/patterns/scam_patterns.json` dosyasından **alanları değiştirilmeden** yüklenir. Fazladan alan eklenmez ki Kişi 1'in dosyasıyla birebir kalsın.
+- **Karar:** Arama tablosu. Kategoriye slug ile bağlanır. Belgeler `services/ml-service/patterns/scam_patterns.json` dosyasından **alanları değiştirilmeden** yüklenir. Fazladan alan eklenmez ki Kişi 1'in dosyasıyla birebir kalsın. ml-service kalıpları **normalize edilmiş** metinde arar (`şifre` → `sifre`), bu yüzden `pattern` da Türkçe karaktersiz, küçük harfli biçimde yazılır. `weight` 0-1 arası ondalık sayıdır.
 - **Yazan:** seed (Kişi 1'in dosyasından). **Okuyan:** ml-service, gateway messages.
 
 ```json
 [
   { "_id": { "$oid": "6650a0000000000000000091" }, "code": "CRED-001", "categorySlug": "credential-request", "type": "regex",
-    "pattern": "(şifre|parola|sms kodu)(nizi|nızı)?\\s*(giriniz|gönderin|paylaşın)", "weight": 0.9, "isActive": true },
+    "pattern": "(sifre|parola|sms kodu)(nizi)?\\s*(giriniz|gonderin|paylasin)", "weight": 0.9, "isActive": true },
   { "_id": { "$oid": "6650a0000000000000000092" }, "code": "URG-001", "categorySlug": "urgency", "type": "keyword",
     "pattern": "acil", "weight": 0.6, "isActive": true }
 ]
@@ -426,7 +426,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 
 - **Amaç:** Kullanıcının "model doğru mu?" geri bildirimi. Admin onaylar, ml-service yeniden eğitimde kullanır.
 - **Ana alanlar:** `userId`, `messageId` → messages, `messageText` (**kopya**), `isCorrect`, `suggestedLabel`, `note`, `status` (`pending | approved | rejected`), `reviewedBy`, `reviewedAt`, `usedInModelVersion`, `createdAt`.
-- **Karar:** **Referans ve bilinçli metin kopyası.** ml_service DB kullanıcısı `messages` koleksiyonunu okuyamaz (en az yetki), bu yüzden eğitim metni geri bildirime kopyalanır (§13.3). Kopyayı yalnız admin ucu ve ml_service okur (KVKK, §7). Onay `{_id, status: 'pending'}` koşullu güncellemesiyle yapılır: aynı kayda ikinci karar verilirse 409 döner.
+- **Karar:** **Referans ve bilinçli metin kopyası.** ml_service DB kullanıcısı `messages` koleksiyonunu okuyamaz (en az yetki), bu yüzden eğitim metni geri bildirime kopyalanır (§13.3). Kopyayı yalnız admin ucu ve ml_service okur (KVKK, §7). Onay `{_id, status: 'pending'}` koşullu güncellemesiyle yapılır: aynı kayda ikinci karar verilirse 409 döner. Yeniden eğitim (K1-10) yalnız `status: approved` **ve** `isCorrect: false` olan kayıtları kullanır, `usedInModelVersion` alanını da yalnız onlara yazar.
 - **Yazan:** gateway messages (oluşturma), admin (onay), ml_service (yalnız `usedInModelVersion`). **Okuyan:** ml-service (yeniden eğitim), GET /admin/feedback.
 
 ```json
@@ -435,9 +435,9 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   "userId": { "$oid": "6650a0000000000000000001" },
   "messageId": { "$oid": "6650a0000000000000000052" },
   "messageText": "Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.",
-  "isCorrect": true,
-  "suggestedLabel": null,
-  "note": "Doğru, reklam.",
+  "isCorrect": false,
+  "suggestedLabel": "normal",
+  "note": "Bildiğim mağaza, reklam değil bilgilendirme.",
   "status": "approved",
   "reviewedBy": { "$oid": "6650a0000000000000000003" },
   "reviewedAt": { "$date": "2026-12-09T11:00:00Z" },
@@ -449,7 +449,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 ### 2.18 training_samples
 
 - **Amaç:** Modelin eğitim verisi. Aktarımın tek sahibi Kişi 1'dir, seed bu koleksiyona dokunmaz.
-- **Ana alanlar (K1-09):** `sampleId`, `text`, `label`, `source` (`turkish_sms | collected | synthetic | feedback`), `sourceUrl`, `templateId`, `split` (`train | val | test`), `datasetVersion`, `textHash` (benzersiz, upsert anahtarı), `createdAt`. Geri bildirimden gelen örneklerde ayrıca `feedbackId` bulunur.
+- **Ana alanlar (K1-09):** `sampleId`, `text`, `label`, `source` (`turkish_sms | collected | synthetic | feedback`), `sourceUrl`, `templateId`, `split` (`train | val | test`), `datasetVersion`, `textHash` (normalize edilmiş metnin SHA-256 özeti, önek olmadan 64 karakterlik küçük harfli hex; benzersiz, upsert anahtarı), `createdAt`. Geri bildirimden gelen örneklerde ayrıca `feedbackId` bulunur.
 - **Karar:** **Serbest metin ve düz belge.** `{label, split}` bileşik indeksi sınıf × bölme sayımına hizmet eder (K4-03).
 - **Yazan:** ml-service betikleri (Kişi 1). **Okuyan:** eğitim.
 
@@ -464,7 +464,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   "templateId": null,
   "split": "train",
   "datasetVersion": "dataset_v1",
-  "textHash": "sha256:1f7a3c9e0b5d2a8c4e6f1b3d7a9c0e2f",
+  "textHash": "3b6c2a6a4435cb0d5016fd72a379452d66c9516c93b17abb646e5d38b20487ca",
   "createdAt": { "$date": "2026-12-03T12:00:00Z" }
 }
 ```
@@ -483,7 +483,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   "algorithm": "tfidf+logreg",
   "hyperparams": { "ngramRange": [1, 2], "maxFeatures": 50000, "C": 4.0, "classWeight": "balanced" },
   "datasetVersion": "dataset_v1",
-  "datasetHash": "sha256:8d2e4f6a1c3b5d7e9f0a2c4e6b8d0f1a",
+  "datasetHash": "9c33cf7b12a171c79c737c76ef5f6bd2e7159dfa8739128b6f650b3131360e48",
   "classCounts": { "normal": 1810, "advertisement": 640, "fraud": 1150 },
   "metrics": {
     "macroF1": 0.91,
@@ -663,7 +663,7 @@ Kaynak §8 ve §13. **Y** = yazar (insert/update/delete), **O** = okur, **Y/O** 
 | messages | | Y/O | O | O | | O | | O | | | | | Y | |
 | analysis_results | | Y/O | | | | O | | | | | | | Y | |
 | link_checks | | | | | | | | | Y/O | | | | | |
-| scam_categories | | | | | | O | O | | | | | O | Y | |
+| scam_categories | | | | | | O | O | | | | | | Y | |
 | scam_patterns | | O | | | | | | | | | | O | Y | |
 | reported_numbers | | O | Y/O | | | O | | | | | | | Y | |
 | blacklisted_domains | | | | | | O | | | Y/O | | | | Y | |
@@ -738,7 +738,8 @@ ORT-02'de birleştirilen `enums.md`, Mongo tarafının bütün enum'larını zat
 
 ## 10. Açık noktalar ve sonraki kartlara notlar
 
-- **ml_service ve scam_categories:** §8, ml-service'i scam_categories okuyanı olarak sayıyor. `mongo-design.md` §7'deki ml_service yetki listesinde ise yalnız scam_patterns var. K4-11'de ml_service rolüne scam_categories için `find` eklenecek ya da Kişi 1 kategoriyi yalnız `scam_patterns.categorySlug` alanından okuyorsa §8 düzeltilecek (Kişi 1'e sorulacak).
+- **ml_service ve scam_categories (kapandı):** Kişi 1 PR #73'te doğruladı: ml-service bu koleksiyonu okumuyor, kategoriyi `scam_patterns.categorySlug` alanından alıyor. Bu yüzden ml_service yetki listesi değişmez (en az yetki). `decisions.md` §8 ve `mongo-design.md` tablosundaki "ml-service kategori kodları" ifadesi bu PR'da kaldırıldı.
 - **`clientReferenceNo` biçimi:** örnekte mesaj kimliği kullanıldı. Kesin biçimi Kişi 2 ile Kişi 3 belirleyecek.
 - **Kategori ağacının üst seviyeleri:** örnekteki `phishing` ve `bank-phishing` gösterim amaçlıdır. Kesin ağaç K4-05 seed'inde kurulur ve yedi yaprak slug değişmez.
+- **Özet biçimi:** SHA-256 özetleri (`textHash`, `datasetHash`, `urlHash`, `refreshTokenHash`) önek olmadan 64 karakterlik küçük harfli hex olarak saklanır (`hashlib.sha256(...).hexdigest()` / `crypto.createHash('sha256').digest('hex')`).
 - **Sürüm davranışı:** 7.0'da time-series koleksiyonunun `getCollectionInfos` çıktısı `type: 'timeseries'` olarak görüldü ve sayım betiği `system.buckets.*` satırını eledi (çıktı §5). Time-series koleksiyonunda `$jsonSchema` desteği K4-03'te denenecek.

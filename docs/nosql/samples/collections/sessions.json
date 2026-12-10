@@ -9,7 +9,7 @@
     "deviceId": {
       "$oid": "6650a0000000000000000031"
     },
-    "refreshTokenHash": "sha256:9c0e5a1f3b7d2e48c6a1f0b9d3e7c2a5",
+    "refreshTokenHash": "fd38351c89b74b5401e341c67263f9eef5a702e77cf1ce7c3d24d17a1f3bda75",
     "expiresAt": {
       "$date": "2026-12-16T09:12:00Z"
     },
