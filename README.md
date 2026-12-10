@@ -32,7 +32,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 
 | Kişi | Ad Soyad | GitHub | Alan |
 |---|---|---|---|
-| Kişi 1 | | | Veri seti, ML modeli, gRPC ml-service |
+| Kişi 1 | Hüseyin Kocagöz | @huseyin-python | Veri seti, ML modeli, gRPC ml-service |
 | Kişi 2 | | | Gateway çekirdeği, link-check, compose ve CI |
 | Kişi 3 | | | complaint-soap, notification, family ve notifications modülleri |
 | Kişi 4 | Erdem Murat | @ERDMRT | MongoDB, stats, education ve admin modülleri |

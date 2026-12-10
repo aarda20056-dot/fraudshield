@@ -1,0 +1,4 @@
+# Üretilen gRPC stub'ları (scripts/gen_proto.sh) git'e girmez.
+gen/*
+!gen/.gitkeep
+# data/ ve models/ kök .gitignore içinde.

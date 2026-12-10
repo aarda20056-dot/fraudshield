@@ -1,0 +1,60 @@
+// K1-01: ml-service gRPC sözleşmesi (docs/decisions.md §2 ve §13.3).
+// Ayrıntılar ve örnekler: docs/grpc-contract.md
+//
+// Kural: ORT-02'de dondurulduktan sonra alan numaraları ve adları değiştirilmez,
+// alan silinmez. Yeni ihtiyaçta yalnızca yeni numarayla alan eklenir.
+// Sağlık kontrolü için bu dosyada RPC yoktur; standart grpc.health.v1 kullanılır.
+
+syntax = "proto3";
+
+package fraudshield.v1;
+
+// 6 katmanda "3. İş hizmeti".
+service ClassifierService {
+  // Tek mesajı sınıflandırır.
+  // Hatalar: boş metin -> INVALID_ARGUMENT, model ya da kalıplar yüklenmedi -> UNAVAILABLE,
+  // beklenmeyen hata -> INTERNAL. İstemci deadline'ı 2 sn.
+  rpc ClassifyMessage(ClassifyRequest) returns (ClassifyResponse);
+}
+
+message ClassifyRequest {
+  // Gateway'in messages kaydının kimliği; iki tarafın logu bu değerle eşleştirilir.
+  string message_id = 1;
+  // Mesaj metni. Boş olamaz; 2.000 karakterden uzunsa serviste kırpılır.
+  string text = 2;
+  // Gönderen numara ya da adres (sınıflandırmada kullanılmaz).
+  string sender = 3;
+  // sms | whatsapp | email. Gateway doğrular, ml-service sınıflandırmada kullanmaz.
+  string channel = 4;
+}
+
+message ClassifyResponse {
+  // LABEL_UNSPECIFIED hiçbir yanıtta dönmez.
+  Label label = 1;
+  // 0-100 tam sayı. riskLevel bu sözleşmede yoktur, bantları gateway hesaplar.
+  int32 risk_score = 2;
+  // Anahtarlar: normal, advertisement, fraud. Değerler 0-1, toplamı 1.
+  map<string, double> probabilities = 3;
+  // Eşleşen kalıplar; eşleşme yoksa boş liste.
+  repeated Trigger triggers = 4;
+  // Yanıtı üreten model sürümü (model_versions.version), ör. "v1.0".
+  string model_version = 5;
+}
+
+message Trigger {
+  // Orijinal metinde eşleşen parça (ön yüz vurgulamayı bu değerle yapar).
+  string term = 1;
+  // Kalıbın scam_patterns.categorySlug değeri (scam_categories slug'ı).
+  string category = 2;
+  // Kalıbın ağırlığı, 0-1.
+  double weight = 3;
+  // Kalıbın scam_patterns.code değeri, ör. "URG-001".
+  string pattern_code = 4;
+}
+
+enum Label {
+  LABEL_UNSPECIFIED = 0;
+  LABEL_NORMAL = 1;
+  LABEL_ADVERTISEMENT = 2;
+  LABEL_FRAUD = 3;
+}

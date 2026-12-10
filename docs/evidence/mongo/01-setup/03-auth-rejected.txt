@@ -1,0 +1,15 @@
+# auth kanıtı: kimliksiz komut, yanlış parola, salt-okur yazma
+# tarih: 2026-12-09T14:35:39Z
+# komut: aşağıdaki üç deneme de REDDEDİLMELİ
+
+## 1) Kimliksiz bağlantıda db.getCollectionNames()
+Hata: Unauthorized Command listCollections requires authentication
+SONUÇ: REDDEDİLDİ (OK)
+
+## 2) Yanlış parolayla gateway_rw
+MongoServerError: Authentication failed.
+SONUÇ: REDDEDİLDİ (OK)
+
+## 3) analyst_ro (read) ile yazma denemesi
+Hata: Unauthorized not authorized on fraudshield to execute command { insert: "k4_01_probe", documents: [ { x: 1, _id: ObjectId('6b19673c0ca6f06e5cada03b') } ], ordered: true, lsid: { id: UUID("15a4faf4-ddc0-4636-a909-c80fa2261ec6") }, $db: "fraudshield" }
+SONUÇ: REDDEDİLDİ (OK)
