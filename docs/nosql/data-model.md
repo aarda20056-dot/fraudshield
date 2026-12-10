@@ -32,7 +32,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 ### 2.1 users
 
 - **Amaç:** Uygulama hesabı (son kullanıcı ve admin). Son kullanıcılar MongoDB kullanıcısı değildir.
-- **Ana alanlar:** `email` (benzersiz), `passwordHash` (bcrypt), `fullName`, `phone`, `role` (`user | admin`), `preferences {notifications{email, inApp}, shareMessageText}`, `lastLoginAt`, `createdAt`, `updatedAt`.
+- **Ana alanlar:** `email` (benzersiz), `passwordHash` (bcrypt), `fullName`, `role` (`user | admin`), `preferences {notifications{email, inApp}, shareMessageText}`, `lastLoginAt`, `createdAt`, `updatedAt`.
 - **Karar:** `preferences` **gömülü** (bire bir). Her zaman kullanıcıyla birlikte okunur (bildirim servisi alıcı seçerken, GET /users/me), küçüktür ve sınırlıdır. Ayrı bir tercih koleksiyonu açılmaz (§13.3, K3-02).
 - **Yazan:** gateway auth (kayıt, PATCH /users/me). `preferences` yalnız notifications modülünün PUT /users/me/notification-preferences ucuyla yazılır (§13.5). Seed demo hesaplarını açar.
 - **Okuyan:** hepsi. Örneğin notification alıcı ve tercih için, family daveti kabul ederken okur.
@@ -43,7 +43,6 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
   "email": "ayse.demo@example.com",
   "passwordHash": "$2b$10$C6UzMDM.H6dfI/f/IKcEeO5Z1h9pP0x0Qe1tS3fA2iJ3wqzv7yW9e",
   "fullName": "Ayşe Demo",
-  "phone": "+905550000047",
   "role": "user",
   "preferences": { "notifications": { "email": true, "inApp": true }, "shareMessageText": false },
   "lastLoginAt": { "$date": "2026-12-09T09:12:00Z" },
@@ -54,19 +53,34 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 
 ### 2.2 roles
 
-- **Amaç:** Uygulama rollerinin izin listesi. Gateway'in yetki ara katmanı izinleri buradan okur.
+- **Amaç:** Uygulama rollerinin izin listesi. Gateway'in yetki ara katmanı (`requirePermission`) izinleri buradan okur.
 - **Ana alanlar:** `name` (`user | admin`), `permissions[]` (`<module>:<action>`), `createdAt`.
 - **Karar:** Arama tablosu. Kullanıcıya rol **adıyla** bağlanır (`users.role` = `roles.name`); kimlik referansı gerekmez, JWT'de de ad taşınır. İki belge vardır ve gateway bunları önbelleğe alır.
-- **Yazan:** seed. İzin listesi Kişi 2'nin yetki ara katmanıyla aynıdır. **Okuyan:** gateway yetki ara katmanı.
+- **İzin listesinin tek kaynağı:** Kişi 2'nin `docs/api-conventions.md` §4 tablosu ve `gateway.yaml` içindeki `x-permission` değerleri (#75). 26 izin vardır: `user` rolü 21 izni taşır (admin'e özgü `stats:read` ve dört `admin:*` izni hariç), `admin` rolü 26 iznin hepsini taşır. Seed (K4-05) bu tabloyla birebir aynı olmalıdır, yoksa `requirePermission` geçerli isteklere 403 döner. Yeni bir izin önce o tabloya eklenir.
+- **Yazan:** seed. **Okuyan:** gateway yetki ara katmanı.
 
 ```json
-{
-  "_id": { "$oid": "6650a0000000000000000011" },
-  "name": "user",
-  "permissions": ["messages:analyze", "messages:read", "messages:feedback", "complaints:create",
-                  "complaints:read", "family:manage", "notifications:read", "education:read"],
-  "createdAt": { "$date": "2026-11-20T10:00:00Z" }
-}
+[
+  { "_id": { "$oid": "6650a0000000000000000011" }, "name": "user",
+    "permissions": ["auth:read-profile", "auth:update-profile", "auth:list-devices",
+                    "messages:analyze", "messages:list", "messages:read", "messages:feedback",
+                    "complaints:create", "complaints:list", "complaints:read",
+                    "family:create-group", "family:read-group", "family:invite", "family:accept-invite",
+                    "family:remove-member", "family:read-alerts",
+                    "notifications:list", "notifications:mark-read", "notifications:read-preferences",
+                    "notifications:update-preferences", "education:read"],
+    "createdAt": { "$date": "2026-11-20T10:00:00Z" } },
+  { "_id": { "$oid": "6650a0000000000000000012" }, "name": "admin",
+    "permissions": ["auth:read-profile", "auth:update-profile", "auth:list-devices",
+                    "messages:analyze", "messages:list", "messages:read", "messages:feedback",
+                    "complaints:create", "complaints:list", "complaints:read",
+                    "family:create-group", "family:read-group", "family:invite", "family:accept-invite",
+                    "family:remove-member", "family:read-alerts",
+                    "notifications:list", "notifications:mark-read", "notifications:read-preferences",
+                    "notifications:update-preferences", "stats:read", "education:read",
+                    "admin:read-feedback", "admin:review-feedback", "admin:read-settings", "admin:update-settings"],
+    "createdAt": { "$date": "2026-11-20T10:00:00Z" } }
+]
 ```
 
 ### 2.3 family_groups
@@ -99,7 +113,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 ### 2.4 devices
 
 - **Amaç:** Kullanıcının giriş yaptığı cihazlar (GET /users/me/devices, ayarlar ekranı).
-- **Ana alanlar:** `userId` → users, `deviceKey` (istemci kimliği, yoksa User-Agent özeti), `userAgent`, `lastSeenAt`, `createdAt`. `{userId, deviceKey}` benzersizdir.
+- **Ana alanlar:** `userId` → users, `deviceKey` (istemci `deviceId` gönderirse o değer aynen; göndermezse `ua-sha256:` + User-Agent'ın 64 karakterlik SHA-256 özeti, kısaltılmadan), `userAgent`, `lastSeenAt`, `createdAt`. `{userId, deviceKey}` benzersizdir.
 - **Karar:** **Referanslı** (ayrı koleksiyon). Her girişte upsert edilir ve sayısı sınırsız büyüyebilir. Kullanıcı belgesine gömülseydi her girişte users belgesi yeniden yazılırdı.
 - **Yazan:** gateway auth (girişte upsert). **Okuyan:** GET /users/me/devices.
 
@@ -107,7 +121,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 {
   "_id": { "$oid": "6650a0000000000000000031" },
   "userId": { "$oid": "6650a0000000000000000001" },
-  "deviceKey": "ua-sha256:4b1f0c7e9a2d",
+  "deviceKey": "ua-sha256:7124951cbda949e3fadca39f0ad22f42d42b06379f4ef381c709e9a7476669d3",
   "userAgent": "Mozilla/5.0 (Linux; Android 14) Chrome/131.0",
   "lastSeenAt": { "$date": "2026-12-09T09:12:00Z" },
   "createdAt": { "$date": "2026-11-20T10:05:00Z" }
@@ -140,6 +154,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
   - sms: `senderKind` (`phone | alphanumeric`) ve `countryCode` (yalnız `phone` ise)
   - whatsapp: `countryCode`
   - email: `senderDomain`
+  - Türetme kuralı (Kişi 2, K2-08 persist adımı): sms'te `sender` boşlukları silindikten sonra `^\+?[0-9]{7,15}$` ise `phone`, değilse `alphanumeric`. `countryCode` yalnız `phone` ve whatsapp için ISO 3166-1 alfa-2 (`+90…` → `TR`), çözümlenemezse `null`. `senderDomain` `@` işaretinden sonraki kısım, küçük harfle.
 - **Karar:**
   - **Polimorfik:** üç kanal tek koleksiyonda tutulur. Geçmiş ekranı üçünü birlikte listeler ve ortak indeksler (`userId`, `createdAt`, `analysis.label`) üçüne de hizmet eder.
   - **`analysis` gömülü özet:** geçmiş listesi `analysis_results` ile `$lookup` yapmadan etiket ve risk gösterir. Ayrıntılar `analysis_results` koleksiyonunda kalır (genişletilmiş referans deseni).
@@ -194,7 +209,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 
 ### 2.7 analysis_results
 
-- **Amaç:** Bir analizin tam kaydı. Detay ekranı ve sağlama pipeline'ı bundan okur, REST `AnalysisResult` yanıtı bundan üretilir.
+- **Amaç:** Bir analizin tam kaydı. Detay ekranı ve sağlama pipeline'ı bundan okur, REST `AnalysisResult` yanıtı bundan üretilir. Yanıttaki `id` **mesajın** kimliğidir (`messages._id`) ve `GET /messages/{id}` aynı kimlikle çalışır. `analysis_results._id` dışarı verilmez.
 - **Ana alanlar:** `messageId` → messages, `userId`, `label`, `probabilities {normal, advertisement, fraud}`, `riskScore`, `riskLevel`, `modelVersion`, `triggers[] {term, category, weight, patternCode}`, `matchedPatternIds[]` → scam_patterns, `recommendations[]`, `familyNotified`, `steps[] {name, durationMs}`, `createdAt`.
 - **Karar:**
   - **messages'a referans** (bire bir): mesaj listesi bu ağır alanları taşımaz ve ayrıntı yalnız detay ekranında gerekir.
@@ -356,7 +371,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 }
 ```
 
-`clientReferenceNo` örnekte ihbar edilen mesajın kimliğidir. Biçimi Kişi 2 ile Kişi 3 arasında kesinleşecek, bu belge yalnız benzersiz olmasını şart koşar.
+`clientReferenceNo` ihbar edilen mesajın kimliğidir (24 hex). Bir mesaja tek ihbar düştüğü için benzersizdir ve yeniden denemede aynı değer gider, böylece kurum tarafı bu alanla idempotent olur. Kişi 2 onayladı, Kişi 3'ün onayı bekleniyor.
 
 ### 2.14 institution_complaints
 
@@ -542,7 +557,7 @@ Metrik değerleri örnektir. Gerçek değerleri Kişi 1'in eğitimi üretir.
 ### 2.22 audit_logs
 
 - **Amaç:** Giriş, ihbar ve admin işlemlerinin denetim izi. REST ucu yoktur.
-- **Ana alanlar:** `actorId`, `actorRole`, `action` (`<module>.<işlem>` biçimi önerilir, ör. `auth.login.success`, `complaints.create`, `admin.settings.update`), `resource {type, id}`, `details {}` (işleme göre değişir; parola ve belirteç **yazılmaz**), `requestId`, `at`.
+- **Ana alanlar:** `actorId`, `actorRole`, `action` (`<module>.<işlem>` biçimi önerilir, ör. `auth.login.success`, `complaints.create`, `admin.settings.update`), `resource {type, id}`, `details {}` (işleme göre değişir; parola ve belirteç **yazılmaz**), `requestId` (gateway'in `crypto.randomUUID()` ile ürettiği UUID; aynı değer `X-Request-Id` başlığında ve hata gövdesinde), `at`.
 - **Karar:** **Yalnız ekleme** (append-only). Kayıt güncellenmez ve silinmez. Ayrı bir koleksiyondur, çünkü sınırsız büyür ve okuyanı farklıdır.
 - **Yazan:** gateway (Kişi 2'nin `writeAuditLog` yardımcısı: auth, complaints, admin). **Okuyan:** `admin` DB kullanıcısı (mongosh/Compass).
 
@@ -554,7 +569,7 @@ Metrik değerleri örnektir. Gerçek değerleri Kişi 1'in eğitimi üretir.
   "action": "admin.settings.update",
   "resource": { "type": "settings", "id": "risk.highThreshold" },
   "details": { "before": 70, "after": 75 },
-  "requestId": "req_01JEX4M9Q7T2",
+  "requestId": "3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d",
   "at": { "$date": "2026-12-09T11:30:00Z" }
 }
 ```
@@ -734,12 +749,14 @@ ORT-02'de birleştirilen `enums.md`, Mongo tarafının bütün enum'larını zat
 
 ## 9. OpenAPI girdisi (Kişi 2'ye)
 
-`contracts/openapi/gateway.yaml` henüz yok ve sahibi Kişi 2'dir. Bu yüzden stats (4), education (2) ve admin (4) gruplarındaki 10 ucun şema taslağı ve örnek yanıtları ayrı bir dosyada verildi: [`openapi-k4-endpoints.yaml`](openapi-k4-endpoints.yaml). Dosya tek başına geçerli bir OpenAPI 3.0 belgesidir: `paths` ve `components` bölümleri Kişi 2'nin dosyasına aynen taşınabilir. Kişi 2'nin sahte yanıtları ve Kişi 5'in sahte API'si buradaki `example` değerlerini kullanabilir. Şemaların son hali K4-08 ve K4-09'da verilir.
+`contracts/openapi/gateway.yaml` henüz yok ve sahibi Kişi 2'dir. Bu yüzden stats (4), education (2) ve admin (4) gruplarındaki 10 ucun şema taslağı ve örnek yanıtları ayrı bir dosyada verildi: [`openapi-k4-endpoints.yaml`](openapi-k4-endpoints.yaml). Dosya tek başına geçerli bir OpenAPI 3.0 belgesidir: `paths` ve `components` bölümleri Kişi 2'nin dosyasına aynen taşınabilir. Kişi 2'nin sahte yanıtları ve Kişi 5'in sahte API'si buradaki `example` değerlerini kullanabilir. Kişi 2 bu 10 ucu #75'te `contracts/openapi/gateway.yaml` içine taşıdı (ortak `Error`, `PageEnvelope`, `IdPath` bileşenleri ve `x-owner`, `x-role`, `x-permission` alanlarıyla). **#75 birleştikten sonra tek kaynak `gateway.yaml` dosyasıdır**; bu dosya yalnız K4-02 girdisinin kaydı olarak kalır, K4-08 ve K4-09 değişiklikleri `gateway.yaml`'a PR ile yapılır.
 
 ## 10. Açık noktalar ve sonraki kartlara notlar
 
 - **ml_service ve scam_categories (kapandı):** Kişi 1 PR #73'te doğruladı: ml-service bu koleksiyonu okumuyor, kategoriyi `scam_patterns.categorySlug` alanından alıyor. Bu yüzden ml_service yetki listesi değişmez (en az yetki). `decisions.md` §8 ve `mongo-design.md` tablosundaki "ml-service kategori kodları" ifadesi bu PR'da kaldırıldı.
-- **`clientReferenceNo` biçimi:** örnekte mesaj kimliği kullanıldı. Kesin biçimi Kişi 2 ile Kişi 3 belirleyecek.
+- **`clientReferenceNo` biçimi:** mesaj kimliği (24 hex). Kişi 2 onayladı, Kişi 3'ün onayı bekleniyor.
+- **Analiz akışı audit_logs yazar mı? (ORT-02'de karar):** K2-08 kartı analiz akışının yazdıkları arasında `audit_logs`'u sayıyor, §8 ise yalnız "giriş, ihbar, admin işlemleri" diyor ve §4 matrisinde messages modülü audit yazarı değil. Kişi 2'nin önerisi eklememek (50.000 mesajlık hacimde her analiz için audit kaydı gereksiz büyür); bu belge şimdilik §8'i izler.
+- **`users.phone` kaldırıldı:** sözleşmede, kayıt ve profil uçlarında ve ekranlarda telefon alanı yok, yazan olmayacaktı. KVKK açısından da gereksiz kişisel veri. `mongo-design.md` satırı da düzeltildi.
 - **Kategori ağacının üst seviyeleri:** örnekteki `phishing` ve `bank-phishing` gösterim amaçlıdır. Kesin ağaç K4-05 seed'inde kurulur ve yedi yaprak slug değişmez.
-- **Özet biçimi:** SHA-256 özetleri (`textHash`, `datasetHash`, `urlHash`, `refreshTokenHash`) önek olmadan 64 karakterlik küçük harfli hex olarak saklanır (`hashlib.sha256(...).hexdigest()` / `crypto.createHash('sha256').digest('hex')`).
+- **Özet biçimi:** SHA-256 özetleri (`textHash`, `datasetHash`, `urlHash`, `refreshTokenHash`) önek olmadan 64 karakterlik küçük harfli hex olarak saklanır (`hashlib.sha256(...).hexdigest()` / `crypto.createHash('sha256').digest('hex')`). İstisna `devices.deviceKey`: kaynağı ayırt etmek için öneklidir (`ua-sha256:` + 64 hex) ya da istemcinin gönderdiği `deviceId` değeridir.
 - **Sürüm davranışı:** 7.0'da time-series koleksiyonunun `getCollectionInfos` çıktısı `type: 'timeseries'` olarak görüldü ve sayım betiği `system.buckets.*` satırını eledi (çıktı §5). Time-series koleksiyonunda `$jsonSchema` desteği K4-03'te denenecek.

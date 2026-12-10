@@ -6,7 +6,6 @@
     "email": "ayse.demo@example.com",
     "passwordHash": "$2b$10$C6UzMDM.H6dfI/f/IKcEeO5Z1h9pP0x0Qe1tS3fA2iJ3wqzv7yW9e",
     "fullName": "Ayşe Demo",
-    "phone": "+905550000047",
     "role": "user",
     "preferences": {
       "notifications": {

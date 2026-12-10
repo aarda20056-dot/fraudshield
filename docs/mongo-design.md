@@ -7,7 +7,7 @@ Adlar İngilizce: koleksiyon snake_case, alan camelCase. Ortak Mongoose modeller
 
 | # | Koleksiyon | Ana alanlar | Modelleme biçimi | Yazan | Okuyan / kullanım |
 |---|---|---|---|---|---|
-| 1 | users | email, passwordHash, fullName, phone, role, preferences{notifications{email, inApp}, shareMessageText} | Bire bir gömülü | gateway auth | hepsi |
+| 1 | users | email, passwordHash, fullName, role, preferences{notifications{email, inApp}, shareMessageText} | Bire bir gömülü | gateway auth | hepsi |
 | 2 | roles | name (user, admin), permissions[] (`<module>:<action>`) | Arama tablosu | seed | gateway yetki ara katmanı |
 | 3 | family_groups | name, ownerId, members[], invites[] | Bire çok gömülü | gateway family | notification (alıcı seçimi) |
 | 4 | devices | userId, deviceKey, userAgent, lastSeenAt | Referanslı; upsert | gateway auth (girişte upsert) | GET /users/me/devices |

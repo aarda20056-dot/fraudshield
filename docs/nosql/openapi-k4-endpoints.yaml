@@ -6,7 +6,7 @@ info:
     K4-02 girdisi. contracts/openapi/gateway.yaml (sahibi Kişi 2) için 10 ucun şema taslağı ve örnek yanıtları.
     `paths` ve `components` bölümleri o dosyaya aynen taşınabilir; adlar docs/decisions.md §3 ve §13 ile aynıdır.
     Kişi 2'nin sahte yanıtları ve Kişi 5'in sahte API'si buradaki `example` değerlerini kullanabilir.
-    Son hâl K4-08 (stats) ve K4-09 (education, admin) kartlarında verilecek.
+    Kişi 2 bu uçları #75'te contracts/openapi/gateway.yaml içine taşıdı; #75 birleştikten sonra tek kaynak gateway.yaml'dır.
 servers:
   - url: http://localhost:8080/api/v1
 security:
@@ -359,7 +359,7 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-          example: { code: VALIDATION_ERROR, message: 'weeks 1 ile 26 arasında olmalı', details: { field: weeks }, requestId: req_01JEX4M9Q7T2 }
+          example: { code: VALIDATION_ERROR, message: 'weeks 1 ile 26 arasında olmalı', details: { field: weeks }, requestId: 3f2b8c1e-9a4d-4e7b-8c21-5d6f7a8b9c0d }
     Unauthorized:
       description: Erişim belirteci yok ya da süresi dolmuş
       content:
@@ -392,8 +392,8 @@ components:
       properties:
         code: { type: string }
         message: { type: string }
-        details: { nullable: true }
-        requestId: { type: string }
+        details: { type: object, nullable: true, additionalProperties: true }
+        requestId: { type: string, format: uuid }
     PageEnvelope:
       type: object
       required: [items, page, limit, total]
