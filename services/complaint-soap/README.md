@@ -66,7 +66,19 @@ curl -s -i -X POST http://localhost:8001/complaint \
 
 `complaintNo` değerini `CMP-2026-00000000` yapınca aynı komut HTTP 500 ve `ComplaintFault` zarfı döndürür. `CreateComplaint` için gövde ve `SOAPAction` `docs/soap-examples.md` §1'deki gibidir.
 
-SoapUI: *File → New SOAP Project*, *Initial WSDL* = `http://localhost:8001/complaint?wsdl`.
+## SoapUI
+
+Hazır proje: [`soapui/complaint-soapui-project.xml`](soapui/complaint-soapui-project.xml) (SoapUI 5.10.1; *File → Import Project*). WSDL çalışan servisten (`http://localhost:8001/complaint?wsdl`) SoapUI'ın kendi içe aktarıcısıyla alındı; hatasız aktarıldı ve iki operasyon için örnek istek üretildi. Projede gizli değer yoktur.
+
+| Test adımı | Doğrulamalar |
+|---|---|
+| CreateComplaint - geçerli | SOAP Response, Schema Compliance, Not SOAP Fault, `complaintNo` deseni |
+| GetComplaintStatus - bilinen numara | SOAP Response, Schema Compliance, Not SOAP Fault |
+| GetComplaintStatus - bilinmeyen numara | SOAP Fault, `COMPLAINT_NOT_FOUND` |
+
+Komut satırından (servis açıkken): `"C:\Program Files\SmartBear\SoapUI-5.10.1\bin\testrunner.bat" -r services\complaint-soap\soapui\complaint-soapui-project.xml`. Son koşu: 3 adım, 9 doğrulama, 0 hata. *Schema Compliance* yanıtları WSDL'deki XSD'ye göre denetler.
+
+Sıfırdan denemek için: *File → New SOAP Project*, *Initial WSDL* = `http://localhost:8001/complaint?wsdl`. Tam test projesi (eksik alan, tekrarlanan `clientReferenceNo`) K3-10'da bu dosyaya eklenir.
 
 ## soap paketiyle ilgili bulgular (soap 1.14.2, denenerek doğrulandı)
 
