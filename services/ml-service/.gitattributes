@@ -1,0 +1,2 @@
+# Kabuk betikleri her işletim sisteminde LF satır sonuyla çıkar (CRLF ile sh hata verir).
+*.sh text eol=lf
