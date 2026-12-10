@@ -359,3 +359,12 @@ Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code,
 | `FRONTEND_BASE_URL` | notification | `http://localhost:5173` |
 | `NOTIFICATION_URL` | gateway | `http://notification:3002` |
 
+## 9. Toplantıda onaylanacak öneriler
+
+Kararlarda karşılığı olmayan, bu belgeyi yazarken çıkan noktalar. Onaylananlar `decisions.md` §13'e işlenir.
+
+1. **`notifications.title` ve `notifications.body`.** Kararlara göre 3 `in_app` şablonu var, ama kayıt üretilmiş metni taşımıyor ve `gateway_rw` `notification_templates` koleksiyonunu okuyamıyor; bu haliyle `in_app` şablonlarının okuyanı yok. Öneri: servis şablonu doldurup sonucu kayda `title` ve `body` olarak yazar, gateway aynen döner. Metin mesaj içeriği taşımadığı için "kayıt mesaj metni taşımaz" kuralı bozulmaz.
+2. **`notifications.dedupeKey`.** K3-06'daki "aynı olay, alıcı ve kanal için kayıt zaten varsa yenisini yazma" kuralı, yarışta da tutması için benzersiz indeksli tek bir alan ister. Öneri: §4'teki `dedupeKey` alanı ve `{dedupeKey: 1}` benzersiz indeksi.
+3. **`GET /family-alerts` kaynağı.** Uyarı listesi `notifications` kayıtlarından okunursa, iki kanalı da kapatmış bir guardian hiç kayıt oluşmadığı için ekranda uyarı göremez. Öneri: liste `notifications`'tan değil, guardian'ın korunan üyelerinin `messages` kayıtlarından (`analysis.riskLevel = high`) okunur; tercihler yalnızca bildirimi etkiler, uyarı ekranını değil. Bu durumda öğedeki `id` mesaj kimliği olur.
+4. **403 mü 404 mü.** Kişi 2'nin kuralı "başkasına ait kayıt 404 döner, varlığı sızdırılmaz" diyor; K3-07 kartı ise grup üyesi olmayana 403 diyor. Öneri: grup üyesi olmayan istek sahibi **404**, üye olup yetkisi yetmeyen (kurucu değil) **403** alır. §7.1 şimdilik karttaki haliyle yazılıdır.
+5. **`COMPLAINT_STATUS_CHANGED.status` değerleri.** Payload gateway tarafındaki küçük harfli değeri taşır (`in_review` · `resolved` · `rejected`); kurum tarafındaki büyük harfli değer bildirim servisine hiç ulaşmaz.
