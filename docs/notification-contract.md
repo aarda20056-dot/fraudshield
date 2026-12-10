@@ -271,3 +271,48 @@ Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code,
 
 `messageText` her zaman yanıtta bulunur: korunan kişinin `users.preferences.shareMessageText` değeri `true` ise `messages.text`, değilse `null`. Metin başka hiçbir uçta, bildirim kaydında ya da e-postada guardian'a verilmez.
 
+### 7.2 notifications (5 uç)
+
+| # | Uç | İstek | Başarı | Hatalar |
+|---|---|---|---|---|
+| 7 | `GET /notifications` | `page`, `limit` | 200 `{items: Notification[], page, limit, total}` | 400 · 401 |
+| 8 | `PATCH /notifications/:id/read` | gövde yok | 200 `{id, readAt}` | 401 · 404 · 502 `NOTIFICATION_SERVICE_UNAVAILABLE` |
+| 9 | `POST /notifications/read-all` | gövde yok | 200 `{updatedCount}` | 401 · 502 `NOTIFICATION_SERVICE_UNAVAILABLE` |
+| 10 | `GET /users/me/notification-preferences` | – | 200 `{email, inApp, shareMessageText}` | 401 |
+| 11 | `PUT /users/me/notification-preferences` | `{email, inApp, shareMessageText}` | 200 `{email, inApp, shareMessageText}` | 400 · 401 |
+
+**7. Liste.** Oturumdaki kullanıcının `in_app` kayıtları, yeniden eskiye (`{userId: 1, createdAt: -1}` indeksi). Ön yüz okunmamışları `readAt === null` olanlardan sayar.
+
+```json
+{
+  "items": [
+    {
+      "id": "6650a0000000000000000141",
+      "eventType": "HIGH_RISK_DETECTED",
+      "title": "Ayşe Demir şüpheli bir mesaj aldı",
+      "body": "Risk puanı 92/100. Kendisini arayın; mesajdaki bağlantılara tıklamamasını söyleyin.",
+      "payload": { "messageId": "6650a0000000000000000051", "riskScore": 92, "riskLevel": "high", "label": "fraud" },
+      "readAt": null,
+      "createdAt": "2026-12-09T09:15:01Z"
+    }
+  ],
+  "page": 1, "limit": 20, "total": 1
+}
+```
+
+**8-9. Okundu.** Gateway isteği oturumdaki `userId` ve `X-Request-Id` ile §5'teki dahili uçlara iletir; `readAt`'i servis yazar. Başkasının kaydı 404. Bildirim servisine ulaşılamazsa 502.
+
+**10-11. Tercihler.** Üç alan da zorunlu ve boolean; bilinmeyen alan 400. Eşleme: `email` → `users.preferences.notifications.email`, `inApp` → `users.preferences.notifications.inApp`, `shareMessageText` → `users.preferences.shareMessageText`. `users.preferences` alanının tek yazım yoludur. Kapatılan kanal **sonraki** olaydan itibaren etkilidir; `queued` bekleyen kayıtlar etkilenmez.
+
+### 7.3 Yeni hata kodları (Kişi 2'nin hata tablosuna eklenir)
+
+| Kod | HTTP | Ne zaman | `details` |
+|---|---|---|---|
+| `FAMILY_GROUP_ALREADY_EXISTS` | 409 | `POST /family-groups`: kullanıcının kurduğu grup var | `{groupId}` |
+| `FAMILY_INVITE_ALREADY_PENDING` | 409 | Aynı e-postaya süresi geçmemiş açık davet var | `{email, expiresAt}` |
+| `FAMILY_MEMBER_ALREADY_EXISTS` | 409 | Davet edilen ya da kabul eden kişi zaten üye | `null` |
+| `FAMILY_INVITE_ALREADY_ACCEPTED` | 409 | Token daha önce kullanılmış | `null` |
+| `FAMILY_INVITE_EMAIL_MISMATCH` | 403 | Davet başka bir e-postaya gönderilmiş | `null` |
+| `FAMILY_OWNER_CANNOT_LEAVE` | 409 | Kurucu kendini gruptan çıkarmaya çalıştı | `null` |
+| `NOTIFICATION_SERVICE_UNAVAILABLE` | 502 | Davet ya da okundu isteğinde bildirim servisine ulaşılamadı | `null` |
+
