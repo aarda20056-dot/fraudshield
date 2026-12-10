@@ -117,9 +117,11 @@ Gateway yeniden deneme yapmaz. ML servisi kapalıysa bekleyen kayıt açılmaz v
 const packageDefinition = protoLoader.loadSync('contracts/proto/classifier.proto', {
   keepCase: true,   // alan adları snake_case kalır: risk_score, pattern_code, model_version
   enums: String,    // label 'LABEL_FRAUD' gibi metin olarak gelir
-  defaults: true,   // önerilir: boş triggers [] ve 0 değerli alanlar yanıtta eksik kalmaz
+  defaults: true,   // zorunlu: boş triggers dizisi ve boş map'ler [] / {} olarak gelir
 });
 ```
+
+Üç seçenek de **zorunludur**. `defaults: true` olmadan eşleşme olmayan yanıtlarda `triggers` alanı hiç gelmez ve istemcide `undefined.map` hatası çıkar.
 
 - `label` değerini gateway küçük harfe çevirir: `LABEL_FRAUD` → `fraud`.
 - `riskLevel` bu sözleşmede **yoktur**. Gateway `risk_score` değerinden ve `settings` eşiklerinden (`risk.mediumThreshold` 40, `risk.highThreshold` 70) hesaplar: low 0-39, medium 40-69, high 70-100.
