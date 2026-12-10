@@ -1,0 +1,10 @@
+# ml-service çalışma bağımlılıkları (Python 3.11; Dockerfile python:3.11-slim).
+# Sürümler sabittir. grpcio ailesi aynı sürümde tutulur.
+grpcio==1.86.0
+grpcio-tools==1.86.0
+grpcio-health-checking==1.86.0
+grpcio-reflection==1.86.0
+scikit-learn==1.9.1
+pandas==3.1.2
+joblib==1.6.0
+pymongo==4.20.2
