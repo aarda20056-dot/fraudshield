@@ -1539,6 +1539,16 @@ components:
             details: { complaintId: 6650a0000000000000000123 }
             requestId: 6d7e8f9a-0b1c-4d2e-9f3a-5b6c7d8e9f0a
 
+    NotificationServiceUnavailable:
+      description: Bildirim servisine ulaşılamadı; işlem yapılmadı (davet geri alınır, okundu işareti yazılmaz).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: NOTIFICATION_SERVICE_UNAVAILABLE
+            message: Bildirim servisine şu an ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.
+            details: null
+            requestId: 0d1e2f3a-4b5c-4d6e-9f7a-9b0c1d2e3f47
   schemas:
     # ----------------------------------------------------------- ortak
     ObjectId:
@@ -1858,13 +1868,137 @@ components:
           properties:
             rawSoapEnvelope: { $ref: '#/components/schemas/RawSoapEnvelope' }
 
-    # ----------------------------------------------------------- family ve notifications (Kişi 3 genişletir)
+    # ----------------------------------------------------------- family ve notifications (Kişi 3, K3-02)
+    MembershipRole:
+      type: string
+      enum: [protected, guardian]
+      description: Aile grubu içindeki üyelik rolü; uygulama rolü (JWT `role`) değildir
+    EventType:
+      type: string
+      enum: [HIGH_RISK_DETECTED, FAMILY_INVITE, COMPLAINT_STATUS_CHANGED]
+    CreateFamilyGroupRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
     FamilyInviteRequest:
       type: object
       additionalProperties: false
       required: [email]
       properties:
         email: { type: string, format: email, maxLength: 254 }
+    FamilyMember:
+      type: object
+      required: [userId, fullName, role, joinedAt]
+      properties:
+        userId: { $ref: '#/components/schemas/ObjectId' }
+        fullName: { type: string }
+        role: { $ref: '#/components/schemas/MembershipRole' }
+        joinedAt: { type: string, format: date-time }
+    FamilyInvite:
+      type: object
+      description: Bekleyen davet. Token yanıtlarda yer almaz, yalnızca davet e-postasındadır.
+      required: [email, role, expiresAt]
+      properties:
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/MembershipRole' }
+        expiresAt: { type: string, format: date-time }
+    FamilyGroup:
+      type: object
+      required: [id, name, ownerId, myRole, members, pendingInvites, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        name: { type: string }
+        ownerId: { $ref: '#/components/schemas/ObjectId' }
+        myRole: { $ref: '#/components/schemas/MembershipRole' }
+        members:
+          type: array
+          items: { $ref: '#/components/schemas/FamilyMember' }
+        pendingInvites:
+          type: array
+          description: Kabul edilmemiş ve süresi geçmemiş davetler; yalnızca kurucuya dolu döner
+          items: { $ref: '#/components/schemas/FamilyInvite' }
+        createdAt: { type: string, format: date-time }
+    FamilyGroupList:
+      type: object
+      description: Sayfalı değildir; bir kullanıcı birkaç grubun üyesidir
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FamilyGroup' }
+    FamilyMembership:
+      type: object
+      required: [groupId, groupName, role, joinedAt]
+      properties:
+        groupId: { $ref: '#/components/schemas/ObjectId' }
+        groupName: { type: string }
+        role: { $ref: '#/components/schemas/MembershipRole' }
+        joinedAt: { type: string, format: date-time }
+    FamilyAlert:
+      type: object
+      required: [id, messageId, protectedUser, riskScore, riskLevel, label, messageText, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        messageId: { $ref: '#/components/schemas/ObjectId' }
+        protectedUser:
+          type: object
+          required: [userId, fullName]
+          properties:
+            userId: { $ref: '#/components/schemas/ObjectId' }
+            fullName: { type: string }
+        riskScore: { type: integer, minimum: 0, maximum: 100 }
+        riskLevel: { $ref: '#/components/schemas/RiskLevel' }
+        label: { $ref: '#/components/schemas/Label' }
+        messageText:
+          type: string
+          nullable: true
+          description: Yalnızca korunan kişinin `shareMessageText` tercihi açıksa dolu, değilse null
+        createdAt: { type: string, format: date-time }
+    FamilyAlertPage:
+      allOf:
+        - $ref: '#/components/schemas/PageEnvelope'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/FamilyAlert' }
+    Notification:
+      type: object
+      required: [id, eventType, title, body, payload, readAt, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        eventType: { $ref: '#/components/schemas/EventType' }
+        title: { type: string, description: Şablondan üretilmiş başlık }
+        body: { type: string, description: Şablondan üretilmiş metin; mesaj metni ve link taşımaz }
+        payload:
+          type: object
+          additionalProperties: true
+          description: >
+            Olaya göre değişir. HIGH_RISK_DETECTED `{messageId, riskScore, riskLevel, label}`,
+            FAMILY_INVITE `{groupId, email, token}`, COMPLAINT_STATUS_CHANGED `{complaintId, complaintNo, status}`.
+        readAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    NotificationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageEnvelope'
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: '#/components/schemas/Notification' }
+    NotificationReadResult:
+      type: object
+      required: [id, readAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        readAt: { type: string, format: date-time }
+    NotificationReadAllResult:
+      type: object
+      required: [updatedCount]
+      properties:
+        updatedCount: { type: integer, minimum: 0 }
     NotificationPreferences:
       type: object
       additionalProperties: false
