@@ -94,3 +94,57 @@ Payload **mesaj metni ve link taşımaz**; yalnızca kimlik ve risk özeti taş�
 | complaintNo | `CMP-<yıl>-<8 karakter>` | |
 | status | `in_review` · `resolved` · `rejected` | Gateway tarafındaki (küçük harfli) değer |
 
+## 3. Alıcı ve kanal kuralları
+
+| Olay | Alıcı | Alıcı yoksa |
+|---|---|---|
+| HIGH_RISK_DETECTED | `userId`'nin `protected` üye olduğu `family_groups` belgelerindeki `members[].role = guardian` üyeler (birden çok grupta aynı guardian varsa bir kez sayılır) | `recipientCount: 0` |
+| FAMILY_INVITE | `payload.email` | – (her zaman 1) |
+| COMPLAINT_STATUS_CHANGED | `userId`'nin kendisi | `recipientCount: 0` (kullanıcı bulunamadı ya da iki kanalı da kapalı) |
+
+**Kanal seçimi** alıcının `users.preferences.notifications {email, inApp}` değerine göredir (`inApp` alanı `in_app` kanalının karşılığıdır):
+
+- Kapalı kanal için kayıt **açılmaz**. Tercih alanı hiç yoksa iki kanal da açık sayılır.
+- İki kanalı da kapalı alıcı `recipientCount`'a girmez.
+- **İstisna: FAMILY_INVITE.** E-posta tercihe bakılmadan gider (davetlinin hesabı olmayabilir). `in_app` kaydı yalnızca `payload.email` ile kayıtlı bir kullanıcı varsa ve o kullanıcının `inApp` tercihi açıksa açılır.
+
+## 4. `notifications` kaydı
+
+Alıcı × kanal başına bir belge. Koleksiyonu (`readAt` dahil) **yalnızca notification servisi yazar**; `gateway_rw` yalnız okur.
+
+| Alan | Tip | Not |
+|---|---|---|
+| userId | ObjectId \| null | **Alıcı.** FAMILY_INVITE'ta hesabı olmayan davetli için `null`; adres `payload.email`'dedir |
+| eventType | enum | §2 |
+| channel | `email` · `in_app` | |
+| payload | nesne | İstekteki payload aynen; mesaj metni ve link taşımaz |
+| title, body | metin | **(öneri, §9.1)** Şablondan üretilmiş başlık ve metin; bildirim merkezi bunu gösterir |
+| dedupeKey | metin | **(öneri, §9.2)** Tekrar anahtarı, benzersiz indeksli |
+| status | `queued` · `sent` · `failed` | `email` `queued` başlar; `in_app` doğrudan `sent` yazılır |
+| attempts | tamsayı | Yapılan e-posta gönderim denemesi; `in_app` için 0 |
+| nextAttemptAt | tarih \| null | Yalnız `queued` kayıtta dolu |
+| lastError | metin \| null | Son gönderim hatası (kısa); `failed` kayıtta nedeni gösterir |
+| sentAt | tarih \| null | |
+| readAt | tarih \| null | Yalnız `in_app` için anlamlı; §5'teki uçlarla yazılır |
+| createdAt | tarih | |
+
+**Tekrar anahtarı.** Aynı olay, alıcı ve kanal için ikinci kayıt açılmaz (`updateOne` + `upsert` + `$setOnInsert`):
+
+```
+dedupeKey = <eventType>:<olay anahtarı>:<alıcı>:<channel>
+olay anahtarı = HIGH_RISK_DETECTED → payload.messageId
+                FAMILY_INVITE → payload.token
+                COMPLAINT_STATUS_CHANGED → payload.complaintId + ":" + payload.status
+alıcı = userId, hesabı olmayan davetlide payload.email
+```
+
+**Yeniden deneme** (ayrı kuyruk yok, durum kaydın üstünde):
+
+| Deneme | Sonuç başarısızsa |
+|---|---|
+| 1. (kayıt yazılır yazılmaz) | `attempts: 1`, `nextAttemptAt` = şimdi + 1 dk, `status` `queued` kalır |
+| 2. | `attempts: 2`, `nextAttemptAt` = şimdi + 5 dk |
+| 3. | `attempts: 3`, `status: failed`, `nextAttemptAt: null`, `lastError` saklanır |
+
+30 sn'lik zamanlayıcı `status = queued` ve `nextAttemptAt <= şimdi` olan kayıtları yeniden dener (`{nextAttemptAt: 1}` kısmi indeksi). Şablon bulunamazsa kayıt denenmeden `failed` olur ve loglanır.
+
