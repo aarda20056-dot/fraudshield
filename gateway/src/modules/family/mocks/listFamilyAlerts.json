@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "id": "6650a0000000000000000071",
+      "groupId": "6650a0000000000000000021",
+      "protectedUserId": "6650a0000000000000000001",
+      "messageId": "6650a0000000000000000041",
+      "label": "fraud",
+      "riskScore": 92,
+      "riskLevel": "high",
+      "createdAt": "2026-12-09T09:20:00Z"
+    },
+    {
+      "id": "6650a0000000000000000072",
+      "groupId": "6650a0000000000000000021",
+      "protectedUserId": "6650a0000000000000000001",
+      "messageId": "6650a0000000000000000042",
+      "label": "fraud",
+      "riskScore": 78,
+      "riskLevel": "high",
+      "createdAt": "2026-12-07T14:05:00Z"
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 2
+}

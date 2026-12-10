@@ -1,0 +1,33 @@
+{
+  "items": [
+    {
+      "id": "6650a0000000000000000141",
+      "eventType": "HIGH_RISK_DETECTED",
+      "channel": "in_app",
+      "payload": {
+        "messageId": "6650a0000000000000000051",
+        "riskScore": 92,
+        "riskLevel": "high",
+        "label": "fraud"
+      },
+      "status": "sent",
+      "readAt": null,
+      "createdAt": "2026-12-09T09:15:01Z"
+    },
+    {
+      "id": "6650a0000000000000000143",
+      "eventType": "COMPLAINT_STATUS_CHANGED",
+      "channel": "in_app",
+      "payload": {
+        "complaintId": "6650a0000000000000000071",
+        "status": "in_review"
+      },
+      "status": "sent",
+      "readAt": "2026-12-09T10:02:00Z",
+      "createdAt": "2026-12-09T09:40:00Z"
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 2
+}

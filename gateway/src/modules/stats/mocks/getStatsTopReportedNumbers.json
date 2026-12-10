@@ -1,0 +1,23 @@
+{
+  "weeks": 8,
+  "limit": 2,
+  "items": [
+    {
+      "maskedNumber": "+90 5** *** ** 23",
+      "total": 14,
+      "weeks": [
+        { "weekStart": "2026-11-30", "count": 5 },
+        { "weekStart": "2026-12-07", "count": 9 }
+      ],
+      "reportCount": 31,
+      "firstReportedAt": "2026-10-02T08:14:00Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 08",
+      "total": 9,
+      "weeks": [{ "weekStart": "2026-12-07", "count": 9 }],
+      "reportCount": 9,
+      "firstReportedAt": "2026-12-07T10:40:00Z"
+    }
+  ]
+}
