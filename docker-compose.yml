@@ -81,6 +81,19 @@ services:
     environment:
       PORT: "3002"
       MONGO_URI: ${MONGO_URI_NOTIFICATION:?set MONGO_URI_NOTIFICATION in .env (see .env.example)}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      MAIL_FROM: ${MAIL_FROM:-Dolandırıcılık Kalkanı <no-reply@fraudshield.local>}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
+    depends_on:
+      mailpit:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
 
   complaint-soap:
@@ -92,6 +105,12 @@ services:
     environment:
       PORT: "8001"
       MONGO_URI: ${MONGO_URI_COMPLAINT_SOAP:?set MONGO_URI_COMPLAINT_SOAP in .env (see .env.example)}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
 
   mailpit:
