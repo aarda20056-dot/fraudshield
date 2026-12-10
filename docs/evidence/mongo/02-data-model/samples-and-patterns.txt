@@ -16,7 +16,7 @@ notification_templates   1
 notifications            2
 reported_numbers         1
 risk_events              1
-roles                    1
+roles                    2
 scam_categories          4
 scam_patterns            2
 sessions                 1
@@ -25,7 +25,7 @@ training_samples         1
 user_feedback            1
 users                    1
 
-toplam belge: 32
+toplam belge: 33
 koleksiyon: 23 collection + 1 timeseries (risk_events) = 24
 
 # Dokuz modelleme biçimi, birer kanıt sorgusu
