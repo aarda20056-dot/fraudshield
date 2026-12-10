@@ -11,9 +11,16 @@ CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 mkdir -p "$OUT"
 set -a; . "$ROOT/.env"; set +a
 
+# Windows Git Bash (MSYS) "/d/...:/repo" ve "/repo/..." değerlerini Windows yoluna çevirip bozar;
+# o zaman konteynerde /repo boş kalır (ENOENT). Dönüştürmeyi kapatıp bağlamaya Windows yolunu
+# (D:/...) veriyoruz. Linux/macOS'ta pwd -W yoktur, ROOT olduğu gibi kullanılır.
+export MSYS_NO_PATHCONV=1
+MOUNT_SRC="$ROOT"
+if MOUNT_W="$(cd "$ROOT" && pwd -W 2>/dev/null)"; then MOUNT_SRC="$MOUNT_W"; fi
+
 # Depoyu salt okunur bağlayan geçici bir mongosh konteyneri, mongo konteynerinin ağını kullanır.
 docker run --rm --network "container:$CONTAINER" \
-  -v "$ROOT:/repo:ro" -e SAMPLES_DIR=/repo/docs/nosql/samples/collections \
+  -v "$MOUNT_SRC:/repo:ro" -e SAMPLES_DIR=/repo/docs/nosql/samples/collections \
   -e MONGO_ADMIN_PASSWORD \
   mongo:7.0 bash -c 'mongosh --quiet "mongodb://admin:${MONGO_ADMIN_PASSWORD}@localhost:27017/admin" --file /repo/db/evidence/data-model-samples.mongosh.js' \
   | tee "$OUT/samples-and-patterns.txt"
