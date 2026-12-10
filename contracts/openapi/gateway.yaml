@@ -1114,26 +1114,47 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  # ---------------------------------------------------------------- notifications (Kişi 3, taslak)
+  # ---------------------------------------------------------------- notifications (Kişi 3, K3-02)
   /notifications:
     get:
       tags: [notifications]
       summary: Uygulama içi bildirimlerim
-      description: Taslak. Ön yüz 30 sn'de bir yoklar; `readAt` boş olanlar okunmamıştır. Öğe şeması K3-02'de.
+      description: |
+        Oturumdaki kullanıcının `in_app` bildirimleri, yeniden eskiye. Ön yüz 30 sn'de bir yoklar ve
+        okunmamış sayısını `readAt` alanı `null` olan öğelerden çıkarır. `title` ve `body` bildirim servisinin
+        şablondan ürettiği hazır Türkçe metindir; şüpheli mesajın metnini ya da linkini taşımaz.
       operationId: listNotifications
       x-owner: Kişi 3
       x-role: user
       x-permission: notifications:list
-      x-status: draft
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageLimit'
       responses:
         '200':
-          description: Sayfalı bildirim listesi (öğe şeması K3-02'de)
+          description: Sayfalı bildirim listesi
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/PageEnvelope' }
+              schema: { $ref: '#/components/schemas/NotificationPage' }
+              example:
+                items:
+                  - id: 6650a0000000000000000141
+                    eventType: HIGH_RISK_DETECTED
+                    title: Ayşe Demir şüpheli bir mesaj aldı
+                    body: Risk puanı 92/100. Kendisini arayın; mesajdaki bağlantılara tıklamamasını söyleyin.
+                    payload: { messageId: 6650a0000000000000000051, riskScore: 92, riskLevel: high, label: fraud }
+                    readAt: null
+                    createdAt: '2026-12-09T09:15:01Z'
+                  - id: 6650a0000000000000000143
+                    eventType: COMPLAINT_STATUS_CHANGED
+                    title: İhbarınızın durumu değişti
+                    body: CMP-2026-7K2Q9XHB numaralı ihbarınız incelemeye alındı.
+                    payload: { complaintId: 6650a0000000000000000121, complaintNo: CMP-2026-7K2Q9XHB, status: in_review }
+                    readAt: '2026-12-09T09:30:00Z'
+                    createdAt: '2026-12-09T09:21:05Z'
+                page: 1
+                limit: 20
+                total: 2
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -1142,47 +1163,66 @@ paths:
     patch:
       tags: [notifications]
       summary: Bildirimi okundu işaretle
-      description: Taslak. Gateway isteği `PATCH /internal/notifications/:id/read` ucuna iletir; `readAt` alanını notification servisi yazar.
+      description: |
+        Gövde yoktur. Gateway `notifications` koleksiyonuna yazmaz; isteği oturumdaki kullanıcının kimliği ve
+        `X-Request-Id` başlığıyla `PATCH /internal/notifications/:id/read` ucuna iletir, `readAt` alanını
+        bildirim servisi yazar. Zaten okunmuş bildirimde `readAt` değişmez. Başkasının bildirimi 404,
+        bildirim servisine ulaşılamazsa 502 `NOTIFICATION_SERVICE_UNAVAILABLE`.
       operationId: markNotificationRead
       x-owner: Kişi 3
       x-role: user
       x-permission: notifications:mark-read
-      x-status: draft
       parameters:
         - $ref: '#/components/parameters/IdPath'
       responses:
         '200':
-          description: Bildirim okundu (şema K3-02'de)
+          description: Bildirim okundu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationReadResult' }
+              example:
+                id: 6650a0000000000000000141
+                readAt: '2026-12-09T09:40:00Z'
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '502': { $ref: '#/components/responses/NotificationServiceUnavailable' }
 
   /notifications/read-all:
     post:
       tags: [notifications]
       summary: Bütün bildirimleri okundu işaretle
-      description: Taslak. Gateway isteği `POST /internal/notifications/read-all` ucuna iletir.
+      description: |
+        Gövde yoktur. Gateway isteği `POST /internal/notifications/read-all` ucuna iletir; yalnızca okunmamış
+        `in_app` kayıtları işaretlenir ve `updatedCount` bu çağrıda işaretlenen sayıdır (0 olabilir).
       operationId: markAllNotificationsRead
       x-owner: Kişi 3
       x-role: user
       x-permission: notifications:mark-read
-      x-status: draft
       responses:
         '200':
-          description: Bildirimler okundu (şema K3-02'de)
+          description: Bildirimler okundu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationReadAllResult' }
+              example:
+                updatedCount: 3
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/NotificationServiceUnavailable' }
 
   /users/me/notification-preferences:
     get:
       tags: [notifications]
       summary: Bildirim ve paylaşım tercihlerim
-      description: Taslak. Gövde biçimi decisions §13.3'te sabit.
+      description: |
+        `users.preferences` alanının düz görünümü: `email` ve `inApp` bildirim kanallarını
+        (`preferences.notifications`), `shareMessageText` guardian üyelerin uyarıda mesaj metnini görüp
+        göremeyeceğini belirler. Yeni kullanıcıda `{email: true, inApp: true, shareMessageText: false}`.
       operationId: getNotificationPreferences
       x-owner: Kişi 3
       x-role: user
       x-permission: notifications:read-preferences
-      x-status: draft
       responses:
         '200':
           description: Tercihler
@@ -1195,12 +1235,13 @@ paths:
     put:
       tags: [notifications]
       summary: Bildirim ve paylaşım tercihlerimi güncelle
-      description: Taslak. `users.preferences` alanının tek yazım yoludur (PATCH /users/me tercih yazmaz).
+      description: |
+        `users.preferences` alanının tek yazım yoludur (PATCH /users/me tercih yazmaz). Üç alan da zorunlu ve
+        boolean'dır; bilinmeyen alan 400 ile reddedilir. Kapatılan kanal sonraki olaydan itibaren etkilidir.
       operationId: updateNotificationPreferences
       x-owner: Kişi 3
       x-role: user
       x-permission: notifications:update-preferences
-      x-status: draft
       requestBody:
         required: true
         content:
