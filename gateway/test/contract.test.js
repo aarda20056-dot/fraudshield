@@ -244,15 +244,13 @@ for (const op of operations) {
     }
 
     for (const { name, value } of constrainedPathParametersOf(op)) {
-      test(`answers 400 VALIDATION_ERROR when the path parameter {${name}} is not valid`, async (t) => {
+      test(`answers 400 VALIDATION_ERROR when the path parameter {${name}} is not valid`, async () => {
         const res = await send(restrictedApp, op, { headers, pathValues: { [name]: value } });
         assertErrorBody(res, 400, 'VALIDATION_ERROR');
         assert.deepEqual(res.body.details.issues.map((issue) => issue.path), [name]);
         // docs/api-conventions.md (section 5) makes this a 400 for every
-        // operation; where the contract does not list 400 the gap is reported.
-        if (!op.operation.responses['400']) {
-          t.diagnostic(`contract gap: ${title(op)} does not document the 400 response`);
-        }
+        // operation, so the contract must list it.
+        assert.ok(op.operation.responses['400'], `${title(op)} documents the 400 response`);
       });
     }
 
