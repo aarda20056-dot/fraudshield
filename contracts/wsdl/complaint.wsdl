@@ -212,4 +212,43 @@
     </wsdl:operation>
   </wsdl:portType>
 
+  <wsdl:binding name="ComplaintSoapBinding" type="tns:ComplaintPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateComplaint">
+      <soap:operation soapAction="urn:fraudshield:complaint:v1/CreateComplaint" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ComplaintFault">
+        <soap:fault name="ComplaintFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetComplaintStatus">
+      <soap:operation soapAction="urn:fraudshield:complaint:v1/GetComplaintStatus" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ComplaintFault">
+        <soap:fault name="ComplaintFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="ComplaintService">
+    <wsdl:documentation>
+      Adres ortama göre değişir: geliştirmede http://localhost:8001/complaint, compose ağı içinde
+      http://complaint-soap:8001/complaint. İstemci WSDL'deki adrese güvenmez, uç adresini ortam
+      değişkeninden okuyup kendisi ayarlar (setEndpoint).
+    </wsdl:documentation>
+    <wsdl:port name="ComplaintPort" binding="tns:ComplaintSoapBinding">
+      <soap:address location="http://localhost:8001/complaint"/>
+    </wsdl:port>
+  </wsdl:service>
+
 </wsdl:definitions>
