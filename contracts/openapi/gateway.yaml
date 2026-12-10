@@ -792,37 +792,86 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  # ---------------------------------------------------------------- family (Kişi 3, taslak)
+  # ---------------------------------------------------------------- family (Kişi 3, K3-02)
   /family-groups:
     post:
       tags: [family]
       summary: Aile grubu kur (kuran kişi `protected` üye olur)
-      description: Taslak. İstek ve yanıt şemaları Kişi 3'ün K3-02 PR'ıyla eklenir.
+      description: |
+        Grubu kuran kullanıcı `ownerId` olur ve `members[]` içine `role: protected` ile eklenir.
+        Bir kullanıcı yalnızca bir grup kurabilir; kurduğu grup varsa 409 `FAMILY_GROUP_ALREADY_EXISTS`.
+        Başkasının grubuna `guardian` olarak üye olmak grup kurmaya engel değildir.
       operationId: createFamilyGroup
       x-owner: Kişi 3
       x-role: user
       x-permission: family:create-group
-      x-status: draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateFamilyGroupRequest' }
+            example:
+              name: Demir Ailesi
       responses:
         '201':
-          description: Grup oluşturuldu (şema K3-02'de)
+          description: Grup oluşturuldu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyGroup' }
+              example:
+                id: 6650a0000000000000000021
+                name: Demir Ailesi
+                ownerId: 6650a0000000000000000001
+                myRole: protected
+                members:
+                  - { userId: 6650a0000000000000000001, fullName: Ayşe Demir, role: protected, joinedAt: '2026-12-01T18:00:00Z' }
+                pendingInvites: []
+                createdAt: '2026-12-01T18:00:00Z'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Kullanıcının kurduğu bir grup zaten var
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: FAMILY_GROUP_ALREADY_EXISTS
+                message: Zaten bir aile grubu kurdunuz.
+                details: { groupId: 6650a0000000000000000021 }
+                requestId: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
 
   /family-groups/mine:
     get:
       tags: [family]
       summary: Üyesi olduğum aile grupları ve üyelik rolüm
-      description: Taslak. Ekranın aile bölümü üyelik rolünü (`protected` | `guardian`) bu yanıttan okur; şema K3-02'de.
+      description: |
+        İstek sahibinin üye olduğu bütün gruplar (kurduğu ve `guardian` olduğu). Sayfalı değildir; bir
+        kullanıcı birkaç gruptadır. Ekranın aile bölümü üyelik rolünü (`protected` | `guardian`) JWT'den
+        değil her gruptaki `myRole` alanından okur. `pendingInvites` yalnızca grubun kurucusuna dolu döner;
+        davet token'ı hiçbir yanıtta yer almaz. Üyeliği olmayan kullanıcı boş `items` alır.
       operationId: getMyFamilyGroups
       x-owner: Kişi 3
       x-role: user
       x-permission: family:read-group
-      x-status: draft
       responses:
         '200':
-          description: Gruplar (şema K3-02'de)
+          description: Gruplar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyGroupList' }
+              example:
+                items:
+                  - id: 6650a0000000000000000021
+                    name: Demir Ailesi
+                    ownerId: 6650a0000000000000000001
+                    myRole: protected
+                    members:
+                      - { userId: 6650a0000000000000000001, fullName: Ayşe Demir, role: protected, joinedAt: '2026-12-01T18:00:00Z' }
+                      - { userId: 6650a0000000000000000002, fullName: Mehmet Demir, role: guardian, joinedAt: '2026-12-01T18:20:00Z' }
+                    pendingInvites:
+                      - { email: zeynep.demo@example.com, role: guardian, expiresAt: '2026-12-12T09:00:00Z' }
+                    createdAt: '2026-12-01T18:00:00Z'
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -830,12 +879,18 @@ paths:
     post:
       tags: [family]
       summary: E-postayla aile üyesi davet et (davetli `guardian` olur)
-      description: Taslak. Gövde `{email}` decisions §3'te sabit; yanıt şeması K3-02'de.
+      description: |
+        Yalnızca grubun kurucusu çağırabilir. Davet `family_groups.invites[]` içine tek kullanımlık token ve
+        7 günlük `expiresAt` ile yazılır, ardından bildirim servisine `FAMILY_INVITE` olayı iletilir; e-postadaki
+        bağlantı ön yüzün `/family/invites/:token` rotasına gider. Bildirim servisi yanıt vermezse davet geri
+        alınır ve 502 `NOTIFICATION_SERVICE_UNAVAILABLE` döner, yarım davet kalmaz.
+
+        - Aynı e-postaya süresi geçmemiş açık davet varsa 409 `FAMILY_INVITE_ALREADY_PENDING`.
+        - E-posta zaten grup üyesine aitse 409 `FAMILY_MEMBER_ALREADY_EXISTS`.
       operationId: inviteFamilyMember
       x-owner: Kişi 3
       x-role: user
       x-permission: family:invite
-      x-status: draft
       parameters:
         - $ref: '#/components/parameters/IdPath'
       requestBody:
@@ -847,78 +902,214 @@ paths:
               email: mehmet.demo@example.com
       responses:
         '201':
-          description: Davet gönderildi (şema K3-02'de)
+          description: Davet yazıldı ve davet e-postası bildirim servisine iletildi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyInvite' }
+              example:
+                email: mehmet.demo@example.com
+                role: guardian
+                expiresAt: '2026-12-08T18:00:00Z'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '403':
+          description: İzin yok ya da istek sahibi grubun kurucusu değil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: FORBIDDEN
+                message: Yalnızca grubu kuran kişi davet gönderebilir.
+                details: null
+                requestId: 2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6f
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Açık davet var ya da kişi zaten üye
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                pending:
+                  summary: Aynı e-postaya açık davet var
+                  value:
+                    code: FAMILY_INVITE_ALREADY_PENDING
+                    message: Bu e-posta adresine gönderilmiş, süresi dolmamış bir davet var.
+                    details: { email: mehmet.demo@example.com, expiresAt: '2026-12-08T18:00:00Z' }
+                    requestId: 3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e70
+                member:
+                  summary: Kişi zaten üye
+                  value:
+                    code: FAMILY_MEMBER_ALREADY_EXISTS
+                    message: Bu kişi zaten grubun üyesi.
+                    details: null
+                    requestId: 4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f81
+        '502': { $ref: '#/components/responses/NotificationServiceUnavailable' }
 
   /family-invites/{token}/accept:
     post:
       tags: [family]
       summary: Daveti kabul et (giriş yapmış davetli)
-      description: Taslak. Tek kullanımlık token; süresi geçmiş ya da kullanılmış davet için hata kodları K3-02'de.
+      description: |
+        Davetli mevcut hesabıyla (yoksa kayıt olup giriş yaparak) çağırır; gövde yoktur. Kabul tek atomik
+        güncellemedir: davetin `acceptedAt` alanı yazılır ve kullanıcı `members[]` içine `guardian` olarak eklenir;
+        aynı token iki kez kabul edilse de tek üye oluşur.
+
+        - Bulunamayan ya da süresi geçmiş token 404 `NOT_FOUND`.
+        - Daha önce kullanılmış token 409 `FAMILY_INVITE_ALREADY_ACCEPTED`.
+        - Davet başka bir e-postaya gönderilmişse 403 `FAMILY_INVITE_EMAIL_MISMATCH`.
       operationId: acceptFamilyInvite
       x-owner: Kişi 3
       x-role: user
       x-permission: family:accept-invite
-      x-status: draft
       parameters:
         - name: token
           in: path
           required: true
-          description: Davet e-postasındaki tek kullanımlık token
+          description: Davet e-postasındaki tek kullanımlık token (64 onaltılık karakter)
           schema: { type: string, minLength: 16, maxLength: 128 }
       responses:
         '200':
-          description: Davet kabul edildi (şema K3-02'de)
+          description: Davet kabul edildi, kullanıcı gruba `guardian` olarak eklendi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FamilyMembership' }
+              example:
+                groupId: 6650a0000000000000000021
+                groupName: Demir Ailesi
+                role: guardian
+                joinedAt: '2026-12-01T18:20:00Z'
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '403':
+          description: İzin yok ya da davet başka bir e-posta adresine gönderilmiş
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: FAMILY_INVITE_EMAIL_MISMATCH
+                message: Bu davet başka bir e-posta adresine gönderilmiş.
+                details: null
+                requestId: 5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8a92
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Davet daha önce kullanılmış ya da kullanıcı zaten üye
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                accepted:
+                  summary: Token daha önce kullanılmış
+                  value:
+                    code: FAMILY_INVITE_ALREADY_ACCEPTED
+                    message: Bu davet daha önce kabul edilmiş.
+                    details: null
+                    requestId: 6f7a8b9c-0d1e-4f2a-9b3c-5d6e7f8a9b03
+                member:
+                  summary: Kullanıcı zaten üye
+                  value:
+                    code: FAMILY_MEMBER_ALREADY_EXISTS
+                    message: Bu kişi zaten grubun üyesi.
+                    details: null
+                    requestId: 7a8b9c0d-1e2f-4a3b-8c4d-6e7f8a9b0c14
 
   /family-groups/{id}/members/{userId}:
     delete:
       tags: [family]
       summary: Gruptan üye çıkar
-      description: Taslak. Yetki kuralları (kim kimi çıkarabilir) K3-02'de.
+      description: |
+        Kurucu herkesi, `guardian` yalnızca kendini çıkarabilir. Kurucu kendini çıkaramaz
+        (409 `FAMILY_OWNER_CANNOT_LEAVE`). Grup üyesi olmayan ya da başkasını çıkarmaya çalışan
+        `guardian` 403 alır; grup ya da üye yoksa 404.
       operationId: removeFamilyMember
       x-owner: Kişi 3
       x-role: user
       x-permission: family:remove-member
-      x-status: draft
       parameters:
         - $ref: '#/components/parameters/IdPath'
         - name: userId
           in: path
           required: true
+          description: Çıkarılacak üyenin kullanıcı kimliği
           schema: { $ref: '#/components/schemas/ObjectId' }
       responses:
         '204':
           description: Üye çıkarıldı
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '403':
+          description: İzin yok, istek sahibi grup üyesi değil ya da başkasını çıkarmaya yetkisi yok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: FORBIDDEN
+                message: Bu üyeyi çıkarmaya yetkiniz yok.
+                details: null
+                requestId: 8b9c0d1e-2f3a-4b4c-9d5e-7f8a9b0c1d25
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Kurucu kendini gruptan çıkaramaz
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: FAMILY_OWNER_CANNOT_LEAVE
+                message: Grubu kuran kişi gruptan çıkamaz.
+                details: null
+                requestId: 9c0d1e2f-3a4b-4c5d-8e6f-8a9b0c1d2e36
 
   /family-alerts:
     get:
       tags: [family]
       summary: Korunan yakınlarımın uyarıları (guardian)
-      description: >
-        Taslak. Mesaj metni yalnızca korunan kişinin `shareMessageText` tercihi açıksa eklenir; şema K3-02'de.
+      description: |
+        İstek sahibinin `guardian` olduğu gruplardaki `protected` üyelerin `HIGH_RISK_DETECTED` uyarıları,
+        yeniden eskiye. Guardian olmayan kullanıcı boş liste alır (hata değildir).
+
+        `messageText` her öğede bulunur: korunan kişinin `shareMessageText` tercihi açıksa mesajın metni,
+        değilse `null`. Metin guardian'a başka hiçbir uçta, bildirim kaydında ya da e-postada verilmez.
       operationId: listFamilyAlerts
       x-owner: Kişi 3
       x-role: user
       x-permission: family:read-alerts
-      x-status: draft
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageLimit'
       responses:
         '200':
-          description: Sayfalı uyarı listesi (öğe şeması K3-02'de)
+          description: Sayfalı uyarı listesi
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/PageEnvelope' }
+              schema: { $ref: '#/components/schemas/FamilyAlertPage' }
+              examples:
+                withoutText:
+                  summary: shareMessageText kapalı (varsayılan)
+                  value:
+                    items:
+                      - id: 6650a0000000000000000141
+                        messageId: 6650a0000000000000000051
+                        protectedUser: { userId: 6650a0000000000000000001, fullName: Ayşe Demir }
+                        riskScore: 92
+                        riskLevel: high
+                        label: fraud
+                        messageText: null
+                        createdAt: '2026-12-09T09:15:01Z'
+                    page: 1
+                    limit: 20
+                    total: 1
+                withText:
+                  summary: Korunan kişi shareMessageText tercihini açmış
+                  value:
+                    items:
+                      - id: 6650a0000000000000000141
+                        messageId: 6650a0000000000000000051
+                        protectedUser: { userId: 6650a0000000000000000001, fullName: Ayşe Demir }
+                        riskScore: 92
+                        riskLevel: high
+                        label: fraud
+                        messageText: Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi http://guvenli-giris.example/dogrula adresinden giriniz. Acil!
+                        createdAt: '2026-12-09T09:15:01Z'
+                    page: 1
+                    limit: 20
+                    total: 1
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
