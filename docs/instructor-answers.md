@@ -18,9 +18,9 @@ Ekip, açık soruları hocalara e-postayla göndermemeye karar verdi (Erdem, 202
 
 | Konu | Cevap | Kaynak |
 |---|---|---|
-| 6 katman | İşletme alanı, iş prosesi, iş hizmeti, altyapı hizmetleri, bileşen gerçekleme, operasyonel bileşenler. | [H] |
+| 6 katman | İşletme alanı, iş prosesi, iş hizmeti, altyapı hizmetleri, bileşen gerçekleme, operasyonel bileşenler. Bizdeki karşılıkları: [`soa-layers.md` §1](soa-layers.md#1-katman-tablosu). | [H] |
 | Veri kümeleme | Aggregation pipeline demek. Cluster kurulumu istenmiyor. | [H] |
-| Mimariye uygun API | Ayrı bir iş değil. Node.js/Vue.js API'si ile hazır API'nin mimaride doğru katmana oturması isteniyor. Gösterilecek örnek akış: `POST /messages/analyze`. | [H] |
+| Mimariye uygun API | Ayrı bir iş değil. Node.js/Vue.js API'si ile hazır API'nin mimaride doğru katmana oturması isteniyor. Gösterilecek örnek akış: `POST /messages/analyze` (dört basamak: [`soa-layers.md` §4](soa-layers.md#4-mimariye-uygun-api)). | [H] |
 | 5 farklı veri modeli | Belge modelleme biçimleri olarak ele alınır (bkz. `decisions.md` §13.2). Bu bir ekip yorumu. | [E] |
 
 ## Açık soruların sonucu
