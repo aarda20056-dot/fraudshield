@@ -1,0 +1,2054 @@
+openapi: 3.0.3
+info:
+  title: FraudShield Gateway API
+  version: '0.1.0'
+  description: |
+    Dolandırıcılık Kalkanı gateway'inin REST sözleşmesi. Sahibi Kişi 2 (K2-01).
+
+    - Taban yol `/api/v1`; Swagger UI `/api/v1/docs`.
+    - `docs/decisions.md` §3 tablosundaki 35 operasyonun hepsi bu dosyadadır. auth, messages ve
+      complaints grupları (14 operasyon) tamdır; family ve notifications grupları Kişi 3'ün, stats,
+      education ve admin grupları Kişi 4'ün PR'larıyla tamamlanır.
+    - Kökteki `GET /health` ucu `/api/v1` dışında olduğu için operasyon olarak yazılmaz; yanıtı
+      `components.schemas.Health` şemasıdır.
+    - Her operasyon `x-owner` (modülü yazan kişi), `x-role` (en düşük uygulama rolü: `public`,
+      `user` ya da `admin`) ve korumalı uçlarda `x-permission` (`<module>:<action>`) taşır.
+      `x-status: draft` olan operasyonların gövdesini sahibi doldurur.
+    - Kurallar, hata kodları ve izin tablosu: `docs/api-conventions.md`.
+servers:
+  - url: /api/v1
+    description: Gateway ile aynı köken (yerelde http://localhost:8080/api/v1; Swagger UI bu adresi kullanır)
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+    description: Kayıt, giriş, belirteç yenileme, profil ve cihazlar. Modül sahibi Kişi 2.
+  - name: messages
+    description: Mesaj analizi, geçmiş ve geri bildirim. Modül sahibi Kişi 2.
+  - name: complaints
+    description: Kurum ihbar servisine (SOAP) iletilen ihbarlar. Modül sahibi Kişi 2, SOAP istemcisi Kişi 3.
+  - name: family
+    description: Aile grubu, davet ve aile uyarıları. Modül sahibi Kişi 3.
+  - name: notifications
+    description: Uygulama içi bildirimler ve bildirim tercihleri. Modül sahibi Kişi 3.
+  - name: stats
+    description: Yalnız admin. Her uç tek bir aggregation pipeline'ına ve ön yüzde tek bir grafiğe karşılık gelir. Modül sahibi Kişi 4.
+  - name: education
+    description: Eğitim içerikleri; giriş yapmış her role açık. Modül sahibi Kişi 4.
+  - name: admin
+    description: Yalnız admin. Geri bildirim onayı ve risk eşikleri. Modül sahibi Kişi 4.
+
+paths:
+  # ---------------------------------------------------------------- auth (Kişi 2)
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Yeni kullanıcı kaydı
+      description: >
+        Parola bcrypt ile özetlenir; kullanıcı `role: user` ve varsayılan tercihlerle
+        (`notifications.email: true`, `notifications.inApp: true`, `shareMessageText: false`) açılır.
+        Kayıt belirteç döndürmez; ön yüz ardından `POST /auth/login` çağırır.
+      operationId: registerUser
+      security: []
+      x-owner: Kişi 2
+      x-role: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+            example:
+              email: ayse.demo@example.com
+              password: GucluParola123
+              fullName: Ayşe Demo
+      responses:
+        '201':
+          description: Kullanıcı oluşturuldu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+              example:
+                id: 6650a0000000000000000001
+                email: ayse.demo@example.com
+                fullName: Ayşe Demo
+                role: user
+                preferences:
+                  notifications: { email: true, inApp: true }
+                  shareMessageText: false
+                createdAt: '2026-11-20T10:00:00Z'
+                lastLoginAt: null
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Bu e-posta ile kayıtlı bir hesap var
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: EMAIL_ALREADY_REGISTERED
+                message: Bu e-posta adresiyle kayıtlı bir hesap var.
+                details: null
+                requestId: 0f8e7a52-3c1d-4b6e-9f20-8d4a1c7b2e01
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Giriş; erişim ve yenileme belirteci üretir
+      description: >
+        Erişim belirteci 15 dakika (JWT, `sub` ve `role` alanlarıyla), yenileme belirteci 7 gün geçerlidir.
+        Yenileme belirtecinin yalnızca SHA-256 özeti `sessions` koleksiyonunda tutulur. Her başarılı girişte
+        `devices` kaydı açılır ya da `lastSeenAt` güncellenir; cihaz anahtarı gövdedeki `deviceId`,
+        yoksa User-Agent özetidir. Hatalı e-posta ile hatalı parola aynı 401 yanıtını alır.
+      operationId: loginUser
+      security: []
+      x-owner: Kişi 2
+      x-role: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example:
+              email: ayse.demo@example.com
+              password: GucluParola123
+              deviceId: web-7f3c2a91
+      responses:
+        '200':
+          description: Giriş başarılı
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NjUwYTAwMDAwMDAwMDAwMDAwMDAwMDEiLCJyb2xlIjoidXNlciJ9.c2lnbmF0dXJl
+                refreshToken: 9b1f6c2e4a8d47f0b3e5c7a91d2f4e6b8a0c2e4f6a8b0d2e4f6a8c0e2f4a6b8c
+                tokenType: Bearer
+                expiresIn: 900
+                user:
+                  id: 6650a0000000000000000001
+                  email: ayse.demo@example.com
+                  fullName: Ayşe Demo
+                  role: user
+                  preferences:
+                    notifications: { email: true, inApp: true }
+                    shareMessageText: false
+                  createdAt: '2026-11-20T10:00:00Z'
+                  lastLoginAt: '2026-12-09T09:12:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: E-posta ya da parola hatalı (hangisinin hatalı olduğu belli edilmez)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: INVALID_CREDENTIALS
+                message: E-posta ya da parola hatalı.
+                details: null
+                requestId: 6b2d0c4e-1f3a-4a5b-8c7d-9e0f1a2b3c4d
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Yenileme belirteciyle yeni belirteç çifti al
+      description: >
+        Belirteç döndürülür (rotation): gövdedeki yenileme belirtecinin `sessions` kaydı silinir ve yeni çift
+        üretilir. Bulunamayan, süresi geçmiş ya da çıkışta silinmiş belirteç 401 alır. Ön yüz, bir istek
+        `TOKEN_EXPIRED` ile 401 aldığında bu ucu bir kez dener.
+      operationId: refreshTokens
+      security: []
+      x-owner: Kişi 2
+      x-role: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshTokenRequest' }
+            example:
+              refreshToken: 9b1f6c2e4a8d47f0b3e5c7a91d2f4e6b8a0c2e4f6a8b0d2e4f6a8c0e2f4a6b8c
+      responses:
+        '200':
+          description: Yeni belirteç çifti
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+              example:
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2NjUwYTAwMDAwMDAwMDAwMDAwMDAwMDEiLCJyb2xlIjoidXNlciJ9.eWVuaWltemE
+                refreshToken: 2c4e6a8b0d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a1c3b5d7f9e1a3c5b7d9f1e3a
+                tokenType: Bearer
+                expiresIn: 900
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401':
+          description: Yenileme belirteci geçersiz, süresi geçmiş ya da çıkışta silinmiş
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: INVALID_REFRESH_TOKEN
+                message: Oturumun süresi doldu. Lütfen yeniden giriş yapın.
+                details: null
+                requestId: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Çıkış; yenileme belirtecinin oturum kaydını siler
+      description: >
+        Erişim belirteci istemez, böylece süresi dolmuş oturumdan da çıkılabilir. Bilinmeyen belirteç de
+        204 alır (işlem tekrarlanabilir). Çıkıştan sonra aynı yenileme belirteciyle `POST /auth/refresh` 401 döner.
+      operationId: logoutUser
+      security: []
+      x-owner: Kişi 2
+      x-role: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshTokenRequest' }
+            example:
+              refreshToken: 2c4e6a8b0d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a1c3b5d7f9e1a3c5b7d9f1e3a
+      responses:
+        '204':
+          description: Oturum kaydı silindi
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /users/me:
+    get:
+      tags: [auth]
+      summary: Oturumdaki kullanıcının profili
+      description: >
+        `preferences` salt okunurdur; yazımı `PUT /users/me/notification-preferences` ucundadır (notifications modülü).
+        Parola özeti hiçbir yanıtta yer almaz.
+      operationId: getCurrentUser
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: auth:read-profile
+      responses:
+        '200':
+          description: Profil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+              example:
+                id: 6650a0000000000000000001
+                email: ayse.demo@example.com
+                fullName: Ayşe Demo
+                role: user
+                preferences:
+                  notifications: { email: true, inApp: true }
+                  shareMessageText: false
+                createdAt: '2026-11-20T10:00:00Z'
+                lastLoginAt: '2026-12-09T09:12:00Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    patch:
+      tags: [auth]
+      summary: Profili güncelle (yalnız ad)
+      description: >
+        Yalnız `fullName` değişir. `role`, `email`, `password` ve `preferences` bu uçtan değiştirilemez;
+        gövdede bulunurlarsa 400 döner.
+      operationId: updateCurrentUser
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: auth:update-profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+            example:
+              fullName: Ayşe Yılmaz
+      responses:
+        '200':
+          description: Güncellenmiş profil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+              example:
+                id: 6650a0000000000000000001
+                email: ayse.demo@example.com
+                fullName: Ayşe Yılmaz
+                role: user
+                preferences:
+                  notifications: { email: true, inApp: true }
+                  shareMessageText: false
+                createdAt: '2026-11-20T10:00:00Z'
+                lastLoginAt: '2026-12-09T09:12:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /users/me/devices:
+    get:
+      tags: [auth]
+      summary: Oturumdaki kullanıcının cihazları
+      description: Yalnız istek sahibinin cihazları döner; sıralama `lastSeenAt` değerine göre yeniden eskiye.
+      operationId: listMyDevices
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: auth:list-devices
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Sayfalı cihaz listesi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageEnvelope'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Device' }
+              example:
+                items:
+                  - id: 6650a0000000000000000031
+                    userAgent: Mozilla/5.0 (Linux; Android 14) Chrome/131.0
+                    lastSeenAt: '2026-12-09T09:12:00Z'
+                    createdAt: '2026-11-20T10:05:00Z'
+                page: 1
+                limit: 20
+                total: 1
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- messages (Kişi 2)
+  /messages/analyze:
+    post:
+      tags: [messages]
+      summary: Mesajı analiz et
+      description: |
+        Orkestrasyon sırası sabittir: gRPC `ClassifyMessage` → `POST /internal/link-check` →
+        `reported_numbers` denetimi → yazım (messages, analysis_results, daily_stats, risk_events, audit_logs) →
+        `riskLevel` high ise `HIGH_RISK_DETECTED` bildirimi.
+
+        - `riskLevel` yalnız gateway'de, `settings` eşikleriyle hesaplanır (varsayılan low 0-39, medium 40-69, high 70-100).
+        - En az bir linkin `verdict` değeri `malicious` ise `riskScore` en az `risk.highThreshold` değerine çekilir.
+        - Gönderen daha önce ihbar edilmişse yalnız `recommendations` içine uyarı eklenir; skor değişmez.
+        - link-check'e ulaşılamazsa analiz sürer: her link `verdict: unknown`, `source: null`.
+        - Bildirim hatası analizi düşürmez; `familyNotified: false` kalır.
+        - ML servisi kapalıysa 503 `ML_UNAVAILABLE` döner ve hiçbir koleksiyona kayıt yazılmaz.
+        - `steps[]` yalnız çalışan adımları sırayla içerir.
+      operationId: analyzeMessage
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: messages:analyze
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnalyzeRequest' }
+            examples:
+              fraudSms:
+                summary: Dolandırıcılık şüphesi taşıyan SMS
+                value:
+                  text: Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris.example/dogrula adresine girip şifrenizi giriniz. Acil!
+                  sender: '+905550000123'
+                  channel: sms
+              normalWhatsapp:
+                summary: Olağan WhatsApp mesajı
+                value:
+                  text: Akşam yemeğe 7 gibi geliyoruz, ekmek almayı unutma.
+                  sender: '+905550000789'
+                  channel: whatsapp
+      responses:
+        '200':
+          description: Analiz sonucu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalysisResult' }
+              examples:
+                fraudHigh:
+                  summary: fraud / high (kötü amaçlı link, aile uyarıldı)
+                  value:
+                    id: 6650a0000000000000000051
+                    label: fraud
+                    riskScore: 92
+                    riskLevel: high
+                    modelVersion: v1.0
+                    triggers:
+                      - { term: şifrenizi, category: credential-request, weight: 0.9 }
+                      - { term: Acil, category: urgency, weight: 0.6 }
+                    links:
+                      - { url: 'http://guvenli-giris.example/dogrula', verdict: malicious, source: safe_browsing }
+                    recommendations:
+                      - Bağlantıya tıklamayın ve şifrenizi kimseyle paylaşmayın.
+                      - Bankanızı kartınızın arkasındaki resmi numaradan arayın.
+                      - Mesajı ihbar edebilirsiniz.
+                    familyNotified: true
+                    steps:
+                      - { name: classify, durationMs: 41 }
+                      - { name: link_check, durationMs: 212 }
+                      - { name: reported_number, durationMs: 3 }
+                      - { name: persist, durationMs: 9 }
+                      - { name: notify, durationMs: 27 }
+                    createdAt: '2026-12-09T09:15:00Z'
+                normalLow:
+                  summary: normal / low (link yok, bildirim yok)
+                  value:
+                    id: 6650a0000000000000000054
+                    label: normal
+                    riskScore: 6
+                    riskLevel: low
+                    modelVersion: v1.0
+                    triggers: []
+                    links: []
+                    recommendations:
+                      - Mesajda dolandırıcılık belirtisi bulunmadı.
+                    familyNotified: false
+                    steps:
+                      - { name: classify, durationMs: 35 }
+                      - { name: reported_number, durationMs: 2 }
+                      - { name: persist, durationMs: 8 }
+                    createdAt: '2026-12-09T18:02:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '502': { $ref: '#/components/responses/MlBadResponse' }
+        '503': { $ref: '#/components/responses/MlUnavailable' }
+        '504': { $ref: '#/components/responses/MlTimeout' }
+
+  /messages:
+    get:
+      tags: [messages]
+      summary: Mesaj geçmişi (yalnız kendi kayıtları)
+      description: >
+        Her sorguya istek sahibinin kullanıcı filtresi eklenir; sıralama yeniden eskiye. Filtreler birlikte
+        kullanılabilir (VE). `from` ve `to` gün olarak verilir ve Europe/Istanbul saatine göre günün başı ve
+        sonu dahil sayılır. `q` mesaj metninde ve gönderende büyük/küçük harf duyarsız arar.
+      operationId: listMessages
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: messages:list
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+        - name: label
+          in: query
+          schema: { $ref: '#/components/schemas/Label' }
+        - name: riskLevel
+          in: query
+          schema: { $ref: '#/components/schemas/RiskLevel' }
+        - name: from
+          in: query
+          description: Bu günden itibaren (dahil)
+          schema: { type: string, format: date, example: '2026-12-01' }
+        - name: to
+          in: query
+          description: Bu güne kadar (dahil); `from` değerinden önce olamaz
+          schema: { type: string, format: date, example: '2026-12-09' }
+        - name: q
+          in: query
+          description: Metin araması
+          schema: { type: string, minLength: 1, maxLength: 100, example: şifre }
+      responses:
+        '200':
+          description: Sayfalı mesaj listesi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageEnvelope'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/MessageListItem' }
+              example:
+                items:
+                  - id: 6650a0000000000000000051
+                    channel: sms
+                    sender: '+905550000123'
+                    textPreview: Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris…
+                    label: fraud
+                    riskScore: 92
+                    riskLevel: high
+                    createdAt: '2026-12-09T09:15:00Z'
+                  - id: 6650a0000000000000000052
+                    channel: whatsapp
+                    sender: '+905550000456'
+                    textPreview: Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.
+                    label: advertisement
+                    riskScore: 35
+                    riskLevel: low
+                    createdAt: '2026-12-08T14:02:00Z'
+                page: 1
+                limit: 20
+                total: 2
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /messages/{id}:
+    get:
+      tags: [messages]
+      summary: Tek mesaj ve analiz ayrıntısı
+      description: >
+        messages kaydı ilgili analysis_results kaydıyla birleştirilip AnalysisResult biçiminde döner; ön yüzdeki
+        vurgulama için mesajın `text`, `sender` ve `channel` alanları da eklenir. Başkasının kaydı 404 alır.
+      operationId: getMessage
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: messages:read
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Mesaj ve analiz
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageDetail' }
+              example:
+                id: 6650a0000000000000000051
+                text: Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris.example/dogrula adresine girip şifrenizi giriniz. Acil!
+                sender: '+905550000123'
+                channel: sms
+                label: fraud
+                riskScore: 92
+                riskLevel: high
+                modelVersion: v1.0
+                triggers:
+                  - { term: şifrenizi, category: credential-request, weight: 0.9 }
+                  - { term: Acil, category: urgency, weight: 0.6 }
+                links:
+                  - { url: 'http://guvenli-giris.example/dogrula', verdict: malicious, source: safe_browsing }
+                recommendations:
+                  - Bağlantıya tıklamayın ve şifrenizi kimseyle paylaşmayın.
+                  - Bankanızı kartınızın arkasındaki resmi numaradan arayın.
+                  - Mesajı ihbar edebilirsiniz.
+                familyNotified: true
+                steps:
+                  - { name: classify, durationMs: 41 }
+                  - { name: link_check, durationMs: 212 }
+                  - { name: reported_number, durationMs: 3 }
+                  - { name: persist, durationMs: 9 }
+                  - { name: notify, durationMs: 27 }
+                createdAt: '2026-12-09T09:15:00Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /messages/{id}/feedback:
+    post:
+      tags: [messages]
+      summary: Analiz sonucuna geri bildirim ver
+      description: >
+        `user_feedback` koleksiyonuna `status: pending` kayıt açılır ve mesaj metninin kopyası `messageText`
+        alanına yazılır (ml_service messages koleksiyonunu okuyamaz). Aynı kullanıcı aynı mesaja yeniden
+        gönderirse bekleyen kayıt güncellenir (200); admin karar verdiyse 409 döner. `isCorrect: false` iken
+        `suggestedLabel` zorunludur.
+      operationId: submitMessageFeedback
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: messages:feedback
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FeedbackRequest' }
+            example:
+              isCorrect: false
+              suggestedLabel: normal
+              note: Bildiğim mağaza, reklam değil bilgilendirme.
+      responses:
+        '200':
+          description: Bekleyen geri bildirim güncellendi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageFeedback' }
+              example:
+                id: 6650a0000000000000000161
+                messageId: 6650a0000000000000000052
+                isCorrect: false
+                suggestedLabel: normal
+                note: Bildiğim mağaza, reklam değil bilgilendirme.
+                status: pending
+                createdAt: '2026-12-08T14:05:00Z'
+                updatedAt: '2026-12-08T14:07:00Z'
+        '201':
+          description: Geri bildirim kaydedildi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageFeedback' }
+              example:
+                id: 6650a0000000000000000161
+                messageId: 6650a0000000000000000052
+                isCorrect: false
+                suggestedLabel: normal
+                note: Bildiğim mağaza, reklam değil bilgilendirme.
+                status: pending
+                createdAt: '2026-12-08T14:05:00Z'
+                updatedAt: '2026-12-08T14:05:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Bu geri bildirim için admin karar verdi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: FEEDBACK_ALREADY_REVIEWED
+                message: Bu geri bildirim incelendi, artık değiştirilemez.
+                details: { feedbackId: 6650a0000000000000000161, status: approved }
+                requestId: 7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f
+
+  # ---------------------------------------------------------------- complaints (Kişi 2)
+  /complaints:
+    post:
+      tags: [complaints]
+      summary: Mesajın gönderenini kurum servisine ihbar et
+      description: |
+        Mesajın istek sahibine ait olduğu denetlenir, `complaints` kaydı `status: pending` ile açılır ve Kişi 3'ün
+        `complaintSoapClient.js` modülüyle SOAP `CreateComplaint` çağrılır. Başarıda kurumun ürettiği `complaintNo`
+        yazılır ve durum `received` olur; `reported_numbers` sayacı bir artar.
+
+        - Aynı `messageId` için kayıt varsa: durumu `failed` ise aynı `clientReferenceNo` ile yeniden denenir
+          (başarıda 200), diğer bütün durumlarda 409.
+        - complaint-soap'a ulaşılamazsa 502 `COMPLAINT_SERVICE_UNAVAILABLE`, `ComplaintFault` gelirse
+          502 `COMPLAINT_FAULT`, zaman aşımında 504 `COMPLAINT_SERVICE_TIMEOUT`; üçünde de kayıt `failed` olur
+          ve `details.complaintId` döner.
+        - Gönderen alanı boş mesaj ihbar edilemez (400 `MESSAGE_HAS_NO_SENDER`).
+      operationId: createComplaint
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: complaints:create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateComplaintRequest' }
+            example:
+              messageId: 6650a0000000000000000051
+      responses:
+        '200':
+          description: Daha önce `failed` olan ihbar yeniden denendi ve kuruma iletildi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Complaint' }
+              example:
+                id: 6650a0000000000000000122
+                messageId: 6650a0000000000000000053
+                complaintNo: CMP-2026-Q4M8T2ZD
+                reportedNumber: kargo@hizli-teslimat.test
+                category: money-transfer
+                status: received
+                statusHistory:
+                  - { status: pending, at: '2026-12-09T10:00:00Z', note: null }
+                  - { status: failed, at: '2026-12-09T10:00:03Z', note: 'complaint-soap unreachable' }
+                  - { status: received, at: '2026-12-09T10:05:01Z', note: CreateComplaint OK (retry) }
+                createdAt: '2026-12-09T10:00:00Z'
+                updatedAt: '2026-12-09T10:05:01Z'
+        '201':
+          description: İhbar kuruma iletildi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Complaint' }
+              example:
+                id: 6650a0000000000000000121
+                messageId: 6650a0000000000000000051
+                complaintNo: CMP-2026-7K2Q9XHB
+                reportedNumber: '+905550000123'
+                category: credential-request
+                status: received
+                statusHistory:
+                  - { status: pending, at: '2026-12-09T09:20:00Z', note: null }
+                  - { status: received, at: '2026-12-09T09:20:01Z', note: CreateComplaint OK }
+                createdAt: '2026-12-09T09:20:00Z'
+                updatedAt: '2026-12-09T09:20:01Z'
+        '400':
+          description: Gövde geçersiz ya da mesajın gönderen alanı boş
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                validation:
+                  summary: messageId geçersiz
+                  value:
+                    code: VALIDATION_ERROR
+                    message: İstek doğrulanamadı.
+                    details: { issues: [{ path: messageId, message: 24 karakterlik onaltılık kimlik olmalı }] }
+                    requestId: 2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e
+                noSender:
+                  summary: Gönderen yok
+                  value:
+                    code: MESSAGE_HAS_NO_SENDER
+                    message: Gönderen bilgisi olmayan mesaj ihbar edilemez.
+                    details: { messageId: 6650a0000000000000000054 }
+                    requestId: 3c4d5e6f-7a8b-4c9d-8e0f-2a3b4c5d6e7f
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Bu mesaj için `failed` olmayan bir ihbar zaten var
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: COMPLAINT_ALREADY_EXISTS
+                message: Bu mesaj daha önce ihbar edildi.
+                details: { complaintId: 6650a0000000000000000121, status: in_review }
+                requestId: 4d5e6f7a-8b9c-4d0e-9f1a-3b4c5d6e7f8a
+        '502': { $ref: '#/components/responses/ComplaintServiceError' }
+        '504': { $ref: '#/components/responses/ComplaintServiceTimeout' }
+    get:
+      tags: [complaints]
+      summary: İhbarlarım (yalnız kendi ihbarları)
+      description: Sıralama yeniden eskiye. Liste yanıtında `rawSoapEnvelope` yer almaz.
+      operationId: listComplaints
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: complaints:list
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Sayfalı ihbar listesi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageEnvelope'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Complaint' }
+              example:
+                items:
+                  - id: 6650a0000000000000000121
+                    messageId: 6650a0000000000000000051
+                    complaintNo: CMP-2026-7K2Q9XHB
+                    reportedNumber: '+905550000123'
+                    category: credential-request
+                    status: in_review
+                    statusHistory:
+                      - { status: pending, at: '2026-12-09T09:20:00Z', note: null }
+                      - { status: received, at: '2026-12-09T09:20:01Z', note: CreateComplaint OK }
+                      - { status: in_review, at: '2026-12-09T09:21:00Z', note: 'GetComplaintStatus: IN_REVIEW' }
+                    createdAt: '2026-12-09T09:20:00Z'
+                    updatedAt: '2026-12-09T09:21:00Z'
+                  - id: 6650a0000000000000000123
+                    messageId: 6650a0000000000000000055
+                    complaintNo: null
+                    reportedNumber: '+905550000999'
+                    category: prize-reward
+                    status: failed
+                    statusHistory:
+                      - { status: pending, at: '2026-12-09T11:00:00Z', note: null }
+                      - { status: failed, at: '2026-12-09T11:00:03Z', note: 'complaint-soap unreachable' }
+                    createdAt: '2026-12-09T11:00:00Z'
+                    updatedAt: '2026-12-09T11:00:03Z'
+                page: 1
+                limit: 20
+                total: 2
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /complaints/{id}:
+    get:
+      tags: [complaints]
+      summary: Tek ihbar, durum geçmişi ve ham SOAP zarfı
+      description: >
+        "Teknik ayrıntı" paneli için `rawSoapEnvelope {request, response}` alanını içerir. Kuruma hiç
+        ulaşılamadıysa `response` null olur. Başkasının ihbarı 404 alır.
+      operationId: getComplaint
+      x-owner: Kişi 2
+      x-role: user
+      x-permission: complaints:read
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: İhbar ayrıntısı
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComplaintDetail' }
+              example:
+                id: 6650a0000000000000000121
+                messageId: 6650a0000000000000000051
+                complaintNo: CMP-2026-7K2Q9XHB
+                reportedNumber: '+905550000123'
+                category: credential-request
+                status: in_review
+                statusHistory:
+                  - { status: pending, at: '2026-12-09T09:20:00Z', note: null }
+                  - { status: received, at: '2026-12-09T09:20:01Z', note: CreateComplaint OK }
+                  - { status: in_review, at: '2026-12-09T09:21:00Z', note: 'GetComplaintStatus: IN_REVIEW' }
+                rawSoapEnvelope:
+                  request: <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="urn:fraudshield:complaint:v1"><soapenv:Body><c:CreateComplaintRequest><c:clientReferenceNo>6650a0000000000000000051</c:clientReferenceNo><c:reportedNumber>+905550000123</c:reportedNumber><c:category>credential-request</c:category></c:CreateComplaintRequest></soapenv:Body></soapenv:Envelope>
+                  response: <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="urn:fraudshield:complaint:v1"><soapenv:Body><c:CreateComplaintResponse><c:complaintNo>CMP-2026-7K2Q9XHB</c:complaintNo><c:status>RECEIVED</c:status><c:receivedAt>2026-12-09T09:20:01Z</c:receivedAt></c:CreateComplaintResponse></soapenv:Body></soapenv:Envelope>
+                createdAt: '2026-12-09T09:20:00Z'
+                updatedAt: '2026-12-09T09:21:00Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- family (Kişi 3, taslak)
+  /family-groups:
+    post:
+      tags: [family]
+      summary: Aile grubu kur (kuran kişi `protected` üye olur)
+      description: Taslak. İstek ve yanıt şemaları Kişi 3'ün K3-02 PR'ıyla eklenir.
+      operationId: createFamilyGroup
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: family:create-group
+      x-status: draft
+      responses:
+        '201':
+          description: Grup oluşturuldu (şema K3-02'de)
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /family-groups/mine:
+    get:
+      tags: [family]
+      summary: Üyesi olduğum aile grupları ve üyelik rolüm
+      description: Taslak. Ekranın aile bölümü üyelik rolünü (`protected` | `guardian`) bu yanıttan okur; şema K3-02'de.
+      operationId: getMyFamilyGroups
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: family:read-group
+      x-status: draft
+      responses:
+        '200':
+          description: Gruplar (şema K3-02'de)
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /family-groups/{id}/invites:
+    post:
+      tags: [family]
+      summary: E-postayla aile üyesi davet et (davetli `guardian` olur)
+      description: Taslak. Gövde `{email}` decisions §3'te sabit; yanıt şeması K3-02'de.
+      operationId: inviteFamilyMember
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: family:invite
+      x-status: draft
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FamilyInviteRequest' }
+            example:
+              email: mehmet.demo@example.com
+      responses:
+        '201':
+          description: Davet gönderildi (şema K3-02'de)
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /family-invites/{token}/accept:
+    post:
+      tags: [family]
+      summary: Daveti kabul et (giriş yapmış davetli)
+      description: Taslak. Tek kullanımlık token; süresi geçmiş ya da kullanılmış davet için hata kodları K3-02'de.
+      operationId: acceptFamilyInvite
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: family:accept-invite
+      x-status: draft
+      parameters:
+        - name: token
+          in: path
+          required: true
+          description: Davet e-postasındaki tek kullanımlık token
+          schema: { type: string, minLength: 16, maxLength: 128 }
+      responses:
+        '200':
+          description: Davet kabul edildi (şema K3-02'de)
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /family-groups/{id}/members/{userId}:
+    delete:
+      tags: [family]
+      summary: Gruptan üye çıkar
+      description: Taslak. Yetki kuralları (kim kimi çıkarabilir) K3-02'de.
+      operationId: removeFamilyMember
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: family:remove-member
+      x-status: draft
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+        - name: userId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/ObjectId' }
+      responses:
+        '204':
+          description: Üye çıkarıldı
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /family-alerts:
+    get:
+      tags: [family]
+      summary: Korunan yakınlarımın uyarıları (guardian)
+      description: >
+        Taslak. Mesaj metni yalnızca korunan kişinin `shareMessageText` tercihi açıksa eklenir; şema K3-02'de.
+      operationId: listFamilyAlerts
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: family:read-alerts
+      x-status: draft
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Sayfalı uyarı listesi (öğe şeması K3-02'de)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PageEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- notifications (Kişi 3, taslak)
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: Uygulama içi bildirimlerim
+      description: Taslak. Ön yüz 30 sn'de bir yoklar; `readAt` boş olanlar okunmamıştır. Öğe şeması K3-02'de.
+      operationId: listNotifications
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: notifications:list
+      x-status: draft
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: Sayfalı bildirim listesi (öğe şeması K3-02'de)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PageEnvelope' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /notifications/{id}/read:
+    patch:
+      tags: [notifications]
+      summary: Bildirimi okundu işaretle
+      description: Taslak. Gateway isteği `PATCH /internal/notifications/:id/read` ucuna iletir; `readAt` alanını notification servisi yazar.
+      operationId: markNotificationRead
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: notifications:mark-read
+      x-status: draft
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Bildirim okundu (şema K3-02'de)
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /notifications/read-all:
+    post:
+      tags: [notifications]
+      summary: Bütün bildirimleri okundu işaretle
+      description: Taslak. Gateway isteği `POST /internal/notifications/read-all` ucuna iletir.
+      operationId: markAllNotificationsRead
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: notifications:mark-read
+      x-status: draft
+      responses:
+        '200':
+          description: Bildirimler okundu (şema K3-02'de)
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /users/me/notification-preferences:
+    get:
+      tags: [notifications]
+      summary: Bildirim ve paylaşım tercihlerim
+      description: Taslak. Gövde biçimi decisions §13.3'te sabit.
+      operationId: getNotificationPreferences
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: notifications:read-preferences
+      x-status: draft
+      responses:
+        '200':
+          description: Tercihler
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPreferences' }
+              example: { email: true, inApp: true, shareMessageText: false }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [notifications]
+      summary: Bildirim ve paylaşım tercihlerimi güncelle
+      description: Taslak. `users.preferences` alanının tek yazım yoludur (PATCH /users/me tercih yazmaz).
+      operationId: updateNotificationPreferences
+      x-owner: Kişi 3
+      x-role: user
+      x-permission: notifications:update-preferences
+      x-status: draft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotificationPreferences' }
+            example: { email: false, inApp: true, shareMessageText: true }
+      responses:
+        '200':
+          description: Güncellenmiş tercihler
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPreferences' }
+              example: { email: false, inApp: true, shareMessageText: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- stats (Kişi 4; K4-02 taslağından)
+  /stats/summary:
+    get:
+      tags: [stats]
+      summary: Özet kutucukları (kaynak daily_stats)
+      operationId: getStatsSummary
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: stats:read
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+      responses:
+        '200':
+          description: Son `weeks` haftanın özeti
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsSummary' }
+              example:
+                weeks: 8
+                total: 50214
+                byLabel: { normal: 30110, advertisement: 12570, fraud: 7534 }
+                byRiskLevel: { low: 36020, medium: 6670, high: 7524 }
+                fraudRate: 0.150
+                activeModelVersion: v1.0
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /stats/weekly-by-category:
+    get:
+      tags: [stats]
+      summary: Haftalık kategori dağılımı, yığılmış sütun (kaynak risk_events)
+      operationId: getStatsWeeklyByCategory
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: stats:read
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+      responses:
+        '200':
+          description: >
+            Hafta başlangıcı pazartesi, saat dilimi Europe/Istanbul. Veri olmayan haftalar 0 ile doldurulur;
+            her serinin `counts` dizisi `weekStarts` ile aynı uzunluktadır.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsWeeklyByCategory' }
+              example:
+                weeks: 3
+                weekStarts: ['2026-11-23', '2026-11-30', '2026-12-07']
+                series:
+                  - { slug: credential-request, name: 'Şifre / kimlik isteme', parentSlug: bank-phishing, counts: [112, 98, 131] }
+                  - { slug: prize-reward, name: 'Ödül / hediye', parentSlug: null, counts: [64, 70, 0] }
+                  - { slug: other, name: 'Diğer', parentSlug: null, counts: [20, 17, 25] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /stats/top-reported-numbers:
+    get:
+      tags: [stats]
+      summary: En çok ihbar edilen numaralar, yatay çubuk (kaynak complaints + reported_numbers)
+      operationId: getStatsTopReportedNumbers
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: stats:read
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Numaralar maskelenmiş döner (KVKK).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsTopReportedNumbers' }
+              example:
+                weeks: 8
+                limit: 2
+                items:
+                  - maskedNumber: '+90 5** *** ** 23'
+                    total: 14
+                    weeks: [{ weekStart: '2026-11-30', count: 5 }, { weekStart: '2026-12-07', count: 9 }]
+                    reportCount: 31
+                    firstReportedAt: '2026-10-02T08:14:00Z'
+                  - maskedNumber: '+90 5** *** ** 08'
+                    total: 9
+                    weeks: [{ weekStart: '2026-12-07', count: 9 }]
+                    reportCount: 9
+                    firstReportedAt: '2026-12-07T10:40:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /stats/malicious-domains:
+    get:
+      tags: [stats]
+      summary: Mesajlardaki zararlı alan adları, yatay çubuk (kaynak messages.links[])
+      operationId: getStatsMaliciousDomains
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: stats:read
+      parameters:
+        - $ref: '#/components/parameters/Weeks'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: links[].verdict = malicious olan URL'lerin alan adına göre sayımı
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsMaliciousDomains' }
+              example:
+                weeks: 8
+                limit: 2
+                items:
+                  - { domain: guvenli-giris.example, count: 412, isBlacklisted: true, blacklistSource: safe_browsing }
+                  - { domain: kargo-takip.test, count: 97, isBlacklisted: true, blacklistSource: seed }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  # ---------------------------------------------------------------- education (Kişi 4; K4-02 taslağından)
+  /education-contents:
+    get:
+      tags: [education]
+      summary: Eğitim içerikleri listesi (body dönmez)
+      operationId: listEducationContents
+      x-owner: Kişi 4
+      x-role: user
+      x-permission: education:read
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+        - name: category
+          in: query
+          description: scam_categories.slug (= education_contents.categorySlug)
+          schema: { type: string, example: credential-request }
+      responses:
+        '200':
+          description: Sayfalı liste
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageEnvelope'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/EducationContentSummary' }
+              example:
+                items:
+                  - slug: sifre-isteyen-mesajlar
+                    title: Şifrenizi isteyen mesajlara dikkat
+                    summary: Bankalar ve kurumlar SMS ile şifre, SMS kodu ya da kart bilgisi istemez.
+                    categorySlug: credential-request
+                    tags: [banka, şifre, oltalama]
+                    publishedAt: '2026-11-25T08:00:00Z'
+                page: 1
+                limit: 20
+                total: 8
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /education-contents/{slug}:
+    get:
+      tags: [education]
+      summary: Tek eğitim içeriği
+      operationId: getEducationContent
+      x-owner: Kişi 4
+      x-role: user
+      x-permission: education:read
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string, example: sifre-isteyen-mesajlar }
+      responses:
+        '200':
+          description: İçerik (Markdown body dahil)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EducationContent' }
+              example:
+                slug: sifre-isteyen-mesajlar
+                title: Şifrenizi isteyen mesajlara dikkat
+                summary: Bankalar ve kurumlar SMS ile şifre, SMS kodu ya da kart bilgisi istemez.
+                body: "## Nasıl anlaşılır?\nMesaj aciliyet duygusu yaratır...\n\n## Ne yapmalı?\nBağlantıya tıklamayın, kurumu resmi numarasından arayın, mesajı ihbar edin."
+                categorySlug: credential-request
+                tags: [banka, şifre, oltalama]
+                publishedAt: '2026-11-25T08:00:00Z'
+                updatedAt: '2026-11-25T08:00:00Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ---------------------------------------------------------------- admin (Kişi 4; K4-02 taslağından)
+  /admin/feedback:
+    get:
+      tags: [admin]
+      summary: Geri bildirim listesi (onay kuyruğu)
+      operationId: listAdminFeedback
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: admin:read-feedback
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/FeedbackStatus' }
+          example: pending
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageLimit'
+      responses:
+        '200':
+          description: >
+            messageText user_feedback'teki kopyadır; modelLabel messageId üzerinden messages.analysis.label'dan gelir.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageEnvelope'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Feedback' }
+              example:
+                items:
+                  - id: 6650a0000000000000000161
+                    messageId: 6650a0000000000000000052
+                    messageText: Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.
+                    modelLabel: advertisement
+                    isCorrect: false
+                    suggestedLabel: normal
+                    note: Bildiğim mağaza, reklam değil bilgilendirme.
+                    status: pending
+                    reviewedBy: null
+                    reviewedAt: null
+                    createdAt: '2026-12-08T14:05:00Z'
+                page: 1
+                limit: 20
+                total: 1
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/feedback/{id}:
+    patch:
+      tags: [admin]
+      summary: Geri bildirimi onayla ya da reddet
+      description: >
+        Yalnız status = pending olan kayıt güncellenir; karar verilmiş kayıtta 409.
+        reviewedBy ve reviewedAt yazılır; usedInModelVersion alanına dokunulmaz (onu ml_service yazar).
+      operationId: reviewAdminFeedback
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: admin:review-feedback
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [approved, rejected] }
+            example: { status: approved }
+      responses:
+        '200':
+          description: Güncellenmiş kayıt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Feedback' }
+              example:
+                id: 6650a0000000000000000161
+                messageId: 6650a0000000000000000052
+                messageText: Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.
+                modelLabel: advertisement
+                isCorrect: false
+                suggestedLabel: normal
+                note: Bildiğim mağaza, reklam değil bilgilendirme.
+                status: approved
+                reviewedBy: 6650a0000000000000000003
+                reviewedAt: '2026-12-09T11:00:00Z'
+                createdAt: '2026-12-08T14:05:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Kayıt için daha önce karar verilmiş
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: FEEDBACK_ALREADY_REVIEWED
+                message: Bu geri bildirim için daha önce karar verildi.
+                details: { feedbackId: 6650a0000000000000000161, status: approved }
+                requestId: 8d9e0f1a-2b3c-4d4e-9f5a-6b7c8d9e0f1a
+
+  /admin/settings:
+    get:
+      tags: [admin]
+      summary: Risk eşiklerini oku
+      operationId: getAdminSettings
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: admin:read-settings
+      responses:
+        '200':
+          description: settings koleksiyonundaki iki anahtar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+              example: { risk.mediumThreshold: 40, risk.highThreshold: 70 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [admin]
+      summary: Risk eşiklerini güncelle
+      description: >
+        Yalnız bu iki anahtar kabul edilir (bilinmeyen anahtar 400). Kural 0 < risk.mediumThreshold < risk.highThreshold <= 100.
+        Gateway eşikleri 60 sn önbellekle okur; değişiklik en geç 60 sn sonra riskLevel hesabına yansır.
+      operationId: updateAdminSettings
+      x-owner: Kişi 4
+      x-role: admin
+      x-permission: admin:update-settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Settings' }
+            example: { risk.mediumThreshold: 45, risk.highThreshold: 75 }
+      responses:
+        '200':
+          description: Yeni değerler
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+              example: { risk.mediumThreshold: 45, risk.highThreshold: 75 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Erişim belirteci 15 dakika geçerlidir, `sub` (kullanıcı kimliği) ve `role` (`user` | `admin`) taşır,
+        HS256 ile imzalanır. Süresi dolmuş belirteç 401 `TOKEN_EXPIRED` alır.
+
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      description: Kaydın MongoDB kimliği
+      schema: { $ref: '#/components/schemas/ObjectId' }
+    Page:
+      name: page
+      in: query
+      description: Sayfa numarası, 1'den başlar
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageLimit:
+      name: limit
+      in: query
+      description: Sayfa boyutu (sayfalı listeler)
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Weeks:
+      name: weeks
+      in: query
+      description: Geriye doğru kaç hafta (varsayılan 8)
+      schema: { type: integer, minimum: 1, maximum: 26, default: 8 }
+    Limit:
+      name: limit
+      in: query
+      description: En çok kaç öğe (varsayılan 10)
+      schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+
+  responses:
+    BadRequest:
+      description: İstek doğrulanamadı (gövde, yol ya da sorgu parametresi)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: VALIDATION_ERROR
+            message: İstek doğrulanamadı.
+            details: { issues: [{ path: weeks, message: 1 ile 26 arasında olmalı }] }
+            requestId: 5e6f7a8b-9c0d-4e1f-8a2b-4c5d6e7f8a9b
+    Unauthorized:
+      description: Erişim belirteci yok, geçersiz ya da süresi dolmuş
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            missingToken:
+              summary: Belirteç yok ya da geçersiz
+              value:
+                code: UNAUTHORIZED
+                message: Bu işlem için giriş yapmalısınız.
+                details: null
+                requestId: 6f7a8b9c-0d1e-4f2a-9b3c-5d6e7f8a9b0c
+            expiredToken:
+              summary: Süresi dolmuş belirteç (ön yüz bir kez /auth/refresh dener)
+              value:
+                code: TOKEN_EXPIRED
+                message: Oturum süresi doldu.
+                details: null
+                requestId: 7a8b9c0d-1e2f-4a3b-8c4d-6e7f8a9b0c1d
+    Forbidden:
+      description: Kullanıcının rolü bu işlemin iznini taşımıyor
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: FORBIDDEN
+            message: Bu işlem için yetkiniz yok.
+            details: { permission: stats:read }
+            requestId: 8b9c0d1e-2f3a-4b4c-9d5e-7f8a9b0c1d2e
+    NotFound:
+      description: Kayıt yok ya da istek sahibine ait değil (sahiplik bilgisi sızdırılmaz)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: NOT_FOUND
+            message: Kayıt bulunamadı.
+            details: null
+            requestId: 9c0d1e2f-3a4b-4c5d-8e6f-8a9b0c1d2e3f
+    TooManyRequests:
+      description: Hız sınırı aşıldı (opsiyonel; yalnız hız sınırı eklenirse döner)
+      headers:
+        Retry-After:
+          description: Kaç saniye sonra yeniden denenebilir
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: RATE_LIMITED
+            message: Çok fazla deneme yaptınız. Lütfen biraz bekleyin.
+            details: { retryAfterSeconds: 60 }
+            requestId: 0d1e2f3a-4b5c-4d6e-9f7a-9b0c1d2e3f4a
+    MlBadResponse:
+      description: >
+        ML servisi beklenmeyen bir hata (gRPC INTERNAL) ya da geçersiz yanıt (LABEL_UNSPECIFIED) döndü.
+        Hiçbir koleksiyona kayıt yazılmaz.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: ML_BAD_RESPONSE
+            message: Sınıflandırma servisi geçersiz yanıt verdi.
+            details: { grpcStatus: INTERNAL }
+            requestId: 1e2f3a4b-5c6d-4e7f-8a8b-0c1d2e3f4a5b
+    MlUnavailable:
+      description: ML servisine ulaşılamıyor ya da model yüklenmedi (gRPC UNAVAILABLE). Hiçbir koleksiyona kayıt yazılmaz.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: ML_UNAVAILABLE
+            message: Sınıflandırma servisine şu an ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.
+            details: null
+            requestId: 2f3a4b5c-6d7e-4f8a-9b9c-1d2e3f4a5b6c
+    MlTimeout:
+      description: ML servisi 2 sn içinde yanıt vermedi (gRPC DEADLINE_EXCEEDED). Hiçbir koleksiyona kayıt yazılmaz.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: ML_TIMEOUT
+            message: Sınıflandırma servisi zamanında yanıt vermedi.
+            details: null
+            requestId: 3a4b5c6d-7e8f-4a9b-8c0d-2e3f4a5b6c7d
+    ComplaintServiceError:
+      description: Kurum ihbar servisine ulaşılamadı ya da servis ComplaintFault döndü; ihbar kaydı `failed` olur.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            unavailable:
+              summary: complaint-soap kapalı
+              value:
+                code: COMPLAINT_SERVICE_UNAVAILABLE
+                message: İhbar servisine şu an ulaşılamıyor. İhbarınız kaydedildi, daha sonra yeniden gönderebilirsiniz.
+                details: { complaintId: 6650a0000000000000000123 }
+                requestId: 4b5c6d7e-8f9a-4b0c-9d1e-3f4a5b6c7d8e
+            fault:
+              summary: Kurum ComplaintFault döndürdü
+              value:
+                code: COMPLAINT_FAULT
+                message: İhbar servisi isteği reddetti.
+                details: { complaintId: 6650a0000000000000000123, faultCode: INVALID_REQUEST }
+                requestId: 5c6d7e8f-9a0b-4c1d-8e2f-4a5b6c7d8e9f
+    ComplaintServiceTimeout:
+      description: Kurum ihbar servisi zamanında yanıt vermedi; ihbar kaydı `failed` olur.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: COMPLAINT_SERVICE_TIMEOUT
+            message: İhbar servisi zamanında yanıt vermedi. Daha sonra yeniden gönderebilirsiniz.
+            details: { complaintId: 6650a0000000000000000123 }
+            requestId: 6d7e8f9a-0b1c-4d2e-9f3a-5b6c7d8e9f0a
+
+  schemas:
+    # ----------------------------------------------------------- ortak
+    ObjectId:
+      type: string
+      pattern: '^[0-9a-f]{24}$'
+      description: MongoDB ObjectId, 24 karakterlik küçük harfli onaltılık metin
+      example: 6650a0000000000000000051
+    Error:
+      type: object
+      description: >
+        Bütün hata yanıtlarının gövdesi. `requestId` aynı zamanda `X-Request-Id` yanıt başlığında döner.
+        `code` değerlerinin listesi `docs/api-conventions.md` içindedir.
+      required: [code, message, details, requestId]
+      properties:
+        code: { type: string, pattern: '^[A-Z][A-Z0-9_]*$', example: ML_UNAVAILABLE }
+        message: { type: string, description: Kullanıcıya gösterilebilir Türkçe açıklama }
+        details:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: >
+            Koda göre ek bilgi; yoksa null. Doğrulama hatalarında `{issues: [{path, message}]}`.
+          properties:
+            issues:
+              type: array
+              items:
+                type: object
+                required: [path, message]
+                properties:
+                  path: { type: string }
+                  message: { type: string }
+        requestId: { type: string, format: uuid }
+    PageEnvelope:
+      type: object
+      description: Bütün liste uçlarının yanıt zarfı
+      required: [items, page, limit, total]
+      properties:
+        items: { type: array, items: {} }
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+
+    # ----------------------------------------------------------- enumlar (docs/enums.md)
+    Label:
+      type: string
+      enum: [normal, advertisement, fraud]
+    RiskLevel:
+      type: string
+      description: Bantlar settings eşiklerinden gelir (varsayılan low 0-39, medium 40-69, high 70-100)
+      enum: [low, medium, high]
+    Channel:
+      type: string
+      enum: [sms, whatsapp, email]
+    Verdict:
+      type: string
+      enum: [clean, malicious, unknown]
+    LinkSource:
+      type: string
+      nullable: true
+      description: link-check'e ulaşılamadığında null (o durumda verdict her zaman unknown)
+      enum: [blacklist, cache, safe_browsing, null]
+    StepName:
+      type: string
+      enum: [classify, link_check, reported_number, persist, notify]
+    AppRole:
+      type: string
+      description: JWT `role` alanı. Aile üyeliği ayrı bir uygulama rolü değildir.
+      enum: [user, admin]
+    ComplaintStatus:
+      type: string
+      enum: [pending, received, in_review, resolved, rejected, failed]
+    FeedbackStatus:
+      type: string
+      enum: [pending, approved, rejected]
+
+    # ----------------------------------------------------------- auth
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, fullName]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          description: En az 8 karakter; bcrypt sınırı nedeniyle en çok 72
+        fullName: { type: string, minLength: 2, maxLength: 100 }
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 72 }
+        deviceId:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: İstemcinin kalıcı cihaz kimliği (yoksa gateway User-Agent özetini kullanır)
+    RefreshTokenRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, minLength: 32, maxLength: 256 }
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken, tokenType, expiresIn]
+      properties:
+        accessToken: { type: string, description: JWT erişim belirteci }
+        refreshToken: { type: string, description: Opak yenileme belirteci (7 gün) }
+        tokenType: { type: string, enum: [Bearer] }
+        expiresIn: { type: integer, description: Erişim belirtecinin ömrü (saniye), example: 900 }
+    LoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/TokenPair'
+        - type: object
+          required: [user]
+          properties:
+            user: { $ref: '#/components/schemas/User' }
+    UserPreferences:
+      type: object
+      description: Salt okunur; yazımı PUT /users/me/notification-preferences ile yapılır
+      required: [notifications, shareMessageText]
+      properties:
+        notifications:
+          type: object
+          required: [email, inApp]
+          properties:
+            email: { type: boolean }
+            inApp: { type: boolean }
+        shareMessageText: { type: boolean }
+    User:
+      type: object
+      required: [id, email, fullName, role, preferences, createdAt, lastLoginAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        email: { type: string, format: email }
+        fullName: { type: string }
+        role: { $ref: '#/components/schemas/AppRole' }
+        preferences: { $ref: '#/components/schemas/UserPreferences' }
+        createdAt: { type: string, format: date-time }
+        lastLoginAt: { type: string, format: date-time, nullable: true }
+    UpdateProfileRequest:
+      type: object
+      additionalProperties: false
+      required: [fullName]
+      properties:
+        fullName: { type: string, minLength: 2, maxLength: 100 }
+    Device:
+      type: object
+      required: [id, userAgent, lastSeenAt, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        userAgent: { type: string, nullable: true }
+        lastSeenAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    # ----------------------------------------------------------- messages
+    AnalyzeRequest:
+      type: object
+      additionalProperties: false
+      required: [text, channel]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+        sender:
+          type: string
+          nullable: true
+          maxLength: 320
+          description: Telefon numarası, alfasayısal gönderen adı ya da e-posta adresi; bilinmiyorsa boş bırakılır
+        channel: { $ref: '#/components/schemas/Channel' }
+    Trigger:
+      type: object
+      required: [term, category, weight]
+      properties:
+        term: { type: string, description: Metinde eşleşen parça; ön yüz vurgulamayı bu değerle yapar }
+        category: { type: string, description: scam_categories.slug (scam_patterns.categorySlug), example: credential-request }
+        weight: { type: number, minimum: 0, maximum: 1 }
+    LinkResult:
+      type: object
+      required: [url, verdict, source]
+      properties:
+        url: { type: string, maxLength: 2048 }
+        verdict: { $ref: '#/components/schemas/Verdict' }
+        source: { $ref: '#/components/schemas/LinkSource' }
+    Step:
+      type: object
+      required: [name, durationMs]
+      properties:
+        name: { $ref: '#/components/schemas/StepName' }
+        durationMs: { type: integer, minimum: 0 }
+    AnalysisResult:
+      type: object
+      description: >
+        Analiz sonucu. `id` messages kaydının kimliğidir; geri bildirim (`/messages/{id}/feedback`) ve ihbar
+        (`POST /complaints {messageId}`) bu değerle yapılır.
+      required: [id, label, riskScore, riskLevel, modelVersion, triggers, links, recommendations, familyNotified, steps, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        label: { $ref: '#/components/schemas/Label' }
+        riskScore: { type: integer, minimum: 0, maximum: 100 }
+        riskLevel: { $ref: '#/components/schemas/RiskLevel' }
+        modelVersion: { type: string, example: v1.0 }
+        triggers:
+          type: array
+          items: { $ref: '#/components/schemas/Trigger' }
+        links:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/LinkResult' }
+        recommendations:
+          type: array
+          items: { type: string }
+        familyNotified: { type: boolean, description: 'recipientCount > 0' }
+        steps:
+          type: array
+          description: Yalnız çalışan adımlar, çalışma sırasıyla
+          items: { $ref: '#/components/schemas/Step' }
+        createdAt: { type: string, format: date-time }
+    MessageDetail:
+      allOf:
+        - $ref: '#/components/schemas/AnalysisResult'
+        - type: object
+          required: [text, sender, channel]
+          properties:
+            text: { type: string }
+            sender: { type: string, nullable: true }
+            channel: { $ref: '#/components/schemas/Channel' }
+    MessageListItem:
+      type: object
+      required: [id, channel, sender, textPreview, label, riskScore, riskLevel, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        channel: { $ref: '#/components/schemas/Channel' }
+        sender: { type: string, nullable: true }
+        textPreview: { type: string, maxLength: 121, description: Metnin ilk 120 karakteri (kırpıldıysa sonunda …) }
+        label: { $ref: '#/components/schemas/Label' }
+        riskScore: { type: integer, minimum: 0, maximum: 100 }
+        riskLevel: { $ref: '#/components/schemas/RiskLevel' }
+        createdAt: { type: string, format: date-time }
+    FeedbackRequest:
+      type: object
+      additionalProperties: false
+      required: [isCorrect]
+      properties:
+        isCorrect: { type: boolean }
+        suggestedLabel:
+          type: string
+          nullable: true
+          description: isCorrect false iken zorunlu
+          enum: [normal, advertisement, fraud, null]
+        note: { type: string, nullable: true, maxLength: 500 }
+    MessageFeedback:
+      type: object
+      required: [id, messageId, isCorrect, suggestedLabel, note, status, createdAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        messageId: { $ref: '#/components/schemas/ObjectId' }
+        isCorrect: { type: boolean }
+        suggestedLabel:
+          type: string
+          nullable: true
+          enum: [normal, advertisement, fraud, null]
+        note: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/FeedbackStatus' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    # ----------------------------------------------------------- complaints
+    CreateComplaintRequest:
+      type: object
+      additionalProperties: false
+      required: [messageId]
+      properties:
+        messageId: { $ref: '#/components/schemas/ObjectId' }
+    ComplaintStatusEntry:
+      type: object
+      required: [status, at, note]
+      properties:
+        status: { $ref: '#/components/schemas/ComplaintStatus' }
+        at: { type: string, format: date-time }
+        note: { type: string, nullable: true }
+    Complaint:
+      type: object
+      required: [id, messageId, complaintNo, reportedNumber, category, status, statusHistory, createdAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        messageId: { $ref: '#/components/schemas/ObjectId' }
+        complaintNo:
+          type: string
+          nullable: true
+          pattern: '^CMP-[0-9]{4}-[A-Z0-9]{8}$'
+          description: Kurumun ürettiği ihbar numarası; kuruma ulaşılamadıysa null
+          example: CMP-2026-7K2Q9XHB
+        reportedNumber: { type: string, description: İhbar edilen gönderen (messages.sender) }
+        category: { type: string, description: En yüksek ağırlıklı tetikleyicinin categorySlug değeri; tetikleyici yoksa other }
+        status: { $ref: '#/components/schemas/ComplaintStatus' }
+        statusHistory:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/ComplaintStatusEntry' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    RawSoapEnvelope:
+      type: object
+      description: Son SOAP çağrısının ham zarfları; kuruma ulaşılamadıysa response null
+      required: [request, response]
+      properties:
+        request: { type: string, nullable: true }
+        response: { type: string, nullable: true }
+    ComplaintDetail:
+      allOf:
+        - $ref: '#/components/schemas/Complaint'
+        - type: object
+          required: [rawSoapEnvelope]
+          properties:
+            rawSoapEnvelope: { $ref: '#/components/schemas/RawSoapEnvelope' }
+
+    # ----------------------------------------------------------- family ve notifications (Kişi 3 genişletir)
+    FamilyInviteRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    NotificationPreferences:
+      type: object
+      additionalProperties: false
+      required: [email, inApp, shareMessageText]
+      properties:
+        email: { type: boolean, description: E-posta bildirimleri }
+        inApp: { type: boolean, description: Uygulama içi (in_app) bildirimler }
+        shareMessageText: { type: boolean, description: Guardian üyeler uyarıda mesaj metnini görebilir }
+
+    # ----------------------------------------------------------- kökteki GET /health (operasyon değildir)
+    ServiceState:
+      type: string
+      nullable: true
+      description: null = henüz bağlanmadı ya da denetlenmedi
+      enum: [up, down, null]
+    Health:
+      type: object
+      description: >
+        Kökteki `GET /health` yanıtı (/api/v1 dışında, kimlik doğrulama istemez). Ayrıntı: docs/api-conventions.md.
+        `services` altındaki herhangi bir servis `down` ise `status` `degraded` olur.
+      required: [status, modes, modelVersion, services]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        modes:
+          type: object
+          required: [modelBackend, safeBrowsingMode]
+          properties:
+            modelBackend: { type: string, enum: [real, stub] }
+            safeBrowsingMode:
+              type: string
+              nullable: true
+              description: link-check'in /health ucundan okunur; ulaşılamazsa null
+              enum: [live, mock, null]
+        modelVersion:
+          type: string
+          nullable: true
+          description: model_versions koleksiyonundaki etkin sürüm
+        services:
+          type: object
+          required: [mongo, mlService, linkCheck, notification, complaintSoap]
+          properties:
+            mongo: { $ref: '#/components/schemas/ServiceState' }
+            mlService: { $ref: '#/components/schemas/ServiceState' }
+            linkCheck: { $ref: '#/components/schemas/ServiceState' }
+            notification: { $ref: '#/components/schemas/ServiceState' }
+            complaintSoap: { $ref: '#/components/schemas/ServiceState' }
+      example:
+        status: degraded
+        modes: { modelBackend: real, safeBrowsingMode: live }
+        modelVersion: v1.0
+        services: { mongo: up, mlService: up, linkCheck: up, notification: up, complaintSoap: down }
+
+    # ----------------------------------------------------------- stats, education, admin (Kişi 4; K4-02)
+    StatsSummary:
+      type: object
+      required: [weeks, total, byLabel, byRiskLevel, fraudRate, activeModelVersion]
+      properties:
+        weeks: { type: integer }
+        total: { type: integer, minimum: 0 }
+        byLabel:
+          type: object
+          required: [normal, advertisement, fraud]
+          properties:
+            normal: { type: integer }
+            advertisement: { type: integer }
+            fraud: { type: integer }
+        byRiskLevel:
+          type: object
+          required: [low, medium, high]
+          properties:
+            low: { type: integer }
+            medium: { type: integer }
+            high: { type: integer }
+        fraudRate:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: byLabel.fraud / total, 3 basamağa yuvarlanmış; total 0 ise 0
+        activeModelVersion:
+          type: string
+          nullable: true
+          description: model_versions içinde isActive = true olan kaydın version değeri
+    StatsWeeklyByCategory:
+      type: object
+      required: [weeks, weekStarts, series]
+      properties:
+        weeks: { type: integer }
+        weekStarts:
+          type: array
+          description: Pazartesi tarihleri (Europe/Istanbul), eskiden yeniye
+          items: { type: string, format: date }
+        series:
+          type: array
+          items:
+            type: object
+            required: [slug, name, counts]
+            properties:
+              slug: { type: string, description: scam_categories.slug }
+              name: { type: string }
+              parentSlug: { type: string, nullable: true }
+              counts:
+                type: array
+                items: { type: integer, minimum: 0 }
+    StatsTopReportedNumbers:
+      type: object
+      required: [weeks, limit, items]
+      properties:
+        weeks: { type: integer }
+        limit: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [maskedNumber, total, weeks]
+            properties:
+              maskedNumber: { type: string, example: '+90 5** *** ** 23' }
+              total: { type: integer, description: Seçilen haftalardaki ihbar sayısı }
+              weeks:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    weekStart: { type: string, format: date }
+                    count: { type: integer }
+              reportCount: { type: integer, description: reported_numbers'taki tüm zamanlar sayacı }
+              firstReportedAt: { type: string, format: date-time }
+    StatsMaliciousDomains:
+      type: object
+      required: [weeks, limit, items]
+      properties:
+        weeks: { type: integer }
+        limit: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [domain, count, isBlacklisted]
+            properties:
+              domain: { type: string }
+              count: { type: integer }
+              isBlacklisted: { type: boolean }
+              blacklistSource:
+                type: string
+                nullable: true
+                enum: [seed, safe_browsing, null]
+    EducationContentSummary:
+      type: object
+      required: [slug, title, summary, categorySlug]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        categorySlug: { type: string }
+        tags: { type: array, items: { type: string } }
+        publishedAt: { type: string, format: date-time }
+    EducationContent:
+      allOf:
+        - $ref: '#/components/schemas/EducationContentSummary'
+        - type: object
+          required: [body]
+          properties:
+            body: { type: string, description: Markdown }
+            updatedAt: { type: string, format: date-time }
+    Feedback:
+      type: object
+      required: [id, messageId, messageText, isCorrect, status, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/ObjectId' }
+        messageId: { $ref: '#/components/schemas/ObjectId' }
+        messageText: { type: string }
+        modelLabel: { $ref: '#/components/schemas/Label' }
+        isCorrect: { type: boolean }
+        suggestedLabel:
+          type: string
+          nullable: true
+          enum: [normal, advertisement, fraud, null]
+        note: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/FeedbackStatus' }
+        reviewedBy: { type: string, nullable: true, pattern: '^[0-9a-f]{24}$' }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    Settings:
+      type: object
+      additionalProperties: false
+      properties:
+        risk.mediumThreshold: { type: integer, minimum: 1, maximum: 99, default: 40 }
+        risk.highThreshold: { type: integer, minimum: 2, maximum: 100, default: 70 }

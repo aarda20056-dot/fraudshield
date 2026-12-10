@@ -1,0 +1,42 @@
+# OpenAPI lint configuration for contracts/openapi/gateway.yaml (K2-01).
+# Run with: npm run lint:openapi
+extends:
+  - recommended
+
+rules:
+  # Private course project: no public licence to declare.
+  info-license: off
+  info-license-strict: off
+  # Health and ServiceState describe the root GET /health endpoint, which lives
+  # outside /api/v1 on purpose and is therefore not a path in this file.
+  # tests/contracts checks that nothing else is left unused.
+  no-unused-components: off
+
+  operation-summary: error
+  operation-operationId: error
+  operation-operationId-unique: error
+  operation-4xx-response: error
+  security-defined: error
+  tag-description: error
+  no-invalid-media-type-examples:
+    severity: error
+    allowAdditionalProperties: false
+  no-invalid-parameter-examples: error
+  no-invalid-schema-examples: error
+
+  rule/operation-x-owner:
+    subject:
+      type: Operation
+      property: x-owner
+    message: Every operation needs x-owner (Kişi 2, Kişi 3 or Kişi 4).
+    assertions:
+      defined: true
+      enum: ['Kişi 2', 'Kişi 3', 'Kişi 4']
+  rule/operation-x-role:
+    subject:
+      type: Operation
+      property: x-role
+    message: Every operation needs x-role (public, user or admin).
+    assertions:
+      defined: true
+      enum: [public, user, admin]
