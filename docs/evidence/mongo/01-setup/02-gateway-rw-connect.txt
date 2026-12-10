@@ -1,0 +1,9 @@
+# gateway_rw olarak bağlantı
+# tarih: 2026-12-09T14:35:38Z
+# komut: mongosh mongodb://gateway_rw:***@localhost:27017/fraudshield?authSource=fraudshield
+
+ping: {"ok":1}
+version: 7.0.50
+db: fraudshield
+connectionStatus: {"authenticatedUsers":[{"user":"gateway_rw","db":"fraudshield"}],"authenticatedUserRoles":[{"role":"readWrite","db":"fraudshield"}]}
+yazma denemesi (readWrite): OK
