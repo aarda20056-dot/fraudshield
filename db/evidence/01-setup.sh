@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # K4-01 kanıtı: kurulum, kullanıcılar ve auth reddi.
 # Depo kökünden, mongo konteyneri healthy iken çalıştırın:
-#   bash db/evidence/01-setup.sh
-# Çıktılar docs/evidence/mongo/01-setup/ altına yazılır. Parolalar .env'den okunur, dosyalara yazılmaz.
+#   bash db/evidence/01-setup.sh [çıktı-klasörü]
+# Çıktı klasörü verilmezse geçici bir klasöre yazılır, depodaki kanıt dosyaları değişmez.
+# Depodaki kanıtı bilerek yenilemek için: bash db/evidence/01-setup.sh docs/evidence/mongo/01-setup
+# Parolalar .env'den okunur, dosyalara yazılmaz.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-OUT="$ROOT/docs/evidence/mongo/01-setup"
+OUT="${1:-${TMPDIR:-/tmp}/fraudshield-evidence/01-setup}"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 mkdir -p "$OUT"
 
