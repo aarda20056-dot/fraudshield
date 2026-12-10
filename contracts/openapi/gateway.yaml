@@ -880,7 +880,8 @@ paths:
       tags: [family]
       summary: E-postayla aile üyesi davet et (davetli `guardian` olur)
       description: |
-        Yalnızca grubun kurucusu çağırabilir. Davet `family_groups.invites[]` içine tek kullanımlık token ve
+        Yalnızca grubun kurucusu çağırabilir: üye olup kurucu olmayan 403, grubun üyesi olmayan 404 alır
+        (grubun varlığı sızdırılmaz). Davet `family_groups.invites[]` içine tek kullanımlık token ve
         7 günlük `expiresAt` ile yazılır, ardından bildirim servisine `FAMILY_INVITE` olayı iletilir; e-postadaki
         bağlantı ön yüzün `/family/invites/:token` rotasına gider. Bildirim servisi yanıt vermezse davet geri
         alınır ve 502 `NOTIFICATION_SERVICE_UNAVAILABLE` döner, yarım davet kalmaz.
@@ -913,7 +914,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
-          description: İzin yok ya da istek sahibi grubun kurucusu değil
+          description: İzin yok ya da istek sahibi grubun üyesi ama kurucusu değil
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1017,8 +1018,8 @@ paths:
       summary: Gruptan üye çıkar
       description: |
         Kurucu herkesi, `guardian` yalnızca kendini çıkarabilir. Kurucu kendini çıkaramaz
-        (409 `FAMILY_OWNER_CANNOT_LEAVE`). Grup üyesi olmayan ya da başkasını çıkarmaya çalışan
-        `guardian` 403 alır; grup ya da üye yoksa 404.
+        (409 `FAMILY_OWNER_CANNOT_LEAVE`). Başkasını çıkarmaya çalışan `guardian` 403 alır; grup yoksa,
+        istek sahibi grubun üyesi değilse ya da çıkarılacak kişi üye değilse 404.
       operationId: removeFamilyMember
       x-owner: Kişi 3
       x-role: user
@@ -1035,7 +1036,7 @@ paths:
           description: Üye çıkarıldı
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
-          description: İzin yok, istek sahibi grup üyesi değil ya da başkasını çıkarmaya yetkisi yok
+          description: İzin yok ya da istek sahibinin (guardian) başkasını çıkarmaya yetkisi yok
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1061,8 +1062,10 @@ paths:
       tags: [family]
       summary: Korunan yakınlarımın uyarıları (guardian)
       description: |
-        İstek sahibinin `guardian` olduğu gruplardaki `protected` üyelerin `HIGH_RISK_DETECTED` uyarıları,
-        yeniden eskiye. Guardian olmayan kullanıcı boş liste alır (hata değildir).
+        İstek sahibinin `guardian` olduğu gruplardaki `protected` üyelerin yüksek riskli mesajları, yeniden
+        eskiye. Guardian olmayan kullanıcı boş liste alır (hata değildir). Kaynak `messages` koleksiyonudur
+        (`riskLevel: high`, guardian'ın gruba katıldığı andan sonrakiler); guardian'ın bildirim tercihleri
+        bu listeyi etkilemez.
 
         `messageText` her öğede bulunur: korunan kişinin `shareMessageText` tercihi açıksa mesajın metni,
         değilse `null`. Metin guardian'a başka hiçbir uçta, bildirim kaydında ya da e-postada verilmez.
@@ -1084,8 +1087,7 @@ paths:
                   summary: shareMessageText kapalı (varsayılan)
                   value:
                     items:
-                      - id: 6650a0000000000000000141
-                        messageId: 6650a0000000000000000051
+                      - messageId: 6650a0000000000000000051
                         protectedUser: { userId: 6650a0000000000000000001, fullName: Ayşe Demir }
                         riskScore: 92
                         riskLevel: high
@@ -1099,8 +1101,7 @@ paths:
                   summary: Korunan kişi shareMessageText tercihini açmış
                   value:
                     items:
-                      - id: 6650a0000000000000000141
-                        messageId: 6650a0000000000000000051
+                      - messageId: 6650a0000000000000000051
                         protectedUser: { userId: 6650a0000000000000000001, fullName: Ayşe Demir }
                         riskScore: 92
                         riskLevel: high
@@ -2170,9 +2171,9 @@ components:
         joinedAt: { type: string, format: date-time }
     FamilyAlert:
       type: object
-      required: [id, messageId, protectedUser, riskScore, riskLevel, label, messageText, createdAt]
+      description: Korunan bir üyenin yüksek riskli mesajının özeti; kimliği `messageId`'dir
+      required: [messageId, protectedUser, riskScore, riskLevel, label, messageText, createdAt]
       properties:
-        id: { $ref: '#/components/schemas/ObjectId' }
         messageId: { $ref: '#/components/schemas/ObjectId' }
         protectedUser:
           type: object

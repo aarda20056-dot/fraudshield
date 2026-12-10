@@ -99,7 +99,7 @@ Bütün hatalar aynı gövdeyle döner:
 | `TOKEN_EXPIRED` | 401 | Erişim belirtecinin süresi dolmuş | `null` |
 | `INVALID_CREDENTIALS` | 401 | `POST /auth/login`: e-posta ya da parola hatalı | `null` |
 | `INVALID_REFRESH_TOKEN` | 401 | `POST /auth/refresh`: belirteç bulunamadı, süresi geçti ya da çıkışta silindi | `null` |
-| `FORBIDDEN` | 403 | Rolün bu işlem için izni yok; family uçlarında ayrıca üyelik yetkisi yetmiyor (kurucu değil, başkasını çıkaramaz) | `{permission}` ya da `null` |
+| `FORBIDDEN` | 403 | Rolün bu işlem için izni yok; family uçlarında ayrıca grubun üyesi olan istek sahibinin yetkisi yetmiyor (kurucu değil, başkasını çıkaramaz). Grubun üyesi olmayan 404 `NOT_FOUND` alır | `{permission}` ya da `null` |
 | `FAMILY_INVITE_EMAIL_MISMATCH` | 403 | `POST /family-invites/{token}/accept`: davet başka bir e-postaya gönderilmiş | `null` |
 | `NOT_FOUND` | 404 | Yol ya da kayıt yok, veya kayıt istek sahibine ait değil | `null` |
 | `EMAIL_ALREADY_REGISTERED` | 409 | `POST /auth/register`: e-posta kayıtlı | `null` |
