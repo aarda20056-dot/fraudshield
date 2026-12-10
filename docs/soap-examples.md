@@ -18,7 +18,7 @@ Sözleşme: [`contracts/wsdl/complaint.wsdl`](../contracts/wsdl/complaint.wsdl) 
 
 Sarmalayıcı öğe adı operasyon adıyla aynıdır; `CreateComplaintRequest` diye bir öğe **yoktur**.
 
-> **Zarfların kaynağı.** Aşağıdaki zarflar elle yazılmadı: WSDL, `soap` paketi (1.14.2) ile geçici bir sunucuda yayımlanıp aynı paketin WSDL'den ürettiği istemciyle çağrıldı; istemcinin `lastRequest` ve `lastResponse` alanları okunaklı olsun diye yalnızca girintilendi. SoapUI'a aktarım adımı (kartın teslim ölçütü) ayrıca elle yapılır; SoapUI ad alanı önekini farklı seçebilir (`soapenv:`, `urn:`), anlam aynıdır.
+> **Zarfların kaynağı.** Aşağıdaki zarflar elle yazılmadı: WSDL, `soap` paketi (1.14.2) ile geçici bir sunucuda yayımlanıp aynı paketin WSDL'den ürettiği istemciyle çağrıldı; istemcinin `lastRequest` ve `lastResponse` alanları okunaklı olsun diye yalnızca girintilendi. WSDL ayrıca SoapUI 5.10.1'e hatasız aktarıldı ve iki operasyon için örnek istek üretildi (proje dosyası K3-03 ile `services/complaint-soap/soapui/` altına gelir). SoapUI ad alanı önekini farklı seçer (`soapenv:`, `urn:`), anlam aynıdır.
 
 ## 1. CreateComplaint
 
