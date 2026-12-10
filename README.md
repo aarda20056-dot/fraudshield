@@ -50,8 +50,9 @@ docker compose ps                    # ikisi de "healthy" olmalı
 ```
 
 - Mailpit arayüzü: http://localhost:8025. MongoDB: `mongodb://admin:<parola>@localhost:27017/?authSource=admin`.
+- Makinede yerel bir MongoDB 27017'yi kullanıyorsa `up` "ports are not available" hatası verir. Konteyner kapalıyken `localhost:27017` dizesi de yerel sunucuya gider ve `Authentication failed` döner. Çözüm: `.env` içinde `MONGO_PORT=27018` yazın ve Compass/mongosh dizesinde bu portu kullanın. Servislerin `MONGO_URI_*` dizeleri (`mongo:27017`) değişmez.
 - Uygulama servisleri (`frontend`, `gateway`, `ml-service`, `link-check`, `notification`, `complaint-soap`) kendi Dockerfile'ları eklendikçe `docker compose up -d --build` ile kalkar (K1-03, K2-03/K2-04, K3-03, K5).
-- Ana makineye yalnız 5173, 8080, 50051, 8001, 27017 ve 8025 açılır (hepsi `127.0.0.1`). 3001 (link-check), 3002 (notification) ve 1025 (SMTP) iç ağda kalır.
+- Ana makineye yalnız 5173, 8080, 50051, 8001, 27017 (`MONGO_PORT`) ve 8025 açılır (hepsi `127.0.0.1`). 3001 (link-check), 3002 (notification) ve 1025 (SMTP) iç ağda kalır.
 - Kipler `.env` içindeki `MODEL_BACKEND` (`real` | `stub`), `SAFE_BROWSING_MODE` (`live` | `mock`) ve `VITE_USE_MOCKS` (`true` | `false`) ile seçilir. Demo ve kanıtlar `real`, `live`, `false` ile alınır.
 
 **Servis sahipleri için (Dockerfile ve sağlık denetimi):**
