@@ -2,7 +2,9 @@
 // Structural OpenAPI validity and example-vs-schema checks are done by
 // `npm run lint:openapi`; this file checks the project rules on top of that:
 // docs/decisions.md §3 operations, ownership, roles, permissions, enums,
-// pagination and the tables in docs/api-conventions.md.
+// pagination and the tables in docs/api-conventions.md. The expected
+// operations, owners and enum values are read from the documents themselves,
+// so a change in decisions.md or enums.md fails here until the contract follows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,39 +15,38 @@ const read = (path) => readFileSync(new URL(path, root), 'utf8');
 
 const spec = load(read('contracts/openapi/gateway.yaml'));
 const conventions = read('docs/api-conventions.md');
+const decisions = read('docs/decisions.md');
+const enumsDoc = read('docs/enums.md');
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
-// docs/decisions.md §3, one entry per operation (35 in total).
-const DECISIONS_OPERATIONS = {
-  auth: [
-    'POST /auth/register', 'POST /auth/login', 'POST /auth/refresh', 'POST /auth/logout',
-    'GET /users/me', 'PATCH /users/me', 'GET /users/me/devices',
-  ],
-  messages: [
-    'POST /messages/analyze', 'GET /messages', 'GET /messages/{id}', 'POST /messages/{id}/feedback',
-  ],
-  complaints: ['POST /complaints', 'GET /complaints', 'GET /complaints/{id}'],
-  family: [
-    'POST /family-groups', 'GET /family-groups/mine', 'POST /family-groups/{id}/invites',
-    'POST /family-invites/{token}/accept', 'DELETE /family-groups/{id}/members/{userId}', 'GET /family-alerts',
-  ],
-  notifications: [
-    'GET /notifications', 'PATCH /notifications/{id}/read', 'POST /notifications/read-all',
-    'GET /users/me/notification-preferences', 'PUT /users/me/notification-preferences',
-  ],
-  stats: [
-    'GET /stats/summary', 'GET /stats/weekly-by-category', 'GET /stats/top-reported-numbers', 'GET /stats/malicious-domains',
-  ],
-  education: ['GET /education-contents', 'GET /education-contents/{slug}'],
-  admin: ['GET /admin/feedback', 'PATCH /admin/feedback/{id}', 'GET /admin/settings', 'PUT /admin/settings'],
+// docs/decisions.md §3: one table row per group, written as
+//   | group | METHOD /path {body}; METHOD, METHOD /path; METHOD /a, /b | owner |
+// A method list applies to every path of its segment; request bodies, notes
+// in parentheses and query strings are dropped and :id becomes {id}.
+const parseDecisionsRest = (text) => {
+  const section = text.split(/^## /m).find((part) => part.startsWith('3. REST'));
+  assert.ok(section, 'decisions.md has a "## 3. REST" section');
+  const groups = {};
+  const owners = {};
+  for (const line of section.split('\n')) {
+    const row = /^\| ([a-z]+)(?: \([^)]*\))? \| (.+) \| (Kişi \d)[^|]*\|$/.exec(line.trim());
+    if (!row) continue;
+    const [, group, cell, owner] = row;
+    owners[group] = owner;
+    groups[group] = cell
+      .replace(/\{[^}]*\}/g, '')
+      .replace(/\([^)]*\)/g, '')
+      .split(';')
+      .flatMap((segment) => {
+        const methods = segment.match(/\b(GET|POST|PUT|PATCH|DELETE)\b/g) ?? [];
+        const paths = segment.match(/\/[^\s,;?]+/g) ?? [];
+        return paths.flatMap((path) => methods.map((method) => `${method} ${path.replace(/:(\w+)/g, '{$1}')}`));
+      });
+  }
+  return { groups, owners };
 };
-
-const OWNER_BY_TAG = {
-  auth: 'Kişi 2', messages: 'Kişi 2', complaints: 'Kişi 2',
-  family: 'Kişi 3', notifications: 'Kişi 3',
-  stats: 'Kişi 4', education: 'Kişi 4', admin: 'Kişi 4',
-};
+const { groups: DECISIONS_OPERATIONS, owners: OWNER_BY_TAG } = parseDecisionsRest(decisions);
 const ADMIN_ONLY_TAGS = new Set(['stats', 'admin']);
 const DRAFT_TAGS = new Set(['family', 'notifications']);
 const CORE_TAGS = new Set(['auth', 'messages', 'complaints']);
@@ -55,17 +56,17 @@ const PAGINATED_OPERATIONS = new Set([
   'GET /notifications', 'GET /education-contents', 'GET /admin/feedback',
 ]);
 
-// docs/enums.md
-const ENUMS = {
-  Label: ['normal', 'advertisement', 'fraud'],
-  RiskLevel: ['low', 'medium', 'high'],
-  Channel: ['sms', 'whatsapp', 'email'],
-  Verdict: ['clean', 'malicious', 'unknown'],
-  LinkSource: ['blacklist', 'cache', 'safe_browsing', null],
-  StepName: ['classify', 'link_check', 'reported_number', 'persist', 'notify'],
-  AppRole: ['user', 'admin'],
-  ComplaintStatus: ['pending', 'received', 'in_review', 'resolved', 'rejected', 'failed'],
-  FeedbackStatus: ['pending', 'approved', 'rejected'],
+// docs/enums.md: first cell of the table row that defines each schema's values.
+const ENUM_ROWS = {
+  Label: /^`label`/,
+  RiskLevel: /^`riskLevel`/,
+  Channel: /^`channel`/,
+  Verdict: /^`verdict`/,
+  LinkSource: /^`source`/,
+  StepName: /^`steps\[\]\.name`/,
+  AppRole: /^Uygulama rolü/,
+  ComplaintStatus: /^`complaints\.status`/,
+  FeedbackStatus: /^`user_feedback\.status`/,
 };
 
 const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
@@ -110,6 +111,7 @@ const markdownRows = (text, firstCellPattern) =>
     .filter((cells) => firstCellPattern.test(cells[0]));
 
 test('contains exactly the 35 operations of decisions.md §3', () => {
+  assert.deepEqual(Object.keys(DECISIONS_OPERATIONS), ['auth', 'messages', 'complaints', 'family', 'notifications', 'stats', 'education', 'admin']);
   const expected = Object.values(DECISIONS_OPERATIONS).flat().sort();
   const actual = operations.map((o) => o.key).sort();
   assert.equal(expected.length, 35);
@@ -231,7 +233,11 @@ test('shared schemas match decisions.md §3 and §13.3 field by field', () => {
 });
 
 test('enum values match docs/enums.md', () => {
-  for (const [name, values] of Object.entries(ENUMS)) {
+  for (const [name, firstCell] of Object.entries(ENUM_ROWS)) {
+    const rows = markdownRows(enumsDoc, firstCell);
+    assert.equal(rows.length, 1, `${name}: exactly one row in enums.md`);
+    const values = [...rows[0][1].matchAll(/`([^`]+)`/g)].map((match) => (match[1] === 'null' ? null : match[1]));
+    assert.ok(values.length > 0, `${name}: values listed in enums.md`);
     assert.deepEqual(spec.components.schemas[name].enum, values, name);
   }
 });
