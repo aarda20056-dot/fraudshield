@@ -196,7 +196,7 @@ Kurallar:
 
 ## 7. Gateway uçları (taban `/api/v1`, hepsi JWT ister)
 
-Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code, message, details, requestId}`, liste zarfı `{items, page, limit, total}`, kimlikler 24 karakterlik ObjectId metni, zamanlar ISO 8601 UTC, bilinmeyen gövde alanı 400.
+Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code, message, details, requestId}`, sayfalı liste zarfı `{items, page, limit, total}`, kimlikler 24 karakterlik ObjectId metni, zamanlar ISO 8601 UTC, bilinmeyen gövde alanı 400.
 
 `guardian` ve `protected` uygulama rolü değildir; JWT'deki `role` (`user` | `admin`) ile karıştırılmaz. Yetki `family_groups.members[].role` ve `ownerId` üzerinden denetlenir.
 
@@ -227,11 +227,13 @@ Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code,
 | # | Uç | İstek | Başarı | Hatalar |
 |---|---|---|---|---|
 | 1 | `POST /family-groups` | `{name}` (1-80 karakter) | 201 `FamilyGroup` | 400 · 401 · 409 `FAMILY_GROUP_ALREADY_EXISTS` |
-| 2 | `GET /family-groups/mine` | `page`, `limit` | 200 `{items: FamilyGroup[], page, limit, total}` | 401 |
+| 2 | `GET /family-groups/mine` | – | 200 `{items: FamilyGroup[]}` (sayfalı değil; kullanıcı birkaç gruptadır) | 401 |
 | 3 | `POST /family-groups/:id/invites` | `{email}` | 201 `{email, role, expiresAt}` | 400 · 401 · 403 · 404 · 409 `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS` · 502 `NOTIFICATION_SERVICE_UNAVAILABLE` |
 | 4 | `POST /family-invites/:token/accept` | gövde yok | 200 `{groupId, groupName, role, joinedAt}` | 401 · 403 `FAMILY_INVITE_EMAIL_MISMATCH` · 404 · 409 `FAMILY_INVITE_ALREADY_ACCEPTED`, `FAMILY_MEMBER_ALREADY_EXISTS` |
 | 5 | `DELETE /family-groups/:id/members/:userId` | – | 204 | 401 · 403 · 404 · 409 `FAMILY_OWNER_CANNOT_LEAVE` |
 | 6 | `GET /family-alerts` | `page`, `limit` | 200 `{items: FamilyAlert[], page, limit, total}` | 400 · 401 |
+
+Bütün uçlar ayrıca rolün izni yoksa 403 `FORBIDDEN` döner (izin adları Kişi 2'nin izin tablosunda: `family:*`, `notifications:*`).
 
 **1. Grup kurma.** Kurucu `members[]` içine `role: protected` ve `joinedAt` ile eklenir. Kullanıcının kurduğu grup zaten varsa 409 (`details: {groupId}`).
 
