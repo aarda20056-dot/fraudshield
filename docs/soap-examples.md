@@ -140,3 +140,40 @@ curl -s -X POST http://localhost:8001/complaint \
 | complaintNo | `tns:ComplaintNo` | `CMP-[0-9]{4}-[A-Z0-9]{8}` |
 | status | `tns:ComplaintStatus` | `RECEIVED` · `IN_REVIEW` · `RESOLVED` · `REJECTED` |
 | receivedAt, updatedAt | `xsd:dateTime` | UTC, ör. `2026-12-09T09:20:01Z` |
+
+## 6. Gateway ↔ kurum eşlemesi (Kişi 2 ile; ORT-02 toplantısına gider)
+
+### Alanlar
+
+| `complaints` (gateway, Kişi 2) | WSDL alanı | Yön | Not |
+|---|---|---|---|
+| `clientReferenceNo` | `CreateComplaint.clientReferenceNo` | gateway → kurum | Gateway üretir ve kayıtta saklar; `failed` ihbar aynı değerle yeniden denenir |
+| `reportedNumber` | `CreateComplaint.reportedNumber` | gateway → kurum | Mesajın `sender` değeri; alanı Kişi 2 yazar |
+| – (`messages.text`) | `CreateComplaint.messageText` | gateway → kurum | `complaints` kaydında kopyası tutulmaz; kurum kendi kopyasını `institution_complaints.messageText` içinde saklar |
+| `category` | `CreateComplaint.category` | gateway → kurum | En yüksek ağırlıklı tetikleyicinin `categorySlug` değeri, yoksa `other` |
+| `userId` | `CreateComplaint.reporterId` | gateway → kurum | ObjectId'nin 24 karakterlik metni; kurum tarafında dizedir |
+| `complaintNo` | `CreateComplaintResponse.complaintNo` | kurum → gateway | Kuruma ulaşılamadıysa `null` kalır |
+| `status` | `CreateComplaintResponse.status`, `GetComplaintStatusResponse.status` | kurum → gateway | Aşağıdaki durum tablosuyla çevrilir |
+| `statusHistory[].at` | `receivedAt`, `updatedAt` | kurum → gateway | `received` satırı `receivedAt`, sonraki satırlar `updatedAt` değerini taşır |
+| `rawSoapEnvelope {request, response}` | – | – | İstemci modülünün döndürdüğü ham zarflar (`lastRequest`, `lastResponse`), XML metni olarak |
+
+### Durumlar
+
+| Kurum durumu (WSDL) | `complaints.status` | Kim yazar |
+|---|---|---|
+| – | `pending` | Gateway: kayıt açıldı, SOAP çağrısı henüz dönmedi |
+| `RECEIVED` | `received` | Gateway: CreateComplaint başarılı |
+| `IN_REVIEW` | `in_review` | Durum eşitleme işi (60 sn) |
+| `RESOLVED` | `resolved` | Durum eşitleme işi |
+| `REJECTED` | `rejected` | Durum eşitleme işi |
+| – | `failed` | Gateway: kurum servisine ulaşılamadı, zaman aşımı ya da ComplaintFault |
+
+Çeviri kuralı tektir: kurum durumu küçük harfe çevrilir. `pending` ve `failed` yalnızca gateway tarafında vardır.
+
+### Hatalar (Kişi 2'nin hata eşleme tablosuyla aynı)
+
+| Kurum tarafı | REST yanıtı | Kayıt |
+|---|---|---|
+| `ComplaintFault` (herhangi bir `code`) | 502 `COMPLAINT_FAULT`, `details.faultCode` | `failed` |
+| Zaman aşımı (5 sn) | 504 `COMPLAINT_SERVICE_TIMEOUT` | `failed` |
+| Servis kapalı | 502 `COMPLAINT_SERVICE_UNAVAILABLE` | `failed` |
