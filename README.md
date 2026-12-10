@@ -40,7 +40,27 @@ Herkes ilk PR'ında kendi satırını doldurur.
 
 ## Nasıl çalıştırılır
 
-> Kişi 2 dolduracak (docker-compose ve CI kartı).
+Bütün yığın kökteki [`docker-compose.yml`](docker-compose.yml) ile kalkar (Docker Desktop ya da Docker Engine + Compose v2.24 ve üstü):
+
+```bash
+cp .env.example .env                 # MONGO_*_PASSWORD satırlarını doldurun: docs/nosql/setup.md
+docker compose config --quiet        # dosyayı doğrular
+docker compose up -d mongo mailpit   # altyapı servisleri
+docker compose ps                    # ikisi de "healthy" olmalı
+```
+
+- Mailpit arayüzü: http://localhost:8025. MongoDB: `mongodb://admin:<parola>@localhost:27017/?authSource=admin`.
+- Uygulama servisleri (`frontend`, `gateway`, `ml-service`, `link-check`, `notification`, `complaint-soap`) kendi Dockerfile'ları eklendikçe `docker compose up -d --build` ile kalkar (K1-03, K2-03/K2-04, K3-03, K5).
+- Ana makineye yalnız 5173, 8080, 50051, 8001, 27017 ve 8025 açılır (hepsi `127.0.0.1`). 3001 (link-check), 3002 (notification) ve 1025 (SMTP) iç ağda kalır.
+- Kipler `.env` içindeki `MODEL_BACKEND` (`real` | `stub`), `SAFE_BROWSING_MODE` (`live` | `mock`) ve `VITE_USE_MOCKS` (`true` | `false`) ile seçilir. Demo ve kanıtlar `real`, `live`, `false` ile alınır.
+
+**Servis sahipleri için (Dockerfile ve sağlık denetimi):**
+
+- Konteyner içinde `0.0.0.0` dinlenir, `localhost` dinlenmez.
+- Başka servise servis adıyla gidilir (`http://link-check:3001`, `ml-service:50051`, `mongo:27017`); `localhost` kullanılmaz.
+- Node servisleri `GET /health` ucunu açar. ml-service `grpc.health.v1` kullanır.
+- Her servis compose'tan yalnız kendi değişkenlerini alır: `PORT`, `MONGO_URI` (kendi DB kullanıcısının dizesi) ve gerekiyorsa kip değişkeni. Yeni değişken gerekiyorsa hem `.env.example` hem `docker-compose.yml` için PR açılır.
+- gateway, ml-service, link-check, notification ve complaint-soap imajları depo kökünden derlenir (`packages/` ve `contracts/` erişilebilsin diye); Dockerfile yolu `<klasör>/Dockerfile` olur.
 
 - **Ön yüz (`frontend/`):** Node.js 26.x LTS (`v26.14.0`, bkz. `frontend/.nvmrc`). Ayrıntılar için [`frontend/README.md`](frontend/README.md).
 
@@ -56,6 +76,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 - [`docs/decisions.md`](docs/decisions.md): ortak sözlük ve kararlar
 - [`docs/enums.md`](docs/enums.md): bütün enum değerlerinin tek tablosu
 - [`docs/mongo-design.md`](docs/mongo-design.md): MongoDB tasarım özeti (24 koleksiyon)
+- [`docs/soa-layers.md`](docs/soa-layers.md): 6 katmanlı SOA tasarımı (taslak) ve "mimariye uygun API" örnek akışı
 - [`docs/plan/`](docs/plan/): kişi bazlı görev kartları
 - [`docs/instructor-answers.md`](docs/instructor-answers.md): hocanın cevapları ve açık sorular
 - Trello: https://trello.com/b/8bDoitUd
