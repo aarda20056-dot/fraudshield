@@ -1,0 +1,294 @@
+// Contract checks for contracts/openapi/gateway.yaml (K2-01).
+// Structural OpenAPI validity and example-vs-schema checks are done by
+// `npm run lint:openapi`; this file checks the project rules on top of that:
+// docs/decisions.md §3 operations, ownership, roles, permissions, enums,
+// pagination and the tables in docs/api-conventions.md.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load } from 'js-yaml';
+
+const root = new URL('../../', import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+
+const spec = load(read('contracts/openapi/gateway.yaml'));
+const conventions = read('docs/api-conventions.md');
+
+const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
+
+// docs/decisions.md §3, one entry per operation (35 in total).
+const DECISIONS_OPERATIONS = {
+  auth: [
+    'POST /auth/register', 'POST /auth/login', 'POST /auth/refresh', 'POST /auth/logout',
+    'GET /users/me', 'PATCH /users/me', 'GET /users/me/devices',
+  ],
+  messages: [
+    'POST /messages/analyze', 'GET /messages', 'GET /messages/{id}', 'POST /messages/{id}/feedback',
+  ],
+  complaints: ['POST /complaints', 'GET /complaints', 'GET /complaints/{id}'],
+  family: [
+    'POST /family-groups', 'GET /family-groups/mine', 'POST /family-groups/{id}/invites',
+    'POST /family-invites/{token}/accept', 'DELETE /family-groups/{id}/members/{userId}', 'GET /family-alerts',
+  ],
+  notifications: [
+    'GET /notifications', 'PATCH /notifications/{id}/read', 'POST /notifications/read-all',
+    'GET /users/me/notification-preferences', 'PUT /users/me/notification-preferences',
+  ],
+  stats: [
+    'GET /stats/summary', 'GET /stats/weekly-by-category', 'GET /stats/top-reported-numbers', 'GET /stats/malicious-domains',
+  ],
+  education: ['GET /education-contents', 'GET /education-contents/{slug}'],
+  admin: ['GET /admin/feedback', 'PATCH /admin/feedback/{id}', 'GET /admin/settings', 'PUT /admin/settings'],
+};
+
+const OWNER_BY_TAG = {
+  auth: 'Kişi 2', messages: 'Kişi 2', complaints: 'Kişi 2',
+  family: 'Kişi 3', notifications: 'Kişi 3',
+  stats: 'Kişi 4', education: 'Kişi 4', admin: 'Kişi 4',
+};
+const ADMIN_ONLY_TAGS = new Set(['stats', 'admin']);
+const DRAFT_TAGS = new Set(['family', 'notifications']);
+const CORE_TAGS = new Set(['auth', 'messages', 'complaints']);
+const PUBLIC_OPERATIONS = new Set(['POST /auth/register', 'POST /auth/login', 'POST /auth/refresh', 'POST /auth/logout']);
+const PAGINATED_OPERATIONS = new Set([
+  'GET /users/me/devices', 'GET /messages', 'GET /complaints', 'GET /family-alerts',
+  'GET /notifications', 'GET /education-contents', 'GET /admin/feedback',
+]);
+
+// docs/enums.md
+const ENUMS = {
+  Label: ['normal', 'advertisement', 'fraud'],
+  RiskLevel: ['low', 'medium', 'high'],
+  Channel: ['sms', 'whatsapp', 'email'],
+  Verdict: ['clean', 'malicious', 'unknown'],
+  LinkSource: ['blacklist', 'cache', 'safe_browsing', null],
+  StepName: ['classify', 'link_check', 'reported_number', 'persist', 'notify'],
+  AppRole: ['user', 'admin'],
+  ComplaintStatus: ['pending', 'received', 'in_review', 'resolved', 'rejected', 'failed'],
+  FeedbackStatus: ['pending', 'approved', 'rejected'],
+};
+
+const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
+  METHODS.filter((m) => item[m]).map((m) => ({ key: `${m.toUpperCase()} ${path}`, path, method: m, op: item[m] })),
+);
+
+const deref = (node) => {
+  let current = node;
+  while (current && current.$ref) {
+    const parts = current.$ref.replace(/^#\//, '').split('/');
+    current = parts.reduce((acc, part) => acc[part], spec);
+  }
+  return current;
+};
+
+// Merge allOf branches so property sets can be compared.
+const flatten = (schema) => {
+  const s = deref(schema);
+  if (!s.allOf) return s;
+  return s.allOf.map(flatten).reduce(
+    (acc, part) => ({
+      ...acc,
+      ...part,
+      properties: { ...(acc.properties || {}), ...(part.properties || {}) },
+      required: [...new Set([...(acc.required || []), ...(part.required || [])])],
+    }),
+    {},
+  );
+};
+
+const mediaExamples = (media) => {
+  if (!media) return [];
+  if (media.example !== undefined) return [media.example];
+  return Object.values(media.examples || {}).map((e) => deref(e).value);
+};
+
+const markdownRows = (text, firstCellPattern) =>
+  text
+    .split('\n')
+    .filter((line) => line.startsWith('|'))
+    .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()))
+    .filter((cells) => firstCellPattern.test(cells[0]));
+
+test('contains exactly the 35 operations of decisions.md §3', () => {
+  const expected = Object.values(DECISIONS_OPERATIONS).flat().sort();
+  const actual = operations.map((o) => o.key).sort();
+  assert.equal(expected.length, 35);
+  assert.deepEqual(actual, expected);
+});
+
+test('every operation sits under the tag of its decisions.md group', () => {
+  for (const [tag, keys] of Object.entries(DECISIONS_OPERATIONS)) {
+    for (const key of keys) {
+      const { op } = operations.find((o) => o.key === key);
+      assert.deepEqual(op.tags, [tag], key);
+    }
+  }
+  assert.deepEqual(spec.tags.map((t) => t.name), Object.keys(DECISIONS_OPERATIONS));
+});
+
+test('base path is /api/v1 and /health is not an operation', () => {
+  assert.equal(spec.openapi, '3.0.3');
+  assert.equal(spec.servers[0].url, '/api/v1');
+  for (const path of Object.keys(spec.paths)) {
+    assert.ok(!path.startsWith('/api/'), `${path} must be relative to the server url`);
+    assert.notEqual(path, '/health');
+  }
+});
+
+test('operationIds are unique and every operation has an owner and a role', () => {
+  const ids = operations.map((o) => o.op.operationId);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate operationId');
+  for (const { key, op } of operations) {
+    const tag = op.tags[0];
+    assert.equal(op['x-owner'], OWNER_BY_TAG[tag], `${key} x-owner`);
+    const expectedRole = PUBLIC_OPERATIONS.has(key) ? 'public' : ADMIN_ONLY_TAGS.has(tag) ? 'admin' : 'user';
+    assert.equal(op['x-role'], expectedRole, `${key} x-role`);
+  }
+});
+
+test('public operations skip auth; protected ones carry a <module>:<action> permission', () => {
+  assert.deepEqual(spec.security, [{ bearerAuth: [] }]);
+  for (const { key, op } of operations) {
+    if (PUBLIC_OPERATIONS.has(key)) {
+      assert.deepEqual(op.security, [], `${key} must be public`);
+      assert.equal(op['x-permission'], undefined, `${key} must not need a permission`);
+      continue;
+    }
+    assert.equal(op.security, undefined, `${key} must inherit bearerAuth`);
+    const tag = op.tags[0];
+    assert.match(op['x-permission'], new RegExp(`^${tag}:[a-z]+(-[a-z]+)*$`), `${key} x-permission`);
+    assert.ok(op.responses['401'], `${key} must document 401`);
+    assert.ok(op.responses['403'], `${key} must document 403`);
+  }
+});
+
+test('operations with an id, slug or token in the path document 404', () => {
+  for (const { key, path, op } of operations) {
+    if (/\{(id|slug|token)\}/.test(path)) assert.ok(op.responses['404'], `${key} must document 404`);
+  }
+});
+
+test('auth, messages and complaints are complete; family and notifications are drafts', () => {
+  for (const { key, op } of operations) {
+    const tag = op.tags[0];
+    if (DRAFT_TAGS.has(tag)) {
+      assert.equal(op['x-status'], 'draft', `${key} should be marked draft`);
+      continue;
+    }
+    assert.equal(op['x-status'], undefined, `${key} should not be a draft`);
+    if (!CORE_TAGS.has(tag)) continue;
+    if (op.requestBody) {
+      const media = op.requestBody.content['application/json'];
+      assert.ok(media.schema, `${key} request schema`);
+      assert.ok(mediaExamples(media).length > 0, `${key} request example`);
+    }
+    for (const [status, response] of Object.entries(op.responses)) {
+      if (status === '204') continue;
+      const media = deref(response).content?.['application/json'];
+      assert.ok(media?.schema, `${key} ${status} schema`);
+      assert.ok(mediaExamples(media).length > 0, `${key} ${status} example`);
+    }
+  }
+});
+
+test('list endpoints answer with the {items, page, limit, total} envelope', () => {
+  for (const key of PAGINATED_OPERATIONS) {
+    const { op } = operations.find((o) => o.key === key);
+    const params = (op.parameters || []).map((p) => deref(p).name);
+    assert.ok(params.includes('page') && params.includes('limit'), `${key} page/limit parameters`);
+    const schema = flatten(op.responses['200'].content['application/json'].schema);
+    assert.deepEqual([...schema.required].sort(), ['items', 'limit', 'page', 'total'], key);
+  }
+});
+
+test('shared schemas match decisions.md §3 and §13.3 field by field', () => {
+  const s = spec.components.schemas;
+  assert.deepEqual(s.Error.required, ['code', 'message', 'details', 'requestId']);
+  assert.deepEqual(Object.keys(s.AnalysisResult.properties), [
+    'id', 'label', 'riskScore', 'riskLevel', 'modelVersion', 'triggers', 'links',
+    'recommendations', 'familyNotified', 'steps', 'createdAt',
+  ]);
+  assert.deepEqual(Object.keys(s.Trigger.properties), ['term', 'category', 'weight']);
+  assert.deepEqual(Object.keys(s.LinkResult.properties), ['url', 'verdict', 'source']);
+  assert.deepEqual(Object.keys(s.Step.properties), ['name', 'durationMs']);
+  assert.deepEqual(Object.keys(s.AnalyzeRequest.properties), ['text', 'sender', 'channel']);
+  assert.deepEqual(Object.keys(s.FeedbackRequest.properties), ['isCorrect', 'suggestedLabel', 'note']);
+  assert.deepEqual(Object.keys(s.CreateComplaintRequest.properties), ['messageId']);
+  assert.deepEqual(Object.keys(s.RefreshTokenRequest.properties), ['refreshToken']);
+  assert.deepEqual(Object.keys(s.UserPreferences.properties), ['notifications', 'shareMessageText']);
+  assert.deepEqual(Object.keys(s.NotificationPreferences.properties), ['email', 'inApp', 'shareMessageText']);
+  assert.deepEqual(Object.keys(flatten(s.ComplaintDetail).properties), [
+    'id', 'messageId', 'complaintNo', 'reportedNumber', 'category', 'status', 'statusHistory',
+    'createdAt', 'updatedAt', 'rawSoapEnvelope',
+  ]);
+  assert.deepEqual(Object.keys(s.RawSoapEnvelope.properties), ['request', 'response']);
+  assert.equal(s.Complaint.properties.rawSoapEnvelope, undefined, 'list items must not carry the SOAP envelope');
+  assert.deepEqual(Object.keys(s.Health.properties), ['status', 'modes', 'modelVersion', 'services']);
+  assert.deepEqual(Object.keys(s.Health.properties.modes.properties), ['modelBackend', 'safeBrowsingMode']);
+  assert.deepEqual(Object.keys(s.Health.properties.services.properties), [
+    'mongo', 'mlService', 'linkCheck', 'notification', 'complaintSoap',
+  ]);
+});
+
+test('enum values match docs/enums.md', () => {
+  for (const [name, values] of Object.entries(ENUMS)) {
+    assert.deepEqual(spec.components.schemas[name].enum, values, name);
+  }
+});
+
+test('analyze and complaints document their downstream failure responses', () => {
+  const analyze = operations.find((o) => o.key === 'POST /messages/analyze').op;
+  const codeOf = (response) => mediaExamples(deref(response).content['application/json']).map((e) => e.code);
+  assert.deepEqual(codeOf(analyze.responses['503']), ['ML_UNAVAILABLE']);
+  assert.deepEqual(codeOf(analyze.responses['504']), ['ML_TIMEOUT']);
+  const samples = mediaExamples(analyze.responses['200'].content['application/json']);
+  assert.deepEqual(samples.map((r) => `${r.label}/${r.riskLevel}`), ['fraud/high', 'normal/low']);
+
+  const create = operations.find((o) => o.key === 'POST /complaints').op;
+  assert.deepEqual(codeOf(create.responses['409']), ['COMPLAINT_ALREADY_EXISTS']);
+  assert.deepEqual(codeOf(create.responses['502']), ['COMPLAINT_SERVICE_UNAVAILABLE', 'COMPLAINT_FAULT']);
+  assert.deepEqual(codeOf(create.responses['504']), ['COMPLAINT_SERVICE_TIMEOUT']);
+});
+
+test('every error code used in the contract is listed in api-conventions.md with the same status', () => {
+  const table = new Map(markdownRows(conventions, /^`[A-Z][A-Z0-9_]+`$/).map((c) => [c[0].replace(/`/g, ''), Number(c[1])]));
+  assert.ok(table.has('ML_UNAVAILABLE') && table.has('COMPLAINT_SERVICE_UNAVAILABLE'));
+  const responses = [
+    ...operations.flatMap(({ op }) => Object.entries(op.responses)),
+    ...Object.entries(spec.components.responses).map(([, r]) => [null, r]),
+  ];
+  let seen = 0;
+  for (const [status, response] of responses) {
+    const media = deref(response).content?.['application/json'];
+    for (const example of mediaExamples(media)) {
+      if (!example || typeof example.code !== 'string') continue;
+      seen += 1;
+      assert.ok(table.has(example.code), `${example.code} missing from api-conventions.md`);
+      if (status) assert.equal(table.get(example.code), Number(status), `${example.code} status`);
+    }
+  }
+  assert.ok(seen > 15, 'error examples should be checked');
+});
+
+test('the permission table in api-conventions.md matches the contract', () => {
+  const rows = markdownRows(conventions, /^`[a-z]+:[a-z-]+`$/);
+  const table = new Map(rows.map((c) => [c[0].replace(/`/g, ''), { user: c[2] === '✓', admin: c[3] === '✓' }]));
+  const fromSpec = new Map();
+  for (const { op } of operations) {
+    if (!op['x-permission']) continue;
+    fromSpec.set(op['x-permission'], { user: op['x-role'] === 'user', admin: true });
+  }
+  assert.deepEqual([...table.keys()].sort(), [...fromSpec.keys()].sort());
+  for (const [permission, roles] of fromSpec) assert.deepEqual(table.get(permission), roles, permission);
+  assert.equal(table.size, 26);
+});
+
+test('no component is left unused except the /health schemas', () => {
+  const text = JSON.stringify(spec.paths) + JSON.stringify(spec.components);
+  for (const kind of ['schemas', 'responses', 'parameters']) {
+    for (const name of Object.keys(spec.components[kind])) {
+      if (kind === 'schemas' && (name === 'Health' || name === 'ServiceState')) continue;
+      assert.ok(text.includes(`"#/components/${kind}/${name}"`), `${kind}/${name} is unused`);
+    }
+  }
+});
