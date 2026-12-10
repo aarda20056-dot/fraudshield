@@ -62,6 +62,7 @@ docker compose ps                    # ikisi de "healthy" olmalı
 - Node servisleri `GET /health` ucunu açar. ml-service `grpc.health.v1` kullanır.
 - Her servis compose'tan yalnız kendi değişkenlerini alır: `PORT`, `MONGO_URI` (kendi DB kullanıcısının dizesi) ve gerekiyorsa kip değişkeni. Yeni değişken gerekiyorsa hem `.env.example` hem `docker-compose.yml` için PR açılır.
 - gateway, ml-service, link-check, notification ve complaint-soap imajları depo kökünden derlenir (`packages/` ve `contracts/` erişilebilsin diye); Dockerfile yolu `<klasör>/Dockerfile` olur.
+- Derleme bağlamı depo kökü olduğu için servis klasöründeki `.dockerignore` okunmaz. Kökteki `.dockerignore` geçerlidir; servise özel dışlama gerekiyorsa Dockerfile'ın yanına `Dockerfile.dockerignore` konur (BuildKit kök dosya yerine onu kullanır).
 
 - **Ön yüz (`frontend/`):** Node.js 26.x LTS (`v26.14.0`, bkz. `frontend/.nvmrc`). Ayrıntılar için [`frontend/README.md`](frontend/README.md).
 
