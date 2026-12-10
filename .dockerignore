@@ -1,0 +1,27 @@
+# Build context for the services built from the repository root
+# (gateway, ml-service, link-check, notification, complaint-soap).
+# Secrets and local artefacts must never reach an image.
+.git
+.github
+.env
+.env.*
+!.env.example
+
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.pyc
+services/ml-service/data/
+services/ml-service/notebooks/
+
+docs/
+frontend/
+tests/e2e/
+.vscode/
+.idea/
+.DS_Store

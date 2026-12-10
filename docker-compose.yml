@@ -1,0 +1,104 @@
+# Dolandırıcılık Kalkanı: local stack (K2-02, first version).
+#
+#   cp .env.example .env            # then fill the MONGO_*_PASSWORD lines (docs/nosql/setup.md)
+#   docker compose config --quiet   # validate
+#   docker compose up -d mongo mailpit
+#
+# Services and ports follow docs/decisions.md section 1. Only 5173, 8080,
+# 50051, 8001, 27017 and 8025 are published, all on 127.0.0.1; link-check
+# (3001), notification (3002) and Mailpit SMTP (1025) stay on the internal
+# network. Inside the network, services reach each other by service name
+# (http://link-check:3001, ml-service:50051, mongodb://...@mongo:27017),
+# never via localhost.
+#
+# Each service receives only the variables it needs instead of the whole
+# .env file, so no container sees another service's database password.
+# Application healthchecks, depends_on conditions and the shared Node
+# Dockerfile come with K2-04; per-service variables are added by each owner.
+
+name: fraudshield
+
+include:
+  # mongo service, mongo_data volume and the db/init mount (Kişi 4, K4-01)
+  - db/docker-compose.mongo.yml
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api/v1}
+        VITE_USE_MOCKS: ${VITE_USE_MOCKS:-true}
+    ports:
+      - "127.0.0.1:5173:5173"
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      MODEL_BACKEND: ${MODEL_BACKEND:-stub}
+      MONGO_URI: ${MONGO_URI_GATEWAY:?set MONGO_URI_GATEWAY in .env (see .env.example)}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ml-service:
+    build:
+      context: .
+      dockerfile: services/ml-service/Dockerfile
+    ports:
+      - "127.0.0.1:50051:50051"
+    environment:
+      GRPC_PORT: "50051"
+      MODEL_BACKEND: ${MODEL_BACKEND:-stub}
+      MONGO_URI: ${MONGO_URI_ML_SERVICE:?set MONGO_URI_ML_SERVICE in .env (see .env.example)}
+    restart: unless-stopped
+
+  link-check:
+    build:
+      context: .
+      dockerfile: services/link-check/Dockerfile
+    expose:
+      - "3001"
+    environment:
+      PORT: "3001"
+      SAFE_BROWSING_MODE: ${SAFE_BROWSING_MODE:-mock}
+      MONGO_URI: ${MONGO_URI_LINK_CHECK:?set MONGO_URI_LINK_CHECK in .env (see .env.example)}
+    restart: unless-stopped
+
+  notification:
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    expose:
+      - "3002"
+    environment:
+      PORT: "3002"
+      MONGO_URI: ${MONGO_URI_NOTIFICATION:?set MONGO_URI_NOTIFICATION in .env (see .env.example)}
+    restart: unless-stopped
+
+  complaint-soap:
+    build:
+      context: .
+      dockerfile: services/complaint-soap/Dockerfile
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      PORT: "8001"
+      MONGO_URI: ${MONGO_URI_COMPLAINT_SOAP:?set MONGO_URI_COMPLAINT_SOAP in .env (see .env.example)}
+    restart: unless-stopped
+
+  mailpit:
+    # The image ships its own HEALTHCHECK, so none is declared here.
+    image: axllent/mailpit:v1.34.1
+    expose:
+      - "1025"
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
