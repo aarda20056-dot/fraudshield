@@ -527,6 +527,7 @@ paths:
                   - { name: persist, durationMs: 9 }
                   - { name: notify, durationMs: 27 }
                 createdAt: '2026-12-09T09:15:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -788,6 +789,7 @@ paths:
                   response: <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:c="urn:fraudshield:complaint:v1"><soapenv:Body><c:CreateComplaintResponse><c:complaintNo>CMP-2026-7K2Q9XHB</c:complaintNo><c:status>RECEIVED</c:status><c:receivedAt>2026-12-09T09:20:01Z</c:receivedAt></c:CreateComplaintResponse></soapenv:Body></soapenv:Envelope>
                 createdAt: '2026-12-09T09:20:00Z'
                 updatedAt: '2026-12-09T09:21:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -979,6 +981,7 @@ paths:
                 groupName: Demir Ailesi
                 role: guardian
                 joinedAt: '2026-12-01T18:20:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
           description: İzin yok ya da davet başka bir e-posta adresine gönderilmiş
@@ -1034,6 +1037,7 @@ paths:
       responses:
         '204':
           description: Üye çıkarıldı
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
           description: İzin yok ya da istek sahibinin (guardian) başkasını çıkarmaya yetkisi yok
@@ -1184,6 +1188,7 @@ paths:
               example:
                 id: 6650a0000000000000000141
                 readAt: '2026-12-09T09:40:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }

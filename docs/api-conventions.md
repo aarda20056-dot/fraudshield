@@ -74,7 +74,7 @@ npm run check:contracts  # ikisi birden
 | `admin:read-settings` | `GET /admin/settings` | – | ✓ |
 | `admin:update-settings` | `PUT /admin/settings` | – | ✓ |
 
-Toplam 26 izin: `user` rolü 20 izin taşır, `admin` rolü 26 iznin hepsini. Yeni bir uç yeni bir izin gerektiriyorsa önce bu tabloya ve sözleşmeye PR açılır, ardından seed güncellenir.
+Toplam 26 izin: `user` rolü 21 izin taşır, `admin` rolü 26 iznin hepsini. Yeni bir uç yeni bir izin gerektiriyorsa önce bu tabloya ve sözleşmeye PR açılır, ardından seed güncellenir.
 
 ## 5. Hata gövdesi ve kodlar
 
