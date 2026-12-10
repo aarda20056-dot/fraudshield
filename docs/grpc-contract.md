@@ -92,7 +92,7 @@ grpcurl -plaintext -d '{"message_id":"6650a0000000000000000051","text":"Hesabın
 grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check
 ```
 
-grpcurl çıktıyı JSON kuralı gereği camelCase alan adlarıyla (`riskScore`, `modelVersion`) yazar. Bu yalnızca görünüm farkıdır, sözleşmedeki adlar değişmez.
+grpcurl çıktıda alan adlarını `.proto` dosyasındaki gibi snake_case yazar (`risk_score`, `model_version`). Girdide snake_case de camelCase de (`messageId`) kabul edilir. Gerçek çıktı örnekleri: [`services/ml-service/README.md`](../services/ml-service/README.md).
 
 ## 4. Hata kodları
 

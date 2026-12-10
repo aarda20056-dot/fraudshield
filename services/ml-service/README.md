@@ -27,3 +27,81 @@ PYTHON=services/ml-service/.venv/Scripts/python sh services/ml-service/scripts/g
 ```
 
 Yalnızca servisin çalışma bağımlılıkları için `requirements-dev.txt` yerine `requirements.txt` kurulur. Stub'ları içe aktaran kod `gen/` klasörünü PYTHONPATH'te bulmalıdır: `PYTHONPATH=services/ml-service/gen`.
+
+## Servisi çalıştırma (K1-03)
+
+`MODEL_BACKEND=stub` iken servis kural tabanlı sınıflandırıcıyla (`model_version: stub-0.1`) ve [`patterns/scam_patterns.json`](patterns/scam_patterns.json) kalıp listesiyle çalışır. `MODEL_BACKEND=real` K1-08'de gelir; bilinmeyen bir değerde servis açılmaz.
+
+**Docker ile** (depo kökünden; derleme bağlamı depo kökü, bağlama giren dosyalar `Dockerfile.dockerignore` içinde):
+
+```bash
+docker build -f services/ml-service/Dockerfile -t fraudshield-ml-service .
+docker run --rm -p 127.0.0.1:50051:50051 -e MODEL_BACKEND=stub fraudshield-ml-service
+```
+
+Ekip yığınıyla: `docker compose up -d --build ml-service` (`.env` gerekir, bkz. kök README). İmajın kendi `HEALTHCHECK`'i `python -m app.healthcheck` ile `grpc.health.v1` çağırır, compose bunu kendiliğinden kullanır.
+
+**Docker'sız** (geliştirme; `services/ml-service` klasöründen, stub'lar üretilmiş olmalı):
+
+```bash
+PYTHONPATH=gen .venv/Scripts/python -m app.server
+```
+
+Ortam değişkenleri: `GRPC_PORT` (varsayılan 50051; adres her zaman `0.0.0.0`), `MODEL_BACKEND` (`stub` | `real`). SIGTERM gelince sunucu health'i `NOT_SERVING` yapar ve `server.stop(grace=5)` ile kapanır.
+
+**Günlük:** her çağrı için tek satır JSON yazılır: `message_id`, `channel`, `status`, `label`, `risk_score`, `model_version`, tetikleyici sayısı, kırpma bilgisi ve süre (ms). Mesaj metni ve gönderen yazılmaz.
+
+### grpcurl ile deneme
+
+grpcurl kurulu değilse Docker imajı kullanılabilir: `docker run --rm --network host fullstorydev/grpcurl ...` (Windows/macOS'ta `--network container:<ml-service konteyneri>` ile `localhost:50051`).
+
+```bash
+grpcurl -plaintext localhost:50051 list
+# fraudshield.v1.ClassifierService
+# grpc.health.v1.Health
+# grpc.reflection.v1alpha.ServerReflection
+
+grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check
+# { "status": "SERVING" }
+
+grpcurl -plaintext -d '{"message_id":"m-fraud","text":"Değerli müşterimiz, hesabınız bloke edilmiştir. Açmak için şifrenizi giriniz.","sender":"+905000000000","channel":"sms"}' \
+  localhost:50051 fraudshield.v1.ClassifierService/ClassifyMessage
+```
+
+Örnek çıktılar (2026-12-10, `stub-0.1`):
+
+| Mesaj | label | risk_score | Tetikleyiciler |
+|---|---|---|---|
+| Akşam 7 gibi geliyorum, ekmek alayım mı? | `LABEL_NORMAL` | 5 | yok |
+| Boyner'de tüm spor markalarında %15 indirim! Çıkmak için RET yaz 4933'e gönder. | `LABEL_ADVERTISEMENT` | 10 | yok |
+| Değerli müşterimiz, hesabınız bloke edilmiştir. Açmak için şifrenizi giriniz. | `LABEL_FRAUD` | 100 | `URG-002` (hesabınız bloke), `CRED-001` (şifrenizi giriniz) |
+
+Fraud örneğinin tam yanıtı:
+
+```json
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": { "advertisement": 0.1, "fraud": 0.85, "normal": 0.05 },
+  "triggers": [
+    { "term": "hesabınız bloke", "category": "urgency", "weight": 0.8, "pattern_code": "URG-002" },
+    { "term": "şifrenizi giriniz", "category": "credential-request", "weight": 0.9, "pattern_code": "CRED-001" }
+  ],
+  "model_version": "stub-0.1"
+}
+```
+
+Boş ya da yalnızca boşluk olan metin: `Code: InvalidArgument, Message: text boş olamaz`. 2.000 karakterden uzun metin hata vermez, ilk 2.000 karakter sınıflandırılır.
+
+### Stub sınıflandırıcının kuralları
+
+- Etkin kalıplardan her biri metnin normalize edilmiş halinde aranır (küçük harf, Türkçe karakterler sadeleşmiş: `şifrenizi` → `sifrenizi`). Bulunan her kalıp bir tetikleyici olur; `term` orijinal metinden kesilir.
+- Ağırlığı 0,8 ve üstü bir kalıp ya da ağırlıkları toplamı 1,0 ve üstü → `fraud`. Değilse ticari tanıtım işareti (indirim, kampanya, `%`, "RET yaz", Mersis ...) varsa `advertisement`, yoksa `normal`.
+- Olasılıklar etiket başına sabittir. `risk_score = min(100, round(100 × P(fraud)) + bonus)`, bonus en çok 20 (kalıp ağırlıkları toplamından). Kesin formül K1-07'de yazılır.
+- TurkishSMSCollection üzerinde (yerel deneme): 2.215 Normal mesajın hiçbiri `fraud` olarak işaretlenmedi; 2.536 Spam mesajından 18'i `fraud` (çoğu yasa dışı bahis, `docs/labeling-guide.md` S1).
+
+### Testler
+
+```bash
+cd services/ml-service && .venv/Scripts/python -m pytest -q
+```
