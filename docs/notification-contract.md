@@ -316,3 +316,46 @@ Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code,
 | `FAMILY_OWNER_CANNOT_LEAVE` | 409 | Kurucu kendini gruptan çıkarmaya çalıştı | `null` |
 | `NOTIFICATION_SERVICE_UNAVAILABLE` | 502 | Davet ya da okundu isteğinde bildirim servisine ulaşılamadı | `null` |
 
+## 8. Diğer kişilere girdi
+
+### 8.1 Kişi 4: gömülü alanlar ve indeksler
+
+| Yapı | Alanlar |
+|---|---|
+| `family_groups.members[]` | `{userId, role: protected \| guardian, joinedAt}` |
+| `family_groups.invites[]` | `{email, token, role, expiresAt, acceptedAt}`; `acceptedAt` kabul edilene dek `null` |
+| `users.preferences` | `{notifications{email, inApp}, shareMessageText}`; yeni kullanıcıda `{notifications: {email: true, inApp: true}, shareMessageText: false}` |
+
+İndeksler `mongo-design.md` §6'dakilerle aynıdır: `family_groups {'members.userId': 1}`, `{'invites.token': 1}`; `notifications {userId: 1, createdAt: -1}`, `{nextAttemptAt: 1}` (kısmi, `status = queued`). §9.2 kabul edilirse `notifications {dedupeKey: 1}` benzersiz indeksi eklenir.
+
+`notification_rw` yetkileri yeterlidir: `notifications` okuma-yazma; `notification_templates`, `family_groups`, `users` yalnız find.
+
+### 8.2 Kişi 2: 6 katman tablosundaki Kişi 3 satırları
+
+`soa-layers.md` §1'deki satırlar hocanın katman adlarıyla denetlendi; düzeltme gerekmiyor:
+
+| Bileşen | Katman |
+|---|---|
+| ComplaintService (SOAP), family REST hizmeti | 3. İş hizmeti |
+| notification gönderimi (`POST /internal/notifications`) | 4. Altyapı hizmetleri |
+| İhbar ve aile uyarısı süreçleri (gateway) | 2. İş prosesi |
+| Mailpit, kurum sistemi (`institution_complaints`, simülasyon) | 6. Operasyonel bileşenler |
+
+"SOAP servisini kendimizin simüle etmesi kabul mü" sorusu [`instructor-answers.md`](instructor-answers.md) açık sorular listesinde duruyor (ORT-03).
+
+### 8.3 Kişi 5: ön yüz
+
+- Bildirim zili `GET /notifications` ucunu **30 sn'de bir** yoklar; okunmamış sayısı `readAt === null` olan öğelerden çıkar.
+- Davet bağlantısının biçimi: `<ön yüz adresi>/family/invites/<token>`; token 64 onaltılık karakterdir. Giriş yapmamış davetli `/login?redirect=/family/invites/<token>` adresine yönlenir, girişten sonra `POST /family-invites/:token/accept` çağrılır.
+- Bildirim öğesi `title` ve `body` alanlarını hazır Türkçe metin olarak taşır; ön yüz `eventType`'a göre yalnızca ikon ve hedef rotayı seçer (HIGH_RISK_DETECTED → `/family`, FAMILY_INVITE → `/family/invites/<payload.token>`, COMPLAINT_STATUS_CHANGED → `/complaints/<payload.complaintId>`).
+- MSW sahteleri §7'deki alan adlarını kullanır.
+
+### 8.4 Yeni ortam değişkenleri (K3-03'te `.env.example` ve compose'a eklenir)
+
+| Değişken | Servis | Varsayılan |
+|---|---|---|
+| `SMTP_HOST`, `SMTP_PORT` | notification | `mailpit`, `1025` |
+| `MAIL_FROM` | notification | `Dolandırıcılık Kalkanı <no-reply@fraudshield.local>` |
+| `FRONTEND_BASE_URL` | notification | `http://localhost:5173` |
+| `NOTIFICATION_URL` | gateway | `http://notification:3002` |
+
