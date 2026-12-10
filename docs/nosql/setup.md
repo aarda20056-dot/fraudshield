@@ -2,19 +2,21 @@
 
 **Sürüm ve topoloji.** `mongo:7.0`, tek düğüm (standalone), veritabanı `fraudshield`, auth açık. Hocanın cevabına göre "veri kümeleme" aggregation pipeline demektir; cluster ya da replica set kurulmaz. Çok belgeli transaction kullanılmaz, her yazma tek belgelik atomik işlemdir. 7.0'da kalınır: MongoDB 8.0 sunucu tarafı JavaScript'i (`$function`, `$accumulator`, `$where`) kullanımdan kaldırılmış (deprecated) olarak işaretledi; K4-07'nin UDF kanıtı bu operatörlere dayanır. Kaynak: [8.0 compatibility](https://www.mongodb.com/docs/current/release-notes/8.0-compatibility/), [Server-side JavaScript](https://www.mongodb.com/docs/v8.0/core/server-side-javascript/).
 
-**Çalıştırma** (depo kökünden; kök `docker-compose.yml` gelene kadar):
+**Çalıştırma** (depo kökünden; mongo bloğu kök `docker-compose.yml` içine `include` ile alınır):
 
 ```bash
 cp .env.example .env
-# MONGO_*_PASSWORD satırlarını rastgele doldur (ya da elle yaz):
+# MONGO_*_PASSWORD satırlarını rastgele doldur (ya da elle yaz; boş kalırsa compose başlamaz):
 for v in ADMIN GATEWAY LINK_CHECK NOTIFICATION COMPLAINT_SOAP ML_SERVICE ANALYST; do
   sed -i "s|^MONGO_${v}_PASSWORD=$|MONGO_${v}_PASSWORD=$(openssl rand -hex 16)|" .env; done
-docker compose --env-file .env -f db/docker-compose.mongo.yml up -d mongo
-docker compose --env-file .env -f db/docker-compose.mongo.yml ps   # STATUS: healthy
-bash db/evidence/01-setup.sh               # kanıtlar: docs/evidence/mongo/01-setup/
+docker compose up -d mongo
+docker compose ps mongo                    # STATUS: healthy
+bash db/evidence/01-setup.sh               # kendi denemen: çıktılar geçici klasöre yazılır
 ```
 
-Kök `docker-compose.yml` (Kişi 2) geldiğinde blok `include: [db/docker-compose.mongo.yml]` ile alınır ve komut `docker compose up -d mongo` olur.
+- macOS'ta `sed -i` yerine `sed -i ''` yazın. Windows'ta komutları Git Bash ya da WSL içinde çalıştırın.
+- Kök compose kullanılmadan yalnız mongo kaldırmak için: `docker compose --env-file .env -f db/docker-compose.mongo.yml up -d mongo` (`--env-file .env` şart, yoksa compose `.env`'i `db/` altında arar ve parola hatası verir).
+- `01-setup.sh` çıktıyı varsayılan olarak geçici bir klasöre (`${TMPDIR:-/tmp}/fraudshield-evidence/01-setup`) yazar, böylece depodaki kanıt dosyaları değişmez. Depodaki kanıtı bilerek yenilemek için klasörü argüman olarak verin: `bash db/evidence/01-setup.sh docs/evidence/mongo/01-setup`.
 
 **Sıfırlama.** `db/init/` altındaki betikler yalnızca `mongo_data` volume'u boşken çalışır. Init betiği ya da parola değişince: `docker compose ... down -v` ve tekrar `up -d`. `down -v` tüm veriyi siler.
 
@@ -27,3 +29,5 @@ Kök `docker-compose.yml` (Kişi 2) geldiğinde blok `include: [db/docker-compos
 | analyst_ro | fraudshield | read |
 
 **Bağlantı dizeleri.** Servisler compose ağında `MONGO_URI_<SERVİS>` değişkenini kullanır: `mongodb://<kullanıcı>:<parola>@mongo:27017/fraudshield?authSource=fraudshield`. Makineden (mongosh/Compass) aynı dizede `mongo` yerine `localhost` yazılır. Port yalnızca `127.0.0.1`'e açıktır. Admin için: `mongodb://admin:<parola>@localhost:27017/?authSource=admin`.
+
+**Makinede yerel MongoDB varsa.** Bilgisayarında servis olarak MongoDB kurulu olanlarda 27017 doludur: `up` "ports are not available" hatası verir, konteyner kapalıyken `localhost:27017` dizesi de yerel sunucuya gidip parola doğru olsa bile `Authentication failed` döner. `.env` içinde `MONGO_PORT` değerini değiştirin (ör. `MONGO_PORT=27018`) ve Compass/mongosh dizesinde de bu portu yazın: `mongodb://gateway_rw:<parola>@localhost:27018/fraudshield?authSource=fraudshield`. Servislerin `MONGO_URI_*` dizeleri değişmez, çünkü onlar compose ağı içinde `mongo:27017` kullanır. (Kanıt betiği konteynerin içinden bağlandığı için bu ayardan etkilenmez.)
