@@ -34,11 +34,15 @@ Ekip, açık soruları hocalara e-postayla göndermemeye karar verdi (Erdem, 202
 
 ### 2. Kullanıcı tanımlı fonksiyon için `$function` yeterli mi?
 
-**Durum: Ders belgelerinde cevap yok.** NoSQL slaytları MongoDB'de kullanıcı tanımlı fonksiyonu anlatmıyor. Kullanıcı tanımlı fonksiyon örneklerinin hepsi MsSQL için (Hafta 3 ve Hafta 4 sorguları).
+**Ekip kararı: Yeterli sayılır, ama tek başına `$function` ile bırakılmaz.** [E] Bu karar Erdem'in onayını bekliyor (2026-12-10).
 
-- Varsayım: Yeterli. mongosh kanıt betiklerinde `$function` ve `$accumulator` gösterilir.
-- Ekip kararı: Erdem'den bekleniyor.
-- Cevap gelince kim neyi günceller: Kişi 4, K4 UDF kartını ve NoSQL raporunun (ORT-08) ilgili başlığını günceller.
+- Ders belgelerinde cevap yok. NoSQL slaytları MongoDB'de kullanıcı tanımlı fonksiyonu anlatmıyor. Kullanıcı tanımlı fonksiyon örneklerinin hepsi MsSQL için (Hafta 3, Hafta 4 sorguları).
+- Kanıtta üç şey gösterilir:
+  1. Aggregation içinde `$function` ve `$accumulator` kullanan gerçek bir pipeline. Örnek: mesaj metninden risk göstergesi çıkarmak.
+  2. Adı olan, tekrar kullanılabilir bir mongosh JS fonksiyonu. Bu fonksiyon pipeline'a parametre olarak verilir.
+  3. NoSQL raporunda, bunu derste anlatılan MsSQL `CREATE FUNCTION` örneğiyle eşleştiren kısa bir not.
+- Not: MongoDB 8.0'dan itibaren sunucu tarafı JavaScript (`$function`, `$accumulator`, `$where`) kullanımdan kaldırılma sürecinde. Proje `mongo:7.0` sürümüne sabitlenmiştir, bu yüzden etkilenmez. Raporda bu durum belirtilir.
+- Kararı uygulayan: Kişi 4. UDF kartı ve ORT-08'deki NoSQL rapor başlığı bu karara göre yazılır.
 
 ### 3. SOAP servisini kendimizin simüle etmesi kabul mü?
 
@@ -63,7 +67,7 @@ Ekip, açık soruları hocalara e-postayla göndermemeye karar verdi (Erdem, 202
 
 ### 6. Teslim tarihi ve formatı ne?
 
-**Cevap: Kısmen belli.**
+**Cevap: Belli.**
 
 **Tarihler [D]:**
 - SOA dersinde proje sunumları 21.12.2026 (Hafta 15) ve 28.12.2026 tarihlerinde.
@@ -74,9 +78,8 @@ Ekip, açık soruları hocalara e-postayla göndermemeye karar verdi (Erdem, 202
 - Sunumda hocanın gönderdiği "Proje Sunum Şablonu" (pptx) kullanılır. Şablonda kapak, proje organizasyonu, bölüm, figür, tablo ve kaynakça slaytları var.
 - GitHub ve Trello gibi repoların **herkese görünür** bağlantısı sunumda mutlaka paylaşılır.
 
-**Belgelerde olmayanlar:** rapor biçimi (PDF mi), video, demo süresi, teslimin depo bağlantısı mı zip mi olacağı.
-- Ekip kararı: Erdem'den bekleniyor.
-- Cevap gelince kim neyi günceller: ORT-06, ORT-07 ve ORT-08 sahipleri süreyi ve paket kararını günceller.
+**Ekip kararı [E] (Erdem, 2026-12-10):** Proje, iki dersin hocasına yüz yüze sunulur. Her ders için PDF rapor yeterli kabul edilir. Video ya da demo, hoca isterse hazırlanır. Yedek demo videosu ORT-07'de isteğe bağlıdır.
+- Kararı uygulayan: ORT-06, ORT-07 ve ORT-08 sahipleri, süreyi ve teslim paketini bu karara göre yazar.
 
 ## Ekip planıyla çelişen veya plana eklenmesi gerekenler (2026-12-10)
 

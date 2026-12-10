@@ -133,7 +133,7 @@ Her kişi **tam 12 kart**: Aşama 0→2, 1→2, 2→3, 3→2, 4→2, 5→1. Her 
 - "Veri kümeleme" = aggregation pipeline (cluster kurulumu istenmiyor).
 - "Mimariye uygun API" ayrı bir iş değil: Node.js/Vue.js API'sinin ve hazır API'nin mimaride doğru katmana oturması. Gösterilecek örnek: POST /messages/analyze akışı (iş prosesi → iş hizmeti → altyapı hizmeti → hazır API).
 - "5 farklı veri modeli" = belge modelleme biçimleri (ekip yorumu; raporda bu başlıkla tablo): bire bir gömülü (users.preferences), bire çok gömülü (messages.links[], family_groups.members[]), bire çok referanslı (messages → users), çoka çok (analysis_results.matchedPatternIds ↔ scam_patterns), ağaç (scam_categories), bucket (daily_stats), polimorfik (messages, kanala göre), zaman serisi (risk_events), anahtar-değer (settings).
-- Açık sorular ORT-03'te ders belgelerinden cevaplandı (2026-12-10); sonuç ve kalan iki madde ($function, teslim formatı): `docs/instructor-answers.md`.
+- Açık sorular ORT-03'te ders belgelerinden cevaplandı (2026-12-10); sonuç: `docs/instructor-answers.md`.
 
 ### 13.3 Sözleşme ayrıntıları
 - `channel`: sms | whatsapp | email.
