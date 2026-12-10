@@ -194,3 +194,80 @@ Kurallar:
 - Metinler yaşlı bir aile bireyinin anlayacağı dilde ve **tek net tavsiyeyle** yazılır ("Bağlantılara tıklamayın, kendisini arayın").
 - Şüpheli mesajın metni ve içindeki link hiçbir şablona **girmez**; uyarının kendisi zarar vermemelidir.
 
+## 7. Gateway uçları (taban `/api/v1`, hepsi JWT ister)
+
+Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code, message, details, requestId}`, liste zarfı `{items, page, limit, total}`, kimlikler 24 karakterlik ObjectId metni, zamanlar ISO 8601 UTC, bilinmeyen gövde alanı 400.
+
+`guardian` ve `protected` uygulama rolü değildir; JWT'deki `role` (`user` | `admin`) ile karıştırılmaz. Yetki `family_groups.members[].role` ve `ownerId` üzerinden denetlenir.
+
+### 7.1 family (6 uç)
+
+**Ortak nesne: `FamilyGroup`**
+
+```json
+{
+  "id": "6650a0000000000000000021",
+  "name": "Demir Ailesi",
+  "ownerId": "6650a0000000000000000001",
+  "myRole": "protected",
+  "members": [
+    { "userId": "6650a0000000000000000001", "fullName": "Ayşe Demir", "role": "protected", "joinedAt": "2026-12-01T18:00:00Z" },
+    { "userId": "6650a0000000000000000002", "fullName": "Mehmet Demir", "role": "guardian", "joinedAt": "2026-12-01T18:20:00Z" }
+  ],
+  "pendingInvites": [
+    { "email": "zeynep.demo@example.com", "role": "guardian", "expiresAt": "2026-12-12T09:00:00Z" }
+  ],
+  "createdAt": "2026-12-01T18:00:00Z"
+}
+```
+
+- `myRole`: istek sahibinin bu gruptaki üyelik rolü; ekran hangi bölümü açacağını buradan okur.
+- `pendingInvites`: `acceptedAt` boş ve `expiresAt` geçmemiş davetler. **Yalnızca kurucuya** dolu döner, diğer üyelere boş dizi. `token` hiçbir yanıtta yer almaz.
+
+| # | Uç | İstek | Başarı | Hatalar |
+|---|---|---|---|---|
+| 1 | `POST /family-groups` | `{name}` (1-80 karakter) | 201 `FamilyGroup` | 400 · 401 · 409 `FAMILY_GROUP_ALREADY_EXISTS` |
+| 2 | `GET /family-groups/mine` | `page`, `limit` | 200 `{items: FamilyGroup[], page, limit, total}` | 401 |
+| 3 | `POST /family-groups/:id/invites` | `{email}` | 201 `{email, role, expiresAt}` | 400 · 401 · 403 · 404 · 409 `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS` · 502 `NOTIFICATION_SERVICE_UNAVAILABLE` |
+| 4 | `POST /family-invites/:token/accept` | gövde yok | 200 `{groupId, groupName, role, joinedAt}` | 401 · 403 `FAMILY_INVITE_EMAIL_MISMATCH` · 404 · 409 `FAMILY_INVITE_ALREADY_ACCEPTED`, `FAMILY_MEMBER_ALREADY_EXISTS` |
+| 5 | `DELETE /family-groups/:id/members/:userId` | – | 204 | 401 · 403 · 404 · 409 `FAMILY_OWNER_CANNOT_LEAVE` |
+| 6 | `GET /family-alerts` | `page`, `limit` | 200 `{items: FamilyAlert[], page, limit, total}` | 400 · 401 |
+
+**1. Grup kurma.** Kurucu `members[]` içine `role: protected` ve `joinedAt` ile eklenir. Kullanıcının kurduğu grup zaten varsa 409 (`details: {groupId}`).
+
+**3. Davet.** Yalnızca kurucu çağırabilir (üye ama kurucu değilse 403; grup yoksa 404). `invites[]` içine `{email, token, role: guardian, expiresAt: +7 gün, acceptedAt: null}` yazılır, ardından `FAMILY_INVITE` olayı tetiklenir. Bildirim servisi yanıt vermezse davet `$pull` ile geri alınır ve 502 döner; yarım davet kalmaz. Aynı e-postaya açık davet varsa ya da o e-posta zaten üyeyse 409.
+
+```json
+{ "email": "mehmet.demo@example.com", "role": "guardian", "expiresAt": "2026-12-08T18:00:00Z" }
+```
+
+**4. Kabul.** Bulunamayan ya da süresi geçmiş token 404 `NOT_FOUND`; `acceptedAt`'i dolu token 409; davet e-postası oturumdaki kullanıcının e-postası değilse 403. Kabul tek atomik `updateOne` ile yapılır, aynı token iki kez kabul edilse de tek üye oluşur.
+
+```json
+{ "groupId": "6650a0000000000000000021", "groupName": "Demir Ailesi", "role": "guardian", "joinedAt": "2026-12-01T18:20:00Z" }
+```
+
+**5. Üye çıkarma.** Kurucu herkesi, guardian yalnızca kendini çıkarır. Kurucu kendini çıkaramaz (409). Grup üyesi olmayan ya da başkasını çıkarmaya çalışan guardian 403; grup ya da üye yoksa 404.
+
+**6. Aile uyarıları.** İstek sahibinin `guardian` olduğu gruplardaki `protected` üyelerin `HIGH_RISK_DETECTED` uyarıları, yeniden eskiye. Guardian olmayan kullanıcı boş liste alır (hata değil).
+
+```json
+{
+  "items": [
+    {
+      "id": "6650a0000000000000000141",
+      "messageId": "6650a0000000000000000051",
+      "protectedUser": { "userId": "6650a0000000000000000001", "fullName": "Ayşe Demir" },
+      "riskScore": 92,
+      "riskLevel": "high",
+      "label": "fraud",
+      "messageText": null,
+      "createdAt": "2026-12-09T09:15:01Z"
+    }
+  ],
+  "page": 1, "limit": 20, "total": 1
+}
+```
+
+`messageText` her zaman yanıtta bulunur: korunan kişinin `users.preferences.shareMessageText` değeri `true` ise `messages.text`, değilse `null`. Metin başka hiçbir uçta, bildirim kaydında ya da e-postada guardian'a verilmez.
+
