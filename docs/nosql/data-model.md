@@ -5,7 +5,7 @@ Bu belge, ortak sözlüğün (`docs/decisions.md`) MongoDB girdisidir. Kesin kay
 - Veritabanı `fraudshield`, `mongo:7.0`, tek düğüm (standalone). Kurulum için [`setup.md`](setup.md) dosyasına bakın.
 - **24 koleksiyon = 23 collection + 1 timeseries** (`risk_events`). `system.*` ve view sayılmaz. GridFS (`evidence`) isteğe bağlıdır ve sayıya dahil değildir.
 - Örnek belgeler [`samples/collections/`](samples/collections/) altında koleksiyon başına birer JSON dosyasıdır (MongoDB Extended JSON). Aşağıdaki örnekler bu dosyalardan alınmıştır. Uzun dizeler (SOAP zarfı, kurum kopyasındaki metin) belgede `...` ile kısaltılmıştır, tam halleri JSON dosyalarındadır.
-- Kanıt: `bash db/evidence/data-model-samples.sh` komutu 33 örnek belgeyi ayrı bir deneme veritabanına yükler. Ardından sayımı (23 + 1 = 24) ve dokuz modelleme biçiminin sorgularını çalıştırır. Çıktı [`docs/evidence/mongo/02-data-model/samples-and-patterns.txt`](../evidence/mongo/02-data-model/samples-and-patterns.txt) dosyasındadır.
+- Kanıt: `bash db/evidence/data-model-samples.sh docs/evidence/mongo/02-data-model` komutu (klasör verilmezse çıktı geçici klasöre yazılır) 33 örnek belgeyi ayrı bir deneme veritabanına yükler. Ardından sayımı (23 + 1 = 24) ve dokuz modelleme biçiminin sorgularını çalıştırır. Çıktı [`docs/evidence/mongo/02-data-model/samples-and-patterns.txt`](../evidence/mongo/02-data-model/samples-and-patterns.txt) dosyasındadır.
 - Şema doğrulayıcıları (`$jsonSchema`) ve indeksler bu kartın kapsamında değildir; K4-03'te gelir. Bu belge onların girdisidir.
 
 ## 1. Yarı yapısal ve yapısal olmayan veri envanteri (NoSQL 1)
