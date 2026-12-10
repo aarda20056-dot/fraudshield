@@ -6,7 +6,7 @@ Sahibi Kişi 3. Kaynak [`decisions.md`](decisions.md) §3, §4, §6 ve §13; enu
 2. `notifications` kaydı ve 6 şablon,
 3. gateway'de Kişi 3'ün yazdığı **family** (6 uç) ve **notifications** (5 uç) gruplarının istek/yanıt ayrıntısı. Bu bölüm `contracts/openapi/gateway.yaml` dosyasına girdidir; çelişkide OpenAPI dosyası geçerlidir.
 
-Belgede kararlarda karşılığı olmayan ekler **(öneri)** diye işaretlidir ve §9'da toplanmıştır; ORT-02 toplantısında onaylanana dek kesin değildir.
+Bu belgeyi yazarken kararlarda karşılığı olmayan noktalar çıktı; bunlar §9'da toplandı ve aynı PR'da `decisions.md` §13.7'ye işlendi. PR'ı etkilenen kişiler (Kişi 2, Kişi 4, Kişi 5) onaylayınca kesinleşir.
 
 ## 1. Dahili uç: `POST /internal/notifications`
 
@@ -118,8 +118,8 @@ Alıcı × kanal başına bir belge. Koleksiyonu (`readAt` dahil) **yalnızca no
 | eventType | enum | §2 |
 | channel | `email` · `in_app` | |
 | payload | nesne | İstekteki payload aynen; mesaj metni ve link taşımaz |
-| title, body | metin | **(öneri, §9.1)** Şablondan üretilmiş başlık ve metin; bildirim merkezi bunu gösterir |
-| dedupeKey | metin | **(öneri, §9.2)** Tekrar anahtarı, benzersiz indeksli |
+| title, body | metin | Şablondan üretilmiş başlık ve metin; bildirim merkezi bunu gösterir. Şüpheli mesajın metnini ve linkini taşımaz (§9.1) |
+| dedupeKey | metin | Tekrar anahtarı, benzersiz indeksli (§9.2) |
 | status | `queued` · `sent` · `failed` | `email` `queued` başlar; `in_app` doğrudan `sent` yazılır |
 | attempts | tamsayı | Yapılan e-posta gönderim denemesi; `in_app` için 0 |
 | nextAttemptAt | tarih \| null | Yalnız `queued` kayıtta dolu |
@@ -228,7 +228,7 @@ Ortak kurallar Kişi 2'nin sözleşmesindekiyle aynıdır: hata gövdesi `{code,
 |---|---|---|---|---|
 | 1 | `POST /family-groups` | `{name}` (1-80 karakter) | 201 `FamilyGroup` | 400 · 401 · 409 `FAMILY_GROUP_ALREADY_EXISTS` |
 | 2 | `GET /family-groups/mine` | – | 200 `{items: FamilyGroup[]}` (sayfalı değil; kullanıcı birkaç gruptadır) | 401 |
-| 3 | `POST /family-groups/:id/invites` | `{email}` | 201 `{email, role, expiresAt}` | 400 · 401 · 403 · 404 · 409 `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS` · 502 `NOTIFICATION_SERVICE_UNAVAILABLE` |
+| 3 | `POST /family-groups/:id/invites` | `{email}` | 201 `{email, role, expiresAt}` | 400 · 401 · 403 (üye ama kurucu değil) · 404 (grup yok ya da üyesi değil) · 409 `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS` · 502 `NOTIFICATION_SERVICE_UNAVAILABLE` |
 | 4 | `POST /family-invites/:token/accept` | gövde yok | 200 `{groupId, groupName, role, joinedAt}` | 401 · 403 `FAMILY_INVITE_EMAIL_MISMATCH` · 404 · 409 `FAMILY_INVITE_ALREADY_ACCEPTED`, `FAMILY_MEMBER_ALREADY_EXISTS` |
 | 5 | `DELETE /family-groups/:id/members/:userId` | – | 204 | 401 · 403 · 404 · 409 `FAMILY_OWNER_CANNOT_LEAVE` |
 | 6 | `GET /family-alerts` | `page`, `limit` | 200 `{items: FamilyAlert[], page, limit, total}` | 400 · 401 |
@@ -237,7 +237,7 @@ Bütün uçlar ayrıca rolün izni yoksa 403 `FORBIDDEN` döner (izin adları Ki
 
 **1. Grup kurma.** Kurucu `members[]` içine `role: protected` ve `joinedAt` ile eklenir. Kullanıcının kurduğu grup zaten varsa 409 (`details: {groupId}`).
 
-**3. Davet.** Yalnızca kurucu çağırabilir (üye ama kurucu değilse 403; grup yoksa 404). `invites[]` içine `{email, token, role: guardian, expiresAt: +7 gün, acceptedAt: null}` yazılır, ardından `FAMILY_INVITE` olayı tetiklenir. Bildirim servisi yanıt vermezse davet `$pull` ile geri alınır ve 502 döner; yarım davet kalmaz. Aynı e-postaya açık davet varsa ya da o e-posta zaten üyeyse 409.
+**3. Davet.** Yalnızca kurucu çağırabilir. Grubun üyesi olup kurucusu olmayan 403 `FORBIDDEN`; grup yoksa ya da istek sahibi grubun üyesi değilse 404 `NOT_FOUND` alır (grubun varlığı üye olmayana sızdırılmaz). `invites[]` içine `{email, token, role: guardian, expiresAt: +7 gün, acceptedAt: null}` yazılır, ardından `FAMILY_INVITE` olayı tetiklenir. Bildirim servisi yanıt vermezse davet `$pull` ile geri alınır ve 502 döner; yarım davet kalmaz. Aynı e-postaya açık davet varsa ya da o e-posta zaten üyeyse 409.
 
 ```json
 { "email": "mehmet.demo@example.com", "role": "guardian", "expiresAt": "2026-12-08T18:00:00Z" }
@@ -249,15 +249,16 @@ Bütün uçlar ayrıca rolün izni yoksa 403 `FORBIDDEN` döner (izin adları Ki
 { "groupId": "6650a0000000000000000021", "groupName": "Demir Ailesi", "role": "guardian", "joinedAt": "2026-12-01T18:20:00Z" }
 ```
 
-**5. Üye çıkarma.** Kurucu herkesi, guardian yalnızca kendini çıkarır. Kurucu kendini çıkaramaz (409). Grup üyesi olmayan ya da başkasını çıkarmaya çalışan guardian 403; grup ya da üye yoksa 404.
+**5. Üye çıkarma.** Kurucu herkesi, guardian yalnızca kendini çıkarır. Kurucu kendini çıkaramaz (409). Başkasını çıkarmaya çalışan guardian 403 `FORBIDDEN`; grup yoksa, istek sahibi grubun üyesi değilse ya da çıkarılacak kişi üye değilse 404 `NOT_FOUND`.
 
-**6. Aile uyarıları.** İstek sahibinin `guardian` olduğu gruplardaki `protected` üyelerin `HIGH_RISK_DETECTED` uyarıları, yeniden eskiye. Guardian olmayan kullanıcı boş liste alır (hata değil).
+**6. Aile uyarıları.** İstek sahibinin `guardian` olduğu gruplardaki `protected` üyelerin yüksek riskli mesajları, yeniden eskiye. Guardian olmayan kullanıcı boş liste alır (hata değil).
+
+Kaynak `notifications` değil **`messages`** koleksiyonudur (`analysis.riskLevel = high`, §9.3): guardian bildirim kanallarını kapatmış olsa da uyarı ekranı dolu kalır; tercihler yalnızca bildirimi etkiler. Guardian yalnızca gruba katıldıktan (`members[].joinedAt`) sonraki mesajları görür.
 
 ```json
 {
   "items": [
     {
-      "id": "6650a0000000000000000141",
       "messageId": "6650a0000000000000000051",
       "protectedUser": { "userId": "6650a0000000000000000001", "fullName": "Ayşe Demir" },
       "riskScore": 92,
@@ -271,7 +272,7 @@ Bütün uçlar ayrıca rolün izni yoksa 403 `FORBIDDEN` döner (izin adları Ki
 }
 ```
 
-`messageText` her zaman yanıtta bulunur: korunan kişinin `users.preferences.shareMessageText` değeri `true` ise `messages.text`, değilse `null`. Metin başka hiçbir uçta, bildirim kaydında ya da e-postada guardian'a verilmez.
+Öğenin kimliği `messageId`'dir. `messageText` her zaman yanıtta bulunur: korunan kişinin `users.preferences.shareMessageText` değeri `true` ise `messages.text`, değilse `null`. Metin başka hiçbir uçta, bildirim kaydında ya da e-postada guardian'a verilmez.
 
 ### 7.2 notifications (5 uç)
 
@@ -328,7 +329,11 @@ Bütün uçlar ayrıca rolün izni yoksa 403 `FORBIDDEN` döner (izin adları Ki
 | `family_groups.invites[]` | `{email, token, role, expiresAt, acceptedAt}`; `acceptedAt` kabul edilene dek `null` |
 | `users.preferences` | `{notifications{email, inApp}, shareMessageText}`; yeni kullanıcıda `{notifications: {email: true, inApp: true}, shareMessageText: false}` |
 
-İndeksler `mongo-design.md` §6'dakilerle aynıdır: `family_groups {'members.userId': 1}`, `{'invites.token': 1}`; `notifications {userId: 1, createdAt: -1}`, `{nextAttemptAt: 1}` (kısmi, `status = queued`). §9.2 kabul edilirse `notifications {dedupeKey: 1}` benzersiz indeksi eklenir.
+İndeksler `mongo-design.md` §6'dakilerle aynıdır: `family_groups {'members.userId': 1}`, `{'invites.token': 1}`; `notifications {userId: 1, createdAt: -1}`, `{nextAttemptAt: 1}` (kısmi, `status = queued`). Buna iki ek gelir:
+
+- `notifications`: yeni alanlar `title`, `body`, `dedupeKey`; `{dedupeKey: 1}` **benzersiz** indeksi (§9.1, §9.2).
+- `GET /family-alerts` sorgusu `messages` üzerinde `{userId: {$in: [...]}, 'analysis.riskLevel': 'high'}` süzgeci ve `createdAt: -1` sıralamasıyla çalışır. Var olan bileşik indeks `analysis.label` ile başladığı için bu sorguyu karşılamayabilir; K3-09'da `explain` çıktısına bakılır, gerekirse `{userId: 1, 'analysis.riskLevel': 1, createdAt: -1}` indeksi eklenir.
+- `gateway_rw` bu uç için yalnızca zaten okuyabildiği `messages`, `family_groups` ve `users` koleksiyonlarını kullanır; yeni yetki gerekmez.
 
 `notification_rw` yetkileri yeterlidir: `notifications` okuma-yazma; `notification_templates`, `family_groups`, `users` yalnız find.
 
@@ -361,12 +366,13 @@ Bütün uçlar ayrıca rolün izni yoksa 403 `FORBIDDEN` döner (izin adları Ki
 | `FRONTEND_BASE_URL` | notification | `http://localhost:5173` |
 | `NOTIFICATION_URL` | gateway | `http://notification:3002` |
 
-## 9. Toplantıda onaylanacak öneriler
+## 9. Kararlara işlenen ekler (`decisions.md` §13.7)
 
-Kararlarda karşılığı olmayan, bu belgeyi yazarken çıkan noktalar. Onaylananlar `decisions.md` §13'e işlenir.
+Bu belge ve WSDL yazılırken kararlarda karşılığı olmayan ya da birbiriyle çelişen noktalar çıktı. Her biri için seçilen çözüm aşağıdadır ve aynı PR'da `decisions.md` §13.7'ye işlenmiştir.
 
-1. **`notifications.title` ve `notifications.body`.** Kararlara göre 3 `in_app` şablonu var, ama kayıt üretilmiş metni taşımıyor ve `gateway_rw` `notification_templates` koleksiyonunu okuyamıyor; bu haliyle `in_app` şablonlarının okuyanı yok. Öneri: servis şablonu doldurup sonucu kayda `title` ve `body` olarak yazar, gateway aynen döner. Metin mesaj içeriği taşımadığı için "kayıt mesaj metni taşımaz" kuralı bozulmaz.
-2. **`notifications.dedupeKey`.** K3-06'daki "aynı olay, alıcı ve kanal için kayıt zaten varsa yenisini yazma" kuralı, yarışta da tutması için benzersiz indeksli tek bir alan ister. Öneri: §4'teki `dedupeKey` alanı ve `{dedupeKey: 1}` benzersiz indeksi.
-3. **`GET /family-alerts` kaynağı.** Uyarı listesi `notifications` kayıtlarından okunursa, iki kanalı da kapatmış bir guardian hiç kayıt oluşmadığı için ekranda uyarı göremez. Öneri: liste `notifications`'tan değil, guardian'ın korunan üyelerinin `messages` kayıtlarından (`analysis.riskLevel = high`) okunur; tercihler yalnızca bildirimi etkiler, uyarı ekranını değil. Bu durumda öğedeki `id` mesaj kimliği olur.
-4. **403 mü 404 mü.** Kişi 2'nin kuralı "başkasına ait kayıt 404 döner, varlığı sızdırılmaz" diyor; K3-07 kartı ise grup üyesi olmayana 403 diyor. Öneri: grup üyesi olmayan istek sahibi **404**, üye olup yetkisi yetmeyen (kurucu değil) **403** alır. §7.1 şimdilik karttaki haliyle yazılıdır.
-5. **`COMPLAINT_STATUS_CHANGED.status` değerleri.** Payload gateway tarafındaki küçük harfli değeri taşır (`in_review` · `resolved` · `rejected`); kurum tarafındaki büyük harfli değer bildirim servisine hiç ulaşmaz.
+1. **`notifications.title` ve `notifications.body`.** Kararlarda 3 `in_app` şablonu vardı, ama kayıt üretilmiş metni taşımıyordu ve `gateway_rw` `notification_templates` koleksiyonunu okuyamıyordu; `in_app` şablonlarının okuyanı yoktu. Çözüm: servis şablonu doldurup sonucu kayda `title` ve `body` olarak yazar, gateway `GET /notifications` yanıtında aynen döner. Metin şüpheli mesajın içeriğini taşımadığı için "kayıt mesaj metni taşımaz" kuralı bozulmaz.
+2. **`notifications.dedupeKey`.** "Aynı olay, alıcı ve kanal için kayıt zaten varsa yenisini yazma" kuralı, eşzamanlı isteklerde de tutması için benzersiz indeksli tek bir alan ister. Çözüm: §4'teki `dedupeKey` alanı ve `{dedupeKey: 1}` benzersiz indeksi.
+3. **`GET /family-alerts` kaynağı.** Liste `notifications` kayıtlarından okunsaydı, iki kanalı da kapatmış bir guardian hiç kayıt oluşmadığı için ekranda uyarı göremezdi. Çözüm: liste guardian'ın korunan üyelerinin `messages` kayıtlarından (`analysis.riskLevel = high`) okunur; `notifications` koleksiyonunu yalnızca bildirim merkezi okur.
+4. **403 ve 404 ayrımı.** Kişi 2'nin kuralı "istek sahibine ait olmayan kayıt 404 döner, varlığı sızdırılmaz" diyordu; K3-07 kartı grup üyesi olmayana 403 diyordu. Çözüm: grubun üyesi olmayan istek sahibi **404**, üye olup yetkisi yetmeyen (kurucu değil, başkasını çıkaramaz) **403** alır.
+5. **`COMPLAINT_STATUS_CHANGED.status` değerleri.** Payload gateway tarafındaki küçük harfli değeri taşır (`in_review` · `resolved` · `rejected`); kurum tarafındaki büyük harfli değer bildirim servisine ulaşmaz.
+6. **SOAP Fault'un HTTP durumu ve öğe adları.** `ComplaintFault` taşıyan yanıt HTTP 500 ile döner (SOAP 1.1). Sarmalayıcı öğe adları operasyon adlarıyla aynıdır (`CreateComplaint`, `GetComplaintStatus`); `CreateComplaintRequest` adlı öğe yoktur.
