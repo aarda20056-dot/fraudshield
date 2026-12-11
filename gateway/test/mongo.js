@@ -33,7 +33,9 @@ function recordInitScript() {
     process: { env: {} },
     print: () => {},
   });
-  vm.runInContext(readFileSync(INIT_SCRIPT, 'utf8'), context, { filename: INIT_SCRIPT });
+  // The code run here is db/init/01-collections.js from this repository, in a
+  // context that only offers the recording stand-in above; no outside input.
+  vm.runInContext(readFileSync(INIT_SCRIPT, 'utf8'), context, { filename: INIT_SCRIPT }); // NOSONAR
   return calls;
 }
 
@@ -43,14 +45,20 @@ export async function openTestDatabase() {
   const client = new MongoClient(TEST_MONGO_URI, { serverSelectionTimeoutMS: 5_000 });
   await client.connect();
   const db = client.db(`fraudshield_test_${randomBytes(4).toString('hex')}`);
-  for (const call of recordInitScript()) {
-    if (call.kind === 'collection') await db.createCollection(call.name, call.options);
-    else await db.collection(call.name).createIndex(call.keys, call.options ?? {});
-  }
+  // Collections (with their validators) first, then the indexes on them.
+  const calls = recordInitScript();
+  await Promise.all(
+    calls.filter((call) => call.kind === 'collection').map((call) => db.createCollection(call.name, call.options)),
+  );
+  await Promise.all(
+    calls
+      .filter((call) => call.kind === 'index')
+      .map((call) => db.collection(call.name).createIndex(call.keys, call.options ?? {})),
+  );
   return {
     db,
     async clear() {
-      for (const name of ['users', 'sessions', 'devices', 'audit_logs']) await db.collection(name).deleteMany({});
+      await Promise.all(['users', 'sessions', 'devices', 'audit_logs'].map((name) => db.collection(name).deleteMany({})));
     },
     async close() {
       await db.dropDatabase();

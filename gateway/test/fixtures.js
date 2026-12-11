@@ -9,16 +9,17 @@ const at = (iso) => new Date(iso);
 const PREFERENCES = { notifications: { email: true, inApp: true }, shareMessageText: false };
 
 // The credentials of the contract examples (POST /auth/register and /auth/login).
+// Demo values from contracts/openapi/gateway.yaml, used only by the tests.
 export const CONTRACT_USER = Object.freeze({
   id: USER_ID,
   email: 'ayse.demo@example.com',
-  password: 'GucluParola123',
+  password: 'GucluParola123', // NOSONAR: contract example, not a real credential
   fullName: 'Ayşe Demo',
 });
 export const CONTRACT_ADMIN = Object.freeze({
   id: ADMIN_ID,
   email: 'admin.demo@example.com',
-  password: 'YoneticiParola123',
+  password: 'YoneticiParola123', // NOSONAR: test-only demo account
   fullName: 'Admin Demo',
 });
 // The refresh token of the POST /auth/refresh request example.

@@ -17,7 +17,7 @@ FILE="$OUT/auth-flow.txt"
 GATEWAY="${GATEWAY_URL:-http://localhost:8080}/api/v1"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 
-if [ ! -f "$ROOT/.env" ]; then echo ".env yok (cp .env.example .env)"; exit 1; fi
+if [[ ! -f "$ROOT/.env" ]]; then echo ".env yok (cp .env.example .env)"; exit 1; fi
 MONGO_ADMIN_PASSWORD="$(grep -E '^MONGO_ADMIN_PASSWORD=' "$ROOT/.env" | cut -d= -f2-)"
 
 EMAIL="kanit.$(date +%s)@example.com"
@@ -25,7 +25,10 @@ PASSWORD="Kanit-$(od -An -N6 -tx1 /dev/urandom | tr -d ' \n')"
 NL=$'\n'
 
 # json <field> reads one top-level field of the JSON on stdin.
-json() { node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const v=JSON.parse(s||'null')?.['$1'];console.log(v??'')})"; }
+json() {
+  local field=$1
+  node -e "let s='';process.stdin.on('data',c=>s+=c).on('end',()=>{const v=JSON.parse(s||'null')?.['$field'];console.log(v??'')})"
+}
 
 # call <method> <path> [body] [token]: prints "<status> <body>".
 call() {
@@ -38,10 +41,14 @@ call() {
 
 # MSYS_NO_PATHCONV keeps Git Bash on Windows from rewriting the arguments; elsewhere it does nothing.
 msh() {
+  local script=$1
   MSYS_NO_PATHCONV=1 docker exec "$CONTAINER" mongosh --quiet \
-    "mongodb://admin:${MONGO_ADMIN_PASSWORD}@localhost:27017/fraudshield?authSource=admin" --eval "$1"
+    "mongodb://admin:${MONGO_ADMIN_PASSWORD}@localhost:27017/fraudshield?authSource=admin" --eval "$script"
 }
-step() { printf '\n## %s\n' "$1"; }
+step() {
+  local title=$1
+  printf '\n## %s\n' "$title"
+}
 USER_Q="const u=db.users.findOne({email:'$EMAIL'});"
 
 {
@@ -88,7 +95,7 @@ USER_Q="const u=db.users.findOne({email:'$EMAIL'});"
   msh "${USER_Q}db.audit_logs.find({\$or:[{actorId:u._id},{'details.reason':'unknown_email'}]},{_id:0,actorId:1,actorRole:1,action:1,details:1,requestId:1,at:1}).sort({at:-1}).limit(4).forEach(printjson)"
 } > "$FILE" 2>&1
 
-if grep -q -- "$PASSWORD" "$FILE" || { [ -n "${REFRESH:-}" ] && grep -q -- "$REFRESH" "$FILE"; }; then
+if grep -q -- "$PASSWORD" "$FILE" || { [[ -n "${REFRESH:-}" ]] && grep -q -- "$REFRESH" "$FILE"; }; then
   echo "HATA: çıktıda parola ya da belirteç var, dosya silindi"; rm -f "$FILE"; exit 1
 fi
 echo "Kanıt yazıldı: $FILE"
