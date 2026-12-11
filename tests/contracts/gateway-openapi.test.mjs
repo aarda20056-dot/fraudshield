@@ -69,6 +69,8 @@ const ENUM_ROWS = {
   AppRole: /^Uygulama rolü/,
   ComplaintStatus: /^`complaints\.status`/,
   FeedbackStatus: /^`user_feedback\.status`/,
+  MembershipRole: /^Üyelik rolü/,
+  EventType: /^`eventType`/,
 };
 
 const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
