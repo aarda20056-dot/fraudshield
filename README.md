@@ -51,7 +51,8 @@ docker compose ps                    # ikisi de "healthy" olmalı
 
 - Mailpit arayüzü: http://localhost:8025. MongoDB: `mongodb://admin:<parola>@localhost:27017/?authSource=admin`.
 - Makinede yerel bir MongoDB 27017'yi kullanıyorsa `up` "ports are not available" hatası verir. Konteyner kapalıyken `localhost:27017` dizesi de yerel sunucuya gider ve `Authentication failed` döner. Çözüm: `.env` içinde `MONGO_PORT=27018` yazın ve Compass/mongosh dizesinde bu portu kullanın. Servislerin `MONGO_URI_*` dizeleri (`mongo:27017`) değişmez.
-- Uygulama servisleri (`frontend`, `gateway`, `ml-service`, `link-check`, `notification`, `complaint-soap`) kendi Dockerfile'ları eklendikçe `docker compose up -d --build` ile kalkar (K1-03, K2-03/K2-04, K3-03, K5).
+- Uygulama servisleri `docker compose up -d --build --wait <servisler>` ile kalkar; ör. `docker compose up -d --build --wait mongo mailpit gateway link-check`. Her uygulama servisinin sağlık denetimi vardır, `--wait` hepsi "healthy" olana kadar bekler.
+- **Geliştirme kipi** (gateway ve link-check): `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch gateway link-check`. Kaydedilen kaynak dosya konteynere kopyalanır ve süreç `node --watch` ile yeniden başlar; Windows'ta da çalışır. Ayrıntı dosyanın başında.
 - Ana makineye yalnız 5173, 8080, 50051, 8001, 27017 (`MONGO_PORT`) ve 8025 açılır (hepsi `127.0.0.1`). 3001 (link-check), 3002 (notification) ve 1025 (SMTP) iç ağda kalır.
 - Kipler `.env` içindeki `MODEL_BACKEND` (`real` | `stub`), `SAFE_BROWSING_MODE` (`live` | `mock`) ve `VITE_USE_MOCKS` (`true` | `false`) ile seçilir. Demo ve kanıtlar `real`, `live`, `false` ile alınır.
 
@@ -63,6 +64,9 @@ docker compose ps                    # ikisi de "healthy" olmalı
 - Her servis compose'tan yalnız kendi değişkenlerini alır: `PORT`, `MONGO_URI` (kendi DB kullanıcısının dizesi) ve gerekiyorsa kip değişkeni. Yeni değişken gerekiyorsa hem `.env.example` hem `docker-compose.yml` için PR açılır.
 - gateway, ml-service, link-check, notification ve complaint-soap imajları depo kökünden derlenir (`packages/` ve `contracts/` erişilebilsin diye); Dockerfile yolu `<klasör>/Dockerfile` olur.
 - Derleme bağlamı depo kökü olduğu için servis klasöründeki `.dockerignore` okunmaz. Kökteki `.dockerignore` geçerlidir; servise özel dışlama gerekiyorsa Dockerfile'ın yanına `Dockerfile.dockerignore` konur (BuildKit kök dosya yerine onu kullanır).
+- **Ortak Node Dockerfile kalıbı** ([`gateway/Dockerfile`](gateway/Dockerfile), [`services/link-check/Dockerfile`](services/link-check/Dockerfile)): `node:24-bookworm-slim` ve `NODE_ENV=production`; kök `package.json`, kök `package-lock.json` ve servisin `package.json` dosyası kopyalanıp yalnız o workspace'in üretim bağımlılıkları kurulur (`npm ci --workspace <klasör> --omit=dev --ignore-scripts`); ardından yalnız `src/` kopyalanır ve süreç `node` kullanıcısıyla çalışır. Sağlık denetimi `docker-compose.yml` içinde `GET /health` ile yazılır (`node -e "fetch(...)"`; slim imajda curl yoktur).
+
+**CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** her PR'da ve `main`'e her birleştirmede üç iş koşar: `node` (workspace başına lint ve test, `mongo:7.0` servisiyle; testler `TEST_MONGO_URI` okur), `contracts` (OpenAPI lint ve sözleşme testleri, `classifier.proto` derlemesi, `docker compose config`) ve `stack` (compose ile mongo, mailpit, gateway ve link-check'i kaldırıp duman testi). Kendi servisinizi eklemek için dosyadaki "Add" yorumlarına bakın.
 
 - **Ön yüz (`frontend/`):** Node.js 26.x LTS (`v26.14.0`, bkz. `frontend/.nvmrc`). Ayrıntılar için [`frontend/README.md`](frontend/README.md).
 

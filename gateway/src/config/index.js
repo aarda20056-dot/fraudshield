@@ -26,6 +26,10 @@ const envSchema = z
     PORT: z.coerce.number().int().min(1).max(65535).default(8080),
     MODEL_BACKEND: z.enum(['real', 'stub']).default('stub'),
     SAFE_BROWSING_MODE: z.enum(['live', 'mock']).default('mock'),
+    // Internal link-check service, reached by service name inside the compose
+    // network. Plain HTTP by design: the port is never published and the
+    // services talk over the private network (docs/decisions.md §1).
+    LINK_CHECK_URL: z.url({ protocol: /^https?$/ }).default('http://link-check:3001'), // NOSONAR
     MONGO_URI: z
       .string()
       .regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://')
@@ -73,6 +77,7 @@ export function loadConfig(env = process.env) {
     port: data.PORT,
     modelBackend: data.MODEL_BACKEND,
     safeBrowsingMode: data.SAFE_BROWSING_MODE,
+    linkCheckUrl: data.LINK_CHECK_URL,
     mongoUri: data.MONGO_URI ?? null,
     jwtSecret: data.JWT_SECRET,
     corsOrigin: data.CORS_ORIGIN,

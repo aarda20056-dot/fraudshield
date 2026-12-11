@@ -108,3 +108,10 @@ test('invalid values are rejected and the message does not echo secrets', () => 
     (err) => !err.message.includes('tooshort-secret'),
   );
 });
+
+test('LINK_CHECK_URL defaults to the compose service and must be http(s)', () => {
+  const secret = { JWT_SECRET: 'x'.repeat(32) };
+  assert.equal(loadConfig(secret).linkCheckUrl, 'http://link-check:3001');
+  assert.equal(loadConfig({ ...secret, LINK_CHECK_URL: 'http://127.0.0.1:3001' }).linkCheckUrl, 'http://127.0.0.1:3001');
+  assert.throws(() => loadConfig({ ...secret, LINK_CHECK_URL: 'ftp://link-check' }), /LINK_CHECK_URL/);
+});

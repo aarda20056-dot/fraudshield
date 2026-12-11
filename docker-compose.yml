@@ -1,4 +1,4 @@
-# Dolandırıcılık Kalkanı: local stack (K2-02, first version).
+# Dolandırıcılık Kalkanı: local stack (K2-02, healthchecks K2-04).
 #
 #   cp .env.example .env            # then fill the MONGO_*_PASSWORD lines (docs/nosql/setup.md) and JWT_SECRET
 #   docker compose config --quiet   # validate
@@ -13,8 +13,11 @@
 #
 # Each service receives only the variables it needs instead of the whole
 # .env file, so no container sees another service's database password.
-# Application healthchecks, depends_on conditions and the shared Node
-# Dockerfile come with K2-04; per-service variables are added by each owner.
+# Every application service has a healthcheck (Node services: GET /health;
+# ml-service: the grpc.health.v1 check of its image). Node images follow
+# one pattern (gateway/Dockerfile). Per-service variables are added by each
+# owner. Development mode (source mounted, node --watch):
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d gateway link-check
 
 name: fraudshield
 
@@ -46,9 +49,18 @@ services:
       # Signing key of the access tokens (HS256), at least 32 characters.
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (see .env.example)}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      # No depends_on for link-check: when it is down the analysis goes on with
+      # verdict "unknown" (docs/api-conventions.md §6).
+      LINK_CHECK_URL: http://link-check:3001
     depends_on:
       mongo:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
 
   ml-service:
@@ -73,6 +85,12 @@ services:
       PORT: "3001"
       SAFE_BROWSING_MODE: ${SAFE_BROWSING_MODE:-mock}
       MONGO_URI: ${MONGO_URI_LINK_CHECK:?set MONGO_URI_LINK_CHECK in .env (see .env.example)}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
 
   notification:
