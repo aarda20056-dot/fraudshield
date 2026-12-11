@@ -2,7 +2,9 @@
 // K4-03'te packages/db-models/enums.js gelince bu sabitler oradan alınır.
 
 const OBJECT_ID = /^[0-9a-f]{24}$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Alan adı noktayla ayrılmış ve nokta içermeyen parçalardan oluşur; parçalar örtüşmediği için
+// geri izleme doğrusal kalır (ReDoS yok).
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 const isObjectId = (v) => typeof v === 'string' && OBJECT_ID.test(v);
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -29,7 +31,7 @@ export const EVENT_PAYLOADS = {
   COMPLAINT_STATUS_CHANGED: {
     complaintId: objectId,
     complaintNo: {
-      test: (v) => typeof v === 'string' && /^CMP-[0-9]{4}-[A-Z0-9]{8}$/.test(v),
+      test: (v) => typeof v === 'string' && /^CMP-\d{4}-[A-Z0-9]{8}$/.test(v),
       message: 'CMP-<yıl>-<8 karakter> biçiminde olmalı',
     },
     status: {
@@ -41,7 +43,7 @@ export const EVENT_PAYLOADS = {
 
 export const EVENT_TYPES = Object.keys(EVENT_PAYLOADS);
 
-const BODY_FIELDS = ['eventType', 'userId', 'payload'];
+const BODY_FIELDS = new Set(['eventType', 'userId', 'payload']);
 
 /**
  * POST /internal/notifications gövdesini doğrular.
@@ -53,7 +55,7 @@ export function validateNotificationRequest(body) {
   }
   const issues = [];
   for (const key of Object.keys(body)) {
-    if (!BODY_FIELDS.includes(key)) issues.push({ path: key, message: 'bilinmeyen alan' });
+    if (!BODY_FIELDS.has(key)) issues.push({ path: key, message: 'bilinmeyen alan' });
   }
   if (!EVENT_TYPES.includes(body.eventType)) {
     issues.push({ path: 'eventType', message: `şunlardan biri olmalı: ${EVENT_TYPES.join(', ')}` });

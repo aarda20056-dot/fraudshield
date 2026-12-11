@@ -28,7 +28,8 @@ export function createApp({ logger = defaultLogger, transport = createTransport(
 
     const { eventType, userId, payload } = req.body;
     // Payload mesaj metni taşımaz; kimlikler ve risk özeti loglanabilir. Davet token'ı loglanmaz.
-    const { token: _token, ...loggablePayload } = payload;
+    const loggablePayload = { ...payload };
+    delete loggablePayload.token;
     logger.info({ requestId, eventType, userId, payload: loggablePayload }, 'bildirim isteği alındı');
 
     // Yanıt e-posta gönderimini beklemez (sözleşme §1): gönderim arkada sürer, hatası yalnızca loglanır.
