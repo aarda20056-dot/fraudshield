@@ -1,0 +1,32 @@
+export const mockEducationContents = [
+  {
+    slug: 'sifre-isteyen-mesajlar',
+    title: 'Şifrenizi isteyen mesajlara dikkat',
+    summary: 'Bankalar ve kurumlar SMS ile şifre, SMS kodu ya da kart bilgisi istemez.',
+    body: '## Nasıl anlaşılır?\nMesaj aciliyet duygusu yaratır ve hesabınızın bloke edildiğini iddia eder.\n\n## Ne yapmalı?\nBağlantıya tıklamayın, kurumu resmi numarasından arayın, mesajı ihbar edin.',
+    categorySlug: 'credential-request',
+    tags: ['banka', 'şifre', 'oltalama'],
+    publishedAt: '2026-11-25T08:00:00Z',
+    updatedAt: '2026-11-25T08:00:00Z',
+  },
+  {
+    slug: 'sahte-kargo-mesajlari',
+    title: 'Sahte kargo ve gümrük ücreti tuzakları',
+    summary: 'Küçük bir teslimat ücreti bahanesiyle kart bilgilerinizi ele geçirmeye çalışırlar.',
+    body: '## Nasıl anlaşılır?\nBilmediğiniz bir linke tıklayıp kart numarası girmenizi ister.\n\n## Ne yapmalı?\nYalnızca kargo şirketinin resmi uygulamasından gönderi sorgulayın.',
+    categorySlug: 'suspicious-link',
+    tags: ['kargo', 'link', 'ödeme'],
+    publishedAt: '2026-11-26T08:00:00Z',
+    updatedAt: '2026-11-26T08:00:00Z',
+  },
+  {
+    slug: 'kurum-taklidi-icra-tehdidi',
+    title: 'Savcılık ve icra tehdidi içeren sahte mesajlar',
+    summary: 'Resmi tebligatlar SMS ile gönderilmez ve sizden telefonla para istenmez.',
+    body: '## Nasıl anlaşılır?\nHemen ödeme yapmazsanız hakkınızda işlem yapılacağı söylenir.\n\n## Ne yapmalı?\nE-Devlet UYAP üzerinden kontrol edin, panikle ödeme yapmayın.',
+    categorySlug: 'institution-impersonation',
+    tags: ['savcılık', 'icra', 'e-devlet'],
+    publishedAt: '2026-11-27T08:00:00Z',
+    updatedAt: '2026-11-27T08:00:00Z',
+  },
+]

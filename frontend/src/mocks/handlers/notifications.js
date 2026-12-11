@@ -1,0 +1,79 @@
+import { http, HttpResponse } from 'msw'
+import { mockState, getCurrentMockUser } from '../state.js'
+import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
+
+export const notificationHandlers = [
+  http.get('*/api/v1/notifications', async ({ request }) => {
+    const scenarioRes = await maybeApplyScenario(request, { allowEmptyList: true })
+    if (scenarioRes) return scenarioRes
+
+    const url = new URL(request.url)
+    return HttpResponse.json(paginate(mockState.notifications, url))
+  }),
+
+  http.patch('*/api/v1/notifications/:id/read', async ({ request, params }) => {
+    const scenarioRes = await maybeApplyScenario(request)
+    if (scenarioRes) return scenarioRes
+
+    const item = mockState.notifications.find((n) => n.id === params.id)
+    if (!item) {
+      return errorJson(404, 'NOT_FOUND', 'Bildirim bulunamadı.')
+    }
+    if (!item.readAt) {
+      item.readAt = new Date().toISOString()
+    }
+    return HttpResponse.json({ id: item.id, readAt: item.readAt })
+  }),
+
+  http.post('*/api/v1/notifications/read-all', async ({ request }) => {
+    const scenarioRes = await maybeApplyScenario(request)
+    if (scenarioRes) return scenarioRes
+
+    const now = new Date().toISOString()
+    let updatedCount = 0
+    for (const item of mockState.notifications) {
+      if (!item.readAt) {
+        item.readAt = now
+        updatedCount++
+      }
+    }
+    return HttpResponse.json({ updatedCount })
+  }),
+
+  http.get('*/api/v1/users/me/notification-preferences', async ({ request }) => {
+    const scenarioRes = await maybeApplyScenario(request)
+    if (scenarioRes) return scenarioRes
+
+    const user = getCurrentMockUser(request)
+    return HttpResponse.json({
+      email: user.preferences.notifications.email,
+      inApp: user.preferences.notifications.inApp,
+      shareMessageText: user.preferences.shareMessageText,
+    })
+  }),
+
+  http.put('*/api/v1/users/me/notification-preferences', async ({ request }) => {
+    const scenarioRes = await maybeApplyScenario(request)
+    if (scenarioRes) return scenarioRes
+
+    const body = await request.json()
+    if (
+      typeof body.email !== 'boolean' ||
+      typeof body.inApp !== 'boolean' ||
+      typeof body.shareMessageText !== 'boolean'
+    ) {
+      return errorJson(400, 'VALIDATION_ERROR', 'Tercih alanları boolean olmalıdır.')
+    }
+
+    const user = getCurrentMockUser(request)
+    user.preferences.notifications.email = body.email
+    user.preferences.notifications.inApp = body.inApp
+    user.preferences.shareMessageText = body.shareMessageText
+
+    return HttpResponse.json({
+      email: body.email,
+      inApp: body.inApp,
+      shareMessageText: body.shareMessageText,
+    })
+  }),
+]

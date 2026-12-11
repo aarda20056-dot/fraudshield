@@ -1,6 +1,89 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useFamilyStore } from '@/stores/family.js'
+import PageHeader from '@/components/PageHeader.vue'
+import ErrorBox from '@/components/ErrorBox.vue'
+import tr from '@/locales/tr.js'
+
+const route = useRoute()
+const router = useRouter()
+const familyStore = useFamilyStore()
+
+const error = ref(null)
+const acceptedGroup = ref(null)
+
+const token = computed(() => String(route.params.token || '').trim())
+
+async function handleAccept() {
+  error.value = null
+  try {
+    const res = await familyStore.acceptInvite(token.value)
+    acceptedGroup.value = res
+    await router.push('/family')
+  } catch (err) {
+    error.value = err
+  }
+}
+</script>
+
 <template>
-  <v-card variant="outlined">
-    <v-card-title>Aile Daveti</v-card-title>
-    <v-card-text>Bu ekran yapım aşamasında.</v-card-text>
-  </v-card>
+  <div>
+    <PageHeader
+      title="Aile Grubu Daveti"
+      subtitle="Bir yakınınız sizi Dolandırıcılık Kalkanı ailesine koruyucu olarak davet etti."
+      back-to="/analyze"
+      back-label="Mesaj Kontrolüne Dön"
+    />
+
+    <v-card variant="outlined" class="pa-6" style="max-width: 680px">
+      <div class="d-flex align-center ga-3 mb-4">
+        <v-avatar color="primary" variant="tonal" size="48">
+          <v-icon icon="mdi-account-heart-outline" />
+        </v-avatar>
+        <div>
+          <h2 class="text-h6 font-weight-bold mb-0">Koruyucu Katılım Onayı</h2>
+          <div class="text-body-2 text-secondary">Rol: {{ tr.memberRoles.guardian }}</div>
+        </div>
+      </div>
+
+      <p class="text-body-1 mb-4">
+        Daveti kabul ettiğinizde, korunan yakınınız yüksek riskli bir mesaj aldığında bildirim
+        alırsınız. Korunan kişi isterse mesaj metnini gizli tutabilir; bu durumda yalnızca risk
+        uyarısı paylaşılır.
+      </p>
+
+      <v-alert type="info" variant="tonal" border="start" class="mb-4">
+        {{ tr.disclaimers.guardianInviteNote }}
+      </v-alert>
+
+      <ErrorBox
+        v-if="error"
+        :message="error.message"
+        :request-id="error.requestId"
+        :show-retry="false"
+      />
+
+      <v-alert v-if="acceptedGroup" type="success" variant="tonal" class="mb-4">
+        <strong>{{ acceptedGroup.groupName }}</strong> grubuna koruyucu olarak katıldınız.
+      </v-alert>
+
+      <div class="d-flex flex-wrap ga-3 pt-2">
+        <v-btn
+          color="primary"
+          size="large"
+          class="tap-target"
+          prepend-icon="mdi-check"
+          :disabled="!token || Boolean(acceptedGroup)"
+          :loading="familyStore.actionLoading"
+          @click="handleAccept"
+        >
+          Daveti kabul et
+        </v-btn>
+        <v-btn to="/analyze" variant="outlined" size="large" class="tap-target">
+          {{ tr.buttons.cancel }}
+        </v-btn>
+      </div>
+    </v-card>
+  </div>
 </template>
