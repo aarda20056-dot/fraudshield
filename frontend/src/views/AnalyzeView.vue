@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import ResultCard from '@/components/ResultCard.vue'
 import TechnicalDetailPanel from '@/components/TechnicalDetailPanel.vue'
+import ComplaintConfirmDialog from '@/components/ComplaintConfirmDialog.vue'
 import tr from '@/locales/tr.js'
 
 const analysisStore = useAnalysisStore()
@@ -14,6 +15,7 @@ const sender = ref('')
 const channel = ref('sms')
 const validationError = ref('')
 const clipboardHint = ref('')
+const complaintDialogOpen = ref(false)
 
 const channelOptions = [
   { title: tr.channels.sms, value: 'sms' },
@@ -72,8 +74,8 @@ function handleNewAnalysis() {
   clipboardHint.value = ''
 }
 
-function handleReportPlaceholder() {
-  // Wired to ComplaintConfirmDialog in K5-06
+function handleReport() {
+  complaintDialogOpen.value = true
 }
 </script>
 
@@ -175,11 +177,18 @@ function handleReportPlaceholder() {
         :feedback-submitted="analysisStore.feedbackSubmitted"
         :feedback-error="analysisStore.feedbackError"
         :on-submit-feedback="analysisStore.submitFeedback"
-        @report="handleReportPlaceholder"
+        @report="handleReport"
         @new-analysis="handleNewAnalysis"
       />
 
       <TechnicalDetailPanel mode="analysis" :analysis="analysisStore.result" />
+
+      <ComplaintConfirmDialog
+        v-model="complaintDialogOpen"
+        :message-id="analysisStore.result.id"
+        :sender="analysisStore.analyzedSender"
+        :message-preview="analysisStore.analyzedText.slice(0, 140)"
+      />
     </template>
   </div>
 </template>
