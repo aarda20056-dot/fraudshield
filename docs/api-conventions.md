@@ -164,7 +164,7 @@ Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini göst
 ```
 
 - `status`: `ok` ya da `degraded`. `services` altındaki herhangi bir servis `down` ise `degraded` olur. Gateway kendisi yanıt verebildiği sürece HTTP durumu 200'dür.
-- `services.*`: `up`, `down` ya da `null`. `null`, o servisin denetiminin henüz bağlanmadığı anlamına gelir: K2-03 aşamasında yalnız `mongo` dolar, diğerleri sırasıyla K2-06 (`mlService`, grpc.health.v1), K2-04/K2-07 (`linkCheck`) ve K2-10 (`notification`, `complaintSoap`) kartlarında bağlanır.
+- `services.*` alanları `up`, `down` veya denetim yapılandırılmamışsa `null` döner. Compose gateway'e `COMPLAINT_SOAP_URL` verir. Gateway bu servisin `GET /health` yanıtında 200 için `complaintSoap: up`, 503, bağlantı hatası veya zaman aşımında `complaintSoap: down` bildirir. Kalan denetimler K2-06 (`mlService`), K2-07 (`linkCheck`) ve K2-10 (`notification`) kartlarında bağlanır.
 - `modes.modelBackend`: compose'ta gateway'e de verilen `MODEL_BACKEND` değeri (`real` | `stub`). `modes.safeBrowsingMode`: link-check'in kendi `/health` yanıtından okunur (`live` | `mock`); link-check'e ulaşılamazsa `null`.
 - `modelVersion`: `model_versions` koleksiyonundaki etkin sürüm; yoksa son `ClassifyResponse` içindeki `model_version`, o da yoksa `null`.
 - Bu ucu ön yüzdeki kip göstergesi (`ModeIndicator`) ve demo kontrol listesi (ORT-07) okur. `VITE_USE_MOCKS` bu çıktıda yer almaz.
