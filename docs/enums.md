@@ -39,7 +39,7 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 |---|---|---|---|
 | `complaints.status` (gateway) | `pending` · `received` · `in_review` · `resolved` · `rejected` · `failed` | complaints, complaints.statusHistory[], GET /complaints | Kişi 2 |
 | Kurum durumu (SOAP) | `RECEIVED` · `IN_REVIEW` · `RESOLVED` · `REJECTED` | complaint.wsdl, institution_complaints | Kişi 3 |
-| `ComplaintFault.code` | `COMPLAINT_NOT_FOUND` · *(diğer kodlar WSDL taslağında belirlenecek)* | complaint.wsdl | Kişi 3 |
+| `ComplaintFault.code` | `INVALID_REQUEST` · `COMPLAINT_NOT_FOUND` (ikisi `soap:Client`) · `INTERNAL_ERROR` (`soap:Server`) | complaint.wsdl (`tns:FaultCode`) | Kişi 3 |
 
 **Gateway ↔ kurum eşlemesi**
 
@@ -104,6 +104,6 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 ## Toplantıda kapatılacak açık noktalar
 
 1. `LABEL_UNSPECIFIED` gelirse gateway ne döner? (öneri: 502, loglanır)
-2. `ComplaintFault.code` için `COMPLAINT_NOT_FOUND` dışındaki kodlar (Kişi 3'ün WSDL taslağı)
+2. ~~`ComplaintFault.code` için `COMPLAINT_NOT_FOUND` dışındaki kodlar~~ → K3-01'de kapandı: `INVALID_REQUEST`, `COMPLAINT_NOT_FOUND`, `INTERNAL_ERROR` (toplantıda onaylanacak)
 3. REST hata gövdesindeki `code` değerlerinin tam listesi (Kişi 2'nin gateway.yaml taslağı)
 4. `/health.status` değerleri (ör. `ok` · `degraded`) ve her servisin durum değeri
