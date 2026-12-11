@@ -1,7 +1,8 @@
 // K4-02 kanıtı: docs/nosql/samples/collections/*.json örnek belgelerini ayrı bir deneme
 // veritabanına (fraudshield_k4_samples) yükler ve "5 farklı veri modeli = belge modelleme
 // biçimleri" tablosunun dokuz satırını birer sorguyla gösterir.
-// Asıl fraudshield veritabanına dokunmaz. Şema doğrulayıcıları K4-03'te gelir.
+// Asıl fraudshield veritabanına dokunmaz. APPLY_SCHEMA=1 verilirse koleksiyonlar önce
+// db/init/01-collections.js ile doğrulayıcılarıyla açılır (K4-03 kanıtı).
 //
 // Çalıştırma (depo kökünden, mongo konteyneri ayaktayken):
 //   bash db/evidence/data-model-samples.sh
@@ -14,8 +15,14 @@ const path = require('path');
 const sdb = db.getSiblingDB('fraudshield_k4_samples');
 sdb.dropDatabase();
 
-// risk_events time-series koleksiyonudur ve ilk insert'ten önce açılmalıdır.
-sdb.createCollection('risk_events', { timeseries: { timeField: 'ts', metaField: 'meta', granularity: 'hours' } });
+if (process.env.APPLY_SCHEMA === '1') {
+  globalThis.FS_TARGET_DB = 'fraudshield_k4_samples';
+  load('/repo/db/init/01-collections.js');
+  print('');
+} else {
+  // risk_events time-series koleksiyonudur ve ilk insert'ten önce açılmalıdır.
+  sdb.createCollection('risk_events', { timeseries: { timeField: 'ts', metaField: 'meta', granularity: 'hours' } });
+}
 
 const files = fs.readdirSync(SAMPLES_DIR).filter((f) => f.endsWith('.json')).sort();
 print(`# Örnek belge yükleme (${files.length} dosya)\n`);
