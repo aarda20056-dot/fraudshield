@@ -14,8 +14,11 @@
       "riskLevel": "high",
       "label": "fraud"
     },
+    "title": "Yüksek riskli mesaj",
+    "body": "Ayşe Demo yüksek riskli (92/100) bir mesaj aldı.",
+    "dedupeKey": "HIGH_RISK_DETECTED:6650a0000000000000000051:6650a0000000000000000002:in_app",
     "status": "sent",
-    "attempts": 1,
+    "attempts": 0,
     "nextAttemptAt": null,
     "lastError": null,
     "readAt": null,
@@ -41,6 +44,9 @@
       "riskLevel": "high",
       "label": "fraud"
     },
+    "title": "Yüksek riskli mesaj",
+    "body": "Ayşe Demo yüksek riskli (92/100) bir mesaj aldı.",
+    "dedupeKey": "HIGH_RISK_DETECTED:6650a0000000000000000051:6650a0000000000000000002:email",
     "status": "queued",
     "attempts": 1,
     "nextAttemptAt": {

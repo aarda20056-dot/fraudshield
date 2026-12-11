@@ -21,7 +21,7 @@ Adlar İngilizce: koleksiyon snake_case, alan camelCase. Ortak Mongoose modeller
 | 12 | blacklisted_domains | domain, source, isActive, addedAt | Arama tablosu | seed + link-check | link-check; stats ($lookup) |
 | 13 | complaints | userId, messageId, reportedNumber, category, clientReferenceNo, complaintNo (`CMP-<yıl>-<8 karakter>`), status, statusHistory[], rawSoapEnvelope{request, response} | Gömülü geçmiş; ham XML | gateway complaints | ihbar ekranları; stats (top-reported-numbers) |
 | 14 | institution_complaints | complaintNo, clientReferenceNo, reportedNumber, messageText, category, reporterId, status, receivedAt, updatedAt | Kurum tarafı, ayrı sahiplik | complaint-soap | complaint-soap |
-| 15 | notifications | userId, eventType, channel, payload{} (mesaj metni taşımaz), status, attempts, nextAttemptAt, readAt | Referanslı; yarı yapısal | **yalnız notification** (readAt dahil) | bildirim merkezi, family-alerts (gateway yalnız okur) |
+| 15 | notifications | userId (null olabilir: hesabı olmayan davetli), eventType, channel, payload{} (mesaj metni taşımaz), title, body, dedupeKey (benzersiz), status, attempts, nextAttemptAt, lastError, readAt, sentAt | Referanslı; yarı yapısal | **yalnız notification** (readAt dahil) | bildirim merkezi (gateway yalnız okur; family-alerts messages'tan okur, §13.7) |
 | 16 | notification_templates | eventType, channel, subject, body, variables[] (3 olay × 2 kanal = 6 belge) | Arama tablosu | seed | notification |
 | 17 | user_feedback | userId, messageId, messageText, isCorrect, suggestedLabel, note, status, reviewedBy, reviewedAt, usedInModelVersion | Referanslı + metin kopyası | gateway messages; admin onayı; ml_service (usedInModelVersion) | ml-service yeniden eğitim; GET /admin/feedback |
 | 18 | training_samples | sampleId, text, label, source, split, textHash (upsert anahtarı) | Serbest metin | ml-service betikleri (yalnız Kişi 1; seed dokunmaz) | eğitim |
@@ -79,7 +79,7 @@ Ekip yorumu (§13.2); raporda bu başlıkla, her satırı bir mongosh sorgusuyla
 | scam_categories · scam_patterns | `{slug: 1}` unique, `{parentId: 1}` · `{code: 1}` unique, `{categorySlug: 1, isActive: 1}` | Ağaç; kalıp eşleme |
 | reported_numbers · blacklisted_domains | `{number: 1}` unique, `{reportCount: -1}` · `{domain: 1, isActive: 1}` (domain unique) | Upsert, sıralama; covered query |
 | complaints · institution_complaints | `{userId: 1, messageId: 1}` unique, `{createdAt: 1, reportedNumber: 1}` · `{complaintNo: 1}` unique, `{clientReferenceNo: 1}` unique | Tekrarda 409, haftalık rapor; SOAP sorgusu, tekrar engeli |
-| notifications | `{userId: 1, createdAt: -1}` · `{nextAttemptAt: 1}` partial: status = queued | Bildirim merkezi; yeniden deneme |
+| notifications | `{dedupeKey: 1}` unique · `{userId: 1, createdAt: -1}` · `{nextAttemptAt: 1}` partial: status = queued | Tekrar engeli; bildirim merkezi; yeniden deneme |
 | user_feedback · model_versions | `{status: 1, createdAt: 1}` · `{version: 1}` unique, `{isActive: 1}` unique + partial | Onay listesi; tek etkin model |
 | training_samples | `{textHash: 1}` unique, `{label: 1, split: 1}` | Kişi 1'in yinelenebilir aktarımı; sınıf × bölme sayımı |
 | family_groups · analysis_results | `{'members.userId': 1}`, `{'invites.token': 1}` · `{messageId: 1}`, `{createdAt: -1}` | Multikey; detay ve sağlama pipeline'ı |
