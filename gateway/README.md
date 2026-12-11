@@ -18,7 +18,7 @@ docker compose up -d --build gateway   # imaj depo kökünden gateway/Dockerfile
 ```
 
 - Swagger UI: http://localhost:8080/api/v1/docs, sağlık ucu: http://localhost:8080/health
-- `MONGO_URI` verilmezse (yalnız geliştirmede) izinler sözleşmedeki `x-role` ve `x-permission` değerlerinden türetilir. Verildiğinde `roles` koleksiyonundan okunur; Kişi 4'ün seed'i gelene kadar kayıtlar elle eklenir:
+- `MONGO_URI` verilmezse (yalnız geliştirmede) izinler sözleşmedeki `x-role` ve `x-permission` değerlerinden türetilir; kullanıcılar ve oturumlar bellekte tutulur, süreç kapanınca silinir. Verildiğinde `roles` koleksiyonundan okunur; Kişi 4'ün seed'i gelene kadar kayıtlar elle eklenir:
 
   ```bash
   mongosh "<MONGO_URI>" gateway/scripts/seed-dev-roles.mongosh.js
@@ -60,7 +60,7 @@ npm test -w gateway           # node:test + supertest; veritabanı ve ağ gerekm
 npm run lint -w gateway       # ESLint
 ```
 
-`test/contract.test.js` sözleşmedeki her operasyonu dener: yol var mı, yanıt şemaya uyuyor mu, dönen gövde sözleşmedeki örnekle aynı mı, liste zarfı, 401, 403, izin adı ve geçersiz yol parametresi. Test çıktısının başındaki "response validation coverage" satırları kapsamı sayıyla yazar: 35 operasyonun 33'ü şemaya karşı doğrulanır, 2'si gövdesiz 204 döner. `test/server.test.js` `src/server.js` dosyasını ayrı bir süreç olarak boş bir portta başlatır. Modüle özel testler `test/modules/` altındadır.
+`test/contract.test.js` sözleşmedeki her operasyonu dener: yol var mı, yanıt şemaya uyuyor mu, dönen gövde sözleşmedeki örnekle aynı mı, liste zarfı, 401, 403, izin adı ve geçersiz yol parametresi. Test çıktısının başındaki "response validation coverage" satırları kapsamı sayıyla yazar: 35 operasyonun 33'ü şemaya karşı doğrulanır, 2'si gövdesiz 204 döner. auth modülü gerçek veriyle çalıştığı için sözleşme testi onun gövdesini örnekle karşılaştırmaz; her istekten önce `test/fixtures.js` ile kayıtları hazırlar. `TEST_MONGO_URI` verilirse auth testleri bellek içi depoya ek olarak gerçek MongoDB'de, Kişi 4'ün doğrulayıcılarıyla da koşar: `TEST_MONGO_URI=mongodb://<kullanıcı>:<parola>@localhost:27017/fraudshield_test?authSource=admin npm test -w gateway`. `test/server.test.js` `src/server.js` dosyasını ayrı bir süreç olarak boş bir portta başlatır. Modüle özel testler `test/modules/` altındadır.
 
 ## Klasör yapısı
 
@@ -73,12 +73,13 @@ gateway/
     app.js              createApp(...): Express uygulaması, port açmaz (testler bunu kullanır)
     config/             ortam değişkenleri
     middleware/         requestId, authenticate, requirePermission, validate, errorHandler
-    lib/                hata sınıfı, sayfalama, ortak zod şemaları, roles deposu, sözleşme yardımcıları
+    lib/                hata sınıfı, sayfalama, ortak zod şemaları, roles deposu, belirteçler, writeAuditLog
+    data/               mongoStore.js ve aynı arayüzlü memoryStore.js (users, sessions, devices, audit_logs)
     routes/health.js    kökteki GET /health
     clients/            gRPC, link-check, notification ve SOAP istemcileri (sonraki kartlar)
     modules/
       index.js          modül kaydı (tek yer)
-      <ad>/             index.js (yollar), handlers.js, schemas.js, mocks/<operationId>.json
+      <ad>/             index.js (yollar), handlers.js, schemas.js, mocks/<operationId>.json (auth'ta yok)
   test/                 ortak testler, helpers.js ve modules/<ad>.test.js
 ```
 
