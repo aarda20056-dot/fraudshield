@@ -9,9 +9,11 @@
 //   (d) without a token every non-public operation answers 401
 //   (e) with a user token every x-role: admin operation answers 403
 //   (f) the route checks exactly the operation's x-permission
-//   (g) the body served for the default request (the request example, no
-//       query) and the mock file both equal the contract's success example,
-//       when the contract has one
+//   (g) for a module that still serves mocks: the body served for the default
+//       request (the request example, no query) and the mock file both equal
+//       the contract's success example, when the contract has one. A module
+//       on real data (auth since K2-05) is checked by (a)-(f) against seeded
+//       records (test/fixtures.js) instead.
 //   (h) a path parameter that breaks its contract schema is a 400
 //
 // What (b) covers is reported by the "response validation coverage" test:
@@ -29,7 +31,9 @@ import express, { Router } from 'express';
 import * as OpenApiValidator from 'express-openapi-validator';
 import request from 'supertest';
 import { listOperations, resolveRef } from '../src/lib/openapi.js';
-import { API_PREFIX, MODULE_NAMES } from '../src/modules/index.js';
+import { createMemoryStore } from '../src/data/memoryStore.js';
+import { API_PREFIX, MODULE_NAMES, registeredModules } from '../src/modules/index.js';
+import { seedStore } from './fixtures.js';
 import { bearer, buildApp, CONTRACT_PATH, loadContract, readPermissionTable, UUID_PATTERN } from './helpers.js';
 
 const contract = loadContract();
@@ -58,11 +62,15 @@ function withResponseValidation(gateway) {
   return { app, errors };
 }
 
-const { app: validatedApp, errors: responseErrors } = withResponseValidation(buildApp());
+// One store behind both apps; every request starts from freshly seeded records.
+const store = createMemoryStore();
+const MOCK_MODULES = new Set(registeredModules.filter((m) => m.servesMocks).map((m) => m.name));
+
+const { app: validatedApp, errors: responseErrors } = withResponseValidation(buildApp({ store }));
 
 // The same gateway with a role that holds no permission at all (for f).
 const NO_PERMISSION_ROLE = 'nopermission';
-const restrictedApp = buildApp({ roles: { ...permissionTable, [NO_PERMISSION_ROLE]: [] } });
+const restrictedApp = buildApp({ roles: { ...permissionTable, [NO_PERMISSION_ROLE]: [] }, store });
 
 const title = ({ method, path, operationId }) => `${method.toUpperCase()} ${path} (${operationId})`;
 
@@ -149,7 +157,10 @@ const constrainedPathParametersOf = (op) =>
 const isListOperation = ({ operation }) =>
   operation.parameters.some((parameter) => parameter.$ref === '#/components/parameters/Page');
 
-function send(app, op, { headers = {}, query = '', withBody = true, pathValues } = {}) {
+// Registering the example e-mail needs a store without that user; every other
+// operation finds the contract user, its devices and its refresh token.
+async function send(app, op, { headers = {}, query = '', withBody = true, pathValues } = {}) {
+  await seedStore(store, { withUser: op.operationId !== 'registerUser' });
   let req = request(app)[op.method](urlOf(op, query, pathValues)).set(headers);
   const body = exampleOf(jsonContent(op.operation.requestBody));
   if (withBody && body !== undefined) req = req.send(body);
@@ -228,7 +239,7 @@ for (const op of operations) {
 
     // 204 answers and draft operations have no success example to compare with.
     const { example } = successOf(op);
-    if (example !== undefined) {
+    if (example !== undefined && MOCK_MODULES.has(op.tag)) {
       test('serves the success example of the contract for the default request', async () => {
         const res = await send(validatedApp, op, { headers });
         assert.deepEqual(res.body, example);
@@ -270,7 +281,7 @@ for (const op of operations) {
         assert.equal(second.body.page, 2);
         assert.equal(second.body.limit, 1);
         assert.equal(second.body.total, first.body.total);
-        // The first page holds every mock item, so page 2 of size 1 is its second item.
+        // The first page holds every item, so page 2 of size 1 is its second item.
         assert.ok(first.body.items.length < 20);
         assert.deepEqual(second.body.items, first.body.items.slice(1, 2));
       });

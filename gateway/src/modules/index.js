@@ -16,14 +16,18 @@ import * as stats from './stats/index.js';
 
 export const API_PREFIX = '/api/v1';
 
-/** The modules in mount order: [{ name, createRouter }]. */
+/**
+ * The modules in mount order: [{ name, createRouter, servesMocks }].
+ * A module answers from mocks/ until its index.js exports `servesMocks = false`
+ * (the contract test then stops comparing its bodies with the examples).
+ */
 export const registeredModules = Object.freeze(
   Object.entries({ auth, messages, complaints, family, notifications, stats, education, admin }).map(
-    ([name, { createRouter }]) => {
+    ([name, { createRouter, servesMocks = true }]) => {
       if (typeof createRouter !== 'function') {
         throw new Error(`src/modules/${name}/index.js must export a createRouter(deps) function`);
       }
-      return Object.freeze({ name, createRouter });
+      return Object.freeze({ name, createRouter, servesMocks });
     },
   ),
 );

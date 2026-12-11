@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Router } from 'express';
 import request from 'supertest';
+import { createMemoryStore } from '../src/data/memoryStore.js';
+import { seedStore } from './fixtures.js';
 import { bearer, buildApp, createMemoryLogger, UUID_PATTERN } from './helpers.js';
 
 const probe = {
@@ -18,7 +20,9 @@ const probe = {
 };
 
 test('X-Request-Id is a fresh UUID on a successful response', async () => {
-  const app = buildApp();
+  const store = createMemoryStore();
+  await seedStore(store);
+  const app = buildApp({ store });
   const first = await request(app).get('/api/v1/users/me').set(bearer('user'));
   const second = await request(app).get('/api/v1/users/me').set(bearer('user'));
   assert.equal(first.status, 200);
