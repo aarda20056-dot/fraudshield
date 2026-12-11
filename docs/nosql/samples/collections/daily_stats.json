@@ -1,0 +1,40 @@
+[
+  {
+    "_id": "2026-12-09",
+    "date": {
+      "$date": "2026-12-08T21:00:00Z"
+    },
+    "totals": {
+      "count": 142,
+      "riskScoreSum": 4130,
+      "label": {
+        "normal": 88,
+        "advertisement": 33,
+        "fraud": 21
+      },
+      "riskLevel": {
+        "low": 101,
+        "medium": 19,
+        "high": 22
+      },
+      "channel": {
+        "sms": 99,
+        "whatsapp": 29,
+        "email": 14
+      }
+    },
+    "hourly": {
+      "09": {
+        "count": 17,
+        "fraud": 4
+      },
+      "10": {
+        "count": 21,
+        "fraud": 2
+      }
+    },
+    "updatedAt": {
+      "$date": "2026-12-09T10:59:00Z"
+    }
+  }
+]

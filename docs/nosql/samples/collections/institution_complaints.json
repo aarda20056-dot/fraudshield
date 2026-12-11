@@ -1,0 +1,20 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000131"
+    },
+    "complaintNo": "CMP-2026-7K2Q9XHB",
+    "clientReferenceNo": "6650a0000000000000000051",
+    "reportedNumber": "+905550000123",
+    "messageText": "Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris.example/dogrula adresine girip şifrenizi giriniz. Acil!",
+    "category": "credential-request",
+    "reporterId": "6650a0000000000000000001",
+    "status": "IN_REVIEW",
+    "receivedAt": {
+      "$date": "2026-12-09T09:20:01Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-09T09:21:00Z"
+    }
+  }
+]

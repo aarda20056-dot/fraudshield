@@ -5,7 +5,7 @@
 **Girdiler:**
 - 1\. satır: Kişi 5 ([`frontend/screens.md`](frontend/screens.md) §7).
 - ml-service satırları: Kişi 1 (`docs/grpc-contract.md` §1, K1-01).
-- SOAP, family ve bildirim satırları: `decisions.md` §13.1'den yazıldı; Kişi 3'ün K3-02 girdisiyle doğrulanacak.
+- SOAP, family ve bildirim satırları: `decisions.md` §13.1'den yazıldı; Kişi 3 K3-02'de denetledi, düzeltme gerekmedi ([`notification-contract.md`](notification-contract.md) §8.2).
 
 ## 1. Katman tablosu
 

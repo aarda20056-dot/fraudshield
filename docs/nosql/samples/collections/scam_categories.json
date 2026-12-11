@@ -1,0 +1,51 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000081"
+    },
+    "slug": "phishing",
+    "name": "Oltalama",
+    "parentId": null,
+    "ancestors": [],
+    "level": 1
+  },
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000082"
+    },
+    "slug": "bank-phishing",
+    "name": "Banka oltalaması",
+    "parentId": {
+      "$oid": "6650a0000000000000000081"
+    },
+    "ancestors": [
+      "phishing"
+    ],
+    "level": 2
+  },
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000083"
+    },
+    "slug": "credential-request",
+    "name": "Şifre / kimlik isteme",
+    "parentId": {
+      "$oid": "6650a0000000000000000082"
+    },
+    "ancestors": [
+      "phishing",
+      "bank-phishing"
+    ],
+    "level": 3
+  },
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000084"
+    },
+    "slug": "other",
+    "name": "Diğer",
+    "parentId": null,
+    "ancestors": [],
+    "level": 1
+  }
+]
