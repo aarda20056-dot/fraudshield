@@ -1956,8 +1956,10 @@ components:
         sender:
           type: string
           nullable: true
-          maxLength: 320
-          description: Telefon numarası, alfasayısal gönderen adı ya da e-posta adresi; bilinmiyorsa boş bırakılır
+          maxLength: 254
+          description: >
+            Telefon numarası, alfasayısal gönderen adı ya da e-posta adresi; bilinmiyorsa boş bırakılır.
+            Sınır, ihbarda bu değeri taşıyan WSDL alanıyla (`CreateComplaint.reportedNumber`, 1-254) aynıdır.
         channel: { $ref: '#/components/schemas/Channel' }
     Trigger:
       type: object

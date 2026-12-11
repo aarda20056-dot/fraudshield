@@ -11,7 +11,8 @@ export const messageIdParams = idParamsSchema;
 
 export const analyzeBody = z.strictObject({
   text: z.string().min(1).max(2000),
-  sender: z.string().max(320).nullable().optional(),
+  // 254 = WSDL CreateComplaint.reportedNumber, which carries this value when the message is reported.
+  sender: z.string().max(254).nullable().optional(),
   channel: z.enum(CHANNELS),
 });
 
