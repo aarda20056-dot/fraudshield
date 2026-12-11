@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import express from 'express';
 import { pinoHttp } from 'pino-http';
 import { z } from 'zod';
-import { hostOf, mockVerdict } from './mockVerdicts.js';
+import { hostOf } from './mockVerdicts.js';
+import { checkUrls } from './checkUrls.js';
 
 export const REQUEST_ID_HEADER = 'X-Request-Id';
 export const MAX_URLS = 50;
@@ -57,18 +58,23 @@ function httpLogger(logger) {
  * @param {object} options.config  frozen config from loadConfig()
  * @param {object} options.logger  pino logger
  */
-export function createApp({ config, logger }) {
+export function createApp({ config, logger, db, fetchImpl }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestId());
   app.use(httpLogger(logger));
   app.use(express.json({ limit: '128kb' }));
 
-  app.get('/health', (req, res) => {
-    res.json({ status: 'ok', safeBrowsingMode: config.safeBrowsingMode });
+  app.get('/health', async (req, res) => {
+    let mongo = null;
+    if (db) {
+      try { await db.command({ ping: 1 }); mongo = 'up'; }
+      catch { mongo = 'down'; }
+    }
+    res.status(mongo === 'down' ? 503 : 200).json({ status: mongo === 'down' ? 'degraded' : 'ok', safeBrowsingMode: config.safeBrowsingMode, mongo });
   });
 
-  app.post('/internal/link-check', (req, res) => {
+  app.post('/internal/link-check', async (req, res) => {
     const parsed = linkCheckBody.safeParse(req.body);
     if (!parsed.success) {
       throw new HttpError(400, 'VALIDATION_ERROR', 'İstek doğrulanamadı.', {
@@ -79,11 +85,11 @@ export function createApp({ config, logger }) {
       });
     }
     const started = performance.now();
-    const results = parsed.data.urls.map(mockVerdict);
+    const results = await checkUrls(parsed.data.urls, { config, db, fetchImpl });
     for (const result of results) {
       // The host is enough to follow a decision; full URLs can carry personal data.
       req.log.info(
-        { host: hostOf(result.url), verdict: result.verdict, source: result.source, mode: config.safeBrowsingMode },
+        { host: hostOf(result.url), verdict: result.verdict, source: result.source, mode: config.safeBrowsingMode, durationMs: Math.round(performance.now() - started) },
         'link checked',
       );
     }

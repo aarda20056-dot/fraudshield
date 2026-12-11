@@ -84,6 +84,8 @@ services:
     environment:
       PORT: "3001"
       SAFE_BROWSING_MODE: ${SAFE_BROWSING_MODE:-mock}
+      SAFE_BROWSING_API_KEY: ${SAFE_BROWSING_API_KEY:-}
+      LINK_CACHE_TTL_MINUTES: ${LINK_CACHE_TTL_MINUTES:-30}
       MONGO_URI: ${MONGO_URI_LINK_CHECK:?set MONGO_URI_LINK_CHECK in .env (see .env.example)}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
