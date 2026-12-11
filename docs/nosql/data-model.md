@@ -397,21 +397,25 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 
 ### 2.15 notifications
 
-- **Amaç:** Alıcı başına, kanal başına bildirim kaydı (bildirim merkezi, family-alerts).
-- **Ana alanlar:** `userId` (alıcı; hesabı olmayan davetli için boş kalır, adres `payload.email` alanındadır), `eventType`, `channel` (`email | in_app`), `payload` (olaya göre değişir, **mesaj metni taşımaz**), `status` (`queued | sent | failed`), `attempts`, `nextAttemptAt`, `lastError`, `readAt`, `sentAt`, `createdAt`.
+- **Amaç:** Alıcı başına, kanal başına bildirim kaydı (bildirim merkezi). `GET /family-alerts` bu koleksiyonu değil `messages` kayıtlarını okur (decisions §13.7).
+- **Ana alanlar:** `userId` (alıcı; FAMILY_INVITE'ta hesabı olmayan davetli için `null` olur, adres `payload.email` alanındadır), `eventType`, `channel` (`email | in_app`), `payload` (olaya göre değişir, **mesaj metni taşımaz**), `title` ve `body` (şablondan üretilen başlık ve metin; şüpheli mesajın metnini ve linkini taşımaz), `dedupeKey` (`<eventType>:<olay anahtarı>:<alıcı>:<channel>`, **benzersiz indeksli**; aynı olay iki kez gelirse ikinci kayıt açılmaz), `status` (`queued | sent | failed`; `in_app` doğrudan `sent` yazılır), `attempts` (e-posta gönderim denemesi; `in_app` için 0), `nextAttemptAt`, `lastError`, `readAt`, `sentAt`, `createdAt`. Alanların kaynağı: `docs/notification-contract.md` §4.
 - **Karar:** **Referanslı ve yarı yapısal.** Bildirimler sınırsız büyür, bu yüzden users belgesine gömülmez. Yeniden deneme durumu ayrı bir kuyrukta değil, kayıt üzerinde (`attempts`, `nextAttemptAt`) tutulur (§6).
-- **Yazan:** **yalnız notification** (`readAt` dahil). **Okuyan:** gateway notifications modülü, family (/family-alerts). gateway_rw bu koleksiyonu yalnız okur.
+- **Yazan:** **yalnız notification** (`readAt` dahil). **Okuyan:** gateway notifications modülü (bildirim merkezi). gateway_rw bu koleksiyonu yalnız okur.
 
 ```json
 [
   { "_id": { "$oid": "6650a0000000000000000141" }, "userId": { "$oid": "6650a0000000000000000002" },
     "eventType": "HIGH_RISK_DETECTED", "channel": "in_app",
     "payload": { "messageId": "6650a0000000000000000051", "riskScore": 92, "riskLevel": "high", "label": "fraud" },
-    "status": "sent", "attempts": 1, "nextAttemptAt": null, "lastError": null, "readAt": null,
+    "title": "Yüksek riskli mesaj", "body": "Ayşe Demo yüksek riskli (92/100) bir mesaj aldı.",
+    "dedupeKey": "HIGH_RISK_DETECTED:6650a0000000000000000051:6650a0000000000000000002:in_app",
+    "status": "sent", "attempts": 0, "nextAttemptAt": null, "lastError": null, "readAt": null,
     "sentAt": { "$date": "2026-12-09T09:15:01Z" }, "createdAt": { "$date": "2026-12-09T09:15:01Z" } },
   { "_id": { "$oid": "6650a0000000000000000142" }, "userId": { "$oid": "6650a0000000000000000002" },
     "eventType": "HIGH_RISK_DETECTED", "channel": "email",
     "payload": { "messageId": "6650a0000000000000000051", "riskScore": 92, "riskLevel": "high", "label": "fraud" },
+    "title": "Yüksek riskli mesaj", "body": "Ayşe Demo yüksek riskli (92/100) bir mesaj aldı.",
+    "dedupeKey": "HIGH_RISK_DETECTED:6650a0000000000000000051:6650a0000000000000000002:email",
     "status": "queued", "attempts": 1, "nextAttemptAt": { "$date": "2026-12-09T09:16:01Z" },
     "lastError": "connect ECONNREFUSED mailpit:1025", "readAt": null, "sentAt": null,
     "createdAt": { "$date": "2026-12-09T09:15:01Z" } }
@@ -684,7 +688,7 @@ Kaynak §8 ve §13. **Y** = yazar (insert/update/delete), **O** = okur, **Y/O** 
 | blacklisted_domains | | | | | | O | | | Y/O | | | | Y | |
 | complaints | | | Y/O | | | O | | | | | | | Y | |
 | institution_complaints | | | | | | | | | | | Y/O | | Y | |
-| notifications | | | | O | O | | | | | Y/O | | | Y | |
+| notifications | | | | | O | | | | | Y/O | | | Y | |
 | notification_templates | | | | | | | | | | O | | | Y | |
 | user_feedback | | Y | | | | | | Y/O | | | | Y/O (usedInModelVersion) | Y | |
 | training_samples | | | | | | | | | | | | Y/O | | |
