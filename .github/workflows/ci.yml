@@ -54,7 +54,8 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install (root lockfile)
-        run: npm ci --no-audit --no-fund
+        # No lifecycle scripts: none of the dependencies needs one to build.
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Lint
         run: npm run lint --if-present --workspace ${{ matrix.workspace }}
       - name: Test
@@ -71,7 +72,8 @@ jobs:
           node-version: 24
           cache: npm
       - name: Install (root lockfile)
-        run: npm ci --no-audit --no-fund
+        # No lifecycle scripts: none of the dependencies needs one to build.
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: OpenAPI lint and contract tests
         run: npm run check:contracts
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -79,7 +81,7 @@ jobs:
           python-version: '3.11'
       - name: classifier.proto compiles
         run: |
-          python -m pip install --quiet grpcio-tools==1.86.0
+          python -m pip install --quiet --only-binary :all: grpcio-tools==1.86.0
           PYTHON=python sh services/ml-service/scripts/gen_proto.sh
       - name: Write a throwaway .env
         run: node .github/scripts/ci-env.mjs

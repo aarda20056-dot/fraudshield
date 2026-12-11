@@ -69,8 +69,8 @@ export function createLinkCheckClient({
     } catch (err) {
       return fail(err.name === 'TimeoutError' ? 'timeout' : 'invalid body');
     }
-    const results = parsed.success ? parsed.data.results : null;
-    if (!results || results.length !== urls.length || results.some((r, i) => r.url !== urls[i])) {
+    const results = parsed.success ? parsed.data.results : undefined;
+    if (results?.length !== urls.length || results.some((r, i) => r.url !== urls[i])) {
       return fail('unexpected body');
     }
     return results;
