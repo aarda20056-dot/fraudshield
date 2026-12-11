@@ -4,6 +4,8 @@ import { MongoClient } from 'mongodb';
 import { createClassifierClient } from './clients/classifierClient.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
+import { createMemoryStore } from './data/memoryStore.js';
+import { createMongoStore } from './data/mongoStore.js';
 import { getConfig } from './config/index.js';
 import { createLogger } from './lib/logger.js';
 import { loadOpenapiDocument, permissionsByRoleFromContract } from './lib/openapi.js';
@@ -34,7 +36,7 @@ function connectMongo(config) {
       return 'down';
     }
   };
-  return { client, rolesRepository: createMongoRolesRepository(db), mongoStatus };
+  return { client, rolesRepository: createMongoRolesRepository(db), mongoStatus, store: createMongoStore(db) };
 }
 
 function main() {
@@ -44,12 +46,16 @@ function main() {
   let mongo = null;
   let rolesRepository;
   let mongoStatus = () => null;
+  let store;
   if (config.mongoUri) {
     mongo = connectMongo(config);
-    ({ rolesRepository, mongoStatus } = mongo);
+    ({ rolesRepository, mongoStatus, store } = mongo);
   } else {
     // Development only (config rejects a missing MONGO_URI in production).
-    logger.warn('MONGO_URI is not set: role permissions are derived from the OpenAPI contract');
+    logger.warn(
+      'MONGO_URI is not set: users and sessions live in memory and role permissions are derived from the OpenAPI contract',
+    );
+    store = createMemoryStore();
     rolesRepository = createStaticRolesRepository(
       permissionsByRoleFromContract(loadOpenapiDocument(config.openapiPath)),
     );
@@ -57,7 +63,7 @@ function main() {
 
   const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
   const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
-  const app = createApp({ config, rolesRepository, mongoStatus, logger, classifier, catalog });
+  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, catalog });
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.

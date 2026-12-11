@@ -40,6 +40,8 @@ const envSchema = z
     JWT_SECRET: z
       .string({ error: 'is required' })
       .min(32, 'must be at least 32 characters'),
+    // Lifetime of a refresh token (sessions.expiresAt); the access token is always 15 minutes.
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
     CORS_ORIGIN: z
       .string()
       .refine(isHttpOrigin, 'must be an http(s) origin without a path or a trailing slash')
@@ -82,6 +84,7 @@ export function loadConfig(env = process.env) {
     linkCheckUrl: data.LINK_CHECK_URL,
     mongoUri: data.MONGO_URI ?? null,
     jwtSecret: data.JWT_SECRET,
+    refreshTokenTtlDays: data.REFRESH_TOKEN_TTL_DAYS,
     corsOrigin: data.CORS_ORIGIN,
     logLevel: data.LOG_LEVEL ?? (data.NODE_ENV === 'test' ? 'silent' : 'info'),
     openapiPath: data.OPENAPI_PATH,

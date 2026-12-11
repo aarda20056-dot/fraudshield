@@ -1,6 +1,13 @@
+<script setup>
+import EmptyState from '@/components/EmptyState.vue'
+</script>
+
 <template>
-  <v-card variant="outlined">
-    <v-card-title>Erişim Reddedildi (403)</v-card-title>
-    <v-card-text>Bu ekran yapım aşamasında.</v-card-text>
-  </v-card>
+  <EmptyState
+    icon="mdi-shield-lock-outline"
+    title="Bu Sayfaya Erişim Yetkiniz Yok (403)"
+    description="Bu bölüm yalnızca sistem yöneticileri içindir. Ana ekrana dönerek mesajlarınızı kontrol edebilirsiniz."
+    action-label="Mesaj Kontrol'e Dön"
+    action-to="/analyze"
+  />
 </template>

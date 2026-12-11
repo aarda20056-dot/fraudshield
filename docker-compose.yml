@@ -49,6 +49,7 @@ services:
       # Signing key of the access tokens (HS256), at least 32 characters.
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (see .env.example)}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
       # No depends_on for link-check: when it is down the analysis goes on with
       # verdict "unknown" (docs/api-conventions.md §6).
       LINK_CHECK_URL: http://link-check:3001

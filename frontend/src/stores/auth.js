@@ -1,0 +1,159 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import { authService } from '@/services/authService.js'
+import { configureApiAuth } from '@/services/api.js'
+import { normalizeApiError } from '@/services/errorMessages.js'
+
+const ACCESS_KEY = 'fs_access_token'
+const REFRESH_KEY = 'fs_refresh_token'
+
+function createRandomSuffix() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID().slice(0, 8)
+  }
+  const buf = new Uint32Array(1)
+  crypto.getRandomValues(buf)
+  return buf[0].toString(16)
+}
+
+async function performRegister(payload) {
+  try {
+    return await authService.register(payload)
+  } catch (err) {
+    throw normalizeApiError(err)
+  }
+}
+
+export const useAuthStore = defineStore('auth', () => {
+  const accessToken = ref(localStorage.getItem(ACCESS_KEY) || '')
+  const refreshToken = ref(localStorage.getItem(REFRESH_KEY) || '')
+  const user = ref(null)
+  const initialized = ref(false)
+  let hydratePromise = null
+
+  const isAuthenticated = computed(() => Boolean(accessToken.value && user.value))
+  const isAdmin = computed(() => user.value?.role === 'admin')
+
+  function setTokens(newAccess, newRefresh) {
+    accessToken.value = newAccess || ''
+    refreshToken.value = newRefresh || ''
+    if (accessToken.value) {
+      localStorage.setItem(ACCESS_KEY, accessToken.value)
+    } else {
+      localStorage.removeItem(ACCESS_KEY)
+    }
+    if (refreshToken.value) {
+      localStorage.setItem(REFRESH_KEY, refreshToken.value)
+    } else {
+      localStorage.removeItem(REFRESH_KEY)
+    }
+  }
+
+  function clearSession() {
+    setTokens('', '')
+    user.value = null
+  }
+
+  async function fetchMe() {
+    const me = await authService.getMe()
+    user.value = me
+    return me
+  }
+
+  async function refresh() {
+    if (!refreshToken.value) {
+      throw new Error('NO_REFRESH_TOKEN')
+    }
+    const res = await authService.refresh(refreshToken.value)
+    setTokens(res.accessToken, res.refreshToken || refreshToken.value)
+    return res.accessToken
+  }
+
+  async function hydrate() {
+    if (initialized.value) return
+    if (hydratePromise) return hydratePromise
+
+    hydratePromise = (async () => {
+      if (accessToken.value) {
+        try {
+          await fetchMe()
+        } catch {
+          if (refreshToken.value) {
+            try {
+              await refresh()
+              await fetchMe()
+            } catch {
+              clearSession()
+            }
+          } else {
+            clearSession()
+          }
+        }
+      }
+      initialized.value = true
+      hydratePromise = null
+    })()
+
+    return hydratePromise
+  }
+
+  async function login({ email, password }) {
+    try {
+      const deviceId = localStorage.getItem('fs_device_id') || `web-${createRandomSuffix()}`
+      localStorage.setItem('fs_device_id', deviceId)
+
+      const res = await authService.login({ email, password, deviceId })
+      setTokens(res.accessToken, res.refreshToken)
+      user.value = res.user
+      initialized.value = true
+      return res.user
+    } catch (err) {
+      throw normalizeApiError(err)
+    }
+  }
+
+  function register({ email, password, fullName }) {
+    return performRegister({ email, password, fullName })
+  }
+
+  async function logout() {
+    const tokenToRevoke = refreshToken.value
+    clearSession()
+    if (tokenToRevoke) {
+      try {
+        await authService.logout(tokenToRevoke)
+      } catch {
+        // Session is already cleared locally
+      }
+    }
+  }
+
+  configureApiAuth({
+    getAccessToken: () => accessToken.value,
+    refreshTokens: refresh,
+    onAuthFailure: () => {
+      clearSession()
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        const redirect = encodeURIComponent(window.location.pathname + window.location.search)
+        window.location.assign(`/login?redirect=${redirect}`)
+      }
+    },
+  })
+
+  return {
+    accessToken,
+    refreshToken,
+    user,
+    initialized,
+    isAuthenticated,
+    isAdmin,
+    setTokens,
+    clearSession,
+    hydrate,
+    fetchMe,
+    refresh,
+    login,
+    register,
+    logout,
+  }
+})
