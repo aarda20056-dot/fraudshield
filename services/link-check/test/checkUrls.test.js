@@ -18,11 +18,15 @@ test('one batch for misses, then clean cache and malicious blacklist with no sec
   const db = { collection(name) {
     if (name === 'blacklisted_domains') return {
       findOne: async (q) => blocked?.domain === q.domain && blocked.urlHash === q.$or[1].urlHash && blocked.expiresAt > q.$or[1].expiresAt.$gt ? blocked : null,
-      updateOne: async (_, doc) => { blocked = doc.$set; },
+      bulkWrite: async (ops) => {
+        for (const { updateOne } of ops) blocked = { ...updateOne.filter, ...updateOne.update.$set };
+      },
     };
     return {
       findOne: async (q) => caches.get(q.urlHash)?.expiresAt > q.expiresAt.$gt ? caches.get(q.urlHash) : null,
-      updateOne: async (q, doc) => caches.set(q.urlHash, doc.$set),
+      bulkWrite: async (ops) => {
+        for (const { updateOne } of ops) caches.set(updateOne.filter.urlHash, updateOne.update.$set);
+      },
     };
   } };
   let calls = 0;

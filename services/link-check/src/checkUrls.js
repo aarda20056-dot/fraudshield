@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { getDomain } from 'tldts';
-import { mockVerdict } from './mockVerdicts.js';
+import { mockVerdict, parseAddress } from './mockVerdicts.js';
 
 export function normalize(raw) {
   try {
-    const url = new URL(raw.includes('://') ? raw : 'http://' + raw);
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+    const url = parseAddress(raw);
+    if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
     url.hostname = url.hostname.toLowerCase().replace(/\.$/, '');
     url.hash = '';
     return {
@@ -46,45 +46,56 @@ async function lookup(urls, config, fetchImpl) {
   } catch { return new Map(); }
 }
 
+async function storedVerdict(item, db, mode, now) {
+  const blocked = await db?.collection('blacklisted_domains').findOne({
+    domain: item.domain, isActive: true,
+    $or: [{ source: 'seed' }, { source: 'safe_browsing', expiresAt: { $gt: now }, urlHash: item.urlHash }],
+  });
+  if (blocked) return { verdict: 'malicious', source: 'blacklist' };
+  if (mode === 'mock') return mockVerdict(item.url);
+  const hit = await db?.collection('link_checks').findOne({ urlHash: item.urlHash, expiresAt: { $gt: now } });
+  return hit && { verdict: hit.verdict, source: 'cache' };
+}
+
+async function saveAnswers(db, items, answers, now) {
+  if (!db) return;
+  const cache = [];
+  const blacklist = [];
+  for (const item of items) {
+    const answer = answers.get(item.url);
+    if (!answer || answer.ttl <= 0) continue;
+    const expiresAt = new Date(now.getTime() + answer.ttl);
+    const source = 'safe_browsing';
+    cache.push({ updateOne: {
+      filter: { urlHash: item.urlHash }, upsert: true,
+      update: { $set: { ...item, expiresAt, checkedAt: now, verdict: answer.verdict, source } },
+    } });
+    if (answer.verdict === 'malicious' && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(item.domain)) {
+      blacklist.push({ updateOne: {
+        filter: { domain: item.domain, source }, upsert: true,
+        update: {
+          $set: { isActive: true, urlHash: item.urlHash, expiresAt, note: 'Google Safe Browsing URL match' },
+          $setOnInsert: { addedAt: now },
+        },
+      } });
+    }
+  }
+  if (cache.length) await db.collection('link_checks').bulkWrite(cache);
+  if (blacklist.length) await db.collection('blacklisted_domains').bulkWrite(blacklist);
+}
+
 export async function checkUrls(rawUrls, { config, db, fetchImpl = fetch }) {
   const items = rawUrls.map(normalize);
   const unique = [...new Map(items.filter(Boolean).map((item) => [item.url, item])).values()];
-  const results = new Map();
   const now = new Date();
-  const blacklist = db?.collection('blacklisted_domains');
-  const cache = db?.collection('link_checks');
-  const misses = [];
-  for (const item of unique) {
-    const blocked = await blacklist?.findOne({
-      domain: item.domain, isActive: true,
-      $or: [{ source: 'seed' }, { source: 'safe_browsing', expiresAt: { $gt: now }, urlHash: item.urlHash }],
-    });
-    if (blocked) { results.set(item.url, { verdict: 'malicious', source: 'blacklist' }); continue; }
-    if (config.safeBrowsingMode === 'mock') {
-      results.set(item.url, mockVerdict(item.url));
-      continue;
-    }
-    const hit = await cache?.findOne({ urlHash: item.urlHash, expiresAt: { $gt: now } });
-    if (hit) results.set(item.url, { verdict: hit.verdict, source: 'cache' });
-    else misses.push(item);
-  }
+  const results = new Map(await Promise.all(unique.map(async (item) =>
+    [item.url, await storedVerdict(item, db, config.safeBrowsingMode, now)]
+  )));
+  const misses = unique.filter((item) => !results.get(item.url));
   if (misses.length) {
     const answers = await lookup(misses.map((item) => item.url), config, fetchImpl);
-    for (const item of misses) {
-      const answer = answers.get(item.url);
-      if (!answer) continue;
-      const { verdict, ttl } = answer;
-      results.set(item.url, { verdict, source: 'safe_browsing' });
-      if (!(ttl > 0)) continue;
-      const expiresAt = new Date(now.getTime() + ttl);
-      await cache?.updateOne({ urlHash: item.urlHash }, { $set: { ...item, expiresAt, checkedAt: now, verdict, source: 'safe_browsing' } }, { upsert: true });
-      if (verdict === 'malicious' && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(item.domain)) {
-        await blacklist?.updateOne({ domain: item.domain, source: 'safe_browsing' }, { $set: {
-          domain: item.domain, source: 'safe_browsing', isActive: true, urlHash: item.urlHash,
-          expiresAt, note: 'Google Safe Browsing URL match',
-        }, $setOnInsert: { addedAt: now } }, { upsert: true });
-      }
-    }
+    await saveAnswers(db, misses, answers, now);
+    for (const [url, answer] of answers) results.set(url, { verdict: answer.verdict, source: 'safe_browsing' });
   }
   return rawUrls.map((url, i) => ({ ...(results.get(items[i]?.url) ?? unknown), url }));
 }
