@@ -1,0 +1,68 @@
+export const initialNotifications = [
+  {
+    id: '6650a0000000000000000141',
+    eventType: 'HIGH_RISK_DETECTED',
+    title: 'Ayşe Demir şüpheli bir mesaj aldı',
+    body: 'Risk puanı 92/100. Kendisini arayın; mesajdaki bağlantılara tıklamamasını söyleyin.',
+    payload: {
+      messageId: '6650a0000000000000000051',
+      riskScore: 92,
+      riskLevel: 'high',
+      label: 'fraud',
+    },
+    readAt: null,
+    createdAt: '2026-12-09T09:15:01Z',
+  },
+  {
+    id: '6650a0000000000000000142',
+    eventType: 'FAMILY_INVITE',
+    title: 'Aile grubu daveti gönderildi',
+    body: 'zeynep.demo@example.com adresine koruyucu daveti iletildi.',
+    payload: {
+      groupId: '6650a0000000000000000021',
+      email: 'zeynep.demo@example.com',
+    },
+    readAt: null,
+    createdAt: '2026-12-09T09:18:00Z',
+  },
+  {
+    id: '6650a0000000000000000143',
+    eventType: 'COMPLAINT_STATUS_CHANGED',
+    title: 'İhbarınızın durumu değişti',
+    body: 'CMP-2026-7K2Q9XHB numaralı ihbarınız incelemeye alındı.',
+    payload: {
+      complaintId: '6650a0000000000000000121',
+      complaintNo: 'CMP-2026-7K2Q9XHB',
+      status: 'in_review',
+    },
+    readAt: '2026-12-09T09:30:00Z',
+    createdAt: '2026-12-09T09:21:05Z',
+  },
+  {
+    id: '6650a0000000000000000144',
+    eventType: 'HIGH_RISK_DETECTED',
+    title: 'Ayşe Demir şüpheli bir mesaj aldı',
+    body: 'Risk puanı 88/100. Sahte kargo uyarısı tespit edildi.',
+    payload: {
+      messageId: '6650a0000000000000000053',
+      riskScore: 88,
+      riskLevel: 'high',
+      label: 'fraud',
+    },
+    readAt: '2026-12-08T10:10:00Z',
+    createdAt: '2026-12-08T09:30:02Z',
+  },
+  {
+    id: '6650a0000000000000000145',
+    eventType: 'COMPLAINT_STATUS_CHANGED',
+    title: 'İhbarınız sonuçlandı',
+    body: 'CMP-2026-9N3P5WKL numaralı ihbarınız kurum tarafından sonuçlandırıldı.',
+    payload: {
+      complaintId: '6650a0000000000000000124',
+      complaintNo: 'CMP-2026-9N3P5WKL',
+      status: 'resolved',
+    },
+    readAt: '2026-12-06T17:00:00Z',
+    createdAt: '2026-12-06T16:22:05Z',
+  },
+]
