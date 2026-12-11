@@ -1,0 +1,22 @@
+{
+  "name": "@fraudshield/notification",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dolandırıcılık Kalkanı: dahili bildirim servisi (e-posta ve uygulama içi)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "nodemailer": "10.6.6",
+    "pino": "10.4.0"
+  }
+}

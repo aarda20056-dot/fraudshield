@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "risk.mediumThreshold",
+    "value": 40,
+    "description": "medium bandının alt sınırı",
+    "updatedBy": null,
+    "updatedAt": {
+      "$date": "2026-11-20T10:00:00Z"
+    }
+  },
+  {
+    "_id": "risk.highThreshold",
+    "value": 70,
+    "description": "high bandının alt sınırı; malicious link tabanı",
+    "updatedBy": null,
+    "updatedAt": {
+      "$date": "2026-11-20T10:00:00Z"
+    }
+  }
+]

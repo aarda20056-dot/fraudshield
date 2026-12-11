@@ -1,0 +1,110 @@
+# 01-collections.js → fraudshield_k4_validate
+users                    oluşturuldu
+roles                    oluşturuldu
+family_groups            oluşturuldu
+devices                  oluşturuldu
+sessions                 oluşturuldu
+messages                 oluşturuldu
+analysis_results         oluşturuldu
+link_checks              oluşturuldu
+scam_categories          oluşturuldu
+scam_patterns            oluşturuldu
+reported_numbers         oluşturuldu
+blacklisted_domains      oluşturuldu
+complaints               oluşturuldu
+institution_complaints   oluşturuldu
+notifications            oluşturuldu
+notification_templates   oluşturuldu
+user_feedback            oluşturuldu
+training_samples         oluşturuldu
+model_versions           oluşturuldu
+daily_stats              oluşturuldu
+audit_logs               oluşturuldu
+education_contents       oluşturuldu
+settings                 oluşturuldu
+risk_events              oluşturuldu (timeseries)
+toplam: 23 collection + 1 timeseries
+# 1) 23 koleksiyon: 1 geçerli + 1 geçersiz belge (fraudshield_k4_validate)
+
+✓ users                   geçerli: kabul | geçersiz (role sözlük dışı): red 121 → role: enum (value was not found in enum)
+✓ roles                   geçerli: kabul | geçersiz (izin biçimi <module>:<action> değil): red 121 → permissions[0]: pattern (regular expression did not match)
+✓ family_groups           geçerli: kabul | geçersiz (üyelik rolü sözlük dışı): red 121 → members[0].role: enum (value was not found in enum)
+✓ devices                 geçerli: kabul | geçersiz (zorunlu userId yok): red 121 → eksik: userId
+✓ sessions                geçerli: kabul | geçersiz (refreshTokenHash 64 hex değil): red 121 → refreshTokenHash: pattern (regular expression did not match)
+✓ messages                geçerli: kabul | geçersiz (analysis.riskScore 0-100 dışında): red 121 → analysis.riskScore: maximum (comparison failed)
+✓ analysis_results        geçerli: kabul | geçersiz (olasılık 1'den büyük): red 121 → probabilities.fraud: maximum (comparison failed)
+✓ link_checks             geçerli: kabul | geçersiz (verdict sözlük dışı): red 121 → verdict: enum (value was not found in enum)
+✓ scam_categories         geçerli: kabul | geçersiz (slug biçimi bozuk): red 121 → slug: pattern (regular expression did not match)
+✓ scam_patterns           geçerli: kabul | geçersiz (type keyword | regex değil): red 121 → type: enum (value was not found in enum)
+✓ reported_numbers        geçerli: kabul | geçersiz (numara E.164 değil): red 121 → number: pattern (regular expression did not match)
+✓ blacklisted_domains     geçerli: kabul | geçersiz (source sözlük dışı): red 121 → source: enum (value was not found in enum)
+✓ complaints              geçerli: kabul | geçersiz (complaintNo CMP-<yıl>-<8> değil): red 121 → complaintNo: pattern (regular expression did not match)
+✓ institution_complaints  geçerli: kabul | geçersiz (kurum durumu küçük harf): red 121 → status: enum (value was not found in enum)
+✓ notifications           geçerli: kabul | geçersiz (status sözlük dışı (okunma readAt'tadır)): red 121 → status: enum (value was not found in enum)
+✓ notification_templates  geçerli: kabul | geçersiz (eventType sözlük dışı): red 121 → eventType: enum (value was not found in enum)
+✓ user_feedback           geçerli: kabul | geçersiz (status sözlük dışı): red 121 → status: enum (value was not found in enum)
+✓ training_samples        geçerli: kabul | geçersiz (split train | val | test değil): red 121 → split: enum (value was not found in enum)
+✓ model_versions          geçerli: kabul | geçersiz (macroF1 sayı değil, metin): red 121 → metrics.macroF1: bsonType (type did not match)
+✓ daily_stats             geçerli: kabul | geçersiz (saat kovası 00-23 dışında): red 121 → hourly.fazla alan: 24
+✓ audit_logs              geçerli: kabul | geçersiz (tarih date değil, metin): red 121 → at: bsonType (type did not match)
+✓ education_contents      geçerli: kabul | geçersiz (zorunlu body yok): red 121 → eksik: body
+✓ settings                geçerli: kabul | geçersiz (zorunlu value yok): red 121 → eksik: value
+
+sonuç: 23/23 koleksiyonda geçerli kabul, geçersiz 121 ile red
+
+# 2) Sözlük dışı değerler (messages)
+
+channel: 'telegram'                                → red 121 → channel: enum (value was not found in enum)
+analysis.riskLevel: 'critical' (dördüncü bant yok) → red 121 → analysis.riskLevel: enum (value was not found in enum)
+analysis.label: 'scam'                             → red 121 → analysis.label: enum (value was not found in enum)
+links[].source: 'virustotal'                       → red 121 → links[0].source: enum (value was not found in enum)
+
+# 2b) notifications (Kişi 3 sözleşmesi, notification-contract.md §4)
+
+hesabı olmayan davetli (userId: null)                  → kabul
+dedupeKey yok                                          → red 121 → eksik: dedupeKey
+aynı dedupeKey ikinci kez                              → red 11000 (benzersiz indeks)
+
+# 3) Bütün örnek belgeler (docs/nosql/samples) doğrulayıcıdan geçiyor mu?
+
+# 01-collections.js → fraudshield_k4_validate_all
+users                    oluşturuldu
+roles                    oluşturuldu
+family_groups            oluşturuldu
+devices                  oluşturuldu
+sessions                 oluşturuldu
+messages                 oluşturuldu
+analysis_results         oluşturuldu
+link_checks              oluşturuldu
+scam_categories          oluşturuldu
+scam_patterns            oluşturuldu
+reported_numbers         oluşturuldu
+blacklisted_domains      oluşturuldu
+complaints               oluşturuldu
+institution_complaints   oluşturuldu
+notifications            oluşturuldu
+notification_templates   oluşturuldu
+user_feedback            oluşturuldu
+training_samples         oluşturuldu
+model_versions           oluşturuldu
+daily_stats              oluşturuldu
+audit_logs               oluşturuldu
+education_contents       oluşturuldu
+settings                 oluşturuldu
+risk_events              oluşturuldu (timeseries)
+toplam: 23 collection + 1 timeseries
+örnek belge: 33, kabul: 33, red: 0
+
+# 4) risk_events (time-series)
+
+time-series + validator: fraudshield_k4_validate.ts_validator_probe: 'timeseries' is not allowed with 'validator'
+geçerli olay (ts date): kabul
+ts alanı yok: red 2 (sunucu timeField'i zorunlu tutar)
+ts metin: red 2
+meta alanlarının sözlük denetimi yazan tarafta (gateway / packages/db-models) yapılır.
+
+# 5) TTL: sessions.expiresAt (expireAfterSeconds: 0)
+
+süresi geçmiş oturum 48 sn içinde silindi (TTL monitörü 60 sn'de bir çalışır)
+
+(deneme veritabanları fraudshield_k4_validate ve fraudshield_k4_validate_all silindi)

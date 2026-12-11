@@ -1,0 +1,81 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000051"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "channel": "sms",
+    "sender": "+905550000123",
+    "senderKind": "phone",
+    "countryCode": "TR",
+    "text": "Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris.example/dogrula adresine girip şifrenizi giriniz. Acil!",
+    "analysis": {
+      "label": "fraud",
+      "riskScore": 92,
+      "riskLevel": "high",
+      "modelVersion": "v1.0"
+    },
+    "links": [
+      {
+        "url": "http://guvenli-giris.example/dogrula",
+        "verdict": "malicious",
+        "source": "safe_browsing"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-09T09:15:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000052"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "channel": "whatsapp",
+    "sender": "+905550000456",
+    "countryCode": "TR",
+    "text": "Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.",
+    "analysis": {
+      "label": "advertisement",
+      "riskScore": 35,
+      "riskLevel": "low",
+      "modelVersion": "v1.0"
+    },
+    "links": [],
+    "createdAt": {
+      "$date": "2026-12-08T14:02:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000053"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "channel": "email",
+    "sender": "kargo@hizli-teslimat.test",
+    "senderDomain": "hizli-teslimat.test",
+    "text": "Gönderiniz teslim edilemedi. Yeniden gönderim ücreti 12,90 TL için bağlantıya tıklayın: https://hizli-teslimat.test/ode",
+    "analysis": {
+      "label": "fraud",
+      "riskScore": 74,
+      "riskLevel": "high",
+      "modelVersion": "v1.0"
+    },
+    "links": [
+      {
+        "url": "https://hizli-teslimat.test/ode",
+        "verdict": "unknown",
+        "source": null
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-12-07T20:41:00Z"
+    }
+  }
+]

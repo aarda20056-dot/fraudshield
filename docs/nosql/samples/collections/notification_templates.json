@@ -1,0 +1,19 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000151"
+    },
+    "eventType": "HIGH_RISK_DETECTED",
+    "channel": "email",
+    "subject": "Aile üyenize yüksek riskli bir mesaj geldi",
+    "body": "Merhaba {{recipientName}}, {{protectedName}} adlı aile üyenize {{riskScore}}/100 risk puanlı bir mesaj geldi. Lütfen kendisiyle iletişime geçin; bağlantılara tıklamamasını hatırlatın.",
+    "variables": [
+      "recipientName",
+      "protectedName",
+      "riskScore"
+    ],
+    "updatedAt": {
+      "$date": "2026-11-20T10:00:00Z"
+    }
+  }
+]

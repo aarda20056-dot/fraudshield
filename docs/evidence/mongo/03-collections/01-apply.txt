@@ -1,0 +1,26 @@
+# 01-collections.js → fraudshield
+users                    güncellendi
+roles                    güncellendi
+family_groups            güncellendi
+devices                  güncellendi
+sessions                 güncellendi
+messages                 güncellendi
+analysis_results         güncellendi
+link_checks              güncellendi
+scam_categories          güncellendi
+scam_patterns            güncellendi
+reported_numbers         güncellendi
+blacklisted_domains      güncellendi
+complaints               güncellendi
+institution_complaints   güncellendi
+notifications            güncellendi
+notification_templates   güncellendi
+user_feedback            güncellendi
+training_samples         güncellendi
+model_versions           güncellendi
+daily_stats              güncellendi
+audit_logs               güncellendi
+education_contents       güncellendi
+settings                 güncellendi
+risk_events              zaten var (timeseries)
+toplam: 23 collection + 1 timeseries

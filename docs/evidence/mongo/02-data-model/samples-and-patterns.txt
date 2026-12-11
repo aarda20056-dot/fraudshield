@@ -1,0 +1,199 @@
+# Örnek belge yükleme (24 dosya)
+
+analysis_results         1
+audit_logs               1
+blacklisted_domains      1
+complaints               1
+daily_stats              1
+devices                  1
+education_contents       1
+family_groups            1
+institution_complaints   1
+link_checks              1
+messages                 3
+model_versions           1
+notification_templates   1
+notifications            2
+reported_numbers         1
+risk_events              1
+roles                    2
+scam_categories          4
+scam_patterns            2
+sessions                 1
+settings                 2
+training_samples         1
+user_feedback            1
+users                    1
+
+toplam belge: 33
+koleksiyon: 23 collection + 1 timeseries (risk_events) = 24
+
+# Dokuz modelleme biçimi, birer kanıt sorgusu
+
+## 1) Bire bir gömülü — users.preferences
+[
+  {
+    "email": "ayse.demo@example.com",
+    "preferences": {
+      "notifications": {
+        "email": true,
+        "inApp": true
+      },
+      "shareMessageText": false
+    }
+  }
+]
+
+## 2a) Bire çok gömülü — messages.links[] ($elemMatch)
+[
+  {
+    "channel": "sms",
+    "links": [
+      {
+        "url": "http://guvenli-giris.example/dogrula",
+        "verdict": "malicious",
+        "source": "safe_browsing"
+      }
+    ]
+  }
+]
+
+## 2b) Bire çok gömülü — family_groups.members[] (guardian üyeler)
+[
+  {
+    "name": "Demir Ailesi",
+    "guardian": {
+      "$oid": "6650a0000000000000000002"
+    },
+    "joinedAt": {
+      "$date": "2026-12-01T18:20:00Z"
+    }
+  }
+]
+
+## 3) Bire çok referanslı — messages → users ($lookup)
+[
+  {
+    "_id": "ayse.demo@example.com",
+    "messageCount": 3
+  }
+]
+
+## 4) Çoka çok — analysis_results.matchedPatternIds ↔ scam_patterns
+[
+  {
+    "label": "fraud",
+    "patterns": [
+      {
+        "code": "CRED-001",
+        "categorySlug": "credential-request",
+        "weight": 0.9
+      },
+      {
+        "code": "URG-001",
+        "categorySlug": "urgency",
+        "weight": 0.6
+      }
+    ]
+  }
+]
+
+## 5a) Ağaç — scam_categories, ata dizisiyle alt ağaç (ancestors)
+[
+  {
+    "slug": "bank-phishing",
+    "ancestors": [
+      "phishing"
+    ],
+    "level": 2
+  },
+  {
+    "slug": "credential-request",
+    "ancestors": [
+      "phishing",
+      "bank-phishing"
+    ],
+    "level": 3
+  }
+]
+
+## 5b) Ağaç — $graphLookup ile kökten aşağı
+[
+  {
+    "slug": "phishing",
+    "descendants": [
+      {
+        "slug": "bank-phishing",
+        "depth": 0
+      },
+      {
+        "slug": "credential-request",
+        "depth": 1
+      }
+    ]
+  }
+]
+
+## 6) Bucket — daily_stats günlük kova, $inc upsert (önce → sonra)
+{
+  "before": 142,
+  "after": 143
+}
+
+## 7) Polimorfik — messages, kanala göre değişen alanlar
+[
+  {
+    "channel": "email",
+    "channelSpecific": [
+      "senderDomain"
+    ]
+  },
+  {
+    "channel": "sms",
+    "channelSpecific": [
+      "senderKind",
+      "countryCode"
+    ]
+  },
+  {
+    "channel": "whatsapp",
+    "channelSpecific": [
+      "countryCode"
+    ]
+  }
+]
+
+## 8) Zaman serisi — risk_events (koleksiyon türü ve saatlik gruplama)
+{
+  "type": "timeseries",
+  "options": {
+    "timeField": "ts",
+    "metaField": "meta",
+    "granularity": "hours",
+    "bucketMaxSpanSeconds": 2592000
+  },
+  "byCategory": [
+    {
+      "_id": "credential-request",
+      "n": 1
+    },
+    {
+      "_id": "other",
+      "n": 1
+    }
+  ]
+}
+
+## 9) Anahtar-değer — settings
+[
+  {
+    "_id": "risk.highThreshold",
+    "value": 70
+  },
+  {
+    "_id": "risk.mediumThreshold",
+    "value": 40
+  }
+]
+
+(deneme veritabanı fraudshield_k4_samples silindi)

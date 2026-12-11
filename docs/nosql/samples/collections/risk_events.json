@@ -1,0 +1,17 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000191"
+    },
+    "ts": {
+      "$date": "2026-12-09T09:15:00Z"
+    },
+    "meta": {
+      "label": "fraud",
+      "riskLevel": "high",
+      "channel": "sms",
+      "category": "credential-request"
+    },
+    "riskScore": 92
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000031"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "deviceKey": "ua-sha256:7124951cbda949e3fadca39f0ad22f42d42b06379f4ef381c709e9a7476669d3",
+    "userAgent": "Mozilla/5.0 (Linux; Android 14) Chrome/131.0",
+    "lastSeenAt": {
+      "$date": "2026-12-09T09:12:00Z"
+    },
+    "createdAt": {
+      "$date": "2026-11-20T10:05:00Z"
+    }
+  }
+]
