@@ -1,0 +1,19 @@
+{
+  "name": "fraudshield",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dolandırıcılık Kalkanı: repository-level tooling (contract lint and checks)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint:openapi": "redocly lint contracts/openapi/gateway.yaml --format=stylish",
+    "test:contracts": "node --test \"tests/contracts/*.test.mjs\"",
+    "check:contracts": "npm run lint:openapi && npm run test:contracts"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.90.0",
+    "js-yaml": "5.6.0"
+  }
+}

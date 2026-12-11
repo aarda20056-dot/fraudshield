@@ -96,8 +96,8 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 | Ad | Değerler |
 |---|---|
 | HTTP durum kodları | `400` · `401` · `403` · `404` · `409` · `429` · `502` · `503` · `504` |
-| Uygulama hata kodları (bilinenler) | `ML_UNAVAILABLE` (503) · `COMPLAINT_SERVICE_UNAVAILABLE` (502) · *(tam liste gateway.yaml taslağında)* |
-| `/health.status` | *(gateway.yaml taslağında belirlenecek)* |
+| Uygulama hata kodları | 19 kod; tam liste ve HTTP karşılıkları [`api-conventions.md`](api-conventions.md) §5 (ör. `ML_UNAVAILABLE` 503, `COMPLAINT_SERVICE_UNAVAILABLE` 502) |
+| `/health.status` | `ok` · `degraded` (bir servis `down` ise `degraded`); her servisin durumu `up` · `down` · `null` |
 | `/health.services` anahtarları | `mongo` · `mlService` · `linkCheck` · `notification` · `complaintSoap` |
 | Stats parametreleri | `weeks` 1-26 (varsayılan 8) · `limit` 1-50 (varsayılan 10) |
 
@@ -116,7 +116,7 @@ Kart metinlerinde geçen ve yalnız veritabanında görülen değerler. Ayrınt�
 
 ## Toplantıda kapatılacak açık noktalar
 
-1. `LABEL_UNSPECIFIED` gelirse gateway ne döner? (öneri: 502, loglanır)
+1. `LABEL_UNSPECIFIED` gelirse gateway ne döner? (öneri: 502 `ML_BAD_RESPONSE`, loglanır; K2-01 sözleşmesinde bu biçimde yazıldı, ORT-02'de onaylanacak)
 2. ~~`ComplaintFault.code` için `COMPLAINT_NOT_FOUND` dışındaki kodlar~~ → K3-01'de kapandı: `INVALID_REQUEST`, `COMPLAINT_NOT_FOUND`, `INTERNAL_ERROR` (toplantıda onaylanacak)
-3. REST hata gövdesindeki `code` değerlerinin tam listesi (Kişi 2'nin gateway.yaml taslağı)
-4. `/health.status` değerleri (ör. `ok` · `degraded`) ve her servisin durum değeri
+3. REST hata gövdesindeki `code` değerlerinin tam listesi: **öneri hazır**, [`api-conventions.md`](api-conventions.md) §5 (K2-01; ORT-02'de onaylanacak)
+4. `/health.status` değerleri ve her servisin durum değeri: **öneri hazır**, `ok` · `degraded` ve `up` · `down` · `null` ([`api-conventions.md`](api-conventions.md) §8; ORT-02'de onaylanacak)
