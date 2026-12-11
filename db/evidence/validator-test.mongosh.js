@@ -99,6 +99,19 @@ for (const [label, d] of [
   print(`${label.padEnd(50)} → ${r.ok ? 'KABUL EDİLDİ' : 'red ' + r.code + ' → ' + r.why}`);
 }
 
+print('\n# 2b) notifications (Kişi 3 sözleşmesi, notification-contract.md §4)\n');
+const invite = sample('notifications'); delete invite._id;
+Object.assign(invite, { userId: null, eventType: 'FAMILY_INVITE', channel: 'email', status: 'queued',
+  payload: { email: 'davetli@example.com', token: 'tkn-demo-0001' }, dedupeKey: 'FAMILY_INVITE:tkn-demo-0001:davetli@example.com:email' });
+const ri = tryInsert('notifications', invite);
+print(`hesabı olmayan davetli (userId: null)                  → ${ri.ok ? 'kabul' : 'RED ' + ri.code + ' → ' + ri.why}`);
+const noKey = sample('notifications'); delete noKey._id; delete noKey.dedupeKey;
+const rk = tryInsert('notifications', noKey);
+print(`dedupeKey yok                                          → ${rk.ok ? 'KABUL EDİLDİ' : 'red ' + rk.code + ' → ' + rk.why}`);
+const dup = sample('notifications'); delete dup._id; // aynı dedupeKey ikinci kez (örnek 1. bölümde eklendi)
+const rd = tryInsert('notifications', dup);
+print(`aynı dedupeKey ikinci kez                              → ${rd.ok ? 'KABUL EDİLDİ' : 'red ' + rd.code + (rd.code === 11000 ? ' (benzersiz indeks)' : '')}`);
+
 print('\n# 3) Bütün örnek belgeler (docs/nosql/samples) doğrulayıcıdan geçiyor mu?\n');
 const all = db.getSiblingDB(TEST_DB + '_all');
 all.dropDatabase();

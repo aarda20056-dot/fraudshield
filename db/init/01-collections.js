@@ -162,13 +162,16 @@ const SCHEMAS = {
   institution_complaints: doc({
     complaintNo: COMPLAINT_NO, clientReferenceNo: HEX24, reportedNumber: STR, messageText: STR, category: SLUG,
     reporterId: STR, status: en(INSTITUTION_STATUS), receivedAt: DATE, updatedAt: DATE,
-  }, ['complaintNo', 'clientReferenceNo', 'category', 'status', 'receivedAt']),
+  }, ['complaintNo', 'clientReferenceNo', 'reportedNumber', 'messageText', 'category', 'reporterId', 'status', 'receivedAt', 'updatedAt']),
 
-  notifications: doc({
-    userId: OID, eventType: en(EVENT_TYPE), channel: en(NOTIF_CHANNEL), payload: OBJ, status: en(NOTIF_STATUS),
+  notifications: doc({ // alanlar: docs/notification-contract.md §4
+    userId: nullable(OID), // FAMILY_INVITE'ta hesabı olmayan davetli için null (adres payload.email)
+    eventType: en(EVENT_TYPE), channel: en(NOTIF_CHANNEL), payload: OBJ,
+    title: STR, body: STR, dedupeKey: str({ minLength: 1 }), // <eventType>:<olay anahtarı>:<alıcı>:<channel>
+    status: en(NOTIF_STATUS),
     attempts: num(0), nextAttemptAt: nullable(DATE), lastError: nullable(STR), readAt: nullable(DATE), sentAt: nullable(DATE),
     createdAt: DATE,
-  }, ['userId', 'eventType', 'channel', 'payload', 'status', 'attempts', 'createdAt']),
+  }, ['userId', 'eventType', 'channel', 'payload', 'dedupeKey', 'status', 'attempts', 'createdAt']),
 
   notification_templates: doc({
     eventType: en(EVENT_TYPE), channel: en(NOTIF_CHANNEL), subject: nullable(STR), body: str({ minLength: 1 }),
@@ -226,6 +229,7 @@ const INDEXES = {
   scam_categories: [[{ slug: 1 }, { unique: true }]],
   complaints: [[{ userId: 1, messageId: 1 }, { unique: true }]],
   institution_complaints: [[{ complaintNo: 1 }, { unique: true }], [{ clientReferenceNo: 1 }, { unique: true }]],
+  notifications: [[{ dedupeKey: 1 }, { unique: true }]], // K3-06 upsert'ü buna dayanır: aynı olay iki kayıt açmaz
   training_samples: [[{ textHash: 1 }, { unique: true }], [{ label: 1, split: 1 }, {}]],
   model_versions: [[{ version: 1 }, { unique: true }]],
 };

@@ -150,12 +150,12 @@ koleksiyon: 23 collection + 1 timeseries (risk_events) = 24
     "slug": "phishing",
     "descendants": [
       {
-        "slug": "bank-phishing",
-        "depth": 0
-      },
-      {
         "slug": "credential-request",
         "depth": 1
+      },
+      {
+        "slug": "bank-phishing",
+        "depth": 0
       }
     ]
   }

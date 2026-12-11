@@ -14,7 +14,7 @@ link_checks              collection  var          urlHash_1, expiresAt_1
 messages                 collection  var          -
 model_versions           collection  var          version_1
 notification_templates   collection  var          -
-notifications            collection  var          -
+notifications            collection  var          dedupeKey_1
 reported_numbers         collection  var          number_1
 risk_events              timeseries  -            meta_1_ts_1
 roles                    collection  var          -

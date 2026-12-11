@@ -59,6 +59,12 @@ analysis.riskLevel: 'critical' (dördüncü bant yok) → red 121 → analysis.r
 analysis.label: 'scam'                             → red 121 → analysis.label: enum (value was not found in enum)
 links[].source: 'virustotal'                       → red 121 → links[0].source: enum (value was not found in enum)
 
+# 2b) notifications (Kişi 3 sözleşmesi, notification-contract.md §4)
+
+hesabı olmayan davetli (userId: null)                  → kabul
+dedupeKey yok                                          → red 121 → eksik: dedupeKey
+aynı dedupeKey ikinci kez                              → red 11000 (benzersiz indeks)
+
 # 3) Bütün örnek belgeler (docs/nosql/samples) doğrulayıcıdan geçiyor mu?
 
 # 01-collections.js → fraudshield_k4_validate_all
@@ -99,6 +105,6 @@ meta alanlarının sözlük denetimi yazan tarafta (gateway / packages/db-models
 
 # 5) TTL: sessions.expiresAt (expireAfterSeconds: 0)
 
-süresi geçmiş oturum 50 sn içinde silindi (TTL monitörü 60 sn'de bir çalışır)
+süresi geçmiş oturum 22 sn içinde silindi (TTL monitörü 60 sn'de bir çalışır)
 
 (deneme veritabanları fraudshield_k4_validate ve fraudshield_k4_validate_all silindi)
