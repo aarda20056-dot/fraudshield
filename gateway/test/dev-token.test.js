@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
+import { createMemoryStore } from '../src/data/memoryStore.js';
+import { seedStore } from './fixtures.js';
 import { ADMIN_ID, buildApp, USER_ID } from './helpers.js';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/dev-token.js', import.meta.url));
@@ -40,7 +42,10 @@ test('--role admin, --sub and --expires-in are honoured', () => {
 });
 
 test('the printed token is accepted by the gateway', async () => {
-  const app = buildApp({ env: { JWT_SECRET: SECRET } });
+  // GET /users/me reads the user, so the store holds the dev token's user.
+  const store = createMemoryStore();
+  await seedStore(store);
+  const app = buildApp({ env: { JWT_SECRET: SECRET }, store });
   const user = run().stdout;
   const res = await request(app).get('/api/v1/users/me').set('Authorization', `Bearer ${user}`);
   assert.equal(res.status, 200);

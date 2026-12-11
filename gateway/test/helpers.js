@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
+import { createMemoryStore } from '../src/data/memoryStore.js';
 import { loadConfig } from '../src/config/index.js';
 import { createLogger } from '../src/lib/logger.js';
 import { loadOpenapiDocument } from '../src/lib/openapi.js';
@@ -65,7 +66,8 @@ export function createMemoryLogger(level = 'info') {
 /**
  * Builds the gateway app the way server.js does, with fakes instead of
  * MongoDB: the roles come from the documented permission table unless
- * `roles` ({ roleName: [permission] }) is given.
+ * `roles` ({ roleName: [permission] }) is given, and the data lives in an
+ * in-memory store (pass `store` to inspect or seed it).
  */
 export function buildApp({ env, roles = readPermissionTable(), ...overrides } = {}) {
   const config = overrides.config ?? buildConfig(env);
@@ -73,6 +75,7 @@ export function buildApp({ env, roles = readPermissionTable(), ...overrides } = 
     config,
     rolesRepository: createStaticRolesRepository(roles),
     mongoStatus: () => 'up',
+    store: createMemoryStore(),
     ...overrides,
   });
 }

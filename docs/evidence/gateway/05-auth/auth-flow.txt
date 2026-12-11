@@ -1,0 +1,104 @@
+# K2-05 auth akışı ve MongoDB kayıtları
+# tarih: 2026-12-11T15:58:46Z
+# kullanıcı: kanit.1797004726@example.com (parola çıktıya yazılmaz)
+
+## 1. Kayıt (201)
+201 {"id":"6b1c1db7fb5d6b9d1f150f76","email":"kanit.1797004726@example.com","fullName":"Kanit Kullanici","role":"user","preferences":{"notifications":{"email":true,"inApp":true},"shareMessageText":false},"createdAt":"2026-12-11T15:58:47.141Z","lastLoginAt":null}
+
+## 2. Aynı cihazdan iki giriş (deviceId: kanit-cihaz-1)
+1. giriş: 200
+2. giriş: 200
+expiresIn: 900, refreshToken uzunluğu: 64
+
+## 3. Hatalı parola ve bilinmeyen e-posta (ikisi de 401 INVALID_CREDENTIALS)
+401 {"code":"INVALID_CREDENTIALS","message":"E-posta ya da parola hatalı.","details":null,"requestId":"7de78d23-7885-4d92-a33e-e5b1a7b8eca7"}
+401 {"code":"INVALID_CREDENTIALS","message":"E-posta ya da parola hatalı.","details":null,"requestId":"ac95ff73-1212-472c-84ad-aefbaf6a595c"}
+
+## 4. GET /users/me/devices (aynı cihazdan iki giriş: tek kayıt)
+200 {"items":[{"id":"6b1c1db790cb5847d68800c6","userAgent":"Mozilla/5.0 (Kanit) Chrome/131.0","lastSeenAt":"2026-12-11T15:58:47.900Z","createdAt":"2026-12-11T15:58:47.544Z"}],"page":1,"limit":20,"total":1}
+
+## 5. user rolüyle admin ucu: GET /stats/summary (403)
+403 {"code":"FORBIDDEN","message":"Bu işlem için yetkiniz yok.","details":{"permission":"stats:read"},"requestId":"2c472895-4e7b-4082-99a0-1dff8813ec95"}
+
+## 6. Çıkış (204), ardından aynı yenileme belirteciyle /auth/refresh (401)
+204 
+401 {"code":"INVALID_REFRESH_TOKEN","message":"Oturumun süresi doldu. Lütfen yeniden giriş yapın.","details":null,"requestId":"a304888a-ff0b-4a1b-ae9d-e465883c8cd4"}
+
+## 7. mongosh: users (parola düz metin değil, bcrypt özeti)
+{
+  _id: ObjectId('6b1c1db7fb5d6b9d1f150f76'),
+  email: 'kanit.1797004726@example.com',
+  role: 'user',
+  passwordHash: '$2b$10$… (60 karakter)',
+  lastLoginAt: ISODate('2026-12-11T15:58:47.900Z'),
+  preferences: {
+    notifications: {
+      email: true,
+      inApp: true
+    },
+    shareMessageText: false
+  }
+}
+
+## 8. mongosh: sessions (belirtecin kendisi değil SHA-256 özeti; son geçerlilik 7 gün sonra)
+{
+  refreshTokenHash: '568677a3241143e81156c88c4588c38a9ddda2ddc99d3be363219c5c59ea33fe',
+  createdAt: ISODate('2026-12-11T15:58:47.544Z'),
+  expiresAt: ISODate('2026-12-18T15:58:47.544Z'),
+  gun: 7,
+  deviceId: ObjectId('6b1c1db790cb5847d68800c6')
+}
+oturum sayısı (2 giriş - 1 çıkış): 1
+
+## 9. mongosh: devices (aynı cihazdan iki giriş sonrası tek kayıt)
+[
+  {
+    deviceKey: 'kanit-cihaz-1',
+    createdAt: ISODate('2026-12-11T15:58:47.544Z'),
+    lastSeenAt: ISODate('2026-12-11T15:58:47.900Z'),
+    userAgent: 'Mozilla/5.0 (Kanit) Chrome/131.0'
+  }
+]
+cihaz sayısı: 1
+
+## 10. mongosh: audit_logs (giriş denemeleri; parola ve belirteç yok)
+{
+  actorId: null,
+  actorRole: null,
+  action: 'auth.login.failure',
+  details: {
+    reason: 'unknown_email'
+  },
+  requestId: 'ac95ff73-1212-472c-84ad-aefbaf6a595c',
+  at: ISODate('2026-12-11T15:58:48.925Z')
+}
+{
+  actorId: ObjectId('6b1c1db7fb5d6b9d1f150f76'),
+  actorRole: 'user',
+  action: 'auth.login.failure',
+  details: {
+    reason: 'wrong_password'
+  },
+  requestId: '7de78d23-7885-4d92-a33e-e5b1a7b8eca7',
+  at: ISODate('2026-12-11T15:58:48.603Z')
+}
+{
+  actorId: ObjectId('6b1c1db7fb5d6b9d1f150f76'),
+  actorRole: 'user',
+  action: 'auth.login.success',
+  details: {
+    deviceId: '6b1c1db790cb5847d68800c6'
+  },
+  requestId: '3b255e25-a433-4edb-8b6d-10a2e3bf00ff',
+  at: ISODate('2026-12-11T15:58:47.900Z')
+}
+{
+  actorId: ObjectId('6b1c1db7fb5d6b9d1f150f76'),
+  actorRole: 'user',
+  action: 'auth.login.success',
+  details: {
+    deviceId: '6b1c1db790cb5847d68800c6'
+  },
+  requestId: '6820fb48-c2cf-46da-8797-6334230343f1',
+  at: ISODate('2026-12-11T15:58:47.544Z')
+}
