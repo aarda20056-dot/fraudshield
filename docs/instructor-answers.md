@@ -34,7 +34,7 @@ Ekip, açık soruları hocalara e-postayla göndermemeye karar verdi (Erdem, 202
 
 ### 2. Kullanıcı tanımlı fonksiyon için `$function` yeterli mi?
 
-**Ekip kararı: Yeterli sayılır, ama tek başına `$function` ile bırakılmaz.** [E] Bu karar Erdem'in onayını bekliyor (2026-12-10).
+**Ekip kararı: Yeterli sayılır, ama tek başına `$function` ile bırakılmaz.** [E] Erdem onayladı (2026-12-10).
 
 - Ders belgelerinde cevap yok. NoSQL slaytları MongoDB'de kullanıcı tanımlı fonksiyonu anlatmıyor. Kullanıcı tanımlı fonksiyon örneklerinin hepsi MsSQL için (Hafta 3, Hafta 4 sorguları).
 - Kanıtta üç şey gösterilir:
@@ -42,7 +42,7 @@ Ekip, açık soruları hocalara e-postayla göndermemeye karar verdi (Erdem, 202
   2. Adı olan, tekrar kullanılabilir bir mongosh JS fonksiyonu. Bu fonksiyon pipeline'a parametre olarak verilir.
   3. NoSQL raporunda, bunu derste anlatılan MsSQL `CREATE FUNCTION` örneğiyle eşleştiren kısa bir not.
 - Not: MongoDB 8.0'dan itibaren sunucu tarafı JavaScript (`$function`, `$accumulator`, `$where`) kullanımdan kaldırılma sürecinde. Proje `mongo:7.0` sürümüne sabitlenmiştir, bu yüzden etkilenmez. Raporda bu durum belirtilir.
-- Kararı uygulayan: Kişi 4. UDF kartı ve ORT-08'deki NoSQL rapor başlığı bu karara göre yazılır.
+- Kararı uygulayan: Kişi 4. UDF kartı ve K4-12'deki NoSQL raporunun UDF başlığı bu karara göre yazılır.
 
 ### 3. SOAP servisini kendimizin simüle etmesi kabul mü?
 
@@ -63,7 +63,7 @@ Ekip, açık soruları hocalara e-postayla göndermemeye karar verdi (Erdem, 202
 **Cevap: Evet.**
 
 - Kaynak: [D] NoSQL isterleri metni şöyle başlıyor: "Diğer derslerle birlikte yürüteceğimiz projemize ilişkin isterler…". Metin ayrıca "isterlerin uygun bir bileşimini karşılamanız yeterlidir" diyor.
-- Etkisi: Yok. Her ders için ayrı rapor hazırlanır (SOA raporu ORT-07'de, NoSQL raporu ORT-08'de).
+- Etkisi: Yok. Her ders için ayrı rapor hazırlanır (SOA raporu K2-12'de, NoSQL raporu K4-12'de yazılır; ORT-06'da çapraz okunur).
 
 ### 6. Teslim tarihi ve formatı ne?
 
