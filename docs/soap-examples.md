@@ -141,6 +141,11 @@ curl -s -X POST http://localhost:8001/complaint \
 | status | `tns:ComplaintStatus` | `RECEIVED` · `IN_REVIEW` · `RESOLVED` · `REJECTED` |
 | receivedAt, updatedAt | `xsd:dateTime` | UTC, ör. `2026-12-09T09:20:01Z` |
 
+Servis (K3-05) bu kısıtları kendisi denetler; ihlal `INVALID_REQUEST` döner. Ayrıca veritabanı doğrulayıcısının (Kişi 4, `db/init/01-collections.js`) iki kuralını baştan uygular, böylece ihlal `INTERNAL_ERROR` değil `INVALID_REQUEST` olur:
+
+- `clientReferenceNo` 24 karakterlik onaltılık metin olmalıdır (gateway bu alana `messages` kaydının kimliğini koyar). WSDL'deki 1-64 sınırı daha geniştir; sözleşme değişmedi, kurum tarafı daha dar olanı uygular.
+- `category` `scam_categories.slug` biçiminde olmalıdır (küçük harf, rakam, tire).
+
 ## 6. Gateway ↔ kurum eşlemesi (Kişi 2 ile; ORT-02 toplantısına gider)
 
 ### Alanlar

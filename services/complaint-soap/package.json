@@ -13,10 +13,13 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test \"test/*.test.js\"",
-    "try:client": "node scripts/try-client.js"
+    "try:client": "node scripts/try-client.js",
+    "test:integration": "node --test \"test/*.integration.test.js\"",
+    "advance-status": "node scripts/advance-status.js"
   },
   "dependencies": {
     "express": "5.3.0",
+    "mongodb": "7.10.0",
     "pino": "10.4.0",
     "soap": "1.14.2"
   }
