@@ -15,14 +15,14 @@ Kurum ihbar servisi (Kişi 3). SOAP 1.1, document/literal wrapped; sözleşme [`
 ## Davranış
 
 **CreateComplaint**
-- Alanlar doğrulanır; ihlalde `INVALID_REQUEST` (`soap:Client`) döner ve ileti hangi alanın neden reddedildiğini söyler. Kurallar WSDL'deki uzunluklardır, ek olarak veritabanı doğrulayıcısının (Kişi 4, `db/init/01-collections.js`) iki kuralı baştan uygulanır:
+- Alanlar doğrulanır; ihlalde `INVALID_REQUEST` (`soap:Client`) döner ve ileti hangi alanın neden reddedildiğini söyler. Kurallar WSDL'deki kısıtlardır; `clientReferenceNo` ve `category` desenleri veritabanı doğrulayıcısıyla (Kişi 4, `db/init/01-collections.js`) da aynıdır (#96):
 
   | Alan | Kural |
   |---|---|
-  | `clientReferenceNo` | 24 karakterlik onaltılık kimlik (gateway'deki `messages` kaydının kimliği). WSDL 1-64 karaktere izin verir; veritabanı 24 karakterlik onaltılık ister |
+  | `clientReferenceNo` | 24 karakterlik küçük harfli onaltılık kimlik, `[a-f0-9]{24}` (gateway'deki `messages` kaydının kimliği) |
   | `reportedNumber` | 1-254 karakter, satır sonu ve denetim karakteri yok |
   | `messageText` | 1-2000 karakter (kod noktası sayılır, Türkçe harfler bir karakterdir), yalnızca boşluk olamaz |
-  | `category` | 1-64 karakter, `scam_categories.slug` biçimi: küçük harf, rakam, tire |
+  | `category` | En çok 64 karakter, `scam_categories.slug` biçimi: küçük harf, rakam, tire (`[a-z0-9]+(-[a-z0-9]+)*`) |
   | `reporterId` | 1-64 karakter |
 - `complaintNo` `CMP-<UTC yılı>-<8 karakter>` biçiminde rastgele üretilir (`crypto.randomInt`, A-Z ve 0-9). Belge sayılarak numara verilmez; benzersizliği `complaintNo_1` indeksi korur, çakışmada yeni numara üretilir (en çok 5 deneme).
 - **Aynı `clientReferenceNo` ikinci kez gelirse yeni kayıt açılmaz:** var olan kaydın `complaintNo`, `status` ve `receivedAt` değerleri döner, ilk kayıt değişmez. Eşzamanlı iki istekte de `clientReferenceNo_1` benzersiz indeksi tek belge bırakır; ikinci istek yinelenen anahtar hatasını yakalayıp var olan kaydı okur.

@@ -48,8 +48,10 @@ const parseDecisionsRest = (text) => {
 };
 const { groups: DECISIONS_OPERATIONS, owners: OWNER_BY_TAG } = parseDecisionsRest(decisions);
 const ADMIN_ONLY_TAGS = new Set(['stats', 'admin']);
-const DRAFT_TAGS = new Set(['family', 'notifications']);
-const CORE_TAGS = new Set(['auth', 'messages', 'complaints']);
+// Tags whose operations are still placeholders (x-status: draft). Empty since K3-02
+// completed family and notifications.
+const DRAFT_TAGS = new Set();
+const CORE_TAGS = new Set(['auth', 'messages', 'complaints', 'family', 'notifications']);
 const PUBLIC_OPERATIONS = new Set(['POST /auth/register', 'POST /auth/login', 'POST /auth/refresh', 'POST /auth/logout']);
 const PAGINATED_OPERATIONS = new Set([
   'GET /users/me/devices', 'GET /messages', 'GET /complaints', 'GET /family-alerts',
@@ -67,6 +69,8 @@ const ENUM_ROWS = {
   AppRole: /^Uygulama rolü/,
   ComplaintStatus: /^`complaints\.status`/,
   FeedbackStatus: /^`user_feedback\.status`/,
+  MembershipRole: /^Üyelik rolü/,
+  EventType: /^`eventType`/,
 };
 
 const operations = Object.entries(spec.paths).flatMap(([path, item]) =>
@@ -170,7 +174,7 @@ test('operations with an id, slug or token in the path document 404', () => {
   }
 });
 
-test('auth, messages and complaints are complete; family and notifications are drafts', () => {
+test('auth, messages, complaints, family and notifications are complete; no drafts are left', () => {
   for (const { key, op } of operations) {
     const tag = op.tags[0];
     if (DRAFT_TAGS.has(tag)) {

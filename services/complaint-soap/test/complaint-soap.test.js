@@ -2,10 +2,12 @@
 // Veritabanı yerine bellekteki depo kullanılır (test/helpers/memory-repository.js).
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import soap from 'soap';
 import pino from 'pino';
 import { createApp, redactEnvelope } from '../src/app.js';
 import { config } from '../src/config.js';
+import { CATEGORY, CLIENT_REFERENCE_NO } from '../src/validation.js';
 import { createMemoryRepository } from './helpers/memory-repository.js';
 
 const silent = pino({ level: 'silent' });
@@ -77,6 +79,20 @@ test('GET /complaint?wsdl sözleşme dosyasını yayımlar', async () => {
   const body = await res.text();
   assert.match(body, /targetNamespace="urn:fraudshield:complaint:v1"/);
   assert.match(body, /<wsdl:service name="ComplaintService">/);
+});
+
+test('WSDL desenleri servis doğrulamasıyla aynıdır (ClientReferenceNo, Category)', () => {
+  const wsdl = readFileSync(config.wsdlPath, 'utf8');
+  const patternOf = (type) => {
+    const block = new RegExp(`<xsd:simpleType name="${type}">[\\s\\S]*?</xsd:simpleType>`).exec(wsdl);
+    assert.ok(block, `${type} tipi WSDL'de yok`);
+    const pattern = /<xsd:pattern value="([^"]+)"\/>/.exec(block[0]);
+    assert.ok(pattern, `${type} tipinde xsd:pattern yok`);
+    return pattern[1];
+  };
+  // XSD deseni değerin tamamıyla eşleşir; JavaScript karşılığı ^...$ ile sarılmış hâlidir.
+  assert.equal(`^${patternOf('ClientReferenceNo')}$`, CLIENT_REFERENCE_NO.source);
+  assert.equal(`^${patternOf('Category')}$`, CATEGORY.source);
 });
 
 // ---------- CreateComplaint ----------
