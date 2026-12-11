@@ -9,30 +9,22 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
 });
 
-const KEYS = Object.keys(envSchema.shape);
-
 /**
- * Builds a frozen config object from an environment map. Empty strings count
- * as "not set". Throws an Error that names the offending variables but never
- * their values.
+ * Frozen config built from an environment map. A variable set to an empty
+ * string falls back to its default. The error names the variables at fault,
+ * never their values.
  */
 export function loadConfig(env = process.env) {
-  const input = {};
-  for (const key of KEYS) {
-    if (env[key] !== undefined && env[key] !== '') input[key] = env[key];
+  const known = Object.entries(env).filter(([key, value]) => key in envSchema.shape && value !== '');
+  const result = envSchema.safeParse(Object.fromEntries(known));
+  if (!result.success) {
+    throw new Error(`Invalid link-check configuration:\n${z.prettifyError(result.error)}`);
   }
-  const parsed = envSchema.safeParse(input);
-  if (!parsed.success) {
-    const problems = parsed.error.issues
-      .map((issue) => `${issue.path.join('.') || '(env)'}: ${issue.message}`)
-      .join('; ');
-    throw new Error(`Invalid link-check configuration: ${problems}`);
-  }
-  const data = parsed.data;
+  const { NODE_ENV, PORT, SAFE_BROWSING_MODE, LOG_LEVEL } = result.data;
   return Object.freeze({
-    nodeEnv: data.NODE_ENV,
-    port: data.PORT,
-    safeBrowsingMode: data.SAFE_BROWSING_MODE,
-    logLevel: data.LOG_LEVEL ?? (data.NODE_ENV === 'test' ? 'silent' : 'info'),
+    nodeEnv: NODE_ENV,
+    port: PORT,
+    safeBrowsingMode: SAFE_BROWSING_MODE,
+    logLevel: LOG_LEVEL ?? (NODE_ENV === 'test' ? 'silent' : 'info'),
   });
 }

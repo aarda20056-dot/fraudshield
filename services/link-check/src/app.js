@@ -34,20 +34,18 @@ function requestId() {
   };
 }
 
+// Access log: one line per request with its request id; the health probe that
+// Docker sends every 10 s is left out.
 function httpLogger(logger) {
   return pinoHttp({
     logger,
-    genReqId: (req) => req.id ?? randomUUID(),
-    quietReqLogger: true,
+    genReqId: (req) => req.id,
     customAttributeKeys: { reqId: 'requestId' },
-    customLogLevel: (req, res, err) => {
-      if (err || res.statusCode >= 500) return 'error';
-      if (res.statusCode >= 400) return 'warn';
-      return 'info';
-    },
+    quietReqLogger: true,
+    autoLogging: { ignore: (req) => req.url === '/health' },
     serializers: {
-      req: (req) => ({ method: req.method, url: req.url?.split('?')[0] }),
-      res: (res) => ({ statusCode: res.statusCode }),
+      req: ({ method, url }) => ({ method, url }),
+      res: ({ statusCode }) => ({ statusCode }),
     },
   });
 }
