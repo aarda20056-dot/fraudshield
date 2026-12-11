@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const SERVER = fileURLToPath(new URL('../src/server.js', import.meta.url));
+
+async function freePort() {
+  const probe = createServer().listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const { port } = probe.address();
+  await new Promise((resolve) => probe.close(resolve));
+  return port;
+}
+
+function start(env) {
+  return spawn(process.execPath, [SERVER], {
+    env: { PATH: process.env.PATH, LOG_LEVEL: 'silent', ...env },
+    stdio: 'ignore',
+  });
+}
+
+test('the server listens and answers /health in mock mode', async () => {
+  const port = await freePort();
+  const child = start({ PORT: String(port), SAFE_BROWSING_MODE: 'mock' });
+  try {
+    let body;
+    for (let i = 0; i < 50 && !body; i++) {
+      try {
+        body = await (await fetch(`http://127.0.0.1:${port}/health`)).json();
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    assert.deepEqual(body, { status: 'ok', safeBrowsingMode: 'mock' });
+  } finally {
+    child.kill();
+  }
+});
+
+test('the server refuses to start in live mode until K2-07', async () => {
+  const child = start({ PORT: String(await freePort()), SAFE_BROWSING_MODE: 'live' });
+  const [code] = await once(child, 'exit');
+  assert.equal(code, 1);
+});
+
+test('the server refuses an invalid configuration', async () => {
+  const child = start({ SAFE_BROWSING_MODE: 'off' });
+  const [code] = await once(child, 'exit');
+  assert.equal(code, 1);
+});
