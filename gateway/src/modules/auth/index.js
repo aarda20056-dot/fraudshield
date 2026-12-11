@@ -1,10 +1,13 @@
 // auth module: registration, login, token refresh, logout, profile, devices.
-// Reference implementation of the module pattern (docs/api-conventions.md):
-// routes here, handlers in handlers.js, request schemas in schemas.js and
-// one mock per operationId under mocks/.
+// Routes here, handlers in handlers.js, request schemas in schemas.js
+// (module pattern: docs/api-conventions.md §12). Since K2-05 the handlers
+// work on the store (src/data), not on mocks.
 import { Router } from 'express';
 import { createHandlers } from './handlers.js';
 import { loginBody, refreshTokenBody, registerBody, updateProfileBody } from './schemas.js';
+
+/** The handlers answer from the store, so the contract test does not compare bodies with the examples. */
+export const servesMocks = false;
 
 export function createRouter(deps) {
   const { authenticate, requirePermission, validate } = deps;

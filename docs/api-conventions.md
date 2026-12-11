@@ -204,7 +204,7 @@ gateway/src/modules/<ad>/
   mocks/         operationId başına bir JSON: mocks/<operationId>.json
 ```
 
-Kayıt tek yerdedir: `src/modules/index.js` içindeki sıralı liste (`auth`, `messages`, `complaints`, `family`, `notifications`, `stats`, `education`, `admin`). Sekiz modülün hepsi kayıtlıdır ve 35 operasyonun her biri sahte yanıt döner; Kişi 3 (`family`, `notifications`) ve Kişi 4 (`stats`, `education`, `admin`) kendi klasörlerindeki sahte işleyicileri gerçekleriyle değiştirir, kayıt dosyasına dokunmaz. Örnek uygulama `auth` modülüdür.
+Kayıt tek yerdedir: `src/modules/index.js` içindeki sıralı liste (`auth`, `messages`, `complaints`, `family`, `notifications`, `stats`, `education`, `admin`). Sekiz modülün hepsi kayıtlıdır. `auth` modülü K2-05'ten beri gerçek veriyle çalışır; diğerleri sahte yanıt döner. Kişi 3 (`family`, `notifications`) ve Kişi 4 (`stats`, `education`, `admin`) kendi klasörlerindeki sahte işleyicileri gerçekleriyle değiştirir, kayıt dosyasına dokunmaz. Gerçek veriye geçişin örneği `auth` modülüdür (aşağıda "Sahte yanıttan gerçek veriye").
 
 ### Adımlar (Kişi 3 ve Kişi 4 için)
 
@@ -248,7 +248,9 @@ export function createHandlers({ paginate, parsePagination }) {
 
 ### Kurallar
 
-- `deps` nesnesi: `authenticate`, `requirePermission`, `validate`, `paginate`, `parsePagination`, `config`. Modül ortam değişkeni okumaz, `config` kullanır.
+- `deps` nesnesi: `authenticate`, `requirePermission`, `validate`, `paginate`, `parsePagination`, `config`, `store`. Modül ortam değişkeni okumaz, `config` kullanır.
+- **Sahte yanıttan gerçek veriye:** modülün `index.js` dosyası `export const servesMocks = false;` yazar ve `mocks/` klasörü silinir; sözleşme testi o modülde gövdeyi örnekle karşılaştırmayı bırakır, yanıtı şemaya karşı doğrulamaya devam eder ve kayıtları `gateway/test/fixtures.js` ile hazırlar. Veriye `deps.store` (`gateway/src/data/`: Mongo ve bellek içi eşi aynı arayüzle) üzerinden ya da `packages/db-models` gelince oradan erişilir. Denetim kaydı yalnız `writeAuditLog` (`gateway/src/lib/audit.js`) ile yazılır.
+- **Gerçek veri testleri:** `TEST_MONGO_URI` verilirse (CI'da verili) testler `mongo:7.0` üzerinde, `db/init/01-collections.js` doğrulayıcıları kurulmuş geçici bir veritabanında da koşar (`gateway/test/mongo.js`); yoksa yalnız bellek içi depoda koşar.
 - Ara katmanlar **yol başına** eklenir. `router.use(authenticate)` yazılmaz: bütün modüller aynı `/api/v1` önekine bağlandığı için böyle bir satır diğer modüllerin isteklerini de keser.
 - Ortak şema parçaları `src/lib/schemas.js` içindedir ve oradan içe aktarılır, modülde yeniden yazılmaz: `objectIdSchema`, `idParamsSchema` (`/:id` yolları), `integerQuerySchema(min, max)`, `LABELS`, `RISK_LEVELS`, `CHANNELS`, `FEEDBACK_STATUSES`. Sayfalı listenin sorgu şeması `src/lib/pagination.js` içindeki `paginationQuerySchema`'dır; filtre eklemek için `.extend({...})` kullanılır.
 - Yol parametreleri de doğrulanır: ObjectId olmayan bir `id` 404 değil 400 `VALIDATION_ERROR` döner (§5). 404 `NOT_FOUND` biçimi doğru ama kaydı olmayan kimlik içindir. Yol parametresi olan her operasyon sözleşmede 400 yanıtını yazar; yazmayan operasyonda sözleşme uyum testi kırılır.
@@ -285,7 +287,7 @@ npm run dev -w gateway                             # .env okur, dosya değişinc
 curl -H "Authorization: Bearer <belirteç>" http://localhost:8080/api/v1/users/me
 ```
 
-- `MONGO_URI` verilmezse (yalnız geliştirmede) izinler sözleşmedeki `x-role` ve `x-permission` değerlerinden türetilir ve `/health` yanıtında `services.mongo` `null` olur. `MONGO_URI` verildiğinde izinler `roles` koleksiyonundan okunur ve 30 saniye bellekte tutulur.
+- `MONGO_URI` verilmezse (yalnız geliştirmede) izinler sözleşmedeki `x-role` ve `x-permission` değerlerinden türetilir, kullanıcılar ve oturumlar bellekte tutulur (süreç kapanınca silinir) ve `/health` yanıtında `services.mongo` `null` olur. `MONGO_URI` verildiğinde izinler `roles` koleksiyonundan okunur ve 30 saniye bellekte tutulur.
 - MongoDB'ye ulaşılamazsa ya da bağlantı yanıt vermeden asılı kalırsa gateway kapanmaz ve istekler açık kalmaz: `/health` 200 ile `status: degraded` ve `services.mongo: down` döner (denetim en çok 1,5 sn bekler), korumalı uçlar izin okunamadığı için en geç 3 sn içinde 503 `SERVICE_UNAVAILABLE` döner, belirteçsiz istek yine 401 alır. `roles` koleksiyonu boşsa (seed çalışmadıysa) rol bilinmediği için yanıt 403 `FORBIDDEN` olur.
 - Compose ile: `.env` içinde `JWT_SECRET` dolu olmalıdır (boşsa `docker compose` komutları hata verir). `docker compose up -d --build gateway` imajı depo kökünden `gateway/Dockerfile` ile derler; Swagger UI http://localhost:8080/api/v1/docs adresindedir.
 - Kişi 4'ün seed'i (K4-05) gelene kadar `roles` kayıtları elle eklenir: `mongosh "<MONGO_URI>" gateway/scripts/seed-dev-roles.mongosh.js`. Betik yalnız `user` ve `admin` rol belgelerini §4 tablosuyla aynı izinlerle ekler ya da günceller.

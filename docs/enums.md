@@ -4,7 +4,7 @@ Bütün sabit değerlerin tek tablosu. Kaynak [`decisions.md`](decisions.md) §2
 
 Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Python tarafında `classifier.proto` (Kişi 1). Bu tablo ile o dosyalar aynı değerleri taşır.
 
-> **Durum: taslak.** Sözleşme toplantısında dört sözleşme dosyasıyla (proto, OpenAPI, WSDL, Mongo şeması) satır satır karşılaştırılır; sonra `contracts-v1` etiketiyle dondurulur.
+> **Durum: donduruldu (`contracts-v1`).** Dört sözleşme dosyasıyla (`contracts/proto/classifier.proto`, `contracts/openapi/gateway.yaml`, `contracts/wsdl/complaint.wsdl`, `db/init/01-collections.js` / `docs/nosql/data-model.md`) satır satır karşılaştırılarak ORT-02 ile dondurulmuştur. Bundan sonra değişiklik yalnızca `docs/decisions.md` başındaki kurala göre (PR + etkilenen kişilerin onayı + kanalda duyuru) yapılır.
 
 ## Mesaj ve analiz
 
@@ -96,7 +96,7 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 | Ad | Değerler |
 |---|---|
 | HTTP durum kodları | `400` · `401` · `403` · `404` · `409` · `429` · `502` · `503` · `504` |
-| Uygulama hata kodları | 19 kod; tam liste ve HTTP karşılıkları [`api-conventions.md`](api-conventions.md) §5 (ör. `ML_UNAVAILABLE` 503, `COMPLAINT_SERVICE_UNAVAILABLE` 502) |
+| Uygulama hata kodları | 27 kod; tam liste ve HTTP karşılıkları [`api-conventions.md`](api-conventions.md) §5 (`VALIDATION_ERROR`, `MESSAGE_HAS_NO_SENDER`, `UNAUTHORIZED`, `TOKEN_EXPIRED`, `INVALID_CREDENTIALS`, `INVALID_REFRESH_TOKEN`, `FORBIDDEN`, `FAMILY_INVITE_EMAIL_MISMATCH`, `NOT_FOUND`, `EMAIL_ALREADY_REGISTERED`, `COMPLAINT_ALREADY_EXISTS`, `FAMILY_GROUP_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_ACCEPTED`, `FAMILY_OWNER_CANNOT_LEAVE`, `FEEDBACK_ALREADY_REVIEWED`, `RATE_LIMITED`, `INTERNAL_ERROR`, `ML_BAD_RESPONSE`, `COMPLAINT_SERVICE_UNAVAILABLE`, `COMPLAINT_FAULT`, `NOTIFICATION_SERVICE_UNAVAILABLE`, `SERVICE_UNAVAILABLE`, `ML_UNAVAILABLE`, `ML_TIMEOUT`, `COMPLAINT_SERVICE_TIMEOUT`) |
 | `/health.status` | `ok` · `degraded` (bir servis `down` ise `degraded`); her servisin durumu `up` · `down` · `null` |
 | `/health.services` anahtarları | `mongo` · `mlService` · `linkCheck` · `notification` · `complaintSoap` |
 | Stats parametreleri | `weeks` 1-26 (varsayılan 8) · `limit` 1-50 (varsayılan 10) |
@@ -114,9 +114,9 @@ Kart metinlerinde geçen ve yalnız veritabanında görülen değerler. Ayrınt�
 | `audit_logs.action` biçimi | `<module>.<işlem>` (ör. `auth.login.success`, `auth.login.failure`, `complaints.create`, `admin.feedback.review`, `admin.settings.update`) | audit_logs | Kişi 2 (yazar) · *(öneri; toplantıda onaylanacak)* |
 | `daily_stats` sayaç anahtarları | `totals.label.{normal, advertisement, fraud}` · `totals.riskLevel.{low, medium, high}` · `totals.channel.{sms, whatsapp, email}` · `hourly.<"00"-"23">` | daily_stats (`recordAnalysisStats()`) | Kişi 4 |
 
-## Toplantıda kapatılacak açık noktalar
+## Toplantıda kapatılan açık noktalar (`ORT-02` — `contracts-v1`)
 
-1. `LABEL_UNSPECIFIED` gelirse gateway ne döner? (öneri: 502 `ML_BAD_RESPONSE`, loglanır; K2-01 sözleşmesinde bu biçimde yazıldı, ORT-02'de onaylanacak)
-2. ~~`ComplaintFault.code` için `COMPLAINT_NOT_FOUND` dışındaki kodlar~~ → K3-01'de kapandı: `INVALID_REQUEST`, `COMPLAINT_NOT_FOUND`, `INTERNAL_ERROR` (toplantıda onaylanacak)
-3. REST hata gövdesindeki `code` değerlerinin tam listesi: **öneri hazır**, [`api-conventions.md`](api-conventions.md) §5 (K2-01; ORT-02'de onaylanacak)
-4. `/health.status` değerleri ve her servisin durum değeri: **öneri hazır**, `ok` · `degraded` ve `up` · `down` · `null` ([`api-conventions.md`](api-conventions.md) §8; ORT-02'de onaylanacak)
+1. **`LABEL_UNSPECIFIED` dönüşümü:** Gateway hata loglar ve `502 ML_BAD_RESPONSE` döner (`api-conventions.md` §5–§6). **Kapatıldı.**
+2. **`ComplaintFault.code` değerleri:** `INVALID_REQUEST`, `COMPLAINT_NOT_FOUND` (`soap:Client`) ve `INTERNAL_ERROR` (`soap:Server`) (`contracts/wsdl/complaint.wsdl`). **Kapatıldı.**
+3. **REST hata `code` tam listesi:** 27 kodun tamamı [`api-conventions.md`](api-conventions.md) §5 tablosu ve `gateway.yaml` `Error` örnekleriyle sabitlendi. **Kapatıldı.**
+4. **`/health.status` ve servis durumları:** `/health.status` = `ok` · `degraded`; `/health.services.*` = `up` · `down` · `null` ([`api-conventions.md`](api-conventions.md) §8). **Kapatıldı.**
