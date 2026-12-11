@@ -340,7 +340,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 ### 2.13 complaints
 
 - **Amaç:** Kullanıcının ihbarı (gateway tarafı).
-- **Ana alanlar:** `userId`, `messageId` (`{userId, messageId}` benzersizdir, tekrar edilirse 409 döner), `reportedNumber`, `category` (slug), `clientReferenceNo`, `complaintNo` (`CMP-<yıl>-<8 karakter>`), `status`, `statusHistory[] {status, at, note}`, `rawSoapEnvelope {request, response}`, `createdAt`, `updatedAt`.
+- **Ana alanlar:** `userId`, `messageId` (`{userId, messageId}` benzersizdir, tekrar edilirse 409 döner), `reportedNumber`, `category` (slug), `clientReferenceNo`, `complaintNo` (`CMP-<yıl>-<8 karakter>`), `status`, `statusHistory[] {status, at, note}`, `rawSoapEnvelope {request, response}` (zarflar `docs/soap-examples.md` ile aynı; sarmalayıcı öğe `CreateComplaint`, `CreateComplaintRequest` diye öğe yoktur), `createdAt`, `updatedAt`.
 - **Karar:**
   - **`statusHistory[]` gömülü:** ihbar ekranı geçmişi kayıtla birlikte gösterir. Dizi sınırlıdır, en çok altı durum olur. Durum değişikliğinde `$set status` ve `$push statusHistory` tek atomik güncellemede yapılır.
   - **`rawSoapEnvelope` gömülü:** ham XML dizeleridir ve GET /complaints/:id yanıtında aynen döner.
@@ -363,8 +363,8 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
     { "status": "in_review", "at": { "$date": "2026-12-09T09:21:00Z" }, "note": "GetComplaintStatus: IN_REVIEW" }
   ],
   "rawSoapEnvelope": {
-    "request": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:c=\"urn:fraudshield:complaint:v1\"><soapenv:Body><c:CreateComplaintRequest>...</c:CreateComplaintRequest></soapenv:Body></soapenv:Envelope>",
-    "response": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:c=\"urn:fraudshield:complaint:v1\"><soapenv:Body><c:CreateComplaintResponse><c:complaintNo>CMP-2026-7K2Q9XHB</c:complaintNo><c:status>RECEIVED</c:status>...</c:CreateComplaintResponse></soapenv:Body></soapenv:Envelope>"
+    "request": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaint xmlns=\"urn:fraudshield:complaint:v1\"><clientReferenceNo>6650a0000000000000000051</clientReferenceNo><reportedNumber>+905550000123</reportedNumber><messageText>Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi http://guvenli-giris.example/dogrula adresinden giriniz. Acil!</messageText><category>credential-request</category><reporterId>6650a0000000000000000001</reporterId></CreateComplaint></soap:Body></soap:Envelope>",
+    "response": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaintResponse xmlns=\"urn:fraudshield:complaint:v1\"><complaintNo>CMP-2026-7K2Q9XHB</complaintNo><status>RECEIVED</status><receivedAt>2026-12-09T09:20:01Z</receivedAt></CreateComplaintResponse></soap:Body></soap:Envelope>"
   },
   "createdAt": { "$date": "2026-12-09T09:20:00Z" },
   "updatedAt": { "$date": "2026-12-09T09:21:00Z" }
