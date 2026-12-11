@@ -137,7 +137,8 @@ test('POST /messages/analyze validates the body', async () => {
   assertValidationError(await post({ ...ANALYZE, text: 'x'.repeat(2001) }), ['text']);
   assertValidationError(await post({ ...ANALYZE, text: 42 }), ['text']);
   assertValidationError(await post({ ...ANALYZE, channel: 'telegram' }), ['channel']);
-  assertValidationError(await post({ ...ANALYZE, sender: 'x'.repeat(321) }), ['sender']);
+  assert.equal((await post({ ...ANALYZE, sender: 'x'.repeat(254) })).status, 200);
+  assertValidationError(await post({ ...ANALYZE, sender: 'x'.repeat(255) }), ['sender']);
   assertValidationError(await post({ ...ANALYZE, userId: ID }), ['userId']);
 });
 
