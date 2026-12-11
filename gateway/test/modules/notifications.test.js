@@ -115,25 +115,23 @@ test('GET /notifications returns the list envelope and reflects page and limit',
   assertValidationError(await get('?limit=101'), ['limit']);
 });
 
-test('the notification mock carries no message text', () => {
-  const text = JSON.stringify(mockOf('listNotifications'));
-  assert.ok(!/"(text|messageText|body)"/.test(text));
+test('the notification mock carries template text but never the message text', () => {
   for (const item of mockOf('listNotifications').items) {
     assert.match(item.id, /^[0-9a-f]{24}$/);
-    assert.ok(['email', 'in_app'].includes(item.channel));
-    assert.ok(['queued', 'sent', 'failed'].includes(item.status));
+    assert.ok(['HIGH_RISK_DETECTED', 'FAMILY_INVITE', 'COMPLAINT_STATUS_CHANGED'].includes(item.eventType));
+    assert.equal(typeof item.title, 'string');
+    assert.equal(typeof item.body, 'string');
     assert.ok('readAt' in item);
+    assert.ok(!('text' in item.payload) && !('messageText' in item.payload));
   }
 });
 
-test('PATCH /notifications/:id/read validates the id and echoes it', async () => {
+test('PATCH /notifications/:id/read validates the id', async () => {
   const patch = (id) => request(app).patch(`${API}/notifications/${id}/read`).set(bearer('user'));
 
-  const other = '6650a00000000000000000ff';
-  const ok = await patch(other);
+  const ok = await patch('6650a00000000000000000ff');
   assert.equal(ok.status, 200);
-  assert.equal(ok.body.id, other);
-  assert.equal(typeof ok.body.readAt, 'string');
+  assert.deepEqual(ok.body, mockOf('markNotificationRead'));
 
   assertValidationError(await patch('not-an-object-id'), ['id']);
   assertValidationError(await patch('6650A0000000000000000141'), ['id']);

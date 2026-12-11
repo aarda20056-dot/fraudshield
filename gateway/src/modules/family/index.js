@@ -4,7 +4,7 @@
 // under mocks/. Every operation is x-role: user.
 import { Router } from 'express';
 import { createHandlers } from './handlers.js';
-import { groupIdParams, inviteBody, inviteTokenParams, memberParams } from './schemas.js';
+import { createGroupBody, groupIdParams, inviteBody, inviteTokenParams, memberParams } from './schemas.js';
 
 export function createRouter(deps) {
   const { authenticate, requirePermission, validate } = deps;
@@ -15,6 +15,7 @@ export function createRouter(deps) {
     '/family-groups',
     authenticate,
     requirePermission('family:create-group'),
+    validate({ body: createGroupBody }),
     handlers.createFamilyGroup,
   );
   router.get(

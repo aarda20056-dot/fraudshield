@@ -60,7 +60,7 @@ npm test -w gateway           # node:test + supertest; veritabanı ve ağ gerekm
 npm run lint -w gateway       # ESLint
 ```
 
-`test/contract.test.js` sözleşmedeki her operasyonu dener: yol var mı, yanıt şemaya uyuyor mu, dönen gövde sözleşmedeki örnekle aynı mı, liste zarfı, 401, 403, izin adı ve geçersiz yol parametresi. Yanıt şeması henüz sözleşmede olmayan altı taslak operasyon (family, notifications) şemaya karşı doğrulanmaz; test çıktısının başındaki "response validation coverage" satırları bunu sayıyla yazar. `test/server.test.js` `src/server.js` dosyasını ayrı bir süreç olarak boş bir portta başlatır. Modüle özel testler `test/modules/` altındadır.
+`test/contract.test.js` sözleşmedeki her operasyonu dener: yol var mı, yanıt şemaya uyuyor mu, dönen gövde sözleşmedeki örnekle aynı mı, liste zarfı, 401, 403, izin adı ve geçersiz yol parametresi. Test çıktısının başındaki "response validation coverage" satırları kapsamı sayıyla yazar: 35 operasyonun 33'ü şemaya karşı doğrulanır, 2'si gövdesiz 204 döner. `test/server.test.js` `src/server.js` dosyasını ayrı bir süreç olarak boş bir portta başlatır. Modüle özel testler `test/modules/` altındadır.
 
 ## Klasör yapısı
 

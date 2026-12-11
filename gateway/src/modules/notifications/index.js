@@ -1,4 +1,4 @@
-// notifications module (draft): in-app notification list, read marks and the
+// notifications module: in-app notification list, read marks and the
 // notification/sharing preferences of the signed-in user.
 // Follows the module pattern (docs/api-conventions.md): routes here, handlers
 // in handlers.js, request schemas in schemas.js and one mock per operationId

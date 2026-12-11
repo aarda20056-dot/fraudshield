@@ -1,4 +1,4 @@
-// Phase 1 handlers of the notifications module (draft operations): no
+// Phase 1 handlers of the notifications module: no
 // database and no call to the notification service. Each handler answers with
 // the contract's success status and a mock body (mocks/<operationId>.json).
 //
@@ -24,7 +24,7 @@ export function createHandlers({ paginate, parsePagination }) {
     // The success body of the two "mark read" operations is not in the
     // contract yet (K3-02); these mock bodies are placeholders.
     markNotificationRead(req, res) {
-      res.status(200).json({ ...markNotificationReadMock, id: req.validated.params.id });
+      res.status(200).json(markNotificationReadMock);
     },
 
     markAllNotificationsRead(req, res) {

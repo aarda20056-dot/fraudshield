@@ -20,11 +20,12 @@ const GROUP_ID = '6650a0000000000000000021';
 const MEMBER_ID = '6650a0000000000000000002';
 const INVITE_TOKEN = 'inv_7f3c2a9e5b1d4c08';
 const INVITE = { email: 'mehmet.demo@example.com' };
+const GROUP = { name: 'Demir Ailesi' };
 
 // operationId -> how to call it. The paths come from the contract; only the
 // sample path values and request bodies are given here.
 const CALLS = {
-  createFamilyGroup: {},
+  createFamilyGroup: { body: GROUP },
   getMyFamilyGroups: {},
   inviteFamilyMember: { params: { id: GROUP_ID }, body: INVITE },
   acceptFamilyInvite: { params: { token: INVITE_TOKEN } },
@@ -112,14 +113,18 @@ test('GET /family-alerts returns the list envelope and reflects page and limit',
   assert.equal(first.body.page, 1);
   assert.equal(first.body.limit, 20);
   assert.equal(first.body.total, first.body.items.length);
-  assert.ok(first.body.total >= 2);
+  assert.ok(first.body.total >= 1);
 
-  const second = await get('?page=2&limit=1');
+  const single = await get('?page=1&limit=1');
+  assert.equal(single.status, 200);
+  assert.equal(single.body.limit, 1);
+  assert.deepEqual(single.body.items, [first.body.items[0]]);
+
+  const second = await get(`?page=2&limit=${first.body.total}`);
   assert.equal(second.status, 200);
   assert.equal(second.body.page, 2);
-  assert.equal(second.body.limit, 1);
   assert.equal(second.body.total, first.body.total);
-  assert.deepEqual(second.body.items, [first.body.items[1]]);
+  assert.deepEqual(second.body.items, []);
 
   const past = await get('?page=99');
   assert.deepEqual(past.body.items, []);
@@ -129,13 +134,23 @@ test('GET /family-alerts returns the list envelope and reflects page and limit',
   }
 });
 
-test('family alerts carry the risk summary and no message text', async () => {
+test('family alerts carry the risk summary; the message text is null by default', async () => {
   const res = await request(app).get('/api/v1/family-alerts').set(bearer('user'));
   for (const alert of res.body.items) {
-    assert.match(alert.id, /^[0-9a-f]{24}$/);
+    assert.match(alert.messageId, /^[0-9a-f]{24}$/);
+    assert.match(alert.protectedUser.userId, /^[0-9a-f]{24}$/);
     assert.ok(['low', 'medium', 'high'].includes(alert.riskLevel));
     assert.ok(['normal', 'advertisement', 'fraud'].includes(alert.label));
-    assert.ok(!('text' in alert) && !('messageText' in alert));
+    // shareMessageText is off by default, so the guardian does not see the text.
+    assert.equal(alert.messageText, null);
+  }
+});
+
+test('POST /family-groups validates the body', async () => {
+  const post = (body) => request(app).post('/api/v1/family-groups').set(bearer('user')).send(body);
+  assert.equal((await post(GROUP)).status, 201);
+  for (const body of [{}, { name: '' }, { name: 'x'.repeat(81) }, { ...GROUP, ownerId: MEMBER_ID }]) {
+    assertErrorBody(await post(body), 400, 'VALIDATION_ERROR');
   }
 });
 
@@ -162,7 +177,7 @@ test('POST /family-groups/{id}/invites validates the body', async () => {
 });
 
 test('membership roles in the mocks are protected or guardian', async () => {
-  const created = await request(app).post('/api/v1/family-groups').set(bearer('user'));
+  const created = await request(app).post('/api/v1/family-groups').set(bearer('user')).send(GROUP);
   assert.deepEqual(created.body.members.map((member) => member.role), ['protected']);
 
   const mine = await request(app).get('/api/v1/family-groups/mine').set(bearer('user'));

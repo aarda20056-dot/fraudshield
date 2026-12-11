@@ -8,17 +8,25 @@
       "members": [
         {
           "userId": "6650a0000000000000000001",
+          "fullName": "Ayşe Demir",
           "role": "protected",
           "joinedAt": "2026-12-01T18:00:00Z"
         },
         {
           "userId": "6650a0000000000000000002",
+          "fullName": "Mehmet Demir",
           "role": "guardian",
           "joinedAt": "2026-12-01T18:20:00Z"
         }
       ],
-      "createdAt": "2026-12-01T18:00:00Z",
-      "updatedAt": "2026-12-05T09:00:00Z"
+      "pendingInvites": [
+        {
+          "email": "zeynep.demo@example.com",
+          "role": "guardian",
+          "expiresAt": "2026-12-12T09:00:00Z"
+        }
+      ],
+      "createdAt": "2026-12-01T18:00:00Z"
     }
   ]
 }

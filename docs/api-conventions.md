@@ -258,14 +258,14 @@ export function createHandlers({ paginate, parsePagination }) {
 - `validate({ body, query, params })` zod şemalarını alır; sonuç `req.validated.body`, `req.validated.query` ve `req.validated.params` içindedir. Gövde şemaları `z.strictObject` ile yazılır (bilinmeyen alan 400).
 - Hata döndürmek için `AppError` fırlatılır: `throw new AppError(404, 'NOT_FOUND', 'Kayıt bulunamadı.')` (`src/middleware/errorHandler.js`). Hata gövdesini modül kendisi yazmaz; `res.status(4xx).json(...)` kullanılmaz. Express 5'te `async` işleyicide fırlatılan hata da merkezi hata ara katmanına düşer, `try/catch` gerekmez.
 - Log için `req.log` kullanılır; her satır `requestId` taşır. Mesaj metni, parola ve belirteç loglanmaz.
-- Yanıtı henüz sözleşmede olmayan taslak (`x-status: draft`) uçlarda sahte gövde serbesttir; şema sözleşmeye eklendiği anda test onu da doğrular. Şu an altı operasyon bu durumdadır (`createFamilyGroup`, `getMyFamilyGroups`, `inviteFamilyMember`, `acceptFamilyInvite`, `markNotificationRead`, `markAllNotificationsRead`): sözleşme bu yanıtlar için yalnız "şema K3-02'de" der, gövde tanımlamaz.
+- Yanıtı henüz sözleşmede olmayan taslak (`x-status: draft`) bir uçta sahte gövde serbesttir; şema sözleşmeye eklendiği anda test onu da doğrular. K3-02'den beri böyle bir operasyon yoktur.
 
 ### Sözleşme uyum testi
 
 `gateway/test/contract.test.js`, `gateway.yaml` içindeki **her** operasyonu sözleşmeden okuyarak dener; elle liste tutulmaz ve hiçbir operasyon atlanmaz. Her operasyon için şunlar denetlenir:
 
 - Yol var ve sözleşmedeki başarı durum kodunu dönüyor.
-- Yanıt gövdesi sözleşmedeki yanıt şemasına uyuyor (`express-openapi-validator`). Testin başındaki "response validation coverage" satırları kapsamı yazar: şu an 35 operasyonun 27'si şemaya karşı doğrulanır, 2'si gövdesiz 204 döner, 6 taslak operasyonun başarı gövdesi sözleşmede olmadığı için doğrulanmaz. Taslak olmayan bir operasyonun yanıt şeması eksikse test kırılır.
+- Yanıt gövdesi sözleşmedeki yanıt şemasına uyuyor (`express-openapi-validator`). Testin başındaki "response validation coverage" satırları kapsamı yazar: şu an 35 operasyonun 33'ü şemaya karşı doğrulanır, 2'si gövdesiz 204 döner. Taslak olmayan bir operasyonun yanıt şeması eksikse test kırılır.
 - Sorgusuz varsayılan isteğe dönen gövde ve `mocks/<operationId>.json` dosyası sözleşmedeki örnekle aynı (sözleşmede başarı örneği olan operasyonlarda).
 - Sözleşmedeki şemasına uymayan yol parametresi (ör. ObjectId olmayan `id`) 400 `VALIDATION_ERROR` alıyor.
 - Liste uçları `{items, page, limit, total}` zarfında dönüyor ve `page` ile `limit` değerlerini yansıtıyor.

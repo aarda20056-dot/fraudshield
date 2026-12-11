@@ -1,9 +1,7 @@
 // Phase 1 handlers of the family module: no database, no notification call.
 // Each handler answers with the contract's success status and the body in
-// mocks/<operationId>.json. The operations are x-status: draft, so the
-// contract has no response schema or example for them yet (except the list
-// envelope of GET /family-alerts); the mock bodies are provisional and follow
-// the family model of docs/decisions.md until the schemas are added.
+// mocks/<operationId>.json, which equals the contract's success example
+// (K3-02). The real handlers come with K3-07 and K3-09.
 import acceptFamilyInviteMock from './mocks/acceptFamilyInvite.json' with { type: 'json' };
 import createFamilyGroupMock from './mocks/createFamilyGroup.json' with { type: 'json' };
 import getMyFamilyGroupsMock from './mocks/getMyFamilyGroups.json' with { type: 'json' };

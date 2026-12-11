@@ -3,28 +3,29 @@
     {
       "id": "6650a0000000000000000141",
       "eventType": "HIGH_RISK_DETECTED",
-      "channel": "in_app",
+      "title": "Ayşe Demir şüpheli bir mesaj aldı",
+      "body": "Risk puanı 92/100. Kendisini arayın; mesajdaki bağlantılara tıklamamasını söyleyin.",
       "payload": {
         "messageId": "6650a0000000000000000051",
         "riskScore": 92,
         "riskLevel": "high",
         "label": "fraud"
       },
-      "status": "sent",
       "readAt": null,
       "createdAt": "2026-12-09T09:15:01Z"
     },
     {
       "id": "6650a0000000000000000143",
       "eventType": "COMPLAINT_STATUS_CHANGED",
-      "channel": "in_app",
+      "title": "İhbarınızın durumu değişti",
+      "body": "CMP-2026-7K2Q9XHB numaralı ihbarınız incelemeye alındı.",
       "payload": {
-        "complaintId": "6650a0000000000000000071",
+        "complaintId": "6650a0000000000000000121",
+        "complaintNo": "CMP-2026-7K2Q9XHB",
         "status": "in_review"
       },
-      "status": "sent",
-      "readAt": "2026-12-09T10:02:00Z",
-      "createdAt": "2026-12-09T09:40:00Z"
+      "readAt": "2026-12-09T09:30:00Z",
+      "createdAt": "2026-12-09T09:21:05Z"
     }
   ],
   "page": 1,

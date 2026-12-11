@@ -1,7 +1,5 @@
 {
-  "groupId": "6650a0000000000000000021",
   "email": "mehmet.demo@example.com",
   "role": "guardian",
-  "expiresAt": "2026-12-08T18:00:00Z",
-  "acceptedAt": null
+  "expiresAt": "2026-12-08T18:00:00Z"
 }
