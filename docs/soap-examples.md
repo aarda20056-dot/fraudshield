@@ -132,19 +132,18 @@ curl -s -X POST http://localhost:8001/complaint \
 
 | Alan | XSD tipi | Kısıt |
 |---|---|---|
-| clientReferenceNo | `tns:ClientReferenceNo` | zorunlu, 1-64 karakter; tekrar anahtarı |
+| clientReferenceNo | `tns:ClientReferenceNo` | zorunlu, `[a-f0-9]{24}` (24 karakterlik küçük harfli onaltılık metin; gateway `messages` kaydının kimliğini koyar); tekrar anahtarı |
 | reportedNumber | `tns:ReportedNumber` | zorunlu, 1-254 karakter (telefon, SMS başlığı ya da e-posta adresi) |
 | messageText | `tns:MessageText` | zorunlu, 1-2.000 karakter |
-| category | `tns:Category` | zorunlu, 1-64 karakter; `scam_categories.slug` değeri, tetikleyici yoksa `other` |
+| category | `tns:Category` | zorunlu, `[a-z0-9]+(-[a-z0-9]+)*`, en çok 64 karakter; `scam_categories.slug` değeri, tetikleyici yoksa `other` |
 | reporterId | `tns:ReporterId` | zorunlu, 1-64 karakter; kişisel veri içermeyen kullanıcı kimliği |
 | complaintNo | `tns:ComplaintNo` | `CMP-[0-9]{4}-[A-Z0-9]{8}` |
 | status | `tns:ComplaintStatus` | `RECEIVED` · `IN_REVIEW` · `RESOLVED` · `REJECTED` |
 | receivedAt, updatedAt | `xsd:dateTime` | UTC, ör. `2026-12-09T09:20:01Z` |
 
-Servis (K3-05) bu kısıtları kendisi denetler; ihlal `INVALID_REQUEST` döner. Ayrıca veritabanı doğrulayıcısının (Kişi 4, `db/init/01-collections.js`) iki kuralını baştan uygular, böylece ihlal `INTERNAL_ERROR` değil `INVALID_REQUEST` olur:
+Servis (K3-05) bu kısıtları kendisi denetler (`soap` paketi isteği XSD'ye göre denetlemez); ihlal `INVALID_REQUEST` döner.
 
-- `clientReferenceNo` 24 karakterlik onaltılık metin olmalıdır (gateway bu alana `messages` kaydının kimliğini koyar). WSDL'deki 1-64 sınırı daha geniştir; sözleşme değişmedi, kurum tarafı daha dar olanı uygular.
-- `category` `scam_categories.slug` biçiminde olmalıdır (küçük harf, rakam, tire).
+`clientReferenceNo` ve `category` desenleri WSDL'de, servis doğrulamasında ve veritabanı doğrulayıcısında (Kişi 4, `db/init/01-collections.js`) aynıdır (#96 kararı: WSDL daraltıldı, önceki sınır iki alanda da 1-64 karakterdi). Servis testlerinden biri WSDL'deki desenle servisteki desenin eşit kaldığını denetler.
 
 ## 6. Gateway ↔ kurum eşlemesi (Kişi 2 ile; ORT-02 toplantısına gider)
 
