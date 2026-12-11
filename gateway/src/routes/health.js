@@ -27,12 +27,18 @@ async function readState(check, timeoutMs) {
 export function createHealthHandler({
   config,
   mongoStatus = () => null,
+  classifier,
   checkTimeoutMs = DEFAULT_HEALTH_CHECK_TIMEOUT_MS,
 }) {
   return async function health(req, res) {
+    const [mongo, mlService, modelVersion] = await Promise.all([
+      readState(mongoStatus, checkTimeoutMs),
+      readState(() => classifier?.status(), checkTimeoutMs),
+      withTimeout(Promise.resolve().then(() => classifier?.modelVersion()), checkTimeoutMs, 'model version').catch(() => null),
+    ]);
     const services = {
-      mongo: await readState(mongoStatus, checkTimeoutMs),
-      mlService: null,
+      mongo,
+      mlService,
       linkCheck: null,
       notification: null,
       complaintSoap: null,
@@ -41,7 +47,7 @@ export function createHealthHandler({
     res.json({
       status: degraded ? 'degraded' : 'ok',
       modes: { modelBackend: config.modelBackend, safeBrowsingMode: null },
-      modelVersion: null,
+      modelVersion: modelVersion ?? null,
       services,
     });
   };

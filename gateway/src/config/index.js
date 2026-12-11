@@ -25,6 +25,7 @@ const envSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().min(1).max(65535).default(8080),
     MODEL_BACKEND: z.enum(['real', 'stub']).default('stub'),
+    ML_SERVICE_ADDRESS: z.string().min(1).default('ml-service:50051'),
     SAFE_BROWSING_MODE: z.enum(['live', 'mock']).default('mock'),
     // Internal link-check service, reached by service name inside the compose
     // network. Plain HTTP by design: the port is never published and the
@@ -76,6 +77,7 @@ export function loadConfig(env = process.env) {
     nodeEnv: data.NODE_ENV,
     port: data.PORT,
     modelBackend: data.MODEL_BACKEND,
+    mlServiceAddress: data.ML_SERVICE_ADDRESS,
     safeBrowsingMode: data.SAFE_BROWSING_MODE,
     linkCheckUrl: data.LINK_CHECK_URL,
     mongoUri: data.MONGO_URI ?? null,
