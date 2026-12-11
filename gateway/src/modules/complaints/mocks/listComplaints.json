@@ -1,0 +1,56 @@
+{
+  "items": [
+    {
+      "id": "6650a0000000000000000121",
+      "messageId": "6650a0000000000000000051",
+      "complaintNo": "CMP-2026-7K2Q9XHB",
+      "reportedNumber": "+905550000123",
+      "category": "credential-request",
+      "status": "in_review",
+      "statusHistory": [
+        {
+          "status": "pending",
+          "at": "2026-12-09T09:20:00Z",
+          "note": null
+        },
+        {
+          "status": "received",
+          "at": "2026-12-09T09:20:01Z",
+          "note": "CreateComplaint OK"
+        },
+        {
+          "status": "in_review",
+          "at": "2026-12-09T09:21:00Z",
+          "note": "GetComplaintStatus: IN_REVIEW"
+        }
+      ],
+      "createdAt": "2026-12-09T09:20:00Z",
+      "updatedAt": "2026-12-09T09:21:00Z"
+    },
+    {
+      "id": "6650a0000000000000000123",
+      "messageId": "6650a0000000000000000055",
+      "complaintNo": null,
+      "reportedNumber": "+905550000999",
+      "category": "prize-reward",
+      "status": "failed",
+      "statusHistory": [
+        {
+          "status": "pending",
+          "at": "2026-12-09T11:00:00Z",
+          "note": null
+        },
+        {
+          "status": "failed",
+          "at": "2026-12-09T11:00:03Z",
+          "note": "complaint-soap unreachable"
+        }
+      ],
+      "createdAt": "2026-12-09T11:00:00Z",
+      "updatedAt": "2026-12-09T11:00:03Z"
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 2
+}

@@ -43,7 +43,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 Bütün yığın kökteki [`docker-compose.yml`](docker-compose.yml) ile kalkar (Docker Desktop ya da Docker Engine + Compose v2.24 ve üstü):
 
 ```bash
-cp .env.example .env                 # MONGO_*_PASSWORD satırlarını doldurun: docs/nosql/setup.md
+cp .env.example .env                 # MONGO_*_PASSWORD satırlarını (docs/nosql/setup.md) ve JWT_SECRET değerini doldurun
 docker compose config --quiet        # dosyayı doğrular
 docker compose up -d mongo mailpit   # altyapı servisleri
 docker compose ps                    # ikisi de "healthy" olmalı

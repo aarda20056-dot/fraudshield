@@ -1,0 +1,13 @@
+{
+  "weeks": 8,
+  "limit": 2,
+  "items": [
+    {
+      "domain": "guvenli-giris.example",
+      "count": 412,
+      "isBlacklisted": true,
+      "blacklistSource": "safe_browsing"
+    },
+    { "domain": "kargo-takip.test", "count": 97, "isBlacklisted": true, "blacklistSource": "seed" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "6650a0000000000000000021",
+  "name": "Demir Ailesi",
+  "ownerId": "6650a0000000000000000001",
+  "myRole": "protected",
+  "members": [
+    {
+      "userId": "6650a0000000000000000001",
+      "fullName": "Ayşe Demir",
+      "role": "protected",
+      "joinedAt": "2026-12-01T18:00:00Z"
+    }
+  ],
+  "pendingInvites": [],
+  "createdAt": "2026-12-01T18:00:00Z"
+}

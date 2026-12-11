@@ -1,6 +1,6 @@
 # Dolandırıcılık Kalkanı: local stack (K2-02, first version).
 #
-#   cp .env.example .env            # then fill the MONGO_*_PASSWORD lines (docs/nosql/setup.md)
+#   cp .env.example .env            # then fill the MONGO_*_PASSWORD lines (docs/nosql/setup.md) and JWT_SECRET
 #   docker compose config --quiet   # validate
 #   docker compose up -d mongo mailpit
 #
@@ -43,6 +43,9 @@ services:
       PORT: "8080"
       MODEL_BACKEND: ${MODEL_BACKEND:-stub}
       MONGO_URI: ${MONGO_URI_GATEWAY:?set MONGO_URI_GATEWAY in .env (see .env.example)}
+      # Signing key of the access tokens (HS256), at least 32 characters.
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (see .env.example)}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
     depends_on:
       mongo:
         condition: service_healthy

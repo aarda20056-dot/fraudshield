@@ -89,7 +89,7 @@ Bütün hatalar aynı gövdeyle döner:
 - `details` koda göre bir nesnedir ya da `null` olur. Doğrulama hatalarında `{issues: [{path, message}]}` biçimindedir.
 - `requestId` her istekte gateway'in ürettiği UUID'dir. Aynı değer `X-Request-Id` yanıt başlığında döner, gateway logunda yer alır ve dahili HTTP çağrılarına (link-check, notification, complaint-soap) aynı başlıkla taşınır.
 
-`decisions.md` §3'teki durum kodları 400, 401, 403, 404, 409, 429, 502, 503 ve 504'tür. Bunlara ek olarak beklenmeyen hatalarda 500 `INTERNAL_ERROR` döner; bu kod sözleşmede tek tek operasyonlara yazılmaz.
+`decisions.md` §3'teki durum kodları 400, 401, 403, 404, 409, 429, 502, 503 ve 504'tür. Bunlara ek olarak beklenmeyen hatalarda 500 `INTERNAL_ERROR`, gateway `roles` koleksiyonunu okuyamadığında (MongoDB'ye ulaşılamıyor) korumalı uçlarda 503 `SERVICE_UNAVAILABLE` döner; bu iki kod sözleşmede tek tek operasyonlara yazılmaz.
 
 | Kod | HTTP | Ne zaman | `details` |
 |---|---|---|---|
@@ -116,6 +116,7 @@ Bütün hatalar aynı gövdeyle döner:
 | `COMPLAINT_SERVICE_UNAVAILABLE` | 502 | complaint-soap'a ulaşılamadı | `{complaintId}` |
 | `COMPLAINT_FAULT` | 502 | Kurum servisi `ComplaintFault` döndürdü | `{complaintId, faultCode}` |
 | `NOTIFICATION_SERVICE_UNAVAILABLE` | 502 | Davet ya da okundu isteğinde notification servisine ulaşılamadı (analiz akışında bu kod dönmez, bkz. §6) | `null` |
+| `SERVICE_UNAVAILABLE` | 503 | Gateway izinleri okuyamadı: MongoDB'ye ulaşılamıyor (korumalı bütün uçlar) | `null` |
 | `ML_UNAVAILABLE` | 503 | ml-service kapalı ya da model yüklenmedi (gRPC `UNAVAILABLE`) | `null` |
 | `ML_TIMEOUT` | 504 | ml-service 2 sn içinde yanıt vermedi (gRPC `DEADLINE_EXCEEDED`) | `null` |
 | `COMPLAINT_SERVICE_TIMEOUT` | 504 | SOAP çağrısı zaman aşımına uğradı | `{complaintId}` |
@@ -188,3 +189,104 @@ Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini göst
 - **family ve notifications (Kişi 3, K3-02):** tamamlandı. 11 operasyonun şemaları, örnekleri ve 7 yeni hata kodu eklendi, `x-status: draft` kaldırıldı; yol, yöntem ve izin adları değişmedi. Ayrıntı ve dahili bildirim sözleşmesi: [`notification-contract.md`](notification-contract.md). `GET /family-groups/mine` sayfalı değildir (`{items}`).
 - **stats, education ve admin (Kişi 4):** 10 operasyon K4-02'deki `docs/nosql/openapi-k4-endpoints.yaml` taslağından aynen taşındı. Değişiklikler K4-08 ve K4-09'da bu dosyaya yapılır, ayrı dosyada tutulmaz.
 - Her iki durumda da PR'ı açan `npm run check:contracts` komutunu çalıştırır ve Kişi 2 gözden geçirip birleştirir. Sözleşme ORT-02'de `contracts-v1` etiketiyle dondurulduktan sonra değişiklikler `decisions.md` başındaki kurala tabidir.
+
+## 12. Gateway'e modül ekleme
+
+Gateway iskeleti (K2-03) `gateway/` altındadır; çalıştırma ve test komutlarının özeti [`gateway/README.md`](../gateway/README.md) dosyasındadır. Her modül `gateway/src/modules/<ad>/` klasöründe durur ve sahibi yalnız kendi klasörüne dokunur. Ortak dosyalar (`src/app.js`, `src/middleware/`, `src/lib/`, `src/modules/index.js`) Kişi 2'nindir; bir modüle uç eklemek için bunların hiçbirini değiştirmek gerekmez.
+
+### Klasör düzeni
+
+```
+gateway/src/modules/<ad>/
+  index.js       createRouter(deps) dışa verir: yollar ve ara katman sırası
+  handlers.js    createHandlers(deps) dışa verir: operationId başına bir işleyici
+  schemas.js     zod istek şemaları (gövde, sorgu, yol)
+  mocks/         operationId başına bir JSON: mocks/<operationId>.json
+```
+
+Kayıt tek yerdedir: `src/modules/index.js` içindeki sıralı liste (`auth`, `messages`, `complaints`, `family`, `notifications`, `stats`, `education`, `admin`). Sekiz modülün hepsi kayıtlıdır ve 35 operasyonun her biri sahte yanıt döner; Kişi 3 (`family`, `notifications`) ve Kişi 4 (`stats`, `education`, `admin`) kendi klasörlerindeki sahte işleyicileri gerçekleriyle değiştirir, kayıt dosyasına dokunmaz. Örnek uygulama `auth` modülüdür.
+
+### Adımlar (Kişi 3 ve Kişi 4 için)
+
+Bir modüle uç eklerken ya da sahte işleyiciyi gerçeğiyle değiştirirken yalnız `gateway/src/modules/<ad>/` ve `gateway/test/modules/<ad>.test.js` değişir:
+
+1. Uç sözleşmede yoksa önce `contracts/openapi/gateway.yaml` ve gerekiyorsa §4 ile §5 tabloları için PR açılır.
+2. `mocks/<operationId>.json` dosyasına sözleşmedeki başarı örneği **aynen** yazılır (liste uçlarında zarfın tamamı).
+3. `handlers.js` içine operationId adıyla işleyici eklenir. İşleyici sözleşmedeki başarı durum kodunu döner. Sözleşme bir `POST` için hem 201 hem 200 yazıyorsa (`POST /complaints`, `POST /messages/{id}/feedback`) sahte işleyici 201 ve onun örneğini döner. Liste uçları `paginate(items, { ...parsePagination(req.query), total })` kullanır; `items` ve `total` sahte dosyadan gelir, böylece sorgusuz istek sözleşmedeki örneğin aynısını döner (örnekte `total`, `items` sayısından büyük olabilir). Filtre uygulandığında `total` verilmez, eşleşen öğe sayısı olur.
+4. `index.js` içine yol eklenir. Yol `/api/v1` olmadan ve Express biçiminde yazılır (`/messages/:id`). Sıra her zaman aynıdır: `authenticate`, `requirePermission('<x-permission>')`, varsa `validate({...})`, işleyici. `x-role: public` uçlarda ilk ikisi yazılmaz.
+5. `gateway/` içinde `npm test` ve `npm run lint` çalıştırılır.
+
+```js
+// gateway/src/modules/<ad>/index.js
+import { Router } from 'express';
+import { createHandlers } from './handlers.js';
+
+export function createRouter(deps) {
+  const { authenticate, requirePermission, validate } = deps;
+  const handlers = createHandlers(deps);
+  const router = Router();
+
+  router.get('/things', authenticate, requirePermission('things:list'), handlers.listThings);
+
+  return router;
+}
+```
+
+```js
+// gateway/src/modules/<ad>/handlers.js
+import listThingsMock from './mocks/listThings.json' with { type: 'json' };
+
+export function createHandlers({ paginate, parsePagination }) {
+  return {
+    listThings(req, res) {
+      const { items, total } = listThingsMock;
+      res.status(200).json(paginate(items, { ...parsePagination(req.query), total }));
+    },
+  };
+}
+```
+
+### Kurallar
+
+- `deps` nesnesi: `authenticate`, `requirePermission`, `validate`, `paginate`, `parsePagination`, `config`. Modül ortam değişkeni okumaz, `config` kullanır.
+- Ara katmanlar **yol başına** eklenir. `router.use(authenticate)` yazılmaz: bütün modüller aynı `/api/v1` önekine bağlandığı için böyle bir satır diğer modüllerin isteklerini de keser.
+- Ortak şema parçaları `src/lib/schemas.js` içindedir ve oradan içe aktarılır, modülde yeniden yazılmaz: `objectIdSchema`, `idParamsSchema` (`/:id` yolları), `integerQuerySchema(min, max)`, `LABELS`, `RISK_LEVELS`, `CHANNELS`, `FEEDBACK_STATUSES`. Sayfalı listenin sorgu şeması `src/lib/pagination.js` içindeki `paginationQuerySchema`'dır; filtre eklemek için `.extend({...})` kullanılır.
+- Yol parametreleri de doğrulanır: ObjectId olmayan bir `id` 404 değil 400 `VALIDATION_ERROR` döner (§5). 404 `NOT_FOUND` biçimi doğru ama kaydı olmayan kimlik içindir. Yol parametresi olan her operasyon sözleşmede 400 yanıtını yazar; yazmayan operasyonda sözleşme uyum testi kırılır.
+- JSON gövde, modül yollarından ve dolayısıyla `authenticate`'ten önce ayrıştırılır (herkese açık uçlar da gövde alır). Bu yüzden korumalı bir uca belirteçsiz gönderilen **bozuk JSON** 401 değil 400 `VALIDATION_ERROR` alır. Biçimi doğru bir gövdenin içeriği ise yalnız `authenticate` ve `requirePermission` geçtikten sonra doğrulanır.
+- Erişim belirteci `exp` taşımak zorundadır ve `sub` bir ObjectId olmalıdır; aksi halde imza doğru olsa da yanıt 401 `UNAUTHORIZED` olur.
+- `status` alanı taşıyan yabancı bir hata (ör. alt servise giden HTTP isteğinin 404 ya da 429 yanıtı) istemciye olduğu gibi yansıtılmaz: loglanır ve 500 `INTERNAL_ERROR` döner. Alt servis hatasını anlamlı bir koda çevirmek isteyen modül §6'daki karşılığıyla `AppError` fırlatır.
+- `validate({ body, query, params })` zod şemalarını alır; sonuç `req.validated.body`, `req.validated.query` ve `req.validated.params` içindedir. Gövde şemaları `z.strictObject` ile yazılır (bilinmeyen alan 400).
+- Hata döndürmek için `AppError` fırlatılır: `throw new AppError(404, 'NOT_FOUND', 'Kayıt bulunamadı.')` (`src/middleware/errorHandler.js`). Hata gövdesini modül kendisi yazmaz; `res.status(4xx).json(...)` kullanılmaz. Express 5'te `async` işleyicide fırlatılan hata da merkezi hata ara katmanına düşer, `try/catch` gerekmez.
+- Log için `req.log` kullanılır; her satır `requestId` taşır. Mesaj metni, parola ve belirteç loglanmaz.
+- Yanıtı henüz sözleşmede olmayan taslak (`x-status: draft`) bir uçta sahte gövde serbesttir; şema sözleşmeye eklendiği anda test onu da doğrular. K3-02'den beri böyle bir operasyon yoktur.
+
+### Sözleşme uyum testi
+
+`gateway/test/contract.test.js`, `gateway.yaml` içindeki **her** operasyonu sözleşmeden okuyarak dener; elle liste tutulmaz ve hiçbir operasyon atlanmaz. Her operasyon için şunlar denetlenir:
+
+- Yol var ve sözleşmedeki başarı durum kodunu dönüyor.
+- Yanıt gövdesi sözleşmedeki yanıt şemasına uyuyor (`express-openapi-validator`). Testin başındaki "response validation coverage" satırları kapsamı yazar: şu an 35 operasyonun 33'ü şemaya karşı doğrulanır, 2'si gövdesiz 204 döner. Taslak olmayan bir operasyonun yanıt şeması eksikse test kırılır.
+- Sorgusuz varsayılan isteğe dönen gövde ve `mocks/<operationId>.json` dosyası sözleşmedeki örnekle aynı (sözleşmede başarı örneği olan operasyonlarda).
+- Sözleşmedeki şemasına uymayan yol parametresi (ör. ObjectId olmayan `id`) 400 `VALIDATION_ERROR` alıyor.
+- Liste uçları `{items, page, limit, total}` zarfında dönüyor ve `page` ile `limit` değerlerini yansıtıyor.
+- Belirteçsiz istek 401 `UNAUTHORIZED`, `x-role: admin` uçlarda `user` belirteci 403 `FORBIDDEN` alıyor.
+- Yol tam olarak sözleşmedeki `x-permission` iznini istiyor.
+
+Sözleşmeye eklenen yeni bir operasyon, modülü onu sunana kadar bu testi kırar. Modüle özel davranışlar (doğrulama kuralları, filtreler) `gateway/test/modules/<ad>.test.js` dosyasında denenir.
+
+### Yerelde çalıştırma ve geliştirme belirteci
+
+Gerçek giriş Aşama 2'de gelir. O zamana kadar belirteç `gateway/scripts/dev-token.js` ile üretilir (15 dakika geçerli, `NODE_ENV=production` iken çalışmaz). `JWT_SECRET` kökteki `.env` dosyasından okunur.
+
+```bash
+npm ci                                             # depo kökünde, bir kez
+npm run token:dev -w gateway -- --role admin       # ya da --role user
+npm run dev -w gateway                             # .env okur, dosya değişince yeniden başlar
+curl -H "Authorization: Bearer <belirteç>" http://localhost:8080/api/v1/users/me
+```
+
+- `MONGO_URI` verilmezse (yalnız geliştirmede) izinler sözleşmedeki `x-role` ve `x-permission` değerlerinden türetilir ve `/health` yanıtında `services.mongo` `null` olur. `MONGO_URI` verildiğinde izinler `roles` koleksiyonundan okunur ve 30 saniye bellekte tutulur.
+- MongoDB'ye ulaşılamazsa ya da bağlantı yanıt vermeden asılı kalırsa gateway kapanmaz ve istekler açık kalmaz: `/health` 200 ile `status: degraded` ve `services.mongo: down` döner (denetim en çok 1,5 sn bekler), korumalı uçlar izin okunamadığı için en geç 3 sn içinde 503 `SERVICE_UNAVAILABLE` döner, belirteçsiz istek yine 401 alır. `roles` koleksiyonu boşsa (seed çalışmadıysa) rol bilinmediği için yanıt 403 `FORBIDDEN` olur.
+- Compose ile: `.env` içinde `JWT_SECRET` dolu olmalıdır (boşsa `docker compose` komutları hata verir). `docker compose up -d --build gateway` imajı depo kökünden `gateway/Dockerfile` ile derler; Swagger UI http://localhost:8080/api/v1/docs adresindedir.
+- Kişi 4'ün seed'i (K4-05) gelene kadar `roles` kayıtları elle eklenir: `mongosh "<MONGO_URI>" gateway/scripts/seed-dev-roles.mongosh.js`. Betik yalnız `user` ve `admin` rol belgelerini §4 tablosuyla aynı izinlerle ekler ya da günceller.
+- Ortam değişkenleri yalnız `gateway/src/config/index.js` içinde okunur: `PORT`, `NODE_ENV`, `MODEL_BACKEND`, `SAFE_BROWSING_MODE`, `MONGO_URI`, `JWT_SECRET`, `CORS_ORIGIN`, `LOG_LEVEL`, `OPENAPI_PATH`. `JWT_SECRET` her `NODE_ENV` değerinde zorunludur (depoda gömülü anahtar yoktur; testler kendi anahtarını verir). `CORS_ORIGIN` tarayıcının gönderdiği kökenle birebir aynı yazılır: `http://localhost:5173` (sonda `/` ya da yol olursa gateway açılmaz).

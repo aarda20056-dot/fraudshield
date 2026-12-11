@@ -1,0 +1,22 @@
+{
+  "id": "6650a0000000000000000121",
+  "messageId": "6650a0000000000000000051",
+  "complaintNo": "CMP-2026-7K2Q9XHB",
+  "reportedNumber": "+905550000123",
+  "category": "credential-request",
+  "status": "received",
+  "statusHistory": [
+    {
+      "status": "pending",
+      "at": "2026-12-09T09:20:00Z",
+      "note": null
+    },
+    {
+      "status": "received",
+      "at": "2026-12-09T09:20:01Z",
+      "note": "CreateComplaint OK"
+    }
+  ],
+  "createdAt": "2026-12-09T09:20:00Z",
+  "updatedAt": "2026-12-09T09:20:01Z"
+}

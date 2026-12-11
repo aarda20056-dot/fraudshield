@@ -1,0 +1,14 @@
+{
+  "weeks": 3,
+  "weekStarts": ["2026-11-23", "2026-11-30", "2026-12-07"],
+  "series": [
+    {
+      "slug": "credential-request",
+      "name": "Şifre / kimlik isteme",
+      "parentSlug": "bank-phishing",
+      "counts": [112, 98, 131]
+    },
+    { "slug": "prize-reward", "name": "Ödül / hediye", "parentSlug": null, "counts": [64, 70, 0] },
+    { "slug": "other", "name": "Diğer", "parentSlug": null, "counts": [20, 17, 25] }
+  ]
+}

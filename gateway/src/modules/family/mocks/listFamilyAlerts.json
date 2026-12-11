@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "messageId": "6650a0000000000000000051",
+      "protectedUser": {
+        "userId": "6650a0000000000000000001",
+        "fullName": "Ayşe Demir"
+      },
+      "riskScore": 92,
+      "riskLevel": "high",
+      "label": "fraud",
+      "messageText": null,
+      "createdAt": "2026-12-09T09:15:01Z"
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 1
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "sifre-isteyen-mesajlar",
+  "title": "Şifrenizi isteyen mesajlara dikkat",
+  "summary": "Bankalar ve kurumlar SMS ile şifre, SMS kodu ya da kart bilgisi istemez.",
+  "body": "## Nasıl anlaşılır?\nMesaj aciliyet duygusu yaratır...\n\n## Ne yapmalı?\nBağlantıya tıklamayın, kurumu resmi numarasından arayın, mesajı ihbar edin.",
+  "categorySlug": "credential-request",
+  "tags": ["banka", "şifre", "oltalama"],
+  "publishedAt": "2026-11-25T08:00:00Z",
+  "updatedAt": "2026-11-25T08:00:00Z"
+}
