@@ -167,3 +167,13 @@ ORT-01 proje açılışı · ORT-02 sözleşme toplantısı · ORT-03 hocaya sor
 - `X-Request-Id` başlığı gateway'den HTTP servislerine (link-check, notification, complaint-soap) taşınır ve orada loglanır; SOAP kanıtı bu eşleşmeye dayanır. Yalnızca gRPC kanıtı `message_id` ile eşleştirilir.
 - Demo veritabanı tam seed ile kurulur (geçmiş veriler dahil; `--reference-only` yalnızca testlerde), böylece admin panosundaki dört grafik dolu görünür.
 - Demo senaryosu (ORT-07) "aile daveti → kabul" adımıyla başlar; Kişi 3'ün demo girdisiyle aynıdır.
+
+### 13.7 K3-01 ve K3-02 ile gelen ekler (SOAP ve bildirim sözleşmeleri)
+- `ComplaintFault.code`: `INVALID_REQUEST`, `COMPLAINT_NOT_FOUND` (ikisi `soap:Client`), `INTERNAL_ERROR` (`soap:Server`). Fault taşıyan yanıt HTTP 500 ile döner. SOAP sarmalayıcı öğe adları operasyon adlarıyla aynıdır (`CreateComplaint`, `CreateComplaintResponse`, `GetComplaintStatus`, `GetComplaintStatusResponse`); `CreateComplaintRequest` adlı öğe yoktur. SOAPAction: `urn:fraudshield:complaint:v1/<operasyon>`.
+- `notifications` kaydına üç alan eklenir: `title`, `body` (servisin şablondan ürettiği metin; şüpheli mesajın metnini ve linkini taşımaz) ve `dedupeKey` (`<eventType>:<olay anahtarı>:<alıcı>:<channel>`, benzersiz indeksli). `GET /notifications` öğesi `{id, eventType, title, body, payload, readAt, createdAt}` döner.
+- `GET /family-alerts` `notifications` koleksiyonundan değil, guardian'ın korunan üyelerinin `messages` kayıtlarından (`analysis.riskLevel = high`, guardian'ın `joinedAt` değerinden sonrakiler) okunur. Bildirim tercihleri yalnızca bildirimi etkiler, uyarı ekranını değil. §8 tablosundaki `notifications` satırının okuyanı yalnızca bildirim merkezidir.
+- Aile uçlarında grubun üyesi olmayan istek sahibi 404 `NOT_FOUND`, üye olup yetkisi yetmeyen 403 `FORBIDDEN` alır. `GET /family-groups/mine` sayfalı değildir (`{items}`).
+- `COMPLAINT_STATUS_CHANGED.payload.status` gateway tarafındaki küçük harfli değerdir: `in_review` | `resolved` | `rejected`.
+- Yeni REST hata kodları: `FAMILY_GROUP_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_ACCEPTED`, `FAMILY_OWNER_CANNOT_LEAVE` (409); `FAMILY_INVITE_EMAIL_MISMATCH` (403); `NOTIFICATION_SERVICE_UNAVAILABLE` (502; yalnız davet ve okundu uçlarında, analiz akışında dönmez).
+- Yeni ortam değişkenleri: notification için `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `FRONTEND_BASE_URL`; gateway için `NOTIFICATION_URL`. Davet bağlantısı `<FRONTEND_BASE_URL>/family/invites/<token>`.
+- Ayrıntı: `docs/notification-contract.md`, `docs/soap-examples.md`.
