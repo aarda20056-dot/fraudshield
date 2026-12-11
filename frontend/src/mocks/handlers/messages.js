@@ -25,47 +25,80 @@ function findMatchingTerm(text, candidates) {
   return null
 }
 
-function analyzeTextMock(text, sender, channel) {
-  const urls = text.match(/https?:\/\/[^\s]+/gi) || []
-  const links = urls.map((url) => {
-    const isMalicious =
-      url.includes('guvenli-giris') ||
-      url.includes('kargo-takip') ||
-      url.includes('testsafebrowsing') ||
-      url.includes('.test') ||
-      url.includes('.example')
+const TRIGGER_RULES = [
+  {
+    terms: ['şifrenizi', 'şifre', 'onay kodu', 'kimlik'],
+    category: 'credential-request',
+    weight: 0.9,
+  },
+  {
+    terms: ['savcılık', 'savcı', 'e-devlet', 'icra', 'mahkeme'],
+    category: 'institution-impersonation',
+    weight: 0.85,
+  },
+  {
+    terms: ['acil', 'hemen', 'bloke', 'askıya'],
+    category: 'urgency',
+    weight: 0.65,
+  },
+  {
+    terms: ['iban', 'ücret', 'ödeme', 'kargo'],
+    category: 'money-transfer',
+    weight: 0.7,
+  },
+]
+
+function collectMockTriggers(text) {
+  const triggers = []
+  for (const rule of TRIGGER_RULES) {
+    const match = findMatchingTerm(text, rule.terms)
+    if (match) {
+      triggers.push({ term: match, category: rule.category, weight: rule.weight })
+    }
+  }
+  const adMatch = findMatchingTerm(text, ['indirim', 'kampanya', 'fırsat'])
+  if (adMatch && triggers.length === 0) {
+    triggers.push({ term: adMatch, category: 'prize-reward', weight: 0.35 })
+  }
+  return { triggers, adMatch }
+}
+
+function buildRecommendations(label, sender) {
+  if (label === 'fraud') {
+    const items = [
+      'Bağlantıya tıklamayın ve şifre/IBAN bilgilerinizi paylaşmayın.',
+      'İlgili kurumu kendi bildiğiniz resmi numaradan arayın.',
+    ]
+    if (sender) items.push('Mesajı kuruma ihbar edebilirsiniz.')
+    return items
+  }
+  if (label === 'advertisement') {
+    return ['Ticari tanıtım mesajıdır; istemiyorsanız göndereni engelleyebilirsiniz.']
+  }
+  return ['Mesajda dolandırıcılık belirtisi bulunmadı.']
+}
+
+function extractMockLinks(text) {
+  const urls = text.match(/https?:\/\/\S+/gi) || []
+  const maliciousMarkers = ['guvenli-giris', 'kargo-takip', 'testsafebrowsing', '.test', '.example']
+  return urls.map((url) => {
+    const isMalicious = maliciousMarkers.some((marker) => url.includes(marker))
     return {
       url,
       verdict: isMalicious ? 'malicious' : 'clean',
       source: isMalicious ? 'safe_browsing' : 'cache',
     }
   })
+}
 
-  const triggers = []
-  const credMatch = findMatchingTerm(text, ['şifrenizi', 'şifre', 'onay kodu', 'kimlik'])
-  if (credMatch) {
-    triggers.push({ term: credMatch, category: 'credential-request', weight: 0.9 })
-  }
-  const instMatch = findMatchingTerm(text, ['savcılık', 'savcı', 'e-devlet', 'icra', 'mahkeme'])
-  if (instMatch) {
-    triggers.push({ term: instMatch, category: 'institution-impersonation', weight: 0.85 })
-  }
-  const urgMatch = findMatchingTerm(text, ['acil', 'hemen', 'bloke', 'askıya'])
-  if (urgMatch) {
-    triggers.push({ term: urgMatch, category: 'urgency', weight: 0.65 })
-  }
-  const moneyMatch = findMatchingTerm(text, ['iban', 'ücret', 'ödeme', 'kargo'])
-  if (moneyMatch) {
-    triggers.push({ term: moneyMatch, category: 'money-transfer', weight: 0.7 })
-  }
-  const adMatch = findMatchingTerm(text, ['indirim', 'kampanya', 'fırsat'])
-  if (adMatch && triggers.length === 0) {
-    triggers.push({ term: adMatch, category: 'prize-reward', weight: 0.35 })
-  }
+function analyzeTextMock(text, sender, channel) {
+  const links = extractMockLinks(text)
+  const { triggers, adMatch } = collectMockTriggers(text)
+  const hasMaliciousLink = links.some((l) => l.verdict === 'malicious')
 
   let label = 'normal'
   let riskScore = 8
-  if (triggers.some((t) => t.weight >= 0.6) || links.some((l) => l.verdict === 'malicious')) {
+  if (triggers.some((t) => t.weight >= 0.6) || hasMaliciousLink) {
     label = 'fraud'
     riskScore = Math.min(98, 58 + triggers.length * 14)
   } else if (adMatch) {
@@ -74,23 +107,13 @@ function analyzeTextMock(text, sender, channel) {
   }
 
   const highThreshold = mockState.adminSettings['risk.highThreshold'] ?? 70
-  if (links.some((l) => l.verdict === 'malicious')) {
+  if (hasMaliciousLink) {
     riskScore = Math.max(riskScore, highThreshold)
   }
 
   const riskLevel = computeRiskLevel(riskScore)
   const familyNotified = riskLevel === 'high'
-
-  const recommendations =
-    label === 'fraud'
-      ? [
-          'Bağlantıya tıklamayın ve şifre/IBAN bilgilerinizi paylaşmayın.',
-          'İlgili kurumu kendi bildiğiniz resmi numaradan arayın.',
-          ...(sender ? ['Mesajı kuruma ihbar edebilirsiniz.'] : []),
-        ]
-      : label === 'advertisement'
-        ? ['Ticari tanıtım mesajıdır; istemiyorsanız göndereni engelleyebilirsiniz.']
-        : ['Mesajda dolandırıcılık belirtisi bulunmadı.']
+  const recommendations = buildRecommendations(label, sender)
 
   const steps = [
     { name: 'classify', durationMs: 42 },
@@ -137,7 +160,10 @@ export const messageHandlers = [
     const analyzed = analyzeTextMock(text, body.sender, body.channel)
     mockState.messages.unshift(analyzed)
 
-    const { text: _omitted, sender: _s, channel: _c, ...analysisResult } = analyzed
+    const analysisResult = { ...analyzed }
+    delete analysisResult.text
+    delete analysisResult.sender
+    delete analysisResult.channel
     return HttpResponse.json(analysisResult)
   }),
 

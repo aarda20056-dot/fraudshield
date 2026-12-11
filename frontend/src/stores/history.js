@@ -45,7 +45,7 @@ export const useHistoryStore = defineStore('history', () => {
       if (f.riskLevel) params.riskLevel = f.riskLevel
       if (f.from) params.from = f.from
       if (f.to) params.to = f.to
-      if (f.q && f.q.trim()) params.q = f.q.trim()
+      if (f.q?.trim()) params.q = f.q.trim()
 
       const res = await messageService.list(params, activeController.signal)
       items.value = res.items || []

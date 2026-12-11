@@ -26,7 +26,7 @@ async function handleSubmit() {
     errorState.value = { message: 'Ad soyad en az 2 karakter olmalıdır.', requestId: '' }
     return
   }
-  if (!trimmedEmail || !trimmedEmail.includes('@')) {
+  if (!trimmedEmail?.includes('@')) {
     errorState.value = { message: 'Geçerli bir e-posta adresi girin.', requestId: '' }
     return
   }

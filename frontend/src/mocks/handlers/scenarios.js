@@ -4,7 +4,9 @@ export function createRequestId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID()
   }
-  return `req-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`
+  const buf = new Uint32Array(2)
+  crypto.getRandomValues(buf)
+  return `req-${Date.now()}-${buf[0].toString(16)}${buf[1].toString(16)}`
 }
 
 export function errorJson(status, code, message, details = null) {

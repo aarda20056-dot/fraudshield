@@ -39,8 +39,8 @@ for (const file of handlerFiles) {
   }
 }
 
-const missing = [...specOps].filter((op) => !handlerOps.has(op)).sort()
-const extra = [...handlerOps].filter((op) => !specOps.has(op)).sort()
+const missing = [...specOps].filter((op) => !handlerOps.has(op)).sort((a, b) => a.localeCompare(b))
+const extra = [...handlerOps].filter((op) => !specOps.has(op)).sort((a, b) => a.localeCompare(b))
 
 if (missing.length > 0 || extra.length > 0) {
   console.error('MSW handler kapsama denetimi başarısız!')

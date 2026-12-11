@@ -231,6 +231,16 @@ const extraTemplates = [
   },
 ]
 
+function getTemplateRecommendations(label) {
+  if (label === 'fraud') {
+    return ['Bağlantıya tıklamayın ve kişisel bilgilerinizi paylaşmayın.']
+  }
+  if (label === 'advertisement') {
+    return ['Tanıtım mesajıdır; istemiyorsanız engelleyebilirsiniz.']
+  }
+  return ['Mesajda dolandırıcılık belirtisi bulunmadı.']
+}
+
 const generatedMessages = Array.from({ length: 28 }, (_, idx) => {
   const tpl = extraTemplates[idx % extraTemplates.length]
   const num = 57 + idx
@@ -248,12 +258,7 @@ const generatedMessages = Array.from({ length: 28 }, (_, idx) => {
     modelVersion: 'v1.0',
     triggers: tpl.triggers,
     links: tpl.links,
-    recommendations:
-      tpl.label === 'fraud'
-        ? ['Bağlantıya tıklamayın ve kişisel bilgilerinizi paylaşmayın.']
-        : tpl.label === 'advertisement'
-          ? ['Tanıtım mesajıdır; istemiyorsanız engelleyebilirsiniz.']
-          : ['Mesajda dolandırıcılık belirtisi bulunmadı.'],
+    recommendations: getTemplateRecommendations(tpl.label),
     familyNotified: tpl.riskLevel === 'high',
     steps: [
       { name: 'classify', durationMs: 32 + (idx % 15) },

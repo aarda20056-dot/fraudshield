@@ -84,7 +84,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   function pollOnce() {
     if (!authStore.isAuthenticated) return
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
-    fetchList(page.value, { silent: true })
+    void fetchList(page.value, { silent: true })
   }
 
   function handleVisibilityChange() {

@@ -64,12 +64,12 @@ api.interceptors.response.use(
         }
       } catch (refreshError) {
         tokenAccessors.onAuthFailure?.()
-        return Promise.reject(refreshError)
+        throw refreshError
       }
       tokenAccessors.onAuthFailure?.()
     }
 
-    return Promise.reject(error)
+    throw error
   }
 )
 

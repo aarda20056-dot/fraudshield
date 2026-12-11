@@ -13,10 +13,10 @@ async function enableMocking() {
   await worker.start({ onUnhandledRequest: 'bypass' })
 }
 
-enableMocking().then(() => {
-  const app = createApp(App)
-  app.use(createPinia())
-  app.use(router)
-  app.use(vuetify)
-  app.mount('#app')
-})
+await enableMocking()
+
+const app = createApp(App)
+app.use(createPinia())
+app.use(router)
+app.use(vuetify)
+app.mount('#app')

@@ -131,7 +131,7 @@ async function copyText(key, value) {
             </div>
             <pre
               class="pa-3 rounded border bg-background overflow-x-auto"
-              style="font-size: 0.82rem; white-space: pre-wrap; word-break: break-word"
+              style="font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere"
               >{{ complaint.rawSoapEnvelope?.request || 'İstek zarfı yok' }}</pre>
           </div>
 
@@ -150,7 +150,7 @@ async function copyText(key, value) {
             </div>
             <pre
               class="pa-3 rounded border bg-background overflow-x-auto"
-              style="font-size: 0.82rem; white-space: pre-wrap; word-break: break-word"
+              style="font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere"
               >{{ complaint.rawSoapEnvelope?.response || 'Kurumdan yanıt alınamadı' }}</pre>
           </div>
         </template>

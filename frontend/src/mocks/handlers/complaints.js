@@ -4,6 +4,12 @@ import { errorJson, getMockScenario, maybeApplyScenario, paginate } from './scen
 
 let cmpSeq = 500
 
+function toComplaintSummary(complaint) {
+  const summary = { ...complaint }
+  delete summary.rawSoapEnvelope
+  return summary
+}
+
 function generateComplaintNo() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   let code = ''
@@ -112,8 +118,7 @@ export const complaintHandlers = [
         at: now,
         note: 'CreateComplaint OK (retry)',
       })
-      const { rawSoapEnvelope: _omitted, ...summary } = existing
-      return HttpResponse.json(summary, { status: 201 })
+      return HttpResponse.json(toComplaintSummary(existing), { status: 201 })
     }
 
     const created = {
@@ -132,8 +137,7 @@ export const complaintHandlers = [
       updatedAt: now,
     }
     mockState.complaints.unshift(created)
-    const { rawSoapEnvelope: _omitted, ...summary } = created
-    return HttpResponse.json(summary, { status: 201 })
+    return HttpResponse.json(toComplaintSummary(created), { status: 201 })
   }),
 
   http.get('*/api/v1/complaints', async ({ request }) => {
@@ -144,7 +148,7 @@ export const complaintHandlers = [
     const result = paginate(mockState.complaints, url)
     return HttpResponse.json({
       ...result,
-      items: result.items.map(({ rawSoapEnvelope: _omitted, ...rest }) => rest),
+      items: result.items.map(toComplaintSummary),
     })
   }),
 

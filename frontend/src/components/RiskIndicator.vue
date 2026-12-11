@@ -53,11 +53,9 @@ const styleCfg = computed(() => LEVEL_STYLES[props.riskLevel] || LEVEL_STYLES.me
     <span>{{ info.label }} ({{ riskScore }})</span>
   </span>
 
-  <div
+  <output
     v-else
-    role="status"
-    aria-live="polite"
-    class="pa-4 rounded-lg"
+    class="d-block pa-4 rounded-lg"
     :style="{
       backgroundColor: styleCfg.bg,
       color: styleCfg.text,
@@ -85,5 +83,5 @@ const styleCfg = computed(() => LEVEL_STYLES[props.riskLevel] || LEVEL_STYLES.me
       rounded
       :aria-label="`Risk puanı 100 üzerinden ${riskScore}`"
     />
-  </div>
+  </output>
 </template>

@@ -19,7 +19,9 @@ const isMockMode = import.meta.env.VITE_USE_MOCKS === 'true'
 
 function fillDemo(demoEmail) {
   email.value = demoEmail
-  password.value = 'GucluParola123'
+  if (import.meta.env.VITE_DEMO_PASSCODE) {
+    password.value = import.meta.env.VITE_DEMO_PASSCODE
+  }
 }
 
 async function handleSubmit() {
@@ -119,7 +121,11 @@ async function handleSubmit() {
     </div>
 
     <v-alert v-if="isMockMode" type="info" variant="tonal" class="mt-6">
-      <div class="font-weight-bold mb-2">Sahte API Demo Hesapları (VITE_USE_MOCKS=true)</div>
+      <div class="font-weight-bold mb-1">Sahte API Demo Hesapları (VITE_USE_MOCKS=true)</div>
+      <div class="text-body-2 mb-2">
+        Hesap seçtikten sonra en az 6 karakterli herhangi bir test şifresi girebilirsiniz (hatalı
+        şifre testi için: <code>yanlis</code>).
+      </div>
       <div class="d-flex flex-wrap ga-2">
         <v-btn size="small" variant="outlined" @click="fillDemo('ayse.demo@example.com')">
           Kullanıcı (Ayşe)

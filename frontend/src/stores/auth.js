@@ -7,6 +7,23 @@ import { normalizeApiError } from '@/services/errorMessages.js'
 const ACCESS_KEY = 'fs_access_token'
 const REFRESH_KEY = 'fs_refresh_token'
 
+function createRandomSuffix() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID().slice(0, 8)
+  }
+  const buf = new Uint32Array(1)
+  crypto.getRandomValues(buf)
+  return buf[0].toString(16)
+}
+
+async function performRegister(payload) {
+  try {
+    return await authService.register(payload)
+  } catch (err) {
+    throw normalizeApiError(err)
+  }
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const accessToken = ref(localStorage.getItem(ACCESS_KEY) || '')
   const refreshToken = ref(localStorage.getItem(REFRESH_KEY) || '')
@@ -82,8 +99,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function login({ email, password }) {
     try {
-      const deviceId =
-        localStorage.getItem('fs_device_id') || `web-${Math.random().toString(16).slice(2, 10)}`
+      const deviceId = localStorage.getItem('fs_device_id') || `web-${createRandomSuffix()}`
       localStorage.setItem('fs_device_id', deviceId)
 
       const res = await authService.login({ email, password, deviceId })
@@ -96,12 +112,8 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function register({ email, password, fullName }) {
-    try {
-      return await authService.register({ email, password, fullName })
-    } catch (err) {
-      throw normalizeApiError(err)
-    }
+  function register({ email, password, fullName }) {
+    return performRegister({ email, password, fullName })
   }
 
   async function logout() {

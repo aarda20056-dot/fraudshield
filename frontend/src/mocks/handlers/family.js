@@ -83,7 +83,7 @@ export const familyHandlers = [
 
     const body = await request.json()
     const email = (body.email || '').trim().toLowerCase()
-    if (!email || !email.includes('@')) {
+    if (!email?.includes('@')) {
       return errorJson(400, 'VALIDATION_ERROR', 'Geçerli bir e-posta adresi girin.')
     }
     if (

@@ -79,11 +79,11 @@ async function handleInvite(group) {
   actionSuccess.value = ''
   const rawEmail = (inviteEmails[group.id] || '').trim()
   const email = rawEmail.toLowerCase()
-  if (!email || !email.includes('@')) {
+  if (!email?.includes('@')) {
     inviteErrors[group.id] = { message: 'Geçerli bir e-posta adresi girin.', requestId: '' }
     return
   }
-  if (authStore.user?.email && email === authStore.user.email.toLowerCase()) {
+  if (email === authStore.user?.email?.toLowerCase()) {
     inviteErrors[group.id] = {
       message: 'Kendi e-posta adresinizi davet edemezsiniz.',
       requestId: '',
@@ -130,7 +130,7 @@ async function confirmRemove() {
 }
 
 onMounted(() => {
-  loadPage()
+  void loadPage()
 })
 </script>
 

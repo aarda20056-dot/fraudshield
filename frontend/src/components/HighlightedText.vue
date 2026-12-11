@@ -10,58 +10,47 @@ const props = defineProps({
 function buildLowerIndexMap(source) {
   let lower = ''
   const map = []
-  for (let i = 0; i < source.length; i++) {
-    const ch = source[i]
+  let i = 0
+  for (const ch of source) {
     const low = ch.toLocaleLowerCase('tr-TR')
     for (let j = 0; j < low.length; j++) {
       map.push(i)
     }
     lower += low
+    i += ch.length
   }
   map.push(source.length)
   return { lower, map }
 }
 
-const segments = computed(() => {
-  const source = props.text || ''
-  if (!source) return []
-  const validTriggers = (props.triggers || []).filter((t) => t?.term && t.term.trim())
-  if (validTriggers.length === 0) {
-    return [{ text: source, highlighted: false, categories: [] }]
-  }
+function findTriggerRanges(source, lower, map, trigger) {
+  const needle = trigger.term.toLocaleLowerCase('tr-TR')
+  if (!needle) return []
 
-  const { lower, map } = buildLowerIndexMap(source)
   const ranges = []
-
-  for (const trigger of validTriggers) {
-    const needle = trigger.term.toLocaleLowerCase('tr-TR')
-    if (!needle) continue
-    let from = 0
-    while (from < lower.length) {
-      const idx = lower.indexOf(needle, from)
-      if (idx === -1) break
-      const origStart = map[idx]
-      const origEnd = map[idx + needle.length] ?? source.length
-      if (origEnd > origStart) {
-        ranges.push({
-          start: origStart,
-          end: origEnd,
-          category: trigger.category,
-        })
-      }
-      from = idx + needle.length
+  let from = 0
+  while (from < lower.length) {
+    const idx = lower.indexOf(needle, from)
+    if (idx === -1) break
+    const origStart = map[idx]
+    const origEnd = map[idx + needle.length] ?? source.length
+    if (origEnd > origStart) {
+      ranges.push({
+        start: origStart,
+        end: origEnd,
+        category: trigger.category,
+      })
     }
+    from = idx + needle.length
   }
+  return ranges
+}
 
-  if (ranges.length === 0) {
-    return [{ text: source, highlighted: false, categories: [] }]
-  }
-
-  ranges.sort((a, b) => a.start - b.start || a.end - b.end)
-
+function mergeOverlappingRanges(ranges) {
+  const sorted = ranges.toSorted((a, b) => a.start - b.start || a.end - b.end)
   const merged = []
-  for (const r of ranges) {
-    const prev = merged[merged.length - 1]
+  for (const r of sorted) {
+    const prev = merged.at(-1)
     if (!prev || r.start > prev.end) {
       merged.push({
         start: r.start,
@@ -75,7 +64,10 @@ const segments = computed(() => {
       }
     }
   }
+  return merged
+}
 
+function buildHighlightedSegments(source, merged) {
   const out = []
   let cursor = 0
   for (const m of merged) {
@@ -101,6 +93,24 @@ const segments = computed(() => {
     })
   }
   return out
+}
+
+const segments = computed(() => {
+  const source = props.text || ''
+  if (!source) return []
+
+  const validTriggers = (props.triggers || []).filter((t) => t?.term?.trim())
+  if (validTriggers.length === 0) {
+    return [{ text: source, highlighted: false, categories: [] }]
+  }
+
+  const { lower, map } = buildLowerIndexMap(source)
+  const ranges = validTriggers.flatMap((trigger) => findTriggerRanges(source, lower, map, trigger))
+  if (ranges.length === 0) {
+    return [{ text: source, highlighted: false, categories: [] }]
+  }
+
+  return buildHighlightedSegments(source, mergeOverlappingRanges(ranges))
 })
 
 function categoryLabel(slug) {
@@ -113,7 +123,7 @@ function categoryLabel(slug) {
     <div class="text-body-2 font-weight-bold text-secondary mb-2">
       İncelenen Mesaj Metni (Şüpheli ifadeler vurgulanmıştır)
     </div>
-    <p class="text-body-1 mb-0" style="white-space: pre-wrap; word-break: break-word">
+    <p class="text-body-1 mb-0" style="white-space: pre-wrap; overflow-wrap: anywhere">
       <template v-for="(seg, idx) in segments" :key="idx">
         <mark
           v-if="seg.highlighted"
