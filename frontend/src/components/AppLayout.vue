@@ -3,10 +3,13 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.js'
+import { useNotificationsStore } from '@/stores/notifications.js'
+import NotificationBell from './NotificationBell.vue'
 import tr from '@/locales/tr.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const notificationsStore = useNotificationsStore()
 const { mdAndUp } = useDisplay()
 
 const drawerOpen = ref(false)
@@ -38,6 +41,7 @@ const mobilePrimaryItems = computed(() => [
 async function handleLogout() {
   loggingOut.value = true
   try {
+    notificationsStore.reset()
     await authStore.logout()
     await router.push('/login')
   } finally {
@@ -60,6 +64,8 @@ async function handleLogout() {
       </v-app-bar-title>
 
       <slot name="topbar" />
+
+      <NotificationBell v-if="authStore.isAuthenticated" class="mr-1" />
 
       <div v-if="authStore.isAuthenticated" class="d-flex align-center ga-2 mr-2">
         <span v-if="mdAndUp" class="text-body-2 font-weight-medium">
