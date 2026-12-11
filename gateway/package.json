@@ -16,6 +16,7 @@
     "token:dev": "node --env-file-if-exists=../.env scripts/dev-token.js"
   },
   "dependencies": {
+    "bcryptjs": "3.0.3",
     "cors": "2.8.6",
     "express": "5.3.0",
     "helmet": "9.0.0",

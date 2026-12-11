@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import { notFound } from './lib/errors.js';
+import { createMemoryStore } from './data/memoryStore.js';
 import { createLogger } from './lib/logger.js';
 import { loadOpenapiDocument } from './lib/openapi.js';
 import { paginate, parsePagination } from './lib/pagination.js';
@@ -60,6 +61,7 @@ function docsAssetGuard(req, res, next) {
  * @param {object} options.config           frozen config from loadConfig()
  * @param {object} options.rolesRepository  { getPermissions(roleName) -> string[] | null }
  * @param {Function} [options.mongoStatus]  () => 'up' | 'down' | null (may be async)
+ * @param {object} [options.store]          data store (src/data); in memory by default
  * @param {object} [options.logger]         pino logger
  * @param {Array}  [options.modules]        module list; defaults to the registry
  */
@@ -67,6 +69,7 @@ export function createApp({
   config,
   rolesRepository,
   mongoStatus = () => null,
+  store = createMemoryStore(),
   logger = createLogger({ level: config.logLevel }),
   modules = registeredModules,
 }) {
@@ -111,6 +114,7 @@ export function createApp({
       paginate,
       parsePagination,
       config,
+      store,
     },
     modules,
   );
