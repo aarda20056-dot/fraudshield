@@ -151,14 +151,14 @@ Servis (K3-05) bu kısıtları kendisi denetler (`soap` paketi isteği XSD'ye g�
 
 | `complaints` (gateway, Kişi 2) | WSDL alanı | Yön | Not |
 |---|---|---|---|
-| `clientReferenceNo` | `CreateComplaint.clientReferenceNo` | gateway → kurum | Gateway üretir ve kayıtta saklar; `failed` ihbar aynı değerle yeniden denenir |
+| `clientReferenceNo` | `CreateComplaint.clientReferenceNo` | gateway → kurum | İhbar edilen mesajın kimliği (`messages._id`, 24 karakterlik küçük harfli onaltılık metin); gateway kayıtta saklar, `failed` ihbar aynı değerle yeniden denenir |
 | `reportedNumber` | `CreateComplaint.reportedNumber` | gateway → kurum | Mesajın `sender` değeri; alanı Kişi 2 yazar |
 | – (`messages.text`) | `CreateComplaint.messageText` | gateway → kurum | `complaints` kaydında kopyası tutulmaz; kurum kendi kopyasını `institution_complaints.messageText` içinde saklar |
 | `category` | `CreateComplaint.category` | gateway → kurum | En yüksek ağırlıklı tetikleyicinin `categorySlug` değeri, yoksa `other` |
 | `userId` | `CreateComplaint.reporterId` | gateway → kurum | ObjectId'nin 24 karakterlik metni; kurum tarafında dizedir |
 | `complaintNo` | `CreateComplaintResponse.complaintNo` | kurum → gateway | Kuruma ulaşılamadıysa `null` kalır |
 | `status` | `CreateComplaintResponse.status`, `GetComplaintStatusResponse.status` | kurum → gateway | Aşağıdaki durum tablosuyla çevrilir |
-| `statusHistory[].at` | `receivedAt`, `updatedAt` | kurum → gateway | `received` satırı `receivedAt`, sonraki satırlar `updatedAt` değerini taşır |
+| `statusHistory[].at` | `receivedAt`, `updatedAt` | kurum → gateway | `received` satırı `receivedAt`, kurumdan gelen sonraki satırlar (`in_review`, `resolved`, `rejected`) `updatedAt` değerini taşır. `pending` ve `failed` satırlarının zamanı gateway'in saatidir; `note` alanını da gateway yazar |
 | `rawSoapEnvelope {request, response}` | – | – | İstemci modülünün döndürdüğü ham zarflar (`lastRequest`, `lastResponse`), XML metni olarak |
 
 ### Durumlar
