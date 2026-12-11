@@ -1,0 +1,19 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000171"
+    },
+    "sampleId": "tsc-000731",
+    "text": "Değerli müşterimiz, 500 TL hediye çekiniz tanımlanmıştır. Kullanmak için linke tıklayın.",
+    "label": "fraud",
+    "source": "turkish_sms",
+    "sourceUrl": null,
+    "templateId": null,
+    "split": "train",
+    "datasetVersion": "dataset_v1",
+    "textHash": "3b6c2a6a4435cb0d5016fd72a379452d66c9516c93b17abb646e5d38b20487ca",
+    "createdAt": {
+      "$date": "2026-12-03T12:00:00Z"
+    }
+  }
+]

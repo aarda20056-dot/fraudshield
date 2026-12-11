@@ -1,0 +1,51 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000121"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "messageId": {
+      "$oid": "6650a0000000000000000051"
+    },
+    "reportedNumber": "+905550000123",
+    "category": "credential-request",
+    "clientReferenceNo": "6650a0000000000000000051",
+    "complaintNo": "CMP-2026-7K2Q9XHB",
+    "status": "in_review",
+    "statusHistory": [
+      {
+        "status": "pending",
+        "at": {
+          "$date": "2026-12-09T09:20:00Z"
+        },
+        "note": null
+      },
+      {
+        "status": "received",
+        "at": {
+          "$date": "2026-12-09T09:20:01Z"
+        },
+        "note": "CreateComplaint OK"
+      },
+      {
+        "status": "in_review",
+        "at": {
+          "$date": "2026-12-09T09:21:00Z"
+        },
+        "note": "GetComplaintStatus: IN_REVIEW"
+      }
+    ],
+    "rawSoapEnvelope": {
+      "request": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaint xmlns=\"urn:fraudshield:complaint:v1\"><clientReferenceNo>6650a0000000000000000051</clientReferenceNo><reportedNumber>+905550000123</reportedNumber><messageText>Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi http://guvenli-giris.example/dogrula adresinden giriniz. Acil!</messageText><category>credential-request</category><reporterId>6650a0000000000000000001</reporterId></CreateComplaint></soap:Body></soap:Envelope>",
+      "response": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaintResponse xmlns=\"urn:fraudshield:complaint:v1\"><complaintNo>CMP-2026-7K2Q9XHB</complaintNo><status>RECEIVED</status><receivedAt>2026-12-09T09:20:01Z</receivedAt></CreateComplaintResponse></soap:Body></soap:Envelope>"
+    },
+    "createdAt": {
+      "$date": "2026-12-09T09:20:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-09T09:21:00Z"
+    }
+  }
+]

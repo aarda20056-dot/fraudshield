@@ -1,0 +1,28 @@
+[
+  {
+    "_id": {
+      "$oid": "6650a0000000000000000161"
+    },
+    "userId": {
+      "$oid": "6650a0000000000000000001"
+    },
+    "messageId": {
+      "$oid": "6650a0000000000000000052"
+    },
+    "messageText": "Bu hafta sonu tüm ürünlerde %40 indirim! Katalog için mağazamıza bekleriz.",
+    "isCorrect": false,
+    "suggestedLabel": "normal",
+    "note": "Bildiğim mağaza, reklam değil bilgilendirme.",
+    "status": "approved",
+    "reviewedBy": {
+      "$oid": "6650a0000000000000000003"
+    },
+    "reviewedAt": {
+      "$date": "2026-12-09T11:00:00Z"
+    },
+    "usedInModelVersion": "v1.1-20261210",
+    "createdAt": {
+      "$date": "2026-12-08T14:05:00Z"
+    }
+  }
+]
