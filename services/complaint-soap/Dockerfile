@@ -6,7 +6,8 @@ ENV NODE_ENV=production
 WORKDIR /app/services/complaint-soap
 
 COPY services/complaint-soap/package.json services/complaint-soap/package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# --ignore-scripts: bağımlılıkların kurulum betikleri çalışmaz (hiçbiri betiğe ihtiyaç duymuyor).
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY services/complaint-soap/src ./src
 COPY services/complaint-soap/scripts ./scripts
