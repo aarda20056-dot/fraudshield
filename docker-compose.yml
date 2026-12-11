@@ -105,6 +105,11 @@ services:
     environment:
       PORT: "8001"
       MONGO_URI: ${MONGO_URI_COMPLAINT_SOAP:?set MONGO_URI_COMPLAINT_SOAP in .env (see .env.example)}
+      # Kurum tarafında ihbar bu kadar saniyede bir adım ilerler (RECEIVED → IN_REVIEW → RESOLVED).
+      STATUS_STEP_SECONDS: ${STATUS_STEP_SECONDS:-60}
+    depends_on:
+      mongo:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
