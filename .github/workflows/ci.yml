@@ -3,6 +3,7 @@
 # names what broke: a service's lint or tests, the contracts, or the stack.
 #
 # Adding your service (Kişi 1, Kişi 3, Kişi 5): see the comments marked "Add".
+# Actions are pinned to a full commit SHA (the release is in the comment).
 name: CI
 
 on:
@@ -35,7 +36,8 @@ jobs:
         image: mongo:7.0
         env:
           MONGO_INITDB_ROOT_USERNAME: ci
-          MONGO_INITDB_ROOT_PASSWORD: ci-password
+          # Throwaway password, different on every run; not a secret.
+          MONGO_INITDB_ROOT_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
         ports:
           - 27017:27017
         options: >-
@@ -44,10 +46,10 @@ jobs:
           --health-timeout 5s
           --health-retries 20
     env:
-      TEST_MONGO_URI: mongodb://ci:ci-password@localhost:27017/fraudshield_test?authSource=admin
+      TEST_MONGO_URI: mongodb://ci:ci-${{ github.run_id }}-${{ github.run_attempt }}@localhost:27017/fraudshield_test?authSource=admin
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -63,8 +65,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -72,7 +74,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: OpenAPI lint and contract tests
         run: npm run check:contracts
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
       - name: classifier.proto compiles
@@ -89,7 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Write a throwaway .env
         run: node .github/scripts/ci-env.mjs
       # Add: your service to this list once its image builds and reports healthy.
