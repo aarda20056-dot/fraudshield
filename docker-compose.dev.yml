@@ -1,0 +1,44 @@
+# Development mode for the Node services owned by Kişi 2 (K2-04): Compose
+# copies every saved source file into the running container and node --watch
+# restarts the process, so no rebuild is needed while coding.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch gateway link-check
+#
+# Compose watch is used instead of a bind mount because file-change events of
+# a Windows folder do not reach a Linux container, so node --watch would never
+# fire there; watch works the same on Windows, macOS and Linux. Changing a
+# package.json rebuilds the image.
+#
+# It is a separate file on purpose, not docker-compose.override.yml: Compose
+# loads an override file automatically, which would turn every plain
+# "docker compose up" (demo included) into development mode, and several
+# machines already keep a private, untracked override file of their own.
+# Other owners can add their services here the same way.
+
+services:
+  gateway:
+    environment:
+      NODE_ENV: development
+    command: ["node", "--watch", "src/server.js"]
+    develop:
+      watch:
+        - action: sync
+          path: ./gateway/src
+          target: /app/gateway/src
+        - action: sync
+          path: ./contracts/openapi
+          target: /app/contracts/openapi
+        - action: rebuild
+          path: ./gateway/package.json
+
+  link-check:
+    environment:
+      NODE_ENV: development
+    command: ["node", "--watch", "src/server.js"]
+    develop:
+      watch:
+        - action: sync
+          path: ./services/link-check/src
+          target: /app/services/link-check/src
+        - action: rebuild
+          path: ./services/link-check/package.json
