@@ -1,12 +1,12 @@
 // CreateComplaint doğrulaması. soap paketi isteği XSD'ye göre denetlemez; WSDL'deki kısıtlar
-// (docs/soap-examples.md "Alan kısıtları") burada uygulanır. Kurum tarafı ayrıca veritabanı
-// doğrulayıcısının (Kişi 4, db/init/01-collections.js) iki kuralını da baştan uygular ki ihlal
-// INTERNAL_ERROR değil INVALID_REQUEST olarak dönsün:
+// (docs/soap-examples.md "Alan kısıtları") burada uygulanır, ihlal INVALID_REQUEST döner.
+// İki desen WSDL'deki xsd:pattern değerleriyle ve veritabanı doğrulayıcısıyla (Kişi 4,
+// db/init/01-collections.js) aynıdır; üçünün eşit kaldığını test denetler (#96):
 //   - clientReferenceNo: gateway'deki messages kaydının kimliği, 24 karakterlik onaltılık metin
 //   - category: scam_categories.slug biçimi (küçük harf, rakam, tire)
 
-const CLIENT_REFERENCE_NO = /^[a-f0-9]{24}$/;
-const CATEGORY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const CLIENT_REFERENCE_NO = /^[a-f0-9]{24}$/;
+export const CATEGORY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 

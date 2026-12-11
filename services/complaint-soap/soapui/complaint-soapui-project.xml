@@ -40,11 +40,10 @@
       </xsd:simpleType>
       <xsd:simpleType name="ClientReferenceNo">
         <xsd:annotation>
-          <xsd:documentation>Çağıranın ürettiği tekrar anahtarı. Aynı değer aynı complaintNo'yu döndürür, yeni kayıt açılmaz.</xsd:documentation>
+          <xsd:documentation>Çağıranın ürettiği tekrar anahtarı: çağıran sistemdeki mesaj kaydının kimliği, 24 karakterlik küçük harfli onaltılık metin. Aynı değer aynı complaintNo'yu döndürür, yeni kayıt açılmaz.</xsd:documentation>
         </xsd:annotation>
         <xsd:restriction base="xsd:string">
-          <xsd:minLength value="1"/>
-          <xsd:maxLength value="64"/>
+          <xsd:pattern value="[a-f0-9]{24}"/>
         </xsd:restriction>
       </xsd:simpleType>
       <xsd:simpleType name="ReportedNumber">
@@ -67,10 +66,10 @@
       </xsd:simpleType>
       <xsd:simpleType name="Category">
         <xsd:annotation>
-          <xsd:documentation>scam_categories slug değeri (ör. credential-request). Çağıran en yüksek ağırlıklı tetikleyicinin categorySlug değerini, tetikleyici yoksa other gönderir. Liste kurum tarafında sabitlenmez.</xsd:documentation>
+          <xsd:documentation>scam_categories slug değeri (ör. credential-request): küçük harf, rakam ve tire. Çağıran en yüksek ağırlıklı tetikleyicinin categorySlug değerini, tetikleyici yoksa other gönderir. Liste kurum tarafında sabitlenmez.</xsd:documentation>
         </xsd:annotation>
         <xsd:restriction base="xsd:string">
-          <xsd:minLength value="1"/>
+          <xsd:pattern value="[a-z0-9]+(-[a-z0-9]+)*"/>
           <xsd:maxLength value="64"/>
         </xsd:restriction>
       </xsd:simpleType>
