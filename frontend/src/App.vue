@@ -1,26 +1,22 @@
 <script setup>
-const navItems = [
-  { label: 'Mesaj Kontrol', to: '/analyze' },
-  { label: 'Geçmiş', to: '/history' },
-  { label: 'Ailem', to: '/family' },
-  { label: 'İhbarlarım', to: '/complaints' },
-  { label: 'Öğren', to: '/education' },
-  { label: 'Giriş', to: '/login' },
-]
+import { useAuthStore } from '@/stores/auth.js'
+import AppLayout from '@/components/AppLayout.vue'
+import tr from '@/locales/tr.js'
+
+const authStore = useAuthStore()
 </script>
 
 <template>
-  <v-app>
-    <v-app-bar>
-      <v-app-bar-title>Dolandırıcılık Kalkanı</v-app-bar-title>
-      <v-spacer />
-      <v-btn v-for="item in navItems" :key="item.to" :to="item.to" variant="text">
-        {{ item.label }}
-      </v-btn>
-    </v-app-bar>
+  <AppLayout v-if="authStore.isAuthenticated">
+    <RouterView />
+  </AppLayout>
 
+  <v-app v-else>
+    <v-app-bar color="primary" elevation="1">
+      <v-app-bar-title class="font-weight-bold">{{ tr.appName }}</v-app-bar-title>
+    </v-app-bar>
     <v-main>
-      <v-container class="py-6">
+      <v-container class="py-8 px-4" style="max-width: 1120px">
         <RouterView />
       </v-container>
     </v-main>
