@@ -139,7 +139,7 @@ Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini göst
 | notification kapalı ya da 2 sn zaman aşımı: okundu uçları | 502 `NOTIFICATION_SERVICE_UNAVAILABLE` | `readAt` yazılmaz |
 | complaint-soap kapalı | 502 `COMPLAINT_SERVICE_UNAVAILABLE` | İhbar `failed`; aynı `clientReferenceNo` ile yeniden denenebilir |
 | `ComplaintFault` (`INVALID_REQUEST` \| `COMPLAINT_NOT_FOUND` \| `INTERNAL_ERROR`) | 502 `COMPLAINT_FAULT`, `details.faultCode` | İhbar `failed` |
-| SOAP zaman aşımı | 504 `COMPLAINT_SERVICE_TIMEOUT` | İhbar `failed` |
+| SOAP çağrısı 5 sn içinde yanıt vermedi | 504 `COMPLAINT_SERVICE_TIMEOUT` | İhbar `failed` |
 | `failed` olmayan ihbarın tekrarı | 409 `COMPLAINT_ALREADY_EXISTS` | Değişmez |
 
 ## 7. Sayfalama, sıralama ve filtre

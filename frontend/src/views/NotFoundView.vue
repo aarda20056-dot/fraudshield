@@ -1,6 +1,13 @@
+<script setup>
+import EmptyState from '@/components/EmptyState.vue'
+</script>
+
 <template>
-  <v-card variant="outlined">
-    <v-card-title>Sayfa Bulunamadı (404)</v-card-title>
-    <v-card-text>Bu ekran yapım aşamasında.</v-card-text>
-  </v-card>
+  <EmptyState
+    icon="mdi-map-marker-question-outline"
+    title="Sayfa Bulunamadı (404)"
+    description="Aradığınız sayfa taşınmış veya adresi yanlış yazılmış olabilir."
+    action-label="Ana Sayfaya Dön"
+    action-to="/analyze"
+  />
 </template>
