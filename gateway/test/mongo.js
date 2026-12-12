@@ -58,7 +58,7 @@ export async function openTestDatabase() {
   return {
     db,
     async clear() {
-      await Promise.all(['users', 'sessions', 'devices', 'audit_logs'].map((name) => db.collection(name).deleteMany({})));
+      await Promise.all(['users', 'sessions', 'devices', 'audit_logs', 'family_groups'].map((name) => db.collection(name).deleteMany({})));
     },
     async close() {
       await db.dropDatabase();

@@ -12,7 +12,10 @@ export function createMemoryStore() {
   let sessions = new Map();
   let devices = new Map();
   let auditLogs = [];
+  let familyGroups = new Map();
 
+  const isOpenInvite = (invite, now) => invite.acceptedAt === null && invite.expiresAt > now;
+  const isMember = (group, userId) => group.members.some((member) => member.userId === userId);
   const findUserByEmail = (email) => [...users.values()].find((user) => user.email === email) ?? null;
 
   return {
@@ -24,6 +27,7 @@ export function createMemoryStore() {
       sessions = new Map();
       devices = new Map();
       auditLogs = [];
+      familyGroups = new Map();
     },
 
     users: {
@@ -91,6 +95,80 @@ export function createMemoryStore() {
           .filter((device) => device.userId === userId)
           .sort((a, b) => b.lastSeenAt - a.lastSeenAt);
         return { items: copy(mine.slice((page - 1) * limit, page * limit)), total: mine.length };
+      },
+    },
+
+    familyGroups: {
+      async createForOwner({ id = newId(), name, ownerId, joinedAt }) {
+        const existing = [...familyGroups.values()].find((group) => group.ownerId === ownerId);
+        if (existing) return { group: copy(existing), created: false };
+        const group = {
+          id, name, ownerId,
+          members: [{ userId: ownerId, role: 'protected', joinedAt }],
+          invites: [],
+          createdAt: joinedAt,
+          updatedAt: joinedAt,
+        };
+        familyGroups.set(id, group);
+        return { group: copy(group), created: true };
+      },
+      async findById(id) {
+        const group = familyGroups.get(id);
+        return group ? copy(group) : null;
+      },
+      async listByMember(userId) {
+        return copy(
+          [...familyGroups.values()]
+            .filter((group) => isMember(group, userId))
+            .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
+        );
+      },
+      async findByInviteToken(token) {
+        const group = [...familyGroups.values()].find((g) => g.invites.some((invite) => invite.token === token));
+        return group ? copy(group) : null;
+      },
+      async addInvite(groupId, invite, now) {
+        const group = familyGroups.get(groupId);
+        if (!group || group.invites.some((i) => i.email === invite.email && isOpenInvite(i, now))) return false;
+        group.invites.push({ ...copy(invite), acceptedAt: null });
+        group.updatedAt = now;
+        return true;
+      },
+      async removeInvite(groupId, token, now) {
+        const group = familyGroups.get(groupId);
+        if (!group) return;
+        group.invites = group.invites.filter((invite) => invite.token !== token);
+        group.updatedAt = now;
+      },
+      async acceptInvite({ token, userId, now }) {
+        for (const group of familyGroups.values()) {
+          const invite = group.invites.find((i) => i.token === token);
+          if (!invite) continue;
+          if (!isOpenInvite(invite, now) || isMember(group, userId)) return null;
+          invite.acceptedAt = now;
+          group.members.push({ userId, role: 'guardian', joinedAt: now });
+          group.updatedAt = now;
+          return copy(group);
+        }
+        return null;
+      },
+      async removeMember(groupId, userId, now) {
+        const group = familyGroups.get(groupId);
+        if (!group || group.ownerId === userId || !isMember(group, userId)) return false;
+        group.members = group.members.filter((member) => member.userId !== userId);
+        group.updatedAt = now;
+        return true;
+      },
+      async insert({ id = newId(), name, ownerId, members, invites = [], createdAt }) {
+        const group = {
+          id, name, ownerId,
+          members: copy(members),
+          invites: invites.map((invite) => ({ acceptedAt: null, ...copy(invite) })),
+          createdAt,
+          updatedAt: createdAt,
+        };
+        familyGroups.set(id, group);
+        return copy(group);
       },
     },
 
