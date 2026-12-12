@@ -1,15 +1,12 @@
-# Approval check (ORT-01). The repository is private on the free plan, where
-# GitHub offers no branch protection, so this workflow stands in for it:
+# Approval check (ORT-01).
 #
 #   - On a pull request it sets the commit status "approvals": red until the
 #     people named by the card's approver-N labels have approved (rules and
-#     usage: .github/scripts/approvals.mjs, docs/contributing.md).
-#   - On a push to main it checks the same thing after the fact. A merge without
-#     the approvals, or a direct push, fails the run and opens a pull request
-#     that undoes it.
-#
-# The merge button itself stays clickable; with branch protection (GitHub Pro or
-# a public repository) "approvals" can be made a required status check.
+#     usage: .github/scripts/approvals.mjs, docs/contributing.md). The ruleset
+#     "main-koruma" requires this status, so main cannot be merged into without it.
+#   - On a push to main it checks the same thing after the fact, as a backstop
+#     for the day the ruleset is off: a merge without the approvals, or a direct
+#     push, fails the run and opens a pull request that undoes it.
 #
 # The jobs never check out or run a pull request's code: pull_request_target and
 # the fixed ref below make them run this file's and the script's main version.
