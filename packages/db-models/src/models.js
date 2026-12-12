@@ -25,9 +25,17 @@ const Mixed = Schema.Types.Mixed;
 const HEX64 = /^[a-f0-9]{64}$/;
 const HEX24 = /^[a-f0-9]{24}$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const PHONE = /^\+[1-9][0-9]{6,14}$/;
-const COMPLAINT_NO = /^CMP-[0-9]{4}-[A-Z0-9]{8}$/;
+// E-posta: init betiğindeki desenle aynı kural, düzenli ifade yerine fonksiyonla (geri izleme yok).
+const isEmail = (v) => {
+  if (typeof v !== 'string' || /\s/.test(v)) return false;
+  const parts = v.split('@');
+  if (parts.length !== 2 || !parts[0]) return false;
+  const dot = parts[1].lastIndexOf('.');
+  return dot > 0 && dot < parts[1].length - 1;
+};
+const EMAIL = { validator: isEmail, message: '{PATH} geçerli bir e-posta adresi değil' };
+const PHONE = /^\+[1-9]\d{6,14}$/;
+const COMPLAINT_NO = /^CMP-\d{4}-[A-Z0-9]{8}$/;
 
 const CREATED = { createdAt: true, updatedAt: false };
 const UPDATED = { createdAt: false, updatedAt: true };
@@ -51,7 +59,7 @@ function schema(definition, collection, options = {}) {
 // ---------------- Kimlik ve oturum ----------------
 
 const userSchema = schema({
-  email: { type: String, required: true, lowercase: true, trim: true, match: EMAIL },
+  email: { type: String, required: true, lowercase: true, trim: true, validate: EMAIL },
   // Varsayılan sorgularda gelmez; giriş kodu .select('+passwordHash') ile ister.
   passwordHash: { type: String, required: true, select: false },
   fullName: { type: String, required: true, trim: true, minlength: 1 },
@@ -188,7 +196,7 @@ const scamCategorySchema = schema({ // ağaç: parentId + ancestors[]
 }, 'scam_categories');
 
 const scamPatternSchema = schema({
-  code: { type: String, required: true, match: /^[A-Z]+-[0-9]{3}$/ },
+  code: { type: String, required: true, match: /^[A-Z]+-\d{3}$/ },
   categorySlug: { type: String, required: true, match: SLUG },
   type: { type: String, enum: E.PATTERN_TYPES, required: true },
   pattern: { type: String, required: true, minlength: 1 },
@@ -309,7 +317,7 @@ const modelVersionSchema = schema({
 const counters = (keys) => sub(Object.fromEntries(keys.map((k) => [k, { type: Number, min: 0, default: 0 }])));
 // Bucket: günde bir belge, _id 'YYYY-MM-DD' (Europe/Istanbul). Yazan yalnız recordAnalysisStats().
 const dailyStatSchema = schema({
-  _id: { type: String, required: true, match: /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/ },
+  _id: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
   date: { type: Date, required: true }, // o günün İstanbul gece yarısı (UTC olarak)
   totals: {
     type: sub({

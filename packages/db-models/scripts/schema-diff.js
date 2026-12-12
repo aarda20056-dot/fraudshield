@@ -22,8 +22,8 @@ const MODEL_BY_COLLECTION = Object.fromEntries(
 // ---------- $jsonSchema → düz alan listesi ----------
 
 function bsonTypes(node) {
-  if (!node || node.bsonType === undefined) return { types: ['any'], nullable: true };
-  const list = [].concat(node.bsonType);
+  if (node?.bsonType === undefined) return { types: ['any'], nullable: true };
+  const list = [node.bsonType].flat();
   return { types: list.filter((t) => t !== 'null'), nullable: list.includes('null') };
 }
 
@@ -76,30 +76,43 @@ function schemaTypeInfo(st, schema, path) {
   };
 }
 
+const OBJECT_FIELD = { types: ['object'], required: false, hasDefault: true, defaultNull: false, enum: null };
+
+/** Dizi öğesinin tipi ('tags.$'); iç içe dizide bir kat daha ('confusionMatrix.$.$'). */
+function addArrayItems(st, schema, p, out) {
+  let caster = st.embeddedSchemaType ?? st.caster;
+  let itemPath = `${p}.$`;
+  while (caster) {
+    out.set(itemPath, { ...schemaTypeInfo(caster, schema, ''), required: false, hasDefault: true });
+    if (!caster.$isMongooseArray) return;
+    caster = caster.embeddedSchemaType ?? caster.caster;
+    itemPath = `${itemPath}.$`;
+  }
+}
+
+function addPath(key, st, schema, prefix, out) {
+  const p = prefix ? `${prefix}.${key}` : key;
+  out.set(p, schemaTypeInfo(st, schema, key));
+  if (st.$isMongooseDocumentArray) {
+    out.set(`${p}.$`, OBJECT_FIELD);
+    flattenMongoose(st.schema, `${p}.$`, out);
+  } else if (st.schema) {
+    flattenMongoose(st.schema, p, out); // tekil alt belge
+  } else if (st.$isMongooseArray) {
+    addArrayItems(st, schema, p, out);
+  }
+}
+
+/** _id ve __v kendiliğinden gelir; yalnız elle tanımlı (String) kök _id karşılaştırılır. */
+const isImplicit = (key, st, prefix) => key === '__v' || (key === '_id' && (prefix || st.instance === 'ObjectId'));
+
 function flattenMongoose(schema, prefix, out) {
   for (const key of Object.keys(schema.nested || {})) {
     const p = prefix ? `${prefix}.${key}` : key;
-    if (!out.has(p)) out.set(p, { types: ['object'], required: false, hasDefault: true, defaultNull: false, enum: null });
+    if (!out.has(p)) out.set(p, OBJECT_FIELD);
   }
   for (const [key, st] of Object.entries(schema.paths)) {
-    if (key === '__v' || (key === '_id' && !prefix && st.instance === 'ObjectId')) continue;
-    if (key === '_id' && prefix) continue;
-    const p = prefix ? `${prefix}.${key}` : key;
-    out.set(p, schemaTypeInfo(st, schema, key));
-    if (st.schema && !st.$isMongooseDocumentArray) flattenMongoose(st.schema, p, out); // tekil alt belge
-    if (st.$isMongooseDocumentArray) {
-      out.set(`${p}.$`, { types: ['object'], required: false, hasDefault: true, defaultNull: false, enum: null });
-      flattenMongoose(st.schema, `${p}.$`, out);
-    } else if (st.$isMongooseArray) {
-      const caster = st.embeddedSchemaType ?? st.caster;
-      if (caster) {
-        out.set(`${p}.$`, { ...schemaTypeInfo(caster, schema, ''), required: false, hasDefault: true });
-        if (caster.$isMongooseArray) {
-          const inner = caster.embeddedSchemaType ?? caster.caster;
-          if (inner) out.set(`${p}.$.$`, { ...schemaTypeInfo(inner, schema, ''), required: false, hasDefault: true });
-        }
-      }
-    }
+    if (!isImplicit(key, st, prefix)) addPath(key, st, schema, prefix, out);
   }
   return out;
 }
@@ -123,24 +136,34 @@ function underOpen(path, json) {
   return false;
 }
 
+function typeMatches(j, m) {
+  const mType = m.types[0];
+  if (mType === 'any') return j.open || j.types.includes('object') || j.types.includes('any');
+  return j.types.includes(mType) || j.types.includes('any');
+}
+
+/** Tek alanın farkları (alan iki tarafta da var). */
+function fieldDiffs(path, j, m) {
+  const out = [];
+  if (!typeMatches(j, m)) out.push(`${path}: tip farklı ($jsonSchema ${j.types.join('|')}, Mongoose ${m.types[0]})`);
+  if (j.enum && JSON.stringify(j.enum) !== JSON.stringify(m.enum)) {
+    out.push(`${path}: enum farklı ($jsonSchema [${j.enum}], Mongoose [${m.enum ?? '-'}])`);
+  }
+  if (j.required && !m.required && !m.hasDefault) {
+    out.push(`${path}: $jsonSchema'da zorunlu, Mongoose'ta zorunlu da değil varsayılanı da yok`);
+  }
+  if (!j.required && m.required) out.push(`${path}: Mongoose'ta zorunlu, $jsonSchema'da değil`);
+  if (m.defaultNull && !j.nullable) out.push(`${path}: Mongoose varsayılanı null, $jsonSchema null kabul etmiyor`);
+  return out;
+}
+
 function compare(collection, json, mongo) {
   const diffs = [];
   for (const [path, j] of json) {
     if (underOpen(path, json)) continue;
     const m = mongo.get(path);
-    if (!m) { diffs.push(`${path}: $jsonSchema'da var, Mongoose'ta yok`); continue; }
-    const mType = m.types[0];
-    const typeOk = mType === 'any' ? (j.open || j.types.includes('object') || j.types.includes('any'))
-      : j.types.includes(mType) || j.types.includes('any');
-    if (!typeOk) diffs.push(`${path}: tip farklı ($jsonSchema ${j.types.join('|')}, Mongoose ${mType})`);
-    if (j.enum && JSON.stringify(j.enum) !== JSON.stringify(m.enum)) {
-      diffs.push(`${path}: enum farklı ($jsonSchema [${j.enum}], Mongoose [${m.enum ?? '-'}])`);
-    }
-    if (j.required && !m.required && !m.hasDefault) {
-      diffs.push(`${path}: $jsonSchema'da zorunlu, Mongoose'ta zorunlu da değil varsayılanı da yok`);
-    }
-    if (!j.required && m.required) diffs.push(`${path}: Mongoose'ta zorunlu, $jsonSchema'da değil`);
-    if (m.defaultNull && !j.nullable) diffs.push(`${path}: Mongoose varsayılanı null, $jsonSchema null kabul etmiyor`);
+    if (m) diffs.push(...fieldDiffs(path, j, m));
+    else diffs.push(`${path}: $jsonSchema'da var, Mongoose'ta yok`);
   }
   for (const path of mongo.keys()) {
     if (!json.has(path) && !underOpen(path, json)) diffs.push(`${path}: Mongoose'ta var, $jsonSchema'da yok`);

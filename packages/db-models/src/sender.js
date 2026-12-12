@@ -3,7 +3,7 @@
 // resmî mongodb sürücüsüyle yazan servis de (gateway messages, K2-08) aynı fonksiyonu kullanabilir.
 'use strict';
 
-const PHONE = /^\+?[0-9]{7,15}$/;
+const PHONE = /^\+?\d{7,15}$/;
 
 // Ülke kodu → ISO 3166-1 alfa-2. En uzun önek önce denenir (ör. +994 AZ, +90 TR).
 // Liste tam değildir; çözülemeyen numarada countryCode yazılmaz (doğrulayıcı null kabul etmez).

@@ -17,7 +17,6 @@
 //  - Boş olabilen alanlar tipine 'null' eklenmiş hâlde yazılır.
 
 const DB_NAME = globalThis.FS_TARGET_DB || process.env.FS_DB_NAME || 'fraudshield';
-const target = db.getSiblingDB(DB_NAME);
 
 // ---------- Yardımcılar ----------
 const OID = { bsonType: 'objectId' };
@@ -265,43 +264,58 @@ const SERVICE_INDEXES = {
   family_groups: [[{ 'members.userId': 1 }, {}], [{ 'invites.token': 1 }, {}], [{ ownerId: 1 }, { unique: true }]],
 };
 
-// ---------- Uygulama ----------
-const existing = new Set(target.getCollectionNames());
-
-function ensureCollection(name, validator) {
-  const opts = { validator, validationLevel: 'strict', validationAction: 'error' };
-  if (existing.has(name)) {
-    target.runCommand({ collMod: name, ...opts });
-    return 'güncellendi';
-  }
-  target.createCollection(name, opts);
-  return 'oluşturuldu';
-}
-
-const report = [];
-for (const [name, validator] of Object.entries(SCHEMAS)) {
-  report.push(`${name.padEnd(24)} ${ensureCollection(name, validator)}`);
-}
-
 // risk_events: time-series; ilk insert'ten ÖNCE açılmalı, sonradan dönüştürülemez.
 // MongoDB 7.0 time-series koleksiyonuna $jsonSchema doğrulayıcı vermeye izin vermez
 // ("'timeseries' is not allowed with 'validator'", collMod'da da "Option not supported").
 // Sunucu yine de timeField'i zorunlu tutar: 'ts' tarihi olmayan belge reddedilir.
 // meta alanlarının sözlük denetimi yazan tarafta (gateway, packages/db-models) yapılır.
 // Kanıt: docs/evidence/mongo/03-collections/validator-test.txt
-if (existing.has('risk_events')) {
-  report.push(`${'risk_events'.padEnd(24)} zaten var (timeseries)`);
-} else {
-  target.createCollection('risk_events', { timeseries: { timeField: 'ts', metaField: 'meta', granularity: 'hours' } });
-  report.push(`${'risk_events'.padEnd(24)} oluşturuldu (timeseries)`);
-}
+const TIMESERIES = { risk_events: { timeField: 'ts', metaField: 'meta', granularity: 'hours' } };
 
-for (const group of [INDEXES, SERVICE_INDEXES]) {
-  for (const [name, list] of Object.entries(group)) {
-    for (const [keys, options] of list) target.getCollection(name).createIndex(keys, options);
+// ---------- Uygulama ----------
+function apply(target) {
+  const existing = new Set(target.getCollectionNames());
+
+  function ensureCollection(name, validator) {
+    const opts = { validator, validationLevel: 'strict', validationAction: 'error' };
+    if (existing.has(name)) {
+      target.runCommand({ collMod: name, ...opts });
+      return 'güncellendi';
+    }
+    target.createCollection(name, opts);
+    return 'oluşturuldu';
   }
+
+  const report = [];
+  for (const [name, validator] of Object.entries(SCHEMAS)) {
+    report.push(`${name.padEnd(24)} ${ensureCollection(name, validator)}`);
+  }
+
+  for (const [name, timeseries] of Object.entries(TIMESERIES)) {
+    if (existing.has(name)) {
+      report.push(`${name.padEnd(24)} zaten var (timeseries)`);
+    } else {
+      target.createCollection(name, { timeseries });
+      report.push(`${name.padEnd(24)} oluşturuldu (timeseries)`);
+    }
+  }
+
+  for (const group of [INDEXES, SERVICE_INDEXES]) {
+    for (const [name, list] of Object.entries(group)) {
+      for (const [keys, options] of list) target.getCollection(name).createIndex(keys, options);
+    }
+  }
+
+  print(`# 01-collections.js → ${DB_NAME}`);
+  print(report.join('\n'));
+  print(`toplam: ${Object.keys(SCHEMAS).length} collection + 1 timeseries`);
 }
 
-print(`# 01-collections.js → ${DB_NAME}`);
-print(report.join('\n'));
-print(`toplam: ${Object.keys(SCHEMAS).length} collection + 1 timeseries`);
+// mongosh'ta (entrypoint, --file, load) `db` vardır: şemalar uygulanır.
+// Node'dan require edilince (packages/db-models fark betiği ve testleri) `db` yoktur: yalnız tanımlar
+// dışa verilir. Böylece şemaların ikinci bir kopyası tutulmaz.
+if (typeof db === 'undefined') {
+  module.exports = { DB_NAME, SCHEMAS, TIMESERIES, INDEXES, SERVICE_INDEXES };
+} else {
+  apply(db.getSiblingDB(DB_NAME));
+}

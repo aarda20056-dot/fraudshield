@@ -120,4 +120,4 @@ TEST_MONGO_URI="mongodb://admin:<parola>@localhost:27017/?authSource=admin" npm 
 npm run check:schema -w packages/db-models   # Mongoose ↔ $jsonSchema: alan, tip, enum, zorunluluk, null
 ```
 
-`TEST_MONGO_URI` yoksa 9 Mongo testi atlanır, kalan 10 test yine çalışır. Fark betiği init betiğini mongosh olmadan okur (`scripts/init-schema.js`); aynı okuyucu testlerde koleksiyonları geçici veritabanına kurar, yani testler gerçek doğrulayıcılara karşı çalışır.
+`TEST_MONGO_URI` yoksa 9 Mongo testi atlanır, kalan 10 test yine çalışır. Fark betiği init betiğini Node'dan `require` eder: `db` yokken betik şemaları uygulamaz, yalnız tanımları dışa verir (`scripts/init-schema.js`). Aynı tanımlar testlerde koleksiyonları geçici veritabanına kurar, yani testler gerçek doğrulayıcılara karşı çalışır.
