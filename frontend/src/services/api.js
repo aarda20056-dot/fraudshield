@@ -51,6 +51,18 @@ api.interceptors.response.use(
       typeof tokenAccessors.refreshTokens === 'function'
     ) {
       originalRequest._retry = true
+      const sentHeader =
+        originalRequest.headers?.Authorization || originalRequest.headers?.authorization || ''
+      const sentToken =
+        typeof sentHeader === 'string' && sentHeader.startsWith('Bearer ')
+          ? sentHeader.slice(7)
+          : ''
+      const currentToken = tokenAccessors.getAccessToken?.() || ''
+      if (currentToken && sentToken && currentToken !== sentToken) {
+        originalRequest.headers.Authorization = `Bearer ${currentToken}`
+        return api(originalRequest)
+      }
+
       try {
         if (!activeRefreshPromise) {
           activeRefreshPromise = tokenAccessors.refreshTokens().finally(() => {
