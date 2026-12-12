@@ -77,11 +77,14 @@ async function handleLogout() {
         <v-btn
           variant="outlined"
           color="white"
-          prepend-icon="mdi-logout"
+          :icon="!mdAndUp ? 'mdi-logout' : undefined"
+          :prepend-icon="mdAndUp ? 'mdi-logout' : undefined"
+          :aria-label="tr.nav.logout"
+          class="tap-target"
           :loading="loggingOut"
           @click="handleLogout"
         >
-          {{ tr.nav.logout }}
+          <span v-if="mdAndUp">{{ tr.nav.logout }}</span>
         </v-btn>
       </div>
     </v-app-bar>
@@ -133,11 +136,25 @@ async function handleLogout() {
     </v-main>
 
     <v-bottom-navigation v-if="!mdAndUp && authStore.isAuthenticated" grow height="64">
-      <v-btn v-for="item in mobilePrimaryItems" :key="item.to" :to="item.to" min-height="48">
+      <v-btn
+        v-for="item in mobilePrimaryItems"
+        :key="item.to"
+        :to="item.to"
+        min-height="48"
+        min-width="0"
+        class="px-1"
+        style="min-width: 0; font-size: 0.72rem"
+      >
         <v-icon :icon="item.icon" />
         <span>{{ item.title }}</span>
       </v-btn>
-      <v-btn min-height="48" @click="drawerOpen = true">
+      <v-btn
+        min-height="48"
+        min-width="0"
+        class="px-1"
+        style="min-width: 0; font-size: 0.72rem"
+        @click="drawerOpen = true"
+      >
         <v-icon icon="mdi-menu" />
         <span>Diğer</span>
       </v-btn>
