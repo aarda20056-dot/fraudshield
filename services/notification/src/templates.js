@@ -1,32 +1,31 @@
 // Şablon doldurma (sözleşme §6). Şablonlar notification_templates koleksiyonundan okunur;
 // metin mongosh ile değiştirilince kod değişmeden yeni metin gider.
 //
-// Yalnızca çift süslü yer tutucu kabul edilir ({{ad}}). Üç süslü kaçışsız yer tutucu, blok
-// yardımcısı ({{#if}}), kısmi şablon ya da yorum içeren şablon geçersiz sayılır: şablonu
-// değiştiren biri şablona mantık ya da kaçışsız HTML sokamaz.
+// Şablon dili bilerek dar tutulur: yalnızca {{ad}} biçiminde yer tutucu vardır ve ad, olayın
+// değişkenlerinden biriyle (variables) değiştirilir. Başka her süslü yapı ({{{html}}},
+// {{#if}}, {{> parça}}, {{! yorum}}, {{a.b}}) şablonu geçersiz yapar: şablonu değiştiren biri
+// şablona mantık ya da HTML sokamaz. Doldurma tek geçişliktir; değerin içindeki "{{x}}" ya da
+// "$&" metin olarak kalır, yeniden işlenmez. Değişkenlerde olmayan ad boş metin olur.
 //
-// Kaçış: title ve body düz metin olarak üretilir ve kayda böyle yazılır. Uygulama içi bildirimi
-// ön yüz metin olarak basar (kaçışı Vue yapar); e-postanın HTML gövdesi buildEmailHtml ile
-// üretilirken bütün metin HTML kaçışından geçer. Böylece {{ad}} değeri hiçbir kanalda HTML
-// olarak yorumlanmaz ve düz metin e-postada "&amp;" gibi kaçış artıkları görünmez.
-import Handlebars from 'handlebars';
+// Kaçış: doldurma kaçış yapmaz; title ve body düz metindir ve kayda böyle yazılır. Uygulama
+// içi bildirimi ön yüz metin olarak basar (kaçışı Vue yapar); e-postanın HTML gövdesi
+// buildEmailHtml ile üretilirken bütün metin bir kez HTML kaçışından geçer. Böylece {{ad}}
+// değeri hiçbir kanalda HTML olarak yorumlanmaz, kaçış iki kez yapılmaz ve düz metin
+// e-postada "&amp;" gibi kaçış artıkları görünmez.
 
 const ANY_MUSTACHE = /\{\{[^}]*\}*\}?/g;
 const SIMPLE_PLACEHOLDER = /^\{\{\s*[A-Za-z][A-Za-z0-9]*\s*\}\}$/;
+const PLACEHOLDER = /\{\{\s*([A-Za-z][A-Za-z0-9]*)\s*\}\}/g;
 
 export class TemplateError extends Error {}
 
-const compiled = new Map();
-
-function compile(source) {
+function fill(source, variables) {
   if (typeof source !== 'string') throw new TemplateError('şablon metni yok');
-  if (!compiled.has(source)) {
-    for (const match of source.match(ANY_MUSTACHE) ?? []) {
-      if (!SIMPLE_PLACEHOLDER.test(match)) throw new TemplateError(`izin verilmeyen yer tutucu: ${match}`);
-    }
-    compiled.set(source, Handlebars.compile(source, { noEscape: true, strict: false, knownHelpersOnly: true }));
+  for (const match of source.match(ANY_MUSTACHE) ?? []) {
+    if (!SIMPLE_PLACEHOLDER.test(match)) throw new TemplateError(`izin verilmeyen yer tutucu: ${match}`);
   }
-  return compiled.get(source);
+  // Yalnız değişkenlerin kendi alanları: {{constructor}} gibi adlar Object.prototype'a ulaşmaz.
+  return source.replace(PLACEHOLDER, (_, name) => (Object.hasOwn(variables, name) ? String(variables[name] ?? '') : ''));
 }
 
 /**
@@ -36,8 +35,8 @@ function compile(source) {
  */
 export function renderTemplate(template, variables) {
   return {
-    title: template.subject ? compile(template.subject)(variables).trim() : '',
-    body: compile(template.body)(variables).trim(),
+    title: template.subject ? fill(template.subject, variables).trim() : '',
+    body: fill(template.body, variables).trim(),
   };
 }
 
