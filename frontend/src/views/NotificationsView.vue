@@ -94,10 +94,9 @@ onMounted(() => {
       :show-retry="false"
     />
 
-    <v-progress-linear
+    <v-skeleton-loader
       v-if="notificationsStore.loading && notificationsStore.items.length === 0"
-      indeterminate
-      color="primary"
+      type="list-item-two-line@3"
       class="mb-4"
     />
 
