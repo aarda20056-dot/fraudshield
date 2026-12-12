@@ -48,10 +48,15 @@ beforeEach(async () => {
   if (skip) return;
   await clean();
   const now = new Date();
+  // Kişi 4'ün users doğrulayıcısının zorunlu alanları (passwordHash bcrypt biçiminde, uydurma).
+  const user = (_id, fullName, email, notifications) => ({
+    _id, fullName, email, role: 'user', passwordHash: '$2b$10$' + 'a'.repeat(53),
+    preferences: { notifications, shareMessageText: false }, createdAt: now,
+  });
   await db.collection(COLLECTIONS.users).insertMany([
-    { _id: PROTECTED, fullName: 'Ayşe Demir', email: 'ayse.demo@example.com', preferences: { notifications: { email: true, inApp: true }, shareMessageText: false } },
-    { _id: GUARDIAN, fullName: 'Mehmet Demir', email: 'mehmet.demo@example.com', preferences: { notifications: { email: true, inApp: true }, shareMessageText: false } },
-    { _id: OTHER, fullName: 'Zeynep Kaya', email: 'zeynep.demo@example.com', preferences: { notifications: { email: false, inApp: true }, shareMessageText: false } },
+    user(PROTECTED, 'Ayşe Demir', 'ayse.demo@example.com', { email: true, inApp: true }),
+    user(GUARDIAN, 'Mehmet Demir', 'mehmet.demo@example.com', { email: true, inApp: true }),
+    user(OTHER, 'Zeynep Kaya', 'zeynep.demo@example.com', { email: false, inApp: true }),
   ]);
   await db.collection(COLLECTIONS.familyGroups).insertMany([
     {
