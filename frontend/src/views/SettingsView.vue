@@ -22,6 +22,8 @@ const prefsForm = reactive({
 const prefsSaved = ref(false)
 const shareConfirmOpen = ref(false)
 const shareSwitchKey = ref(0)
+const lastSaveSource = ref('')
+const lastSavePayload = ref(null)
 let confirmingShare = false
 
 const devicesTotalPages = computed(() =>
@@ -66,6 +68,7 @@ function formatDate(iso) {
 }
 
 async function handleSaveProfile() {
+  if (settingsStore.profileSaving) return
   profileSaved.value = false
   profileFieldError.value = ''
   const trimmed = fullName.value.trim()
@@ -85,14 +88,21 @@ async function handleSaveProfile() {
   }
 }
 
-async function persistPreferences(nextShare = settingsStore.preferences.shareMessageText) {
+async function persistPreferences(
+  nextShare = settingsStore.preferences.shareMessageText,
+  source = 'notifications'
+) {
+  if (!settingsStore.preferencesLoaded) return
   prefsSaved.value = false
+  const payload = {
+    email: prefsForm.email,
+    inApp: prefsForm.inApp,
+    shareMessageText: nextShare,
+  }
+  lastSaveSource.value = source
+  lastSavePayload.value = payload
   try {
-    await settingsStore.savePreferences({
-      email: prefsForm.email,
-      inApp: prefsForm.inApp,
-      shareMessageText: nextShare,
-    })
+    await settingsStore.savePreferences(payload)
     prefsSaved.value = true
   } catch {
     prefsForm.email = settingsStore.preferences.email
@@ -101,18 +111,29 @@ async function persistPreferences(nextShare = settingsStore.preferences.shareMes
   }
 }
 
+async function retryLastSave() {
+  if (!lastSavePayload.value || !settingsStore.preferencesLoaded) return
+  prefsSaved.value = false
+  try {
+    await settingsStore.savePreferences(lastSavePayload.value)
+    prefsSaved.value = true
+  } catch {
+    // Error stays in preferencesSaveError on the triggering card
+  }
+}
+
 function handleShareSwitchChange(nextVal) {
   if (nextVal) {
     shareConfirmOpen.value = true
   } else {
-    void persistPreferences(false)
+    void persistPreferences(false, 'share')
   }
 }
 
 async function confirmEnableShare() {
   confirmingShare = true
   shareConfirmOpen.value = false
-  await persistPreferences(true)
+  await persistPreferences(true, 'share')
 }
 
 function cancelEnableShare() {
@@ -148,51 +169,54 @@ onMounted(() => {
 
       <v-skeleton-loader v-if="settingsStore.profileLoading" type="article" class="mb-3" />
 
-      <ErrorBox
-        v-if="settingsStore.profileError"
-        :message="settingsStore.profileError.message"
-        :request-id="settingsStore.profileError.requestId || ''"
-        @retry="settingsStore.fetchProfile()"
-      />
-
-      <v-alert
-        v-if="profileSaved"
-        type="success"
-        variant="tonal"
-        closable
-        class="mb-4"
-        @click:close="profileSaved = false"
-      >
-        Kaydedildi — profil bilginiz güncellendi.
-      </v-alert>
-
-      <v-form @submit.prevent="handleSaveProfile">
-        <v-text-field
-          :model-value="authStore.user?.email || ''"
-          label="E-posta"
-          readonly
-          disabled
-          class="mb-3"
+      <template v-else>
+        <ErrorBox
+          v-if="settingsStore.profileError"
+          :message="settingsStore.profileError.message"
+          :request-id="settingsStore.profileError.requestId || ''"
+          @retry="settingsStore.fetchProfile()"
         />
-        <v-text-field
-          v-model="fullName"
-          label="Ad Soyad"
-          :error-messages="profileFieldError"
-          hide-details="auto"
+
+        <v-alert
+          v-if="profileSaved"
+          type="success"
+          variant="tonal"
+          closable
           class="mb-4"
-          data-testid="settings-fullname-input"
-        />
-        <v-btn
-          type="submit"
-          color="primary"
-          class="tap-target"
-          prepend-icon="mdi-content-save-outline"
-          :loading="settingsStore.profileSaving"
-          data-testid="settings-save-profile"
+          @click:close="profileSaved = false"
         >
-          {{ tr.buttons.save }}
-        </v-btn>
-      </v-form>
+          Kaydedildi — profil bilginiz güncellendi.
+        </v-alert>
+
+        <v-form @submit.prevent="handleSaveProfile">
+          <v-text-field
+            :model-value="authStore.user?.email || ''"
+            label="E-posta"
+            readonly
+            disabled
+            class="mb-3"
+          />
+          <v-text-field
+            v-model="fullName"
+            label="Ad Soyad"
+            :error-messages="profileFieldError"
+            hide-details="auto"
+            class="mb-4"
+            data-testid="settings-fullname-input"
+          />
+          <v-btn
+            type="submit"
+            color="primary"
+            class="tap-target"
+            prepend-icon="mdi-content-save-outline"
+            :loading="settingsStore.profileSaving"
+            :disabled="settingsStore.profileSaving"
+            data-testid="settings-save-profile"
+          >
+            {{ tr.buttons.save }}
+          </v-btn>
+        </v-form>
+      </template>
     </v-card>
 
     <v-card variant="outlined" class="pa-5 mb-5" data-testid="settings-prefs-card">
@@ -203,12 +227,19 @@ onMounted(() => {
 
       <v-skeleton-loader v-if="settingsStore.preferencesLoading" type="list-item-two-line" />
 
-      <template v-else>
+      <ErrorBox
+        v-else-if="settingsStore.preferencesError"
+        :message="settingsStore.preferencesError.message"
+        :request-id="settingsStore.preferencesError.requestId || ''"
+        @retry="settingsStore.fetchPreferences()"
+      />
+
+      <template v-else-if="settingsStore.preferencesLoaded">
         <ErrorBox
-          v-if="settingsStore.preferencesError"
-          :message="settingsStore.preferencesError.message"
-          :request-id="settingsStore.preferencesError.requestId || ''"
-          @retry="settingsStore.fetchPreferences()"
+          v-if="settingsStore.preferencesSaveError && lastSaveSource === 'notifications'"
+          :message="settingsStore.preferencesSaveError.message"
+          :request-id="settingsStore.preferencesSaveError.requestId || ''"
+          @retry="retryLastSave()"
         />
 
         <v-alert
@@ -254,17 +285,35 @@ onMounted(() => {
         koruyucularınız yalnızca risk puanını ve uyarıyı görür, mesaj metnini göremez.
       </p>
 
-      <v-switch
-        :key="`share-${shareSwitchKey}`"
-        :model-value="settingsStore.preferences.shareMessageText"
-        color="primary"
-        label="Mesaj metnini ailemle paylaş"
-        inset
-        hide-details
-        :disabled="settingsStore.preferencesLoading || settingsStore.preferencesSaving"
-        data-testid="pref-share-switch"
-        @update:model-value="handleShareSwitchChange"
+      <v-skeleton-loader v-if="settingsStore.preferencesLoading" type="list-item" />
+
+      <ErrorBox
+        v-else-if="settingsStore.preferencesError"
+        :message="settingsStore.preferencesError.message"
+        :request-id="settingsStore.preferencesError.requestId || ''"
+        @retry="settingsStore.fetchPreferences()"
       />
+
+      <template v-else-if="settingsStore.preferencesLoaded">
+        <ErrorBox
+          v-if="settingsStore.preferencesSaveError && lastSaveSource === 'share'"
+          :message="settingsStore.preferencesSaveError.message"
+          :request-id="settingsStore.preferencesSaveError.requestId || ''"
+          @retry="retryLastSave()"
+        />
+
+        <v-switch
+          :key="`share-${shareSwitchKey}`"
+          :model-value="settingsStore.preferences.shareMessageText"
+          color="primary"
+          label="Mesaj metnini ailemle paylaş"
+          inset
+          hide-details
+          :disabled="settingsStore.preferencesSaving"
+          data-testid="pref-share-switch"
+          @update:model-value="handleShareSwitchChange"
+        />
+      </template>
     </v-card>
 
     <v-card variant="outlined" class="pa-5 mb-5" data-testid="settings-devices-card">

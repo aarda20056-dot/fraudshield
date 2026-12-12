@@ -338,7 +338,7 @@ onMounted(() => {
           />
 
           <ErrorBox
-            v-if="familyStore.alertsError"
+            v-else-if="familyStore.alertsError"
             :message="familyStore.alertsError.message"
             :request-id="familyStore.alertsError.requestId"
             @retry="familyStore.fetchAlerts(familyStore.alertsPage)"

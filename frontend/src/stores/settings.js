@@ -25,9 +25,11 @@ export const useSettingsStore = defineStore('settings', () => {
     inApp: true,
     shareMessageText: false,
   })
+  const preferencesLoaded = ref(false)
   const preferencesLoading = ref(false)
   const preferencesSaving = ref(false)
   const preferencesError = ref(null)
+  const preferencesSaveError = ref(null)
 
   const devices = ref([])
   const devicesPage = ref(1)
@@ -80,6 +82,8 @@ export const useSettingsStore = defineStore('settings', () => {
         inApp: Boolean(res?.inApp),
         shareMessageText: Boolean(res?.shareMessageText),
       }
+      preferencesLoaded.value = true
+      preferencesSaveError.value = null
       return preferences.value
     } catch (err) {
       preferencesError.value = normalizeApiError(err)
@@ -90,8 +94,11 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   async function savePreferences(nextPrefs) {
+    if (!preferencesLoaded.value) {
+      throw new Error('PREFERENCES_NOT_LOADED')
+    }
     preferencesSaving.value = true
-    preferencesError.value = null
+    preferencesSaveError.value = null
     const payload = {
       email: Boolean(nextPrefs.email),
       inApp: Boolean(nextPrefs.inApp),
@@ -113,8 +120,8 @@ export const useSettingsStore = defineStore('settings', () => {
       }
       return preferences.value
     } catch (err) {
-      preferencesError.value = normalizeApiError(err)
-      throw preferencesError.value
+      preferencesSaveError.value = normalizeApiError(err)
+      throw preferencesSaveError.value
     } finally {
       preferencesSaving.value = false
     }
@@ -153,9 +160,11 @@ export const useSettingsStore = defineStore('settings', () => {
     profileSaving,
     profileError,
     preferences,
+    preferencesLoaded,
     preferencesLoading,
     preferencesSaving,
     preferencesError,
+    preferencesSaveError,
     devices,
     devicesPage,
     devicesLimit,

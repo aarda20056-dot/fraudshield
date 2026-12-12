@@ -8,6 +8,7 @@ import tr from '@/locales/tr.js'
 
 const notificationsStore = useNotificationsStore()
 const actionError = ref(null)
+const lastFailedAction = ref(null)
 
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(notificationsStore.total / notificationsStore.limit))
@@ -45,19 +46,36 @@ function formatDate(iso) {
 
 async function handleMarkRead(id) {
   actionError.value = null
+  lastFailedAction.value = null
   try {
     await notificationsStore.markRead(id)
   } catch (err) {
+    lastFailedAction.value = { type: 'markRead', id }
     actionError.value = err
   }
 }
 
 async function handleMarkAllRead() {
   actionError.value = null
+  lastFailedAction.value = null
   try {
     await notificationsStore.markAllRead()
   } catch (err) {
+    lastFailedAction.value = { type: 'markAll' }
     actionError.value = err
+  }
+}
+
+async function retryLastAction() {
+  const action = lastFailedAction.value
+  if (!action) {
+    actionError.value = null
+    return
+  }
+  if (action.type === 'markRead') {
+    await handleMarkRead(action.id)
+  } else {
+    await handleMarkAllRead()
   }
 }
 
@@ -91,7 +109,7 @@ onMounted(() => {
       v-if="actionError"
       :message="actionError.message"
       :request-id="actionError.requestId"
-      :show-retry="false"
+      @retry="retryLastAction"
     />
 
     <v-skeleton-loader
