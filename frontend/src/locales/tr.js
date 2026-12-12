@@ -101,6 +101,24 @@ export const tr = {
       mockMode: 'Sahte kip etkin',
       gatewayUnreachable: "Gateway'e ulaşılamıyor",
     },
+    states: {
+      live: 'Canlı kip',
+      degraded: 'Kısmi erişim',
+      partialUnknown: 'Kip kısmen bilinmiyor',
+      checking: 'Kip kontrol ediliyor',
+    },
+    services: {
+      mongo: 'MongoDB',
+      mlService: 'ML Servisi (gRPC)',
+      linkCheck: 'Link Kontrol',
+      notification: 'Bildirim Servisi',
+      complaintSoap: 'Kurum SOAP Servisi',
+    },
+    serviceStatuses: {
+      up: 'Çalışıyor',
+      down: 'Kapalı',
+      unknown: 'Bilinmiyor',
+    },
   },
   nav: {
     analyze: 'Mesaj Kontrol',

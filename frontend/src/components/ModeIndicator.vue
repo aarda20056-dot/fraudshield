@@ -8,11 +8,11 @@ const healthStore = useHealthStore()
 const { mdAndUp } = useDisplay()
 
 const SERVICE_LABELS = [
-  { key: 'mongo', label: 'MongoDB' },
-  { key: 'mlService', label: 'ML Servisi (gRPC)' },
-  { key: 'linkCheck', label: 'Link Kontrol' },
-  { key: 'notification', label: 'Bildirim Servisi' },
-  { key: 'complaintSoap', label: 'Kurum SOAP Servisi' },
+  { key: 'mongo', label: tr.modes.services.mongo },
+  { key: 'mlService', label: tr.modes.services.mlService },
+  { key: 'linkCheck', label: tr.modes.services.linkCheck },
+  { key: 'notification', label: tr.modes.services.notification },
+  { key: 'complaintSoap', label: tr.modes.services.complaintSoap },
 ]
 
 const indicatorMeta = computed(() => {
@@ -34,27 +34,34 @@ const indicatorMeta = computed(() => {
     return {
       color: 'warning',
       icon: 'mdi-alert-circle-outline',
-      text: 'Kısmi erişim',
+      text: tr.modes.states.degraded,
+    }
+  }
+  if (healthStore.overallState === 'partialUnknown') {
+    return {
+      color: 'secondary',
+      icon: 'mdi-information-outline',
+      text: tr.modes.states.partialUnknown,
     }
   }
   if (healthStore.overallState === 'live') {
     return {
       color: 'success',
       icon: 'mdi-check-decagram',
-      text: 'Canlı kip',
+      text: tr.modes.states.live,
     }
   }
   return {
     color: 'secondary',
     icon: 'mdi-help-circle-outline',
-    text: 'Kip kontrol ediliyor',
+    text: tr.modes.states.checking,
   }
 })
 
 function serviceStatusLabel(val) {
-  if (val === 'up') return 'Çalışıyor'
-  if (val === 'down') return 'Kapalı'
-  return 'Bilinmiyor'
+  if (val === 'up') return tr.modes.serviceStatuses.up
+  if (val === 'down') return tr.modes.serviceStatuses.down
+  return tr.modes.serviceStatuses.unknown
 }
 
 function serviceStatusColor(val) {
@@ -129,41 +136,47 @@ onUnmounted(() => {
             {{ tr.modes.frontendMocks[String(healthStore.isFrontendMock)] }}
           </strong>
         </div>
-        <div class="d-flex justify-space-between ga-2">
-          <span class="text-secondary">ML Modeli:</span>
-          <strong data-testid="mode-ml">
-            {{ tr.modes.modelBackend[healthStore.modes.modelBackend] || 'Bilinmiyor' }}
-            <span v-if="healthStore.modelVersion">({{ healthStore.modelVersion }})</span>
-          </strong>
-        </div>
-        <div class="d-flex justify-space-between ga-2">
-          <span class="text-secondary">Link Kontrolü:</span>
-          <strong data-testid="mode-link">
-            {{ tr.modes.safeBrowsingMode[healthStore.modes.safeBrowsingMode] || 'Bilinmiyor' }}
-          </strong>
-        </div>
+        <template v-if="!healthStore.unreachable">
+          <div class="d-flex justify-space-between ga-2">
+            <span class="text-secondary">ML Modeli:</span>
+            <strong data-testid="mode-ml">
+              {{ tr.modes.modelBackend[healthStore.modes.modelBackend] || tr.verdicts.unknown }}
+              <span v-if="healthStore.modelVersion">({{ healthStore.modelVersion }})</span>
+            </strong>
+          </div>
+          <div class="d-flex justify-space-between ga-2">
+            <span class="text-secondary">Link Kontrolü:</span>
+            <strong data-testid="mode-link">
+              {{
+                tr.modes.safeBrowsingMode[healthStore.modes.safeBrowsingMode] || tr.verdicts.unknown
+              }}
+            </strong>
+          </div>
+        </template>
       </div>
 
-      <v-divider class="my-2" />
+      <template v-if="!healthStore.unreachable">
+        <v-divider class="my-2" />
 
-      <div class="text-subtitle-2 font-weight-bold mb-2">Bağlı Servisler</div>
-      <div class="d-flex flex-column ga-1">
-        <div
-          v-for="svc in SERVICE_LABELS"
-          :key="svc.key"
-          class="d-flex align-center justify-space-between py-1 text-body-2"
-        >
-          <span>{{ svc.label }}</span>
-          <v-chip
-            size="x-small"
-            variant="tonal"
-            :color="serviceStatusColor(healthStore.services[svc.key])"
-            class="font-weight-bold"
+        <div class="text-subtitle-2 font-weight-bold mb-2">Bağlı Servisler</div>
+        <div class="d-flex flex-column ga-1">
+          <div
+            v-for="svc in SERVICE_LABELS"
+            :key="svc.key"
+            class="d-flex align-center justify-space-between py-1 text-body-2"
           >
-            {{ serviceStatusLabel(healthStore.services[svc.key]) }}
-          </v-chip>
+            <span>{{ svc.label }}</span>
+            <v-chip
+              size="x-small"
+              variant="tonal"
+              :color="serviceStatusColor(healthStore.services[svc.key])"
+              class="font-weight-bold"
+            >
+              {{ serviceStatusLabel(healthStore.services[svc.key]) }}
+            </v-chip>
+          </div>
         </div>
-      </div>
+      </template>
     </v-card>
   </v-menu>
 </template>

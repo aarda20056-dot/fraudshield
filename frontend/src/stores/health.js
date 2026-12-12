@@ -4,6 +4,7 @@ import { defineStore } from 'pinia'
 import { getApiRootUrl } from '@/services/api.js'
 
 const POLL_INTERVAL_MS = 60000
+const VISIBILITY_COOLDOWN_MS = 10000
 
 const DEFAULT_MODES = {
   modelBackend: 'unknown',
@@ -31,6 +32,8 @@ export const useHealthStore = defineStore('health', () => {
 
   let pollTimer = null
   let listeningVisibility = false
+  let requestSeq = 0
+  let lastCheckedMs = 0
 
   const isMockModeActive = computed(
     () =>
@@ -43,29 +46,44 @@ export const useHealthStore = defineStore('health', () => {
     if (unreachable.value) return 'unreachable'
     if (isMockModeActive.value) return 'mock'
     if (status.value === 'degraded') return 'degraded'
-    if (status.value === 'ok') return 'live'
+    if (status.value === 'ok') {
+      return modes.value.modelBackend === 'real' && modes.value.safeBrowsingMode === 'live'
+        ? 'live'
+        : 'partialUnknown'
+    }
     return 'unknown'
   })
 
   async function fetchHealth() {
+    if (loading.value) return
+    const seq = ++requestSeq
     loading.value = true
     try {
       const rootUrl = getApiRootUrl()
       const { data } = await axios.get(`${rootUrl}/health`, { timeout: 5000 })
+      if (seq !== requestSeq) return
       status.value = data?.status || 'unknown'
       modes.value = {
         modelBackend: data?.modes?.modelBackend || 'unknown',
         safeBrowsingMode: data?.modes?.safeBrowsingMode || 'unknown',
       }
       modelVersion.value = data?.modelVersion || ''
-      services.value = Object.assign({ ...DEFAULT_SERVICES }, data?.services)
+      services.value = { ...DEFAULT_SERVICES, ...data?.services }
       unreachable.value = false
-      lastCheckedAt.value = new Date().toISOString()
+      lastCheckedMs = Date.now()
+      lastCheckedAt.value = new Date(lastCheckedMs).toISOString()
     } catch {
+      if (seq !== requestSeq) return
       unreachable.value = true
       status.value = 'unknown'
+      modes.value = { ...DEFAULT_MODES }
+      modelVersion.value = ''
+      services.value = { ...DEFAULT_SERVICES }
+      lastCheckedMs = Date.now()
     } finally {
-      loading.value = false
+      if (seq === requestSeq) {
+        loading.value = false
+      }
     }
   }
 
@@ -75,7 +93,11 @@ export const useHealthStore = defineStore('health', () => {
   }
 
   function handleVisibilityChange() {
-    if (document.visibilityState === 'visible' && pollTimer !== null) {
+    if (
+      document.visibilityState === 'visible' &&
+      pollTimer !== null &&
+      Date.now() - lastCheckedMs >= VISIBILITY_COOLDOWN_MS
+    ) {
       pollOnce()
     }
   }

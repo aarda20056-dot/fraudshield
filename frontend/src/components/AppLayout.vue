@@ -143,7 +143,7 @@ async function handleLogout() {
         min-height="48"
         min-width="0"
         class="px-1"
-        style="min-width: 0; font-size: 0.72rem"
+        style="font-size: 0.72rem"
       >
         <v-icon :icon="item.icon" />
         <span>{{ item.title }}</span>
@@ -152,7 +152,7 @@ async function handleLogout() {
         min-height="48"
         min-width="0"
         class="px-1"
-        style="min-width: 0; font-size: 0.72rem"
+        style="font-size: 0.72rem"
         @click="drawerOpen = true"
       >
         <v-icon icon="mdi-menu" />
