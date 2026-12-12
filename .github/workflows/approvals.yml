@@ -12,7 +12,7 @@
 # a public repository) "approvals" can be made a required status check.
 #
 # The jobs never check out or run a pull request's code: pull_request_target and
-# the explicit ref below make them run this file's and the script's main version.
+# the fixed ref below make them run this file's and the script's main version.
 name: Approvals
 
 on:
@@ -42,9 +42,11 @@ jobs:
       pull-requests: read
       statuses: write
     steps:
+      # Always main, never the pull request: pull_request_review would
+      # otherwise check out the pull request's merge commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: main
           persist-credentials: false
       - name: Check approvals
         env:
@@ -69,7 +71,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Check approvals
         env:

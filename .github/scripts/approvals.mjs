@@ -23,21 +23,19 @@ const REVERT_PREFIX = 'revert/onaysiz-';
 
 // ---- Pure rules -----------------------------------------------------------
 
+const cardId = ({ prefix, no }) => `${prefix}-${String(no).padStart(2, '0')}`;
+
 /** Card ids in the leading bracket of a title: "[K5-03..K5-07] x" → K5-03 … K5-07. */
 export function cardIdsFromTitle(title) {
-  const bracket = /^\s*\[([^\]]+)\]/.exec(title || '');
+  const bracket = /^\[([^\]]+)\]/.exec((title || '').trimStart());
   if (!bracket) return [];
   const ids = [...bracket[1].matchAll(/([A-Z]+\d?)-(\d{2})/g)].map((m) => ({ prefix: m[1], no: Number(m[2]) }));
   if (ids.length === 2 && bracket[1].includes('..') && ids[0].prefix === ids[1].prefix && ids[0].no < ids[1].no) {
     const range = [];
     for (let no = ids[0].no; no <= ids[1].no; no += 1) range.push({ prefix: ids[0].prefix, no });
-    return range.map(format);
+    return range.map(cardId);
   }
-  return [...new Set(ids.map(format))];
-
-  function format({ prefix, no }) {
-    return `${prefix}-${String(no).padStart(2, '0')}`;
-  }
+  return [...new Set(ids.map(cardId))];
 }
 
 /** Issue or pull request numbers written as "#12" in a title. */
@@ -47,7 +45,7 @@ export function numbersFromTitle(title) {
 
 /** Person numbers from label names: ["approver-2", "stage-1"] → [2]. */
 export function personsFromLabels(labels) {
-  return [...new Set(labels.map((name) => /^approver-(\d+)$/.exec(name)).filter(Boolean).map((m) => Number(m[1])))].sort();
+  return [...new Set(labels.map((name) => /^approver-(\d+)$/.exec(name)).filter(Boolean).map((m) => Number(m[1])))].sort((a, b) => a - b);
 }
 
 /**
@@ -85,12 +83,18 @@ export function decide({ author, team, required, reviews, cutoff }) {
 
 // ---- GitHub ---------------------------------------------------------------
 
-const API = process.env.GITHUB_API_URL || 'https://api.github.com';
-const REPO = process.env.GITHUB_REPOSITORY || '';
+// The host is fixed and every value put into a path is encoded, so nothing
+// from the command line or the environment can point a request elsewhere.
+const API = 'https://api.github.com';
+const [OWNER = '', NAME = ''] = (process.env.GITHUB_REPOSITORY || '').split('/');
+const REPO = `${encodeURIComponent(OWNER)}/${encodeURIComponent(NAME)}`;
 const DRY_RUN = process.argv.includes('--dry-run');
 
+/** One line of terminal or workflow-file output: no line breaks from titles or API text. */
+const oneLine = (value) => String(value).replace(/[\r\n\u2028\u2029]+/g, ' ');
+
 async function request(method, path, payload) {
-  const res = await fetch(path.startsWith('http') ? path : `${API}${path}`, {
+  const res = await fetch(`${API}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
@@ -115,27 +119,25 @@ async function list(path) {
 
 let issueCache;
 /** Every issue of the repository (not pull requests): number → { number, title, labels }. */
-async function issues() {
-  if (!issueCache) {
-    const items = await list(`/repos/${REPO}/issues?state=all`);
-    issueCache = new Map(
-      items
-        .filter((item) => !item.pull_request)
-        .map((item) => [item.number, { number: item.number, title: item.title, labels: item.labels.map((l) => l.name) }]),
-    );
-  }
+function issues() {
+  issueCache ??= list(`/repos/${REPO}/issues?state=all`).then(
+    (items) =>
+      new Map(
+        items
+          .filter((item) => !item.pull_request)
+          .map((item) => [item.number, { number: item.number, title: item.title, labels: item.labels.map((l) => l.name) }]),
+      ),
+  );
   return issueCache;
 }
 
 async function closingIssueNumbers(number) {
-  const [owner, name] = REPO.split('/');
   const query = `query($owner: String!, $name: String!, $number: Int!) {
     repository(owner: $owner, name: $name) {
       pullRequest(number: $number) { closingIssuesReferences(first: 50) { nodes { number } } }
     }
   }`;
-  const graphql = process.env.GITHUB_GRAPHQL_URL || `${API}/graphql`;
-  const body = await request('POST', graphql, { query, variables: { owner, name, number } });
+  const body = await request('POST', '/graphql', { query, variables: { owner: OWNER, name: NAME, number } });
   if (body.errors) throw new Error(`GraphQL: ${JSON.stringify(body.errors).slice(0, 300)}`);
   return body.data.repository.pullRequest.closingIssuesReferences.nodes.map((node) => node.number);
 }
@@ -155,38 +157,36 @@ async function evaluate(pr, { cutoff } = {}) {
   }
   const cards = [...linked.values()].sort((a, b) => a.number - b.number);
   const required = personsFromLabels(cards.flatMap((issue) => issue.labels));
-  const reviews = await list(`/repos/${REPO}/pulls/${pr.number}/reviews`);
+  const reviews = await list(`/repos/${REPO}/pulls/${Number(pr.number)}/reviews`);
   const verdict = decide({ author: pr.user.login, team: team(), required, reviews, cutoff });
   return { ...verdict, cards, required };
 }
 
 function report(pr, result) {
   const cards = result.cards.length
-    ? result.cards
-        .map((issue) => {
-          const persons = personsFromLabels(issue.labels);
-          const who = persons.length ? persons.map((p) => `Kişi ${p}`).join(', ') : 'herhangi 1 ekip üyesi';
-          return `- #${issue.number} ${issue.title} → onay: ${who}`;
-        })
-        .join('\n')
-    : '- Kart bulunamadı (başlıkta `[K?-??]` ya da açıklamada `Closes #no` yok) → onay: herhangi 1 ekip üyesi';
-  const text = [
+    ? result.cards.map((issue) => {
+        const persons = personsFromLabels(issue.labels);
+        const who = persons.length ? persons.map((p) => `Kişi ${p}`).join(', ') : 'herhangi 1 ekip üyesi';
+        return `- #${issue.number} ${issue.title} → onay: ${who}`;
+      })
+    : ['- Kart bulunamadı (başlıkta `[K?-??]` ya da açıklamada `Closes #no` yok) → onay: herhangi 1 ekip üyesi'];
+  const lines = [
     `### ${result.ok ? '✅' : '❌'} PR #${pr.number}: ${result.description}`,
     '',
     `PR sahibi: ${pr.user.login} (kendi PR'ını onaylayamaz)`,
     '',
-    cards,
+    ...cards,
     '',
-  ].join('\n');
-  console.log(text);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
+  ].map(oneLine);
+  for (const line of lines) console.log(line);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
 }
 
 async function postStatus(sha, result) {
   if (DRY_RUN) return;
   const run =
     process.env.GITHUB_RUN_ID && `${process.env.GITHUB_SERVER_URL}/${REPO}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-  await request('POST', `/repos/${REPO}/statuses/${sha}`, {
+  await request('POST', `/repos/${REPO}/statuses/${encodeURIComponent(sha)}`, {
     state: result.ok ? 'success' : 'failure',
     context: CONTEXT,
     description: result.description.slice(0, 140),
@@ -196,26 +196,26 @@ async function postStatus(sha, result) {
 
 function output(values) {
   for (const [key, value] of Object.entries(values)) {
-    console.log(`${key}=${value}`);
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
+    const line = oneLine(`${key}=${value}`);
+    console.log(line);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${line}\n`);
   }
 }
 
 // ---- Modes ----------------------------------------------------------------
 
 async function checkPullRequest(number) {
-  const pr = await request('GET', `/repos/${REPO}/pulls/${number}`);
+  const pr = await request('GET', `/repos/${REPO}/pulls/${Number(number)}`);
   const result = await evaluate(pr);
   report(pr, result);
   if (pr.state === 'open') await postStatus(pr.head.sha, result);
 }
 
 async function checkOpenPullRequests() {
-  for (const pr of await list(`/repos/${REPO}/pulls?state=open`)) {
-    const result = await evaluate(pr);
-    report(pr, result);
-    await postStatus(pr.head.sha, result);
-  }
+  const open = await list(`/repos/${REPO}/pulls?state=open`);
+  const results = await Promise.all(open.map((pr) => evaluate(pr)));
+  open.forEach((pr, index) => report(pr, results[index]));
+  await Promise.all(open.map((pr, index) => postStatus(pr.head.sha, results[index])));
 }
 
 /**
@@ -228,7 +228,7 @@ async function checkOpenPullRequests() {
 async function checkPush(before, after) {
   if (/^0+$/.test(before)) return output({ violation: false, revert: false });
   const short = after.slice(0, 7);
-  const candidates = await request('GET', `/repos/${REPO}/commits/${after}/pulls`);
+  const candidates = await request('GET', `/repos/${REPO}/commits/${encodeURIComponent(after)}/pulls`);
   const pr = candidates.find((item) => item.merged_at && item.merge_commit_sha === after);
   let reason;
   let revert = true;
@@ -256,23 +256,26 @@ async function checkPush(before, after) {
     '',
   ].join('\n');
   writeFileSync('revert-body.md', body);
-  console.log(`::error::${reason}`);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ❌ ${reason}\n`);
+  console.log(oneLine(`::error::${reason}`));
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ❌ ${oneLine(reason)}\n`);
   output({ violation: true, revert, title, branch: `${REVERT_PREFIX}${short}` });
 }
 
 async function main() {
   const [mode, ...rest] = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
-  if (!process.env.GITHUB_TOKEN || !REPO) throw new Error('GITHUB_TOKEN and GITHUB_REPOSITORY are required');
+  if (!process.env.GITHUB_TOKEN || !OWNER || !NAME) throw new Error('GITHUB_TOKEN and GITHUB_REPOSITORY are required');
+  const isSha = (value) => /^[0-9a-f]{40}$/.test(value);
   if (mode === 'pr' && /^\d+$/.test(rest[0] || '')) return checkPullRequest(Number(rest[0]));
   if (mode === 'open') return checkOpenPullRequests();
-  if (mode === 'push' && rest.length === 2) return checkPush(rest[0], rest[1]);
-  throw new Error('usage: approvals.mjs pr <number> | open | push <before> <after> [--dry-run]');
+  if (mode === 'push' && rest.length === 2 && rest.every(isSha)) return checkPush(rest[0], rest[1]);
+  throw new Error('usage: approvals.mjs pr <number> | open | push <before-sha> <after-sha> [--dry-run]');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error) => {
-    console.error(error.message);
+  try {
+    await main();
+  } catch (error) {
+    console.error(oneLine(error.message));
     process.exit(1);
-  });
+  }
 }
