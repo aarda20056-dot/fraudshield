@@ -43,7 +43,7 @@ docker build -f services/ml-service/Dockerfile -t fraudshield-ml-service .
 docker run --rm -p 127.0.0.1:50051:50051 -e MODEL_BACKEND=stub fraudshield-ml-service
 ```
 
-Ekip yığınıyla: `docker compose up -d --build ml-service` (`.env` gerekir, bkz. kök README). İmajın kendi `HEALTHCHECK`'i `python -m app.healthcheck` ile `grpc.health.v1` çağırır, compose bunu kendiliğinden kullanır.
+Ekip yığınıyla: `docker compose up -d --build ml-service` (`.env` gerekir, bkz. kök README). Sağlık denetimi `python -m app.healthcheck` ile `grpc.health.v1` çağırır: compose'da `ml-service` için açıkça tanımlıdır (`docker compose ps` → `healthy`), imajın kendi `HEALTHCHECK`'i de aynı komutu kullanır (compose dışında `docker run` için).
 
 **Docker'sız** (geliştirme; `services/ml-service` klasöründen, stub'lar üretilmiş olmalı):
 
@@ -72,7 +72,7 @@ grpcurl -plaintext -d '{"message_id":"m-fraud","text":"Değerli müşterimiz, he
   localhost:50051 fraudshield.v1.ClassifierService/ClassifyMessage
 ```
 
-Örnek çıktılar (2026-12-10, `stub-0.1`):
+Örnek çıktılar (`stub-0.1`):
 
 | Mesaj | label | risk_score | Tetikleyiciler |
 |---|---|---|---|
@@ -80,7 +80,31 @@ grpcurl -plaintext -d '{"message_id":"m-fraud","text":"Değerli müşterimiz, he
 | Boyner'de tüm spor markalarında %15 indirim! Çıkmak için RET yaz 4933'e gönder. | `LABEL_ADVERTISEMENT` | 10 | yok |
 | Değerli müşterimiz, hesabınız bloke edilmiştir. Açmak için şifrenizi giriniz. | `LABEL_FRAUD` | 100 | `URG-002` (hesabınız bloke), `CRED-001` (şifrenizi giriniz) |
 
-Fraud örneğinin tam yanıtı:
+Tam yanıtlar (2026-12-12, `docker compose up ml-service`, grpcurl). Boş `triggers` listesi grpcurl çıktısında yazılmaz; gateway `defaults: true` ile `[]` olarak alır (`docs/grpc-contract.md` §6).
+
+Normal örnek (`m-normal`):
+
+```json
+{
+  "label": "LABEL_NORMAL",
+  "risk_score": 5,
+  "probabilities": { "advertisement": 0.1, "fraud": 0.05, "normal": 0.85 },
+  "model_version": "stub-0.1"
+}
+```
+
+Reklam örneği (`m-ad`):
+
+```json
+{
+  "label": "LABEL_ADVERTISEMENT",
+  "risk_score": 10,
+  "probabilities": { "advertisement": 0.8, "fraud": 0.1, "normal": 0.1 },
+  "model_version": "stub-0.1"
+}
+```
+
+Fraud örneği (`m-fraud`):
 
 ```json
 {

@@ -75,6 +75,13 @@ services:
       GRPC_PORT: "50051"
       MODEL_BACKEND: ${MODEL_BACKEND:-stub}
       MONGO_URI: ${MONGO_URI_ML_SERVICE:?set MONGO_URI_ML_SERVICE in .env (see .env.example)}
+    healthcheck:
+      # grpc.health.v1 sorgusu (app/healthcheck.py): SERVING değilse çıkış kodu 1.
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
   link-check:
