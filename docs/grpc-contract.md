@@ -4,7 +4,7 @@
 - **Sahibi:** Kişi 1 (ml-service). İstemciyi Kişi 2 (gateway) yazar.
 - **Paket ve servis:** `package fraudshield.v1`, `service ClassifierService { rpc ClassifyMessage(ClassifyRequest) returns (ClassifyResponse); }`
 - **Adres:** compose içinde `ml-service:50051`, TLS yok (`insecure`).
-- **Sağlık kontrolü:** sözleşmede ayrı RPC yoktur, standart `grpc.health.v1.Health/Check` kullanılır. Model ve kalıplar yüklüyse `SERVING`, değilse `NOT_SERVING` döner (K1-03).
+- **Sağlık kontrolü:** sözleşmede ayrı RPC yoktur, standart `grpc.health.v1.Health/Check` kullanılır. Çalışan servis `SERVING` döner. Model ya da kalıp listesi açılışta yüklenemezse servis hiç açılmaz (süreç çıkış kodu 1 ile kapanır); istemci bağlanamaz ve `UNAVAILABLE` alır (gateway: 503 `ML_UNAVAILABLE`). SIGTERM ile kapanırken `NOT_SERVING` döner (K1-03).
 - **Kaynak kararlar:** [`docs/decisions.md`](decisions.md) §2 ve §13.3.
 
 ## 1. 6 katmandaki yeri
@@ -92,7 +92,7 @@ grpcurl -plaintext -d '{"message_id":"6650a0000000000000000051","text":"Hesabın
 grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check
 ```
 
-grpcurl çıktıyı JSON kuralı gereği camelCase alan adlarıyla (`riskScore`, `modelVersion`) yazar. Bu yalnızca görünüm farkıdır, sözleşmedeki adlar değişmez.
+grpcurl çıktıda alan adlarını `.proto` dosyasındaki gibi snake_case yazar (`risk_score`, `model_version`). Girdide snake_case de camelCase de (`messageId`) kabul edilir. Gerçek çıktı örnekleri: [`services/ml-service/README.md`](../services/ml-service/README.md).
 
 ## 4. Hata kodları
 

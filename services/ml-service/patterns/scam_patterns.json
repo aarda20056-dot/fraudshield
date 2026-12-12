@@ -1,0 +1,31 @@
+[
+  { "code": "URG-001", "categorySlug": "urgency", "type": "keyword", "pattern": "acil", "weight": 0.3, "isActive": true },
+  { "code": "URG-002", "categorySlug": "urgency", "type": "regex", "pattern": "hesabiniz(\\s+\\w+){0,2}\\s+(bloke|askiya|kapatil|dondurul)", "weight": 0.8, "isActive": true },
+  { "code": "URG-003", "categorySlug": "urgency", "type": "regex", "pattern": "\\b(24|48)\\s+saat\\s+icinde\\b", "weight": 0.5, "isActive": true },
+  { "code": "URG-004", "categorySlug": "urgency", "type": "regex", "pattern": "\\baksi\\s+(halde|takdirde)\\b", "weight": 0.6, "isActive": true },
+
+  { "code": "CRED-001", "categorySlug": "credential-request", "type": "regex", "pattern": "(sifre|parola|sms kodu)(nizi|niz)?\\s*(giriniz|girin|gonderin|gonderiniz|paylasin|paylasiniz)", "weight": 0.9, "isActive": true },
+  { "code": "CRED-002", "categorySlug": "credential-request", "type": "regex", "pattern": "(dogrulama|onay|guvenlik)\\s+kod(u|unu|unuzu)\\s+(gonder|paylas|bildir|soyle|ilet)", "weight": 0.9, "isActive": true },
+  { "code": "CRED-003", "categorySlug": "credential-request", "type": "regex", "pattern": "kart\\s+(numaranizi|bilgilerinizi|sifrenizi)", "weight": 0.8, "isActive": true },
+  { "code": "CRED-004", "categorySlug": "credential-request", "type": "regex", "pattern": "(kimlik|hesap)\\s+bilgilerinizi\\s+(guncelleyin|guncelleyiniz|dogrulayin|dogrulayiniz)", "weight": 0.8, "isActive": true },
+
+  { "code": "PRZ-001", "categorySlug": "prize-reward", "type": "regex", "pattern": "kazandiniz[^a-z0-9]{0,5}(hemen\\s+)?(arayin|araymaniz|tiklayin)", "weight": 0.8, "isActive": true },
+  { "code": "PRZ-002", "categorySlug": "prize-reward", "type": "regex", "pattern": "\\btebrik(ler| ederiz)\\b.{0,60}kazan", "weight": 0.6, "isActive": true },
+  { "code": "PRZ-003", "categorySlug": "prize-reward", "type": "regex", "pattern": "(hediye|odul)\\w*\\s+(icin|almak icin|teslimi icin)\\s+(arayin|tiklayin|kargo)", "weight": 0.7, "isActive": true },
+  { "code": "PRZ-004", "categorySlug": "prize-reward", "type": "regex", "pattern": "(cep telefonu|iphone|araba|otomobil|tatil)\\s+kazandiniz", "weight": 0.6, "isActive": true },
+
+  { "code": "INST-001", "categorySlug": "institution-impersonation", "type": "regex", "pattern": "\\bbanka\\s+tarafindan\\b", "weight": 0.7, "isActive": true },
+  { "code": "INST-002", "categorySlug": "institution-impersonation", "type": "regex", "pattern": "\\b(icra|haciz|dava)\\s+(islemi|dosyasi|kaydi|baslatil)", "weight": 0.8, "isActive": true },
+  { "code": "INST-003", "categorySlug": "institution-impersonation", "type": "regex", "pattern": "\\b(gumruk|kargo|teslimat)\\w*\\s+(ucreti|bedeli|odemesi)", "weight": 0.7, "isActive": true },
+  { "code": "INST-004", "categorySlug": "institution-impersonation", "type": "regex", "pattern": "\\b(emniyet mudurlugu|savcilik|jandarma|vergi dairesi)\\b", "weight": 0.5, "isActive": true },
+
+  { "code": "LINK-001", "categorySlug": "suspicious-link", "type": "regex", "pattern": "https?://\\S+\\.(xyz|top|click|tk|ml|ga|cf|gq|icu|buzz)(/\\S*)?", "weight": 0.7, "isActive": true },
+  { "code": "LINK-002", "categorySlug": "suspicious-link", "type": "regex", "pattern": "https?://(\\d{1,3}\\.){3}\\d{1,3}", "weight": 0.8, "isActive": true },
+  { "code": "LINK-003", "categorySlug": "suspicious-link", "type": "regex", "pattern": "\\b(bit\\.ly|goo\\.gl|tinyurl\\.com|cutt\\.ly|t\\.ly)/\\S+", "weight": 0.2, "isActive": true },
+  { "code": "LINK-004", "categorySlug": "suspicious-link", "type": "regex", "pattern": "\\b(\\w*(bahis|casino|slot)\\w*|\\w*bet\\w*\\d+|betist\\w*)\\.(com|net|org)\\b", "weight": 0.9, "isActive": true },
+
+  { "code": "MNY-001", "categorySlug": "money-transfer", "type": "regex", "pattern": "\\b(iban|hesap numarasi)\\w*\\s+(\\w+\\s+){0,2}(gonder|yatir|havale)", "weight": 0.7, "isActive": true },
+  { "code": "MNY-002", "categorySlug": "money-transfer", "type": "regex", "pattern": "\\b(havale|eft)\\s+(yapin|yapiniz|gonderin|gonderiniz)\\b", "weight": 0.7, "isActive": true },
+  { "code": "MNY-003", "categorySlug": "money-transfer", "type": "regex", "pattern": "\\b(on odeme|kapora|dosya masrafi)\\s+(yatir|gonder|ode)", "weight": 0.7, "isActive": true },
+  { "code": "MNY-004", "categorySlug": "money-transfer", "type": "regex", "pattern": "borcunuz(u)?\\s+(kapat|yapilandir|sil)", "weight": 0.6, "isActive": true }
+]
