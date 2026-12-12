@@ -6,7 +6,20 @@ import { COLLECTIONS } from './db.js';
 
 const USER_FIELDS = { projection: { fullName: 1, email: 1, preferences: 1 } };
 
-const toId = (value) => (value instanceof ObjectId ? value : new ObjectId(value));
+const OBJECT_ID = /^[0-9a-f]{24}$/;
+
+/**
+ * Kimlik → ObjectId. Yalnızca ObjectId ya da 24 karakterlik küçük harfli onaltılık metin kabul
+ * edilir: istekten gelen bir nesne ({$ne: …} gibi) sorguya hiçbir yoldan giremez.
+ */
+function toId(value) {
+  if (value instanceof ObjectId) return value;
+  if (typeof value !== 'string' || !OBJECT_ID.test(value)) throw new TypeError('geçersiz ObjectId');
+  return ObjectId.createFromHexString(value);
+}
+
+/** Metin alanı eşitliği: değer metne çevrilir ve $eq ile aranır, işleç olarak yorumlanamaz. */
+const equals = (value) => ({ $eq: String(value) });
 
 /** Kayıt → servis içinde kullanılan düz nesne (kimlikler metin). */
 function fromNotification(doc) {
@@ -32,7 +45,7 @@ export function createRepository(db) {
     },
 
     async findUserByEmail(email) {
-      return fromUser(await users.findOne({ email: email.toLowerCase() }, USER_FIELDS));
+      return fromUser(await users.findOne({ email: equals(String(email).toLowerCase()) }, USER_FIELDS));
     },
 
     /** userId'nin protected üye olduğu gruplardaki guardian kullanıcılar, her biri bir kez. */
@@ -58,14 +71,14 @@ export function createRepository(db) {
     async findInvite(groupId, token) {
       const group = await familyGroups.findOne(
         { _id: toId(groupId) },
-        { projection: { name: 1, invites: { $elemMatch: { token } } } },
+        { projection: { name: 1, invites: { $elemMatch: { token: equals(token) } } } },
       );
       if (!group) return null;
       return { groupName: group.name, expiresAt: group.invites?.[0]?.expiresAt ?? null };
     },
 
     async findTemplate(eventType, channel) {
-      return templates.findOne({ eventType, channel }, { projection: { subject: 1, body: 1 } });
+      return templates.findOne({ eventType: equals(eventType), channel: equals(channel) }, { projection: { subject: 1, body: 1 } });
     },
 
     /**
@@ -77,7 +90,7 @@ export function createRepository(db) {
       let result;
       try {
         result = await notifications.updateOne(
-          { dedupeKey: doc.dedupeKey },
+          { dedupeKey: equals(doc.dedupeKey) },
           { $setOnInsert: { ...rest, userId: userId ? toId(userId) : null } },
           { upsert: true },
         );
@@ -87,7 +100,7 @@ export function createRepository(db) {
         result = {};
       }
       if (result.upsertedId) return { id: result.upsertedId.toHexString(), inserted: true };
-      const existing = await notifications.findOne({ dedupeKey: doc.dedupeKey }, { projection: { _id: 1 } });
+      const existing = await notifications.findOne({ dedupeKey: equals(doc.dedupeKey) }, { projection: { _id: 1 } });
       return { id: existing._id.toHexString(), inserted: false };
     },
 

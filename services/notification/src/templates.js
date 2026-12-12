@@ -49,13 +49,15 @@ export const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => HTML_ESCAPES
  * Yalnızca uygulamanın kendi adresiyle (appBaseUrl) başlayan bağlantılar tıklanabilir yapılır;
  * şüpheli mesajın bağlantısı zaten hiçbir şablona girmez (sözleşme §6).
  */
+const toLink = (url) => `<a href="${url}">${url}</a>`;
+
 export function buildEmailHtml(body, appBaseUrl) {
   const escapedBase = escapeHtml(appBaseUrl);
   const linkPattern = new RegExp(`${escapedBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^\\s<]*`, 'g');
   const paragraphs = body
     .split(/\n\s*\n/)
-    .map((part) => escapeHtml(part.trim()).replace(/\n/g, '<br>'))
+    .map((part) => escapeHtml(part.trim()).replaceAll('\n', '<br>'))
     .filter(Boolean)
-    .map((part) => `<p>${part.replace(linkPattern, (url) => `<a href="${url}">${url}</a>`)}</p>`);
+    .map((part) => `<p>${part.replace(linkPattern, toLink)}</p>`);
   return `<!DOCTYPE html>\n<html lang="tr"><body style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.5">\n${paragraphs.join('\n')}\n</body></html>`;
 }

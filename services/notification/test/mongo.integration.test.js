@@ -152,3 +152,14 @@ test('akış: kayıtlar, e-posta gönderimi, yeniden deneme kilidi ve okundu iş
   assert.equal(await repository.markRead(inApp._id.toHexString(), OTHER.toHexString(), clock), null);
   assert.equal(await repository.markAllRead(OTHER.toHexString(), clock), 1);
 });
+
+test('sorgu girdileri işleç olamaz: kimlik yalnız 24 hex metin, metin alanları $eq ile', { skip }, async () => {
+  for (const bad of [{ $ne: null }, { $gt: '' }, '6650a000000000000000000Z', 42]) {
+    await assert.rejects(repository.findUserById(bad), TypeError);
+    await assert.rejects(repository.markAllRead(bad, new Date()), TypeError);
+  }
+  assert.equal(await repository.findUserByEmail({ $ne: null }), null);
+  assert.equal(await repository.findTemplate({ $ne: null }, 'email'), null);
+  const invite = await repository.findInvite(oid(31).toHexString(), { $ne: null });
+  assert.ok(invite === null || invite.expiresAt === null, 'token nesnesi hiçbir davetle eşleşmez');
+});

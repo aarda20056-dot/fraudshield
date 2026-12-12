@@ -43,6 +43,38 @@ async function eventVariables({ eventType, userId, payload }, repository, config
 }
 
 /**
+ * Bir alıcının bir kanalı için yazılacak kayıt. in_app doğrudan `sent`, email `queued`;
+ * şablon yoksa ya da geçersizse `failed` (alıcı sayılmaz).
+ */
+function channelRecord({ event, recipient, channel, shared, at, template, log }) {
+  const base = {
+    userId: recipient.userId,
+    eventType: event.eventType,
+    channel,
+    payload: event.payload,
+    dedupeKey: dedupeKey(event.eventType, event.payload, recipient, channel),
+    attempts: 0,
+    lastError: null,
+    readAt: null,
+    createdAt: at,
+  };
+  let rendered;
+  try {
+    if (!template) throw new TemplateError('şablon bulunamadı');
+    rendered = renderTemplate(template, { ...shared, recipientName: recipient.fullName ?? 'değerli kullanıcımız' });
+  } catch (err) {
+    if (!(err instanceof TemplateError)) throw err;
+    log.error({ channel, err: err.message }, 'şablon kullanılamadı, kayıt failed');
+    return { ...base, status: 'failed', sentAt: null, nextAttemptAt: null, lastError: `şablon: ${err.message}` };
+  }
+  const { title, body } = rendered;
+  if (channel === 'in_app') return { ...base, title, body, status: 'sent', sentAt: at, nextAttemptAt: null };
+  // İlk deneme hemen yapılır; nextAttemptAt o deneme sürerken zamanlayıcının kaydı almaması
+  // için +1 dk'ya kurulur (deneme başarısız olursa yine +1 dk'ya yazılır).
+  return { ...base, title, body, status: 'queued', sentAt: null, nextAttemptAt: new Date(at.getTime() + RETRY_DELAYS_MS[0]) };
+}
+
+/**
  * @param {object} deps
  * @param {ReturnType<import('./repository.js').createRepository>} deps.repository
  * @param {ReturnType<import('./delivery.js').createDelivery>} deps.delivery
@@ -75,34 +107,8 @@ export function createNotifier({ repository, delivery, logger, config, now = () 
     for (const recipient of recipients) {
       let delivered = false;
       for (const channel of recipient.channels) {
-        const base = {
-          userId: recipient.userId,
-          eventType: event.eventType,
-          channel,
-          payload: event.payload,
-          dedupeKey: dedupeKey(event.eventType, event.payload, recipient, channel),
-          attempts: 0,
-          lastError: null,
-          readAt: null,
-          createdAt: at,
-        };
-        let doc;
-        try {
-          const tpl = await template(channel);
-          if (!tpl) throw new TemplateError('şablon bulunamadı');
-          const variables = { ...shared, recipientName: recipient.fullName ?? 'değerli kullanıcımız' };
-          const { title, body } = renderTemplate(tpl, variables);
-          doc = channel === 'in_app'
-            ? { ...base, title, body, status: 'sent', sentAt: at, nextAttemptAt: null }
-            // İlk deneme hemen yapılır; nextAttemptAt o deneme sürerken zamanlayıcının kaydı
-            // almaması için +1 dk'ya kurulur (deneme başarısız olursa yine +1 dk'ya yazılır).
-            : { ...base, title, body, status: 'queued', sentAt: null, nextAttemptAt: new Date(at.getTime() + RETRY_DELAYS_MS[0]) };
-          delivered = true;
-        } catch (err) {
-          if (!(err instanceof TemplateError)) throw err;
-          log.error({ channel, err: err.message }, 'şablon kullanılamadı, kayıt failed');
-          doc = { ...base, status: 'failed', sentAt: null, nextAttemptAt: null, lastError: `şablon: ${err.message}` };
-        }
+        const doc = await channelRecord({ event, recipient, channel, shared, at, template: await template(channel), log });
+        if (doc.status !== 'failed') delivered = true;
         const { id, inserted } = await repository.insertNotificationOnce(doc);
         notificationIds.push(id);
         if (inserted && doc.status === 'queued') toSend.push(id);

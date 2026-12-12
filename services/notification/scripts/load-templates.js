@@ -27,7 +27,9 @@ try {
     const doc = { ...fields, updatedAt: new Date() };
     const update = force ? { $set: doc } : { $setOnInsert: doc };
     const result = await collection.updateOne({ eventType, channel }, update, { upsert: true });
-    const state = result.upsertedCount ? 'eklendi' : result.modifiedCount ? 'güncellendi' : 'zaten var, dokunulmadı';
+    let state = 'zaten var, dokunulmadı';
+    if (result.upsertedCount) state = 'eklendi';
+    else if (result.modifiedCount) state = 'güncellendi';
     console.log(`${eventType} / ${channel}: ${state}`);
   }
 } finally {
