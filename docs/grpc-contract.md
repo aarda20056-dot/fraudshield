@@ -98,11 +98,13 @@ grpcurl çıktıyı JSON kuralı gereği camelCase alan adlarıyla (`riskScore`,
 
 | Durum | gRPC durum kodu | Gateway'in HTTP yanıtı (K2-06) |
 |---|---|---|
-| `text` boş | `INVALID_ARGUMENT` | 400 |
-| Model ya da kalıplar yüklenmedi | `UNAVAILABLE` | 503 `ML_UNAVAILABLE` |
-| Servise ulaşılamıyor (kapalı, bağlantı hatası) | `UNAVAILABLE` (istemci tarafında oluşur) | 503 `ML_UNAVAILABLE` |
-| 2 sn içinde yanıt yok | `DEADLINE_EXCEEDED` (istemci tarafında oluşur) | 504 |
-| Beklenmeyen hata | `INTERNAL` | 502 |
+| `text` boş ya da yalnız boşluk | `INVALID_ARGUMENT` | 400 `VALIDATION_ERROR` |
+| Servise ulaşılamıyor (kapalı, bağlantı hatası; model ya da kalıplar açılışta yüklenemediği için servis açılmadı) | `UNAVAILABLE` (istemci tarafında oluşur) | 503 `ML_UNAVAILABLE` |
+| 2 sn içinde yanıt yok | `DEADLINE_EXCEEDED` (istemci tarafında oluşur) | 504 `ML_TIMEOUT` |
+| Beklenmeyen hata | `INTERNAL` | 502 `ML_BAD_RESPONSE` |
+| Yanıt sözleşmeye uymuyor (`LABEL_UNSPECIFIED`, `risk_score` 0-100 dışında, boş `model_version`) | `OK` (gateway denetler) | 502 `ML_BAD_RESPONSE` |
+
+Hata kodu adları `contracts/openapi/gateway.yaml` ile aynıdır.
 
 Gateway yeniden deneme yapmaz. ML servisi kapalıysa bekleyen kayıt açılmaz ve sonradan yeniden analiz yapılmaz (decisions §2).
 
