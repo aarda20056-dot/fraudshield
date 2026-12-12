@@ -8,7 +8,7 @@ import getComplaintMock from './mocks/getComplaint.json' with { type: 'json' };
 import listComplaintsMock from './mocks/listComplaints.json' with { type: 'json' };
 
 /** Handlers keyed by operationId. */
-export function createHandlers({ paginate, parsePagination }) {
+export function createHandlers({ paginate, parsePagination, complaintReader }) {
   return {
     // The contract documents two success responses: 201 for a new complaint
     // and 200 for a retried one. Without a database the two cannot be told
@@ -18,12 +18,14 @@ export function createHandlers({ paginate, parsePagination }) {
       res.status(201).json(createComplaintMock);
     },
 
-    listComplaints(req, res) {
+    async listComplaints(req, res) {
+      if (complaintReader) return res.status(200).json(await complaintReader.list(req.user.id, parsePagination(req.query)));
       const { items, total } = listComplaintsMock;
       res.status(200).json(paginate(items, { ...parsePagination(req.query), total }));
     },
 
-    getComplaint(req, res) {
+    async getComplaint(req, res) {
+      if (complaintReader) return res.status(200).json(await complaintReader.get(req.user.id, req.validated.params.id));
       res.status(200).json(getComplaintMock);
     },
   };

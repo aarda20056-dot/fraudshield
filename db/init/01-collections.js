@@ -228,6 +228,7 @@ const INDEXES = {
   scam_patterns: [[{ code: 1 }, { unique: true }]],
   scam_categories: [[{ slug: 1 }, { unique: true }]],
   complaints: [[{ userId: 1, messageId: 1 }, { unique: true }]],
+  user_feedback: [[{ userId: 1, messageId: 1 }, { unique: true }]],
   institution_complaints: [[{ complaintNo: 1 }, { unique: true }], [{ clientReferenceNo: 1 }, { unique: true }]],
   notifications: [[{ dedupeKey: 1 }, { unique: true }]], // K3-06 upsert'ü buna dayanır: aynı olay iki kayıt açmaz
   training_samples: [[{ textHash: 1 }, { unique: true }], [{ label: 1, split: 1 }, {}]],

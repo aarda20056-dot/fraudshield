@@ -5,6 +5,8 @@ import { createClassifierClient } from './clients/classifierClient.js';
 import { createLinkCheckClient } from './clients/linkCheckClient.js';
 import { createRiskNotifier } from './clients/notificationClient.js';
 import { createAnalyzer } from './modules/messages/analysis.js';
+import { createHistory } from './modules/messages/history.js';
+import { createComplaintReader } from './modules/complaints/reader.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
 import { createMemoryStore } from './data/memoryStore.js';
@@ -71,7 +73,9 @@ function main() {
     linkCheck: createLinkCheckClient({ baseUrl: config.linkCheckUrl, logger }),
     notify: createRiskNotifier(config.notificationUrl),
   });
-  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, analyze });
+  const history = createHistory(mongo?.client.db());
+  const complaintReader = createComplaintReader(mongo?.client.db());
+  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, analyze, history, complaintReader });
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.
