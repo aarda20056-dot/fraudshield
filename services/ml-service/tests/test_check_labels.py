@@ -23,7 +23,8 @@ def labeled(n: int, start: int = 1) -> str:
     return "".join(f'tsc-{i:06d},"Deneme mesajı {i}, kısa",{labels[i % 3]}\n' for i in range(start, start + n))
 
 
-def test_clean_file_passes_with_distribution(tmp_path, capsys):
+def test_clean_file_passes_with_distribution(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     path = write(tmp_path, labeled(6))
     assert check_labels.main(["check", str(path), "--expected-rows", "6"]) == 0
     out = capsys.readouterr().out
@@ -41,7 +42,8 @@ def test_empty_label_is_error_unless_allowed(tmp_path):
     report = check_labels.check(path, expected_rows=None, allow_empty=False)
     assert report.errors == ["1 satırda label boş: tsc-000009"]
     report = check_labels.check(path, expected_rows=None, allow_empty=True)
-    assert report.errors == [] and report.warnings == ["1 satırda label boş: tsc-000009"]
+    assert report.errors == []
+    assert report.warnings == ["1 satırda label boş: tsc-000009"]
 
 
 def test_invalid_label_duplicate_id_bad_id_empty_text_and_row_count(tmp_path):
@@ -66,7 +68,8 @@ def test_unquoted_comma_in_text_is_reported(tmp_path):
     assert errors == ["satır 2: 4 sütun var, 3 olmalı (metindeki virgül tırnak içinde mi?)"]
 
 
-def test_semicolon_file_and_wrong_encoding_exit_2(tmp_path, capsys):
+def test_semicolon_file_and_wrong_encoding_exit_2(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     semicolon = write(tmp_path, 'tsc-000001;"Bir";normal\n', header="sample_id;text;label\n")
     assert check_labels.main(["check", str(semicolon)]) == 2
     assert "noktalı virgül" in capsys.readouterr().err
@@ -82,13 +85,15 @@ def test_sample_writes_blank_labels_reproducibly(tmp_path):
     assert [r.sample_id for r in first] == [r.sample_id for r in second]
     with (tmp_path / "a.csv").open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
-    assert len(rows) == 50 and {r["label"] for r in rows} == {""}
+    assert len(rows) == 50
+    assert {r["label"] for r in rows} == {""}
     assert "tsc-000999" not in {r["sample_id"] for r in rows}
     with pytest.raises(check_labels.UsageError, match="üzerine yazılmaz"):
         check_labels.sample(source, size=50, seed=7, out=tmp_path / "a.csv")
 
 
-def test_compare_reports_agreement_and_mismatches(tmp_path, capsys):
+def test_compare_reports_agreement_and_mismatches(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     source = write(tmp_path, labeled(4))
     redo = write(
         tmp_path,
@@ -112,7 +117,26 @@ def test_compare_rejects_unknown_id_changed_text_and_blank(tmp_path):
         name="redo.csv",
     )
     mismatches, errors, compared = check_labels.compare(source, redo)
-    assert compared == 0 and mismatches == []
+    assert compared == 0
+    assert mismatches == []
     assert len(errors) == 3
     assert "1 satır iki dosyada da geçerli bir etiket taşımıyor" in errors[-1]
     assert "tsc-000002" in errors[-1]
+
+
+def test_paths_must_be_csv_files_under_working_directory(tmp_path, capsys, monkeypatch):
+    work = tmp_path / "work"
+    work.mkdir()
+    write(work, labeled(2))
+    outside = write(tmp_path, labeled(2), name="outside.csv")
+    write(work, labeled(2), name="notes.txt")
+    monkeypatch.chdir(work)
+    assert check_labels.main(["check", "part.csv"]) == 0
+    capsys.readouterr()
+    assert check_labels.main(["check", str(outside)]) == 2
+    assert "çalışma klasörünün" in capsys.readouterr().err
+    assert check_labels.main(["check", "../outside.csv"]) == 2
+    assert check_labels.main(["check", "notes.txt"]) == 2
+    assert ".csv uzantılı" in capsys.readouterr().err
+    assert check_labels.main(["sample", "part.csv", "--size", "1", "--out", "../out.csv"]) == 2
+    assert not (tmp_path / "out.csv").exists()

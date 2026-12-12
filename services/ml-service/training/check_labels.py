@@ -19,6 +19,8 @@ Komutlar depo kökünden (yalnızca standart kütüphane, ek kurulum gerekmez):
   # Birkaç gün sonra yeniden etiketlenen dosyayı ilkiyle karşılaştır
   python services/ml-service/training/check_labels.py compare part_k3.csv recheck_k3.csv
 
+Dosya yolları çalışma klasörünün altında ve .csv uzantılı olmalıdır.
+
 Çıkış kodu: 0 sorun yok, 1 dosyada hata var, 2 komut ya da dosya kullanılamıyor.
 """
 
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import random
 import re
 import secrets
@@ -70,14 +73,16 @@ class Report:
 def read_rows(path: Path) -> tuple[list[Row], list[str]]:
     """Dosyayı okur; satırları ve satır düzeyindeki biçim hatalarını döner."""
     try:
-        # utf-8-sig: Excel'in "CSV UTF-8" kaydındaki BOM'u atar.
-        content = path.read_text(encoding="utf-8-sig")
+        data = path.read_bytes()
     except FileNotFoundError as error:
         raise UsageError(f"{path}: dosya bulunamadı") from error
+    try:
+        # utf-8-sig: Excel'in "CSV UTF-8" kaydındaki BOM'u atar.
+        content = data.decode("utf-8-sig")
     except UnicodeDecodeError as error:
+        line = data[: error.start].count(b"\n") + 1
         raise UsageError(
-            f"{path}: UTF-8 değil (satır {content_line(path, error.start)}). "
-            "Excel'de 'CSV UTF-8 (virgülle ayrılmış)' olarak kaydedin."
+            f"{path}: UTF-8 değil (satır {line}). Excel'de 'CSV UTF-8 (virgülle ayrılmış)' olarak kaydedin."
         ) from error
 
     reader = csv.reader(content.splitlines(keepends=True))
@@ -105,8 +110,22 @@ def read_rows(path: Path) -> tuple[list[Row], list[str]]:
     return rows, errors
 
 
-def content_line(path: Path, offset: int) -> int:
-    return path.read_bytes()[:offset].count(b"\n") + 1
+def row_errors(row: Row, seen: dict[str, int]) -> list[str]:
+    """Tek satırın hataları; `seen` ilk görülen sample_id'lerin satır numaralarını biriktirir."""
+    where = f"satır {row.line} ({row.sample_id or 'sample_id yok'})"
+    errors = []
+    if not SAMPLE_ID.match(row.sample_id):
+        errors.append(f"{where}: sample_id 'tsc-' ve 6 haneli sayı olmalı (tsc-000731)")
+    elif row.sample_id in seen:
+        errors.append(f"{where}: sample_id {seen[row.sample_id]}. satırda da var")
+    else:
+        seen[row.sample_id] = row.line
+    if not row.text.strip():
+        errors.append(f"{where}: text boş")
+    if row.label and row.label not in LABELS:
+        hint = f"; '{row.label.lower()}' mı demek istediniz?" if row.label.lower() in LABELS else ""
+        errors.append(f"{where}: label '{row.label}' geçersiz, yalnızca {', '.join(LABELS)}{hint}")
+    return errors
 
 
 def check(path: Path, *, expected_rows: int | None, allow_empty: bool) -> Report:
@@ -115,18 +134,7 @@ def check(path: Path, *, expected_rows: int | None, allow_empty: bool) -> Report
 
     seen: dict[str, int] = {}
     for row in rows:
-        where = f"satır {row.line} ({row.sample_id or 'sample_id yok'})"
-        if not SAMPLE_ID.match(row.sample_id):
-            report.errors.append(f"{where}: sample_id 'tsc-' ve 6 haneli sayı olmalı (tsc-000731)")
-        elif row.sample_id in seen:
-            report.errors.append(f"{where}: sample_id {seen[row.sample_id]}. satırda da var")
-        else:
-            seen[row.sample_id] = row.line
-        if not row.text.strip():
-            report.errors.append(f"{where}: text boş")
-        if row.label and row.label not in LABELS:
-            hint = f"; '{row.label.lower()}' mı demek istediniz?" if row.label.lower() in LABELS else ""
-            report.errors.append(f"{where}: label '{row.label}' geçersiz, yalnızca {', '.join(LABELS)}{hint}")
+        report.errors.extend(row_errors(row, seen))
 
     empty = report.empty
     if empty:
@@ -211,24 +219,39 @@ def compare(first_path: Path, second_path: Path) -> tuple[list[tuple[str, str, s
     return mismatches, errors, compared
 
 
+def csv_path(value: str) -> Path:
+    """Komut satırından gelen yol: çalışma klasörünün altında bir .csv dosyası olmalı.
+
+    Betik yalnızca etiketleme dosyalarını okur ve örneklem yazar; ../ ya da mutlak yolla
+    çalışma klasörünün dışına çıkılamaz. Dosyalarınız başka yerdeyse betiği o klasörden çalıştırın.
+    """
+    base = os.path.realpath(os.getcwd())
+    resolved = os.path.realpath(value)
+    if resolved != base and not resolved.startswith(base + os.sep):
+        raise UsageError(f"{value}: çalışma klasörünün ({base}) altında olmalı")
+    if not resolved.lower().endswith(".csv"):
+        raise UsageError(f"{value}: .csv uzantılı bir dosya olmalı")
+    return Path(resolved)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Etiketleme dosyası denetimi (docs/labeling-guide.md §5)")
     commands = parser.add_subparsers(dest="command", required=True)
 
     check_cmd = commands.add_parser("check", help="biçim denetimi")
-    check_cmd.add_argument("file", type=Path)
+    check_cmd.add_argument("file")
     check_cmd.add_argument("--expected-rows", type=int, help="payın satır sayısı")
     check_cmd.add_argument("--allow-empty", action="store_true", help="boş label hata değil uyarı olsun (parti sürerken)")
 
     sample_cmd = commands.add_parser("sample", help="öz tutarlılık için label'sız örneklem")
-    sample_cmd.add_argument("file", type=Path)
+    sample_cmd.add_argument("file")
     sample_cmd.add_argument("--size", type=int, default=50)
     sample_cmd.add_argument("--seed", type=int, help="verilmezse rastgele seçilir ve ekrana yazılır")
-    sample_cmd.add_argument("--out", type=Path, required=True)
+    sample_cmd.add_argument("--out", required=True)
 
     compare_cmd = commands.add_parser("compare", help="yeniden etiketlenen örneklemi ilk etiketlerle karşılaştır")
-    compare_cmd.add_argument("first", type=Path, help="ilk etiketleme dosyası")
-    compare_cmd.add_argument("second", type=Path, help="yeniden etiketlenen örneklem")
+    compare_cmd.add_argument("first", help="ilk etiketleme dosyası")
+    compare_cmd.add_argument("second", help="yeniden etiketlenen örneklem")
 
     args = parser.parse_args(argv)
     # Windows'ta çıktı bir boruya (Git Bash, dosya) giderse varsayılan kod sayfası Türkçe
@@ -238,17 +261,19 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     try:
         if args.command == "check":
-            report = check(args.file, expected_rows=args.expected_rows, allow_empty=args.allow_empty)
-            print_report(args.file, report)
+            path = csv_path(args.file)
+            report = check(path, expected_rows=args.expected_rows, allow_empty=args.allow_empty)
+            print_report(path, report)
             return 1 if report.errors else 0
 
         if args.command == "sample":
             seed = args.seed if args.seed is not None else secrets.randbelow(2**31)
-            picked = sample(args.file, size=args.size, seed=seed, out=args.out)
-            print(f"{args.out}: {len(picked)} satır yazıldı (seed {seed}). label sütunu boş; ilk etiketlere bakmadan doldurun.")
+            out = csv_path(args.out)
+            picked = sample(csv_path(args.file), size=args.size, seed=seed, out=out)
+            print(f"{out}: {len(picked)} satır yazıldı (seed {seed}). label sütunu boş; ilk etiketlere bakmadan doldurun.")
             return 0
 
-        mismatches, errors, compared = compare(args.first, args.second)
+        mismatches, errors, compared = compare(csv_path(args.first), csv_path(args.second))
         print_errors(errors)
         if compared:
             agreed = compared - len(mismatches)
