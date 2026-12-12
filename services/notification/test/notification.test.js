@@ -284,6 +284,55 @@ test('renderTemplate yalnız çift süslü yer tutucuyu kabul eder', () => {
   }
 });
 
+test('doldurma tek geçişlidir: değerdeki {{x}} ve $& metin kalır, prototip adları boş olur', () => {
+  const variables = { ad: '{{gizli}} $& $1 $$', gizli: 'SIZDI' };
+  assert.deepEqual(renderTemplate({ subject: null, body: '[{{ad}}]' }, variables), { title: '', body: '[{{gizli}} $& $1 $$]' });
+  for (const name of ['constructor', 'toString', 'hasOwnProperty', 'eksik']) {
+    assert.equal(renderTemplate({ subject: null, body: `<{{${name}}}>` }, {}).body, '<>', name);
+  }
+  assert.equal(renderTemplate({ subject: null, body: '{{ad}}' }, { ad: null }).body, '');
+});
+
+test('HTML enjeksiyonu: değerdeki etiket düz metinde olduğu gibi, HTML gövdede bir kez kaçışlı', () => {
+  const variables = { ad: '<img src=x onerror="alert(1)"> & <script>x</script>' };
+  const { body } = renderTemplate({ subject: null, body: 'Merhaba {{ad}},\n\nhttp://localhost:5173' }, variables);
+  assert.equal(body, `Merhaba ${variables.ad},\n\nhttp://localhost:5173`, 'doldurma kaçış yapmaz');
+  const html = buildEmailHtml(body, 'http://localhost:5173');
+  assert.doesNotMatch(html, /<img|<script|onerror="/);
+  assert.match(html, /Merhaba &lt;img src=x onerror=&quot;alert\(1\)&quot;&gt; &amp; &lt;script&gt;x&lt;\/script&gt;,/);
+});
+
+test('çift kaçış yok: & ve tırnak HTML gövdede bir kez, düz metinde hiç kaçışlanmaz', () => {
+  const { title, body } = renderTemplate({ subject: '{{ad}} geldi', body: 'Grup: {{grup}}' }, { ad: 'Ayşe & Ali', grup: `"Demir" & 'Kaya'` });
+  assert.equal(title, 'Ayşe & Ali geldi');
+  assert.equal(body, `Grup: "Demir" & 'Kaya'`);
+  const html = buildEmailHtml(body, 'http://localhost:5173');
+  assert.match(html, /Grup: &quot;Demir&quot; &amp; &#39;Kaya&#39;/);
+  assert.doesNotMatch(html, /&amp;(amp|quot|#39|lt|gt);/);
+});
+
+test('uçtan uca: HTML içeren ad ve grup adı e-postada kaçışlı, kayıtta ve düz metinde olduğu gibi', async (t) => {
+  const evil = '<b>Fatma</b> & "Şahin"';
+  const users = USERS.map((u) => (u.id === FATMA ? { ...u, fullName: evil } : u));
+  const groups = GROUPS.map((g) => (g.id === id(21) ? { ...g, name: 'Demir <i>Ailesi</i> & Co' } : g));
+  const s = await start(t, { users, groups });
+  await s.notify(highRisk(FATMA));
+  await s.notify(familyInvite());
+  await s.settle();
+
+  const alert = s.sent.find((m) => m.to === 'mehmet.demo@example.com');
+  assert.ok(alert.text.includes(`${evil} adlı yakınınızı arayın`), alert.text);
+  assert.ok(alert.html.includes('&lt;b&gt;Fatma&lt;/b&gt; &amp; &quot;Şahin&quot; adlı yakınınızı arayın'), alert.html);
+  assert.doesNotMatch(alert.html, /<b>|&amp;amp;|&amp;lt;/);
+  const inApp = s.records.find((r) => r.eventType === 'HIGH_RISK_DETECTED' && r.channel === 'in_app' && r.userId === MEHMET);
+  assert.ok(inApp.title.startsWith(evil), 'kayıt düz metin: ön yüz metin olarak basar');
+
+  const invite = s.sent.find((m) => m.to === 'yeni.uye@example.com');
+  assert.ok(invite.text.includes('Demir <i>Ailesi</i> & Co'), invite.text);
+  assert.ok(invite.html.includes('Demir &lt;i&gt;Ailesi&lt;/i&gt; &amp; Co'), invite.html);
+  assert.doesNotMatch(invite.html, /<i>|&amp;amp;/);
+});
+
 test('HTML gövdede değerler kaçışlıdır, yalnız uygulamanın adresi bağlantı olur', () => {
   const html = buildEmailHtml('Merhaba <script>x</script> & "Ali",\n\nhttp://localhost:5173/family/invites/abc\n\nhttp://kotu.example/x', 'http://localhost:5173');
   assert.match(html, /Merhaba &lt;script&gt;x&lt;\/script&gt; &amp; &quot;Ali&quot;,/);
