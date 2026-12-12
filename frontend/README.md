@@ -1,6 +1,6 @@
 # Dolandırıcılık Kalkanı — Ön Yüz (`frontend/`)
 
-Vue 3 + Vite + Pinia + Vue Router 4 + Vuetify 3 + Axios ile geliştirilen kullanıcı, aile ve admin arayüzü (geliştirme portu: `5173`).
+Vue 3 + Vite + Pinia + Vue Router 5 (5.6.1) + Vuetify 4 (4.3.6) + Axios ile geliştirilen kullanıcı, aile ve admin arayüzü (geliştirme portu: `5173`).
 
 ## Gereksinimler
 
@@ -24,12 +24,12 @@ npm run check:mocks  # MSW handler'larını gateway.yaml ile karşılaştır
 - `components/`: Ortak arayüz bileşenleri.
 - `stores/`: Pinia durum depoları.
 - `services/`: Axios istemcisi ve kaynak başına API servis modülleri.
-- `router/`: Vue Router 4 rota tanımları ve yetki korumaları.
+- `router/`: Vue Router 5 rota tanımları ve yetki korumaları.
 - `mocks/`: MSW v2 sahte API handler ve fixture dosyaları (Aşama 1'de eklenir).
 - `composables/`: Yeniden kullanılabilir Composition API yardımcıları.
 - `locales/`: Türkçe arayüz sözlüğü (`tr.js`).
 - `assets/`: Statik görseller ve stiller.
-- `plugins/`: Vuetify 3 eklenti ve tema tanımı.
+- `plugins/`: Vuetify 4 eklenti ve tema tanımı.
 
 ## Sahte / Gerçek Gateway Geçişi (`VITE_USE_MOCKS`)
 

@@ -198,7 +198,7 @@ Her ekran için **Masaüstü (`1280 px`)** ve **Mobil (`360 px`)** düşük sada
 
 | Katman (Kesin Ad — `decisions.md` §13.1) | Bizdeki Karşılığı | Teknoloji | Protokol | Depo Klasörü | Sahibi |
 |---|---|---|---|---|---|
-| **1. İşletme alanı** | Aktörler ve ihtiyaç: kullanıcı (mesaj kontrolü, ihbar, bildirim tercihi), aile üyesi (`guardian` uyarı takibi), admin (istatistik, geri bildirim onayı, risk eşikleri), kurum (ihbar alıcısı); bu aktörlerin kullandığı **Vue panelleri**. Ön yüz yalnızca gateway REST API'sine bağlanır, arka uç servisleriyle (`ml-service`, `link-check`, `notification`, `complaint-soap`, MongoDB) doğrudan konuşmaz. | Vue 3, Vite, Vuetify 3, Pinia, Vue Router 4, Chart.js | HTTPS / REST JSON (`http://localhost:8080/api/v1` + kökte `GET /health`) | `frontend/` | Kişi 5 |
+| **1. İşletme alanı** | Aktörler ve ihtiyaç: kullanıcı (mesaj kontrolü, ihbar, bildirim tercihi), aile üyesi (`guardian` uyarı takibi), admin (istatistik, geri bildirim onayı, risk eşikleri), kurum (ihbar alıcısı); bu aktörlerin kullandığı **Vue panelleri**. Ön yüz yalnızca gateway REST API'sine bağlanır, arka uç servisleriyle (`ml-service`, `link-check`, `notification`, `complaint-soap`, MongoDB) doğrudan konuşmaz. | Vue 3, Vite, Vuetify 4, Pinia, Vue Router 5, Chart.js | HTTPS / REST JSON (`http://localhost:8080/api/v1` + kökte `GET /health`) | `frontend/` | Kişi 5 |
 
 ### `ORT-02` Sözleşme Toplantısı — 15 Dakikalık K5 Sunum Akışı
 
