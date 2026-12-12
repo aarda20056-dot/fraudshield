@@ -90,8 +90,8 @@ const chartOptions = {
       <v-table v-if="showTable" density="comfortable" class="border rounded-lg mb-3">
         <thead>
           <tr>
-            <th>Kategori</th>
-            <th v-for="w in weekStarts" :key="w" class="text-right">{{ w }}</th>
+            <th scope="col">Kategori</th>
+            <th v-for="w in weekStarts" :key="w" scope="col" class="text-right">{{ w }}</th>
           </tr>
         </thead>
         <tbody>
@@ -106,14 +106,13 @@ const chartOptions = {
         </tbody>
       </v-table>
 
-      <div
+      <figure
         v-else
-        style="height: 320px"
-        role="img"
+        style="height: 320px; margin: 0"
         aria-label="Haftalara göre risk kategorileri yığılmış sütun grafiği"
       >
         <Bar :data="chartData" :options="chartOptions" />
-      </div>
+      </figure>
     </template>
 
     <div class="text-caption text-secondary mt-3">

@@ -11,6 +11,18 @@ function createBucket() {
   })
 }
 
+async function runBucket(bucket, fetcher) {
+  bucket.loading = true
+  bucket.error = null
+  try {
+    bucket.data = await fetcher()
+  } catch (err) {
+    bucket.error = normalizeApiError(err)
+  } finally {
+    bucket.loading = false
+  }
+}
+
 export const useStatsStore = defineStore('stats', () => {
   const weeks = ref(8)
   const limit = ref(10)
@@ -19,18 +31,6 @@ export const useStatsStore = defineStore('stats', () => {
   const weeklyByCategory = createBucket()
   const topReportedNumbers = createBucket()
   const maliciousDomains = createBucket()
-
-  async function runBucket(bucket, fetcher) {
-    bucket.loading = true
-    bucket.error = null
-    try {
-      bucket.data = await fetcher()
-    } catch (err) {
-      bucket.error = normalizeApiError(err)
-    } finally {
-      bucket.loading = false
-    }
-  }
 
   function fetchSummary() {
     return runBucket(summary, () => statsService.getSummary({ weeks: weeks.value }))

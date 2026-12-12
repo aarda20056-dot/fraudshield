@@ -76,8 +76,8 @@ const summaryRows = computed(() => {
       <v-table v-if="showTable" density="comfortable" class="border rounded-lg mb-3">
         <thead>
           <tr>
-            <th>Ölçüm</th>
-            <th class="text-right">Değer</th>
+            <th scope="col">Ölçüm</th>
+            <th scope="col" class="text-right">Değer</th>
           </tr>
         </thead>
         <tbody>

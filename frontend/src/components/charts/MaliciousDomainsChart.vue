@@ -87,10 +87,10 @@ const chartOptions = {
       <v-table v-if="showTable" density="comfortable" class="border rounded-lg mb-3">
         <thead>
           <tr>
-            <th>Alan Adı</th>
-            <th class="text-right">Sayı</th>
-            <th>Kara Liste</th>
-            <th>Kaynak</th>
+            <th scope="col">Alan Adı</th>
+            <th scope="col" class="text-right">Sayı</th>
+            <th scope="col">Kara Liste</th>
+            <th scope="col">Kaynak</th>
           </tr>
         </thead>
         <tbody>
@@ -105,14 +105,13 @@ const chartOptions = {
         </tbody>
       </v-table>
 
-      <div
+      <figure
         v-else
-        style="height: 280px"
-        role="img"
+        style="height: 280px; margin: 0"
         aria-label="En sık zararlı alan adları yatay çubuk grafiği"
       >
         <Bar :data="chartData" :options="chartOptions" />
-      </div>
+      </figure>
     </template>
 
     <div class="text-caption text-secondary mt-3">

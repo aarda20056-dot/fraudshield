@@ -58,10 +58,7 @@ export const useHealthStore = defineStore('health', () => {
         safeBrowsingMode: data?.modes?.safeBrowsingMode || 'unknown',
       }
       modelVersion.value = data?.modelVersion || ''
-      services.value = {
-        ...DEFAULT_SERVICES,
-        ...(data?.services || {}),
-      }
+      services.value = Object.assign({ ...DEFAULT_SERVICES }, data?.services)
       unreachable.value = false
       lastCheckedAt.value = new Date().toISOString()
     } catch {

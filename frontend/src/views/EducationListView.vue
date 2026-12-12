@@ -31,7 +31,8 @@ onMounted(() => {
       subtitle="Yaygın dolandırıcılık yöntemlerini ve korunma yollarını öğrenin."
     />
 
-    <div class="d-flex flex-wrap ga-2 mb-5" role="group" aria-label="Kategori filtresi">
+    <fieldset class="d-flex flex-wrap ga-2 mb-5 border-0 pa-0">
+      <legend class="d-sr-only">Kategori filtresi</legend>
       <v-chip
         v-for="cat in categoryFilters"
         :key="cat.value || 'all'"
@@ -43,7 +44,7 @@ onMounted(() => {
       >
         {{ cat.title }}
       </v-chip>
-    </div>
+    </fieldset>
 
     <ErrorBox
       v-if="educationStore.error"
