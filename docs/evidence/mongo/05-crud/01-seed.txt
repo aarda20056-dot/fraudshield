@@ -12,33 +12,33 @@ hacim verisi üretildi (1.5 sn); eşikler 40/70
   devices                     393 belge  0.0 sn
   sessions                     65 belge  0.0 sn
   family_groups                60 belge  0.0 sn
-  messages                  50000 belge  0.7 sn
+  messages                  50000 belge  0.8 sn
   analysis_results          50000 belge  1.0 sn
-  link_checks                 437 belge  0.0 sn
-  complaints                 1498 belge  0.1 sn
-  institution_complaints     1427 belge  0.0 sn
-  reported_numbers            287 belge  0.0 sn
-  notifications              7350 belge  0.2 sn
+  link_checks                 431 belge  0.0 sn
+  complaints                 1500 belge  0.0 sn
+  institution_complaints     1428 belge  0.0 sn
+  reported_numbers            283 belge  0.0 sn
+  notifications              7377 belge  0.2 sn
   user_feedback              1000 belge  0.0 sn
-  audit_logs                 2817 belge  0.0 sn
+  audit_logs                 2809 belge  0.0 sn
   daily_stats                 180 belge  0.0 sn
   risk_events               50000 belge  0.7 sn
 
 koleksiyon                 belge
 analysis_results           50000
-audit_logs                 2817
+audit_logs                 2809
 blacklisted_domains        15
-complaints                 1498
+complaints                 1500
 daily_stats                180
 devices                    393
 education_contents         10
 family_groups              60
-institution_complaints     1427
-link_checks                437
+institution_complaints     1428
+link_checks                431
 messages                   50000
 notification_templates     6
-notifications              7350
-reported_numbers           287
+notifications              7377
+reported_numbers           283
 risk_events                50000
 roles                      2
 scam_categories            27
@@ -50,4 +50,4 @@ users                      200
 training_samples           0 (seed öncesi 0, dokunulmadı)
 model_versions             0 (seed öncesi 0, dokunulmadı)
 
-bitti: 5.3 sn
+bitti: 5.4 sn

@@ -58,20 +58,20 @@ OK   roles ile api-conventions §4 farkı                                     0
 
 # 7) Belge sayıları
 analysis_results            50000
-audit_logs                   2817
+audit_logs                   2809
 blacklisted_domains            15
-complaints                   1498
+complaints                   1500
 daily_stats                   180
 devices                       393
 education_contents             10
 family_groups                  60
-institution_complaints       1427
-link_checks                   437
+institution_complaints       1428
+link_checks                   431
 messages                    50000
 model_versions                  0  (seed dokunmaz, yalnız Kişi 1)
 notification_templates          6
-notifications                7350
-reported_numbers              287
+notifications                7377
+reported_numbers              283
 risk_events                 50000
 roles                           2
 scam_categories                27

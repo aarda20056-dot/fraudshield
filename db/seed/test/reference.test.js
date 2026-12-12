@@ -104,7 +104,7 @@ test('hacim üreticisi (--small): oranlar, bantlar, gün toplamları, bildirim y
   faker.seed(42);
   const now = new Date('2026-12-12T12:00:00Z');
   const user = (email, role) => ({
-    _id: new ObjectId(), email, role, fullName: email, passwordHash: 'x', createdAt: new Date(now - 30 * 864e5),
+    _id: new ObjectId(), email, role, fullName: email, passwordHash: 'x', createdAt: new Date(now.getTime() - 30 * 864e5),
     preferences: { notifications: { email: true, inApp: true }, shareMessageText: false },
   });
   const records = R.readPatternFile();

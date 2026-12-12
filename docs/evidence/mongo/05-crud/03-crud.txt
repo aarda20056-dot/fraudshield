@@ -2,34 +2,34 @@
 
 ## 01. [Create] users: insertOne: kayıt
   uç: POST /auth/register
-  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd0cafdc3339802659c6d"}}
-  sonra: {"_id":{"$oid":"6b1dd0cafdc3339802659c6d"},"email":"crud.ayse@example.com","fullName":"Ayşe Crud","role":"user","preferences":{"notifications":{"email":true,"inApp":true},"shareMessageText":false},"lastLoginAt":null,"createdAt":{"$date":"2026-12-12T22:55:06.657Z"},"updatedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd2d437330438d5aa1caa"}}
+  sonra: {"_id":{"$oid":"6b1dd2d437330438d5aa1caa"},"email":"crud.ayse@example.com","fullName":"Ayşe Crud","role":"user","preferences":{"notifications":{"email":true,"inApp":true},"shareMessageText":false},"lastLoginAt":null,"createdAt":{"$date":"2026-12-12T23:03:48.212Z"},"updatedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
 
 ## 02. [Create] users: insertMany: iki kayıt birden (ordered: false)
   uç: POST /auth/register (iki istek)
   önce: 1
-  sonuç: {"acknowledged":true,"insertedIds":{"0":{"$oid":"6b1dd0cafdc3339802659c6e"},"1":{"$oid":"6b1dd0cafdc3339802659c6f"}}}
+  sonuç: {"acknowledged":true,"insertedIds":{"0":{"$oid":"6b1dd2d437330438d5aa1cab"},"1":{"$oid":"6b1dd2d437330438d5aa1cac"}}}
   sonra: 3
 
 ## 03. [Create] messages: insertOne: analiz edilen mesaj (gömülü analysis ve links[])
   uç: POST /messages/analyze
-  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd0cafdc3339802659c72"}}
-  sonra: {"_id":{"$oid":"6b1dd0cafdc3339802659c72"},"userId":{"$oid":"6b1dd0cafdc3339802659c6d"},"channel":"sms","sender":"+905550099001","senderKind":"phone","countryCode":"TR","text":"Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi http://guvenli-giris.example/dogrula adresinden giriniz.","analysis":{"label":"fraud","riskScore":92,"riskLevel":"high","modelVersion":"stub-0.1"},"links":[{"url":"http://guvenli-giris.example/dogrula","verdict":"malicious","source":"blacklist"}],"createdAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd2d437330438d5aa1caf"}}
+  sonra: {"_id":{"$oid":"6b1dd2d437330438d5aa1caf"},"userId":{"$oid":"6b1dd2d437330438d5aa1caa"},"channel":"sms","sender":"+905550099001","senderKind":"phone","countryCode":"TR","text":"Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi http://guvenli-giris.example/dogrula adresinden giriniz.","analysis":{"label":"fraud","riskScore":92,"riskLevel":"high","modelVersion":"stub-0.1"},"links":[{"url":"http://guvenli-giris.example/dogrula","verdict":"malicious","source":"blacklist"}],"createdAt":{"$date":"2026-12-12T23:03:48.212Z"}}
 
 ## 04. [Create] messages: insertMany: polimorfik iki mesaj (whatsapp, email)
   uç: POST /messages/analyze (iki istek)
-  sonuç: {"acknowledged":true,"insertedIds":{"0":{"$oid":"6b1dd0cafdc3339802659c73"},"1":{"$oid":"6b1dd0cafdc3339802659c74"}}}
-  sonra: [{"_id":{"$oid":"6b1dd0cafdc3339802659c72"},"channel":"sms","senderKind":"phone","countryCode":"TR"},{"_id":{"$oid":"6b1dd0cafdc3339802659c73"},"channel":"whatsapp","countryCode":"TR"},{"_id":{"$oid":"6b1dd0cafdc3339802659c74"},"channel":"email","senderDomain":"okulum.example"}]
+  sonuç: {"acknowledged":true,"insertedIds":{"0":{"$oid":"6b1dd2d437330438d5aa1cb0"},"1":{"$oid":"6b1dd2d437330438d5aa1cb1"}}}
+  sonra: [{"_id":{"$oid":"6b1dd2d437330438d5aa1caf"},"channel":"sms","senderKind":"phone","countryCode":"TR"},{"_id":{"$oid":"6b1dd2d437330438d5aa1cb0"},"channel":"whatsapp","countryCode":"TR"},{"_id":{"$oid":"6b1dd2d437330438d5aa1cb1"},"channel":"email","senderDomain":"okulum.example"}]
 
 ## 05. [Create] family_groups: insertOne: grup kur, kurucu protected, bekleyen davet
   uç: POST /family-groups, POST /family-groups/{id}/invites
-  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd0cafdc3339802659c75"}}
-  sonra: {"_id":{"$oid":"6b1dd0cafdc3339802659c75"},"name":"Crud Ailesi","ownerId":{"$oid":"6b1dd0cafdc3339802659c6d"},"members":[{"userId":{"$oid":"6b1dd0cafdc3339802659c6d"},"role":"protected","joinedAt":{"$date":"2026-12-12T22:55:06.657Z"}}],"invites":[{"email":"crud.ali@example.com","token":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"guardian","expiresAt":{"$date":"2026-12-19T22:55:06.657Z"},"acceptedAt":null}],"createdAt":{"$date":"2026-12-12T22:55:06.657Z"},"updatedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd2d437330438d5aa1cb2"}}
+  sonra: {"_id":{"$oid":"6b1dd2d437330438d5aa1cb2"},"name":"Crud Ailesi","ownerId":{"$oid":"6b1dd2d437330438d5aa1caa"},"members":[{"userId":{"$oid":"6b1dd2d437330438d5aa1caa"},"role":"protected","joinedAt":{"$date":"2026-12-12T23:03:48.212Z"}}],"invites":[{"email":"crud.ali@example.com","token":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"guardian","expiresAt":{"$date":"2026-12-19T23:03:48.212Z"},"acceptedAt":null}],"createdAt":{"$date":"2026-12-12T23:03:48.212Z"},"updatedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
 
 ## 06. [Create] complaints: insertOne: ihbar (SOAP dönmeden önce pending, complaintNo null)
   uç: POST /complaints {messageId}
-  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd0cafdc3339802659c76"}}
-  sonra: {"_id":{"$oid":"6b1dd0cafdc3339802659c76"},"userId":{"$oid":"6b1dd0cafdc3339802659c6d"},"messageId":{"$oid":"6b1dd0cafdc3339802659c72"},"reportedNumber":"+905550099001","category":"credential-request","clientReferenceNo":"6b1dd0cafdc3339802659c72","complaintNo":null,"status":"pending","statusHistory":[{"status":"pending","at":{"$date":"2026-12-12T22:55:06.657Z"},"note":null}],"createdAt":{"$date":"2026-12-12T22:55:06.657Z"},"updatedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd2d437330438d5aa1cb3"}}
+  sonra: {"_id":{"$oid":"6b1dd2d437330438d5aa1cb3"},"userId":{"$oid":"6b1dd2d437330438d5aa1caa"},"messageId":{"$oid":"6b1dd2d437330438d5aa1caf"},"reportedNumber":"+905550099001","category":"credential-request","clientReferenceNo":"6b1dd2d437330438d5aa1caf","complaintNo":null,"status":"pending","statusHistory":[{"status":"pending","at":{"$date":"2026-12-12T23:03:48.212Z"},"note":null}],"createdAt":{"$date":"2026-12-12T23:03:48.212Z"},"updatedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
 
 ## 07. [Create] complaints: insertOne tekrar: {userId, messageId} benzersiz → E11000 (API 409 döner)
   uç: POST /complaints (aynı mesaj, ikinci kez)
@@ -38,17 +38,17 @@
 
 ## 08. [Create] reported_numbers: insertOne: ilk kez ihbar edilen numara
   uç: POST /complaints (sayaç yan etkisi)
-  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd0cafdc3339802659c78"}}
-  sonra: {"_id":{"$oid":"6b1dd0cafdc3339802659c78"},"number":"+905550099001","reportCount":1,"firstReportedAt":{"$date":"2026-12-12T22:55:06.657Z"},"lastReportedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  sonuç: {"acknowledged":true,"insertedId":{"$oid":"6b1dd2d437330438d5aa1cb5"}}
+  sonra: {"_id":{"$oid":"6b1dd2d437330438d5aa1cb5"},"number":"+905550099001","reportCount":1,"firstReportedAt":{"$date":"2026-12-12T23:03:48.212Z"},"lastReportedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
 
 ## 09. [Create] settings: insertOne: yeni ayar anahtarı
   uç: yok (PUT /admin/settings yalnız iki risk anahtarını kabul eder; yeni anahtar mongosh ile)
   sonuç: {"acknowledged":true,"insertedId":"crud.exampleFlag"}
-  sonra: {"_id":"crud.exampleFlag","value":true,"description":"CRUD kanıtı","updatedBy":null,"updatedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  sonra: {"_id":"crud.exampleFlag","value":true,"description":"CRUD kanıtı","updatedBy":null,"updatedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
 
 ## 10. [Read] users: findOne + projeksiyon: passwordHash dönmez
   uç: GET /users/me
-  sonuç: {"_id":{"$oid":"6b1dd0b73e2668e4d7ae97c3"},"email":"demo.korunan@example.com","createdAt":{"$date":"2026-11-12T22:54:00Z"},"fullName":"Ayşe Demo","lastLoginAt":null,"preferences":{"notifications":{"email":true,"inApp":true},"shareMessageText":false},"role":"user"}
+  sonuç: {"_id":{"$oid":"6b1dd2c03e2668e4d7aeb505"},"email":"demo.korunan@example.com","createdAt":{"$date":"2026-11-12T23:03:00Z"},"fullName":"Ayşe Demo","lastLoginAt":null,"preferences":{"notifications":{"email":true,"inApp":true},"shareMessageText":false},"role":"user"}
 
 ## 11. [Read] users: countDocuments + distinct: rol dağılımı
   uç: yok (admin özeti, mongosh)
@@ -56,19 +56,19 @@
 
 ## 12. [Read] messages: $in + sıralama + sayfalama (2. sayfa, 5 kayıt)
   uç: GET /messages?label=fraud,advertisement&page=2&limit=5
-  sonuç: [{"_id":{"$oid":"6b1bed02b10000000000369e"},"channel":"sms","analysis":{"label":"fraud","riskScore":77},"createdAt":{"$date":"2026-12-11T12:30:58.051Z"}},{"_id":{"$oid":"6b1bc7abb100000000003a5d"},"channel":"email","analysis":{"label":"advertisement","riskScore":4},"createdAt":{"$date":"2026-12-11T09:51:39.398Z"}},{"_id":{"$oid":"6b1ba006b1000000000073f9"},"channel":"sms","analysis":{"label":"fraud","riskScore":72},"createdAt":{"$date":"2026-12-11T07:02:30.007Z"}},{"_id":{"$oid":"6b1b90c0b100000000005bcb"},"channel":"sms","analysis":{"label":"fraud","riskScore":92},"createdAt":{"$date":"2026-12-11T05:57:20.365Z"}},{"_id":{"$oid":"6b1b0538b10000000000bcc8"},"channel":"sms","analysis":{"label":"advertisement","riskScore":4},"createdAt":{"$date":"2026-12-10T20:02:00.953Z"}}]
+  sonuç: [{"_id":{"$oid":"6b1cc467b100000000006859"},"channel":"sms","analysis":{"label":"advertisement","riskScore":6},"createdAt":{"$date":"2026-12-12T03:49:59.748Z"}},{"_id":{"$oid":"6b1c2630b1000000000010f9"},"channel":"whatsapp","analysis":{"label":"advertisement","riskScore":25},"createdAt":{"$date":"2026-12-11T16:34:56.023Z"}},{"_id":{"$oid":"6b1bf3d7b10000000000939c"},"channel":"whatsapp","analysis":{"label":"advertisement","riskScore":1},"createdAt":{"$date":"2026-12-11T13:00:07.164Z"}},{"_id":{"$oid":"6b1bd217b100000000000446"},"channel":"sms","analysis":{"label":"advertisement","riskScore":29},"createdAt":{"$date":"2026-12-11T10:36:07.501Z"}},{"_id":{"$oid":"6b1bc9c7b100000000003a04"},"channel":"sms","analysis":{"label":"advertisement","riskScore":4},"createdAt":{"$date":"2026-12-11T10:00:39.398Z"}}]
 
 ## 13. [Read] messages: $gte + countDocuments: yüksek riskli mesaj sayısı
   uç: GET /messages?riskLevel=high (total alanı)
-  sonuç: {"riskScoreGte70":51}
+  sonuç: {"riskScoreGte70":53}
 
 ## 14. [Read] messages: $regex: metinde arama (büyük/küçük harf duyarsız)
   uç: GET /messages?q=şifre
-  sonuç: [{"text":"Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için https://www.odeme-onay.test/odeme adresine girip şifrenizi giriniz. Acil!"},{"text":"Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için https://secure.kripto-kazanc.example/form adresine girip şifrenizi giriniz. Acil!"},{"text":"Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için http://guvenli-giris.example/dogrula adresine girip şifrenizi giriniz. Acil!"}]
+  sonuç: [{"text":"Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için https://secure.sifre-yenile.example/giris adresine girip şifrenizi giriniz. Acil!"},{"text":"Sayın müşterimiz, hesabınız güvenlik nedeniyle askıya alınmıştır. Kimliğinizi doğrulamak için https://giris-yap.test/giris adresine girip şifrenizi giriniz. Acil!"}]
 
 ## 15. [Read] messages: links: {$elemMatch: {verdict: 'malicious'}} (bire çok gömülü)
   uç: GET /stats/malicious-domains (girdi), mongosh
-  sonuç: {"count":3488,"sample":{"links":[{"url":"https://secure.kargo-takip.test/dogrula","verdict":"malicious","source":"blacklist"}]}}
+  sonuç: {"count":3385,"sample":{"links":[{"url":"https://secure.kargo-takip.test/dogrula","verdict":"malicious","source":"blacklist"}]}}
 
 ## 16. [Read] messages: distinct: kanal değerleri
   uç: yok (polimorfik kanıt, mongosh)
@@ -76,29 +76,29 @@
 
 ## 17. [Read] family_groups: 'members.userId' ile üyesi olduğum grup (multikey indeks)
   uç: GET /family-groups/mine
-  sonuç: {"name":"Aktaş Ailesi","members":[{"userId":{"$oid":"6a18ffc8a100000000000085"},"role":"protected","joinedAt":{"$date":"2026-07-11T15:10:37.624Z"}},{"userId":{"$oid":"6a1af6d6a10000000000004d"},"role":"guardian","joinedAt":{"$date":"2026-07-14T18:38:02.136Z"}},{"userId":{"$oid":"6a26fda8a100000000000056"},"role":"guardian","joinedAt":{"$date":"2026-07-14T15:07:44.868Z"}},{"userId":{"$oid":"6a266810a100000000000033"},"role":"guardian","joinedAt":{"$date":"2026-07-15T21:55:01.500Z"}}]}
+  sonuç: {"name":"Aktaş Ailesi","members":[{"userId":{"$oid":"6a18ffc8a100000000000085"},"role":"protected","joinedAt":{"$date":"2026-07-11T15:11:31.079Z"}},{"userId":{"$oid":"6a1af6d6a10000000000004d"},"role":"guardian","joinedAt":{"$date":"2026-07-14T18:38:55.591Z"}},{"userId":{"$oid":"6a26fda8a100000000000056"},"role":"guardian","joinedAt":{"$date":"2026-07-14T15:08:38.323Z"}},{"userId":{"$oid":"6a266810a100000000000033"},"role":"guardian","joinedAt":{"$date":"2026-07-15T21:55:54.955Z"}}]}
 
 ## 18. [Read] complaints: sahibin ihbarları, yeniden eskiye, projeksiyon
   uç: GET /complaints
-  sonuç: [{"category":"institution-impersonation","complaintNo":"CMP-2026-C4NC1279","status":"resolved","createdAt":{"$date":"2026-11-14T21:41:05.380Z"}},{"category":"credential-request","complaintNo":"CMP-2026-SHYEDOHN","status":"in_review","createdAt":{"$date":"2026-09-10T04:49:08.817Z"}},{"category":"institution-impersonation","complaintNo":"CMP-2026-8EXV4I7Y","status":"resolved","createdAt":{"$date":"2026-08-05T19:46:11.421Z"}}]
+  sonuç: [{"category":"other","complaintNo":"CMP-2026-Z3V08R8R","status":"received","createdAt":{"$date":"2026-11-20T10:24:59.018Z"}},{"category":"institution-impersonation","complaintNo":"CMP-2026-17C0VNBA","status":"in_review","createdAt":{"$date":"2026-11-16T12:53:11.984Z"}},{"category":"prize-reward","complaintNo":"CMP-2026-FDPW2N6Z","status":"resolved","createdAt":{"$date":"2026-09-02T15:35:47.985Z"}}]
 
 ## 19. [Read] complaints: distinct + countDocuments: kategori ve durum sayıları
   uç: yok (admin özeti, mongosh)
-  sonuç: {"categories":["credential-request","institution-impersonation","money-transfer","other","prize-reward","suspicious-link"],"inReview":443}
+  sonuç: {"categories":["credential-request","institution-impersonation","money-transfer","other","prize-reward","suspicious-link"],"inReview":462}
 
 ## 20. [Read] reported_numbers: en çok ihbar edilen 5 numara (sıralama + limit)
   uç: GET /stats/top-reported-numbers (girdi)
-  sonuç: [{"number":"+905550001056","reportCount":78},{"number":"+905550001049","reportCount":71},{"number":"+905550001042","reportCount":69},{"number":"+905550001007","reportCount":64},{"number":"+905550001035","reportCount":61}]
+  sonuç: [{"number":"+905550001007","reportCount":68},{"number":"+905550001049","reportCount":67},{"number":"+905550001042","reportCount":62},{"number":"+905550001021","reportCount":60},{"number":"+905550001028","reportCount":60}]
 
 ## 21. [Read] settings: _id $in: iki risk eşiği
   uç: GET /admin/settings
-  sonuç: [{"_id":"risk.highThreshold","description":"high bandının alt sınırı; malicious link tabanı","updatedAt":{"$date":"2026-12-12T22:54:00Z"},"updatedBy":null,"value":70},{"_id":"risk.mediumThreshold","description":"medium bandının alt sınırı","updatedAt":{"$date":"2026-12-12T22:54:00Z"},"updatedBy":null,"value":40}]
+  sonuç: [{"_id":"risk.highThreshold","description":"high bandının alt sınırı; malicious link tabanı","updatedAt":{"$date":"2026-12-12T23:03:00Z"},"updatedBy":null,"value":70},{"_id":"risk.mediumThreshold","description":"medium bandının alt sınırı","updatedAt":{"$date":"2026-12-12T23:03:00Z"},"updatedBy":null,"value":40}]
 
 ## 22. [Update] users: $set: profil
   uç: PATCH /users/me
-  önce: {"_id":{"$oid":"6b1dd0cafdc3339802659c6d"},"fullName":"Ayşe Crud","updatedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  önce: {"_id":{"$oid":"6b1dd2d437330438d5aa1caa"},"fullName":"Ayşe Crud","updatedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
   sonuç: {"acknowledged":true,"insertedId":null,"matchedCount":1,"modifiedCount":1,"upsertedCount":0}
-  sonra: {"_id":{"$oid":"6b1dd0cafdc3339802659c6d"},"fullName":"Ayşe Crud Yılmaz","updatedAt":{"$date":"2026-12-12T22:55:06.829Z"}}
+  sonra: {"_id":{"$oid":"6b1dd2d437330438d5aa1caa"},"fullName":"Ayşe Crud Yılmaz","updatedAt":{"$date":"2026-12-12T23:03:48.400Z"}}
 
 ## 23. [Update] users: $set gömülü alan: bildirim tercihi (bire bir gömülü)
   uç: PUT /users/me/notification-preferences
@@ -114,33 +114,33 @@
 
 ## 25. [Update] family_groups: arrayFilters 'invites.$[i].acceptedAt' + $push members (tek atomik güncelleme)
   uç: POST /family-invites/{token}/accept
-  önce: {"members":[{"userId":{"$oid":"6b1dd0cafdc3339802659c6d"},"role":"protected","joinedAt":{"$date":"2026-12-12T22:55:06.657Z"}}],"invites":[{"email":"crud.ali@example.com","token":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"guardian","expiresAt":{"$date":"2026-12-19T22:55:06.657Z"},"acceptedAt":null}]}
+  önce: {"members":[{"userId":{"$oid":"6b1dd2d437330438d5aa1caa"},"role":"protected","joinedAt":{"$date":"2026-12-12T23:03:48.212Z"}}],"invites":[{"email":"crud.ali@example.com","token":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"guardian","expiresAt":{"$date":"2026-12-19T23:03:48.212Z"},"acceptedAt":null}]}
   sonuç: {"acknowledged":true,"insertedId":null,"matchedCount":1,"modifiedCount":1,"upsertedCount":0}
-  sonra: {"members":[{"userId":{"$oid":"6b1dd0cafdc3339802659c6d"},"role":"protected","joinedAt":{"$date":"2026-12-12T22:55:06.657Z"}},{"userId":{"$oid":"6b1dd0cafdc3339802659c6e"},"role":"guardian","joinedAt":{"$date":"2026-12-12T22:55:06.657Z"}}],"invites":[{"email":"crud.ali@example.com","token":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"guardian","expiresAt":{"$date":"2026-12-19T22:55:06.657Z"},"acceptedAt":{"$date":"2026-12-12T22:55:06.657Z"}}]}
+  sonra: {"members":[{"userId":{"$oid":"6b1dd2d437330438d5aa1caa"},"role":"protected","joinedAt":{"$date":"2026-12-12T23:03:48.212Z"}},{"userId":{"$oid":"6b1dd2d437330438d5aa1cab"},"role":"guardian","joinedAt":{"$date":"2026-12-12T23:03:48.212Z"}}],"invites":[{"email":"crud.ali@example.com","token":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","role":"guardian","expiresAt":{"$date":"2026-12-19T23:03:48.212Z"},"acceptedAt":{"$date":"2026-12-12T23:03:48.212Z"}}]}
 
 ## 26. [Update] complaints: $set status + $push statusHistory (SOAP yanıtı geldi)
   uç: POST /complaints (SOAP dönüşü) ve 60 sn eşitleme işi
-  önce: {"complaintNo":null,"status":"pending","statusHistory":[{"status":"pending","at":{"$date":"2026-12-12T22:55:06.657Z"},"note":null}]}
+  önce: {"complaintNo":null,"status":"pending","statusHistory":[{"status":"pending","at":{"$date":"2026-12-12T23:03:48.212Z"},"note":null}]}
   sonuç: {"acknowledged":true,"insertedId":null,"matchedCount":1,"modifiedCount":1,"upsertedCount":0}
-  sonra: {"complaintNo":"CMP-2026-CRUD0001","status":"received","statusHistory":[{"status":"pending","at":{"$date":"2026-12-12T22:55:06.657Z"},"note":null},{"status":"received","at":{"$date":"2026-12-12T22:55:06.657Z"},"note":"CreateComplaint OK"}]}
+  sonra: {"complaintNo":"CMP-2026-CRUD0001","status":"received","statusHistory":[{"status":"pending","at":{"$date":"2026-12-12T23:03:48.212Z"},"note":null},{"status":"received","at":{"$date":"2026-12-12T23:03:48.212Z"},"note":"CreateComplaint OK"}]}
 
 ## 27. [Update] reported_numbers: upsert + $inc + $setOnInsert (aynı numaraya ikinci ihbar)
   uç: POST /complaints (sayaç yan etkisi)
-  önce: {"number":"+905550099001","reportCount":1,"firstReportedAt":{"$date":"2026-12-12T22:55:06.657Z"},"lastReportedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  önce: {"number":"+905550099001","reportCount":1,"firstReportedAt":{"$date":"2026-12-12T23:03:48.212Z"},"lastReportedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
   sonuç: {"acknowledged":true,"insertedId":null,"matchedCount":1,"modifiedCount":1,"upsertedCount":0}
-  sonra: {"number":"+905550099001","reportCount":2,"firstReportedAt":{"$date":"2026-12-12T22:55:06.657Z"},"lastReportedAt":{"$date":"2026-12-12T22:55:07.657Z"}}
+  sonra: {"number":"+905550099001","reportCount":2,"firstReportedAt":{"$date":"2026-12-12T23:03:48.212Z"},"lastReportedAt":{"$date":"2026-12-12T23:03:49.212Z"}}
 
 ## 28. [Update] reported_numbers: bulkWrite: üç numara tek istekte (ikisi yeni → upsert, biri var → $inc)
   uç: yok (toplu aktarım, mongosh)
-  önce: [{"number":"+905550099001","reportCount":2,"firstReportedAt":{"$date":"2026-12-12T22:55:06.657Z"},"lastReportedAt":{"$date":"2026-12-12T22:55:07.657Z"}}]
-  sonuç: {"acknowledged":true,"insertedCount":0,"insertedIds":{},"matchedCount":1,"modifiedCount":1,"deletedCount":0,"upsertedCount":2,"upsertedIds":{"1":{"$oid":"6b1dd0ca3e2668e4d7aea50d"},"2":{"$oid":"6b1dd0ca3e2668e4d7aea50e"}}}
+  önce: [{"number":"+905550099001","reportCount":2,"firstReportedAt":{"$date":"2026-12-12T23:03:48.212Z"},"lastReportedAt":{"$date":"2026-12-12T23:03:49.212Z"}}]
+  sonuç: {"acknowledged":true,"insertedCount":0,"insertedIds":{},"matchedCount":1,"modifiedCount":1,"deletedCount":0,"upsertedCount":2,"upsertedIds":{"1":{"$oid":"6b1dd2d43e2668e4d7aec22d"},"2":{"$oid":"6b1dd2d43e2668e4d7aec22e"}}}
   sonra: [{"number":"+905550099001","reportCount":3},{"number":"+905550099003","reportCount":1},{"number":"+905550099004","reportCount":1}]
 
 ## 29. [Update] settings: upsert + $setOnInsert: anahtar yoksa açılır (1. çağrı insert, 2. çağrı update)
   uç: PUT /admin/settings
   önce: null
   sonuç: [{"matched":0,"upserted":1},{"matched":1,"upserted":0}]
-  sonra: {"_id":"crud.secondFlag","description":"CRUD kanıtı, ilk yazımda","updatedAt":{"$date":"2026-12-12T22:55:06.657Z"},"updatedBy":{"$oid":"6b1dd0cafdc3339802659c6d"},"value":2}
+  sonra: {"_id":"crud.secondFlag","description":"CRUD kanıtı, ilk yazımda","updatedAt":{"$date":"2026-12-12T23:03:48.212Z"},"updatedBy":{"$oid":"6b1dd2d437330438d5aa1caa"},"value":2}
 
 ## 30. [Update] settings: $inc: sayısal ayar
   uç: yok (mongosh)
@@ -150,15 +150,15 @@
 
 ## 31. [Update] user_feedback: findOneAndUpdate: pending → approved (koşullu; ikinci karar null döner → API 409)
   uç: PATCH /admin/feedback/{id}
-  önce: {"_id":{"$oid":"6b1dd0cafdc3339802659c79"},"status":"pending","reviewedBy":null,"reviewedAt":null}
-  sonuç: {"first":{"_id":{"$oid":"6b1dd0cafdc3339802659c79"},"status":"approved"},"second":null}
-  sonra: {"_id":{"$oid":"6b1dd0cafdc3339802659c79"},"status":"approved","reviewedBy":{"$oid":"6b1dd0b73e2668e4d7ae97c7"},"reviewedAt":{"$date":"2026-12-12T22:55:06.657Z"}}
+  önce: {"_id":{"$oid":"6b1dd2d437330438d5aa1cb6"},"status":"pending","reviewedBy":null,"reviewedAt":null}
+  sonuç: {"first":{"_id":{"$oid":"6b1dd2d437330438d5aa1cb6"},"status":"approved"},"second":null}
+  sonra: {"_id":{"$oid":"6b1dd2d437330438d5aa1cb6"},"status":"approved","reviewedBy":{"$oid":"6b1dd2c03e2668e4d7aeb509"},"reviewedAt":{"$date":"2026-12-12T23:03:48.212Z"}}
 
 ## 32. [Delete] family_groups: $pull: üye çıkarma
   uç: DELETE /family-groups/{id}/members/{userId}
-  önce: {"members":[{"userId":{"$oid":"6b1dd0cafdc3339802659c6d"},"role":"protected","joinedAt":{"$date":"2026-12-12T22:55:06.657Z"}},{"userId":{"$oid":"6b1dd0cafdc3339802659c6e"},"role":"guardian","joinedAt":{"$date":"2026-12-12T22:55:06.657Z"}}]}
+  önce: {"members":[{"userId":{"$oid":"6b1dd2d437330438d5aa1caa"},"role":"protected","joinedAt":{"$date":"2026-12-12T23:03:48.212Z"}},{"userId":{"$oid":"6b1dd2d437330438d5aa1cab"},"role":"guardian","joinedAt":{"$date":"2026-12-12T23:03:48.212Z"}}]}
   sonuç: {"acknowledged":true,"insertedId":null,"matchedCount":1,"modifiedCount":1,"upsertedCount":0}
-  sonra: {"members":[{"userId":{"$oid":"6b1dd0cafdc3339802659c6d"},"role":"protected","joinedAt":{"$date":"2026-12-12T22:55:06.657Z"}}]}
+  sonra: {"members":[{"userId":{"$oid":"6b1dd2d437330438d5aa1caa"},"role":"protected","joinedAt":{"$date":"2026-12-12T23:03:48.212Z"}}]}
 
 ## 33. [Delete] complaints: deleteOne: tek ihbar
   uç: yok (API ihbar silmez; KVKK silme isteği, mongosh)

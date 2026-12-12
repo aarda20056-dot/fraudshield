@@ -84,6 +84,7 @@ function generateVolume(ctx) {
   const f = ctx.faker;
   const size = ctx.small ? SMALL : FULL;
   const now = ctx.now;
+  const nowMs = now.getTime();
   const windowStart = new Date(istanbulDay(now).dayStart.getTime() - (DAYS - 1) * DAY);
   const id = {
     user: idFactory('a1'), device: idFactory('a2'), session: idFactory('a3'), group: idFactory('a4'),
@@ -147,7 +148,7 @@ function generateVolume(ctx) {
       for (const at of [createdAt, lastSeenAt]) {
         audit(at, 'auth.login.success', user, { type: 'users', id: user._id.toHexString() }, { deviceId: device._id.toHexString() });
       }
-      if (now - lastSeenAt < 7 * DAY) {
+      if (nowMs - lastSeenAt.getTime() < 7 * DAY) {
         out.sessions.push({
           _id: id.session(lastSeenAt), userId: user._id, deviceId: device._id,
           refreshTokenHash: sha256(f.string.alphanumeric(48)), expiresAt: new Date(lastSeenAt.getTime() + 7 * DAY), createdAt: lastSeenAt,
@@ -171,7 +172,7 @@ function generateVolume(ctx) {
   const guardianPool = plainUsers.filter((u) => !ownerIds.has(u._id.toHexString()));
   const groupOfOwner = new Map();
   for (const owner of owners) {
-    const createdAt = between(f, new Date(Math.max(owner.createdAt, windowStart) + 10 * DAY), new Date(now - 20 * DAY));
+    const createdAt = between(f, new Date(Math.max(owner.createdAt.getTime(), windowStart.getTime()) + 10 * DAY), new Date(nowMs - 20 * DAY));
     const members = [{ userId: owner._id, role: 'protected', joinedAt: createdAt }];
     const invites = [];
     for (const guardian of f.helpers.arrayElements(guardianPool, f.number.int({ min: 1, max: 3 }))) {
@@ -182,14 +183,14 @@ function generateVolume(ctx) {
     }
     // Bekleyen davet: hesabı olmayan biri ya da henüz kabul etmemiş bir kullanıcı.
     if (f.datatype.boolean({ probability: 0.5 })) {
-      const invitedAt = between(f, new Date(now - 10 * DAY), now);
+      const invitedAt = between(f, new Date(nowMs - 10 * DAY), now);
       const existing = f.datatype.boolean({ probability: 0.4 }) ? f.helpers.arrayElement(guardianPool) : null;
       const email = existing && !members.some((m) => m.userId.equals(existing._id))
         ? existing.email
         : `davetli.${f.string.alphanumeric({ length: 8, casing: 'lower' })}@example.com`;
       invites.push({ email, token: f.string.hexadecimal({ length: 64, casing: 'lower', prefix: '' }), role: 'guardian', expiresAt: new Date(invitedAt.getTime() + 7 * DAY), acceptedAt: null });
     }
-    const updatedAt = new Date(Math.max(...members.map((m) => m.joinedAt), ...invites.map((v) => v.expiresAt - 7 * DAY)));
+    const updatedAt = new Date(Math.max(...members.map((m) => m.joinedAt.getTime()), ...invites.map((v) => v.expiresAt.getTime() - 7 * DAY)));
     const group = { _id: id.group(createdAt), name: `${owner.fullName.split(' ').at(-1)} Ailesi`, ownerId: owner._id, members, invites, createdAt, updatedAt };
     out.family_groups.push(group);
     groupOfOwner.set(owner._id.toHexString(), group);
@@ -213,11 +214,11 @@ function generateVolume(ctx) {
     const channel = channels[i];
     const label = labels[i];
     const user = f.helpers.weightedArrayElement(ownerWeights);
-    const from = new Date(Math.max(user.createdAt, windowStart));
+    const from = new Date(Math.max(user.createdAt.getTime(), windowStart.getTime()));
     // Gündüz saatleri daha yoğun.
     let createdAt = between(f, from, now);
     const hour = Number(istanbulDay(createdAt).hour);
-    if ((hour < 7 || hour > 23) && f.datatype.boolean({ probability: 0.6 })) createdAt = new Date(Math.min(now, createdAt.getTime() + 9 * HOUR));
+    if ((hour < 7 || hour > 23) && f.datatype.boolean({ probability: 0.6 })) createdAt = new Date(Math.min(nowMs, createdAt.getTime() + 9 * HOUR));
 
     const generated = messageText(f, label, channel);
     const { linkKind } = generated;
@@ -359,7 +360,7 @@ function generateVolume(ctx) {
       dedupeKey: `${eventType}:${eventKey}:${recipientKey}:${channel}`, createdAt: at,
     };
     if (channel === 'in_app') {
-      const readAt = readable && now - at > 2 * DAY && f.datatype.boolean({ probability: 0.7 }) ? between(f, at, now) : null;
+      const readAt = readable && nowMs - at.getTime() > 2 * DAY && f.datatype.boolean({ probability: 0.7 }) ? between(f, at, now) : null;
       out.notifications.push({ ...base, status: 'sent', attempts: 0, nextAttemptAt: null, lastError: null, readAt, sentAt: at });
     } else if (f.datatype.boolean({ probability: 0.03 })) {
       out.notifications.push({ ...base, status: 'failed', attempts: 3, nextAttemptAt: null, lastError: 'connect ECONNREFUSED mailpit:1025', readAt: null, sentAt: null });
@@ -415,7 +416,7 @@ function generateVolume(ctx) {
   const picks = f.helpers.arrayElements(fraudMessagesWithPhone, Math.min(size.complaints, fraudMessagesWithPhone.length));
   for (const { message, category } of picks) {
     const user = userById.get(message.userId.toHexString());
-    const createdAt = new Date(Math.min(now - MINUTE, message.createdAt.getTime() + f.number.int({ min: 2 * MINUTE, max: 2 * DAY })));
+    const createdAt = new Date(Math.min(nowMs - MINUTE, message.createdAt.getTime() + f.number.int({ min: 2 * MINUTE, max: 2 * DAY })));
     if (createdAt < message.createdAt) continue;
     const plan = f.helpers.weightedArrayElement([
       { value: 'resolved', weight: 30 }, { value: 'rejected', weight: 15 }, { value: 'in_review', weight: 30 },
@@ -481,7 +482,7 @@ function generateVolume(ctx) {
   // ---------- user_feedback ----------
   for (const message of f.helpers.arrayElements(out.messages, size.feedback)) {
     const user = userById.get(message.userId.toHexString());
-    const createdAt = new Date(Math.min(now, message.createdAt.getTime() + f.number.int({ min: MINUTE, max: DAY })));
+    const createdAt = new Date(Math.min(nowMs, message.createdAt.getTime() + f.number.int({ min: MINUTE, max: DAY })));
     const isCorrect = f.datatype.boolean({ probability: 0.6 });
     const status = f.helpers.weightedArrayElement([{ value: 'pending', weight: 5 }, { value: 'approved', weight: 3 }, { value: 'rejected', weight: 2 }]);
     const reviewer = status === 'pending' ? null : f.helpers.arrayElement(admins);

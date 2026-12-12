@@ -383,6 +383,6 @@ print('\n# Özet');
 print(`örnek: ${counter} (Create ${tally.Create}, Read ${tally.Read}, Update ${tally.Update}, Delete ${tally.Delete})`);
 for (const kind of Object.keys(tally)) {
   const missing = six.filter((name) => !touched[kind].has(name));
-  print(`${kind.padEnd(6)} koleksiyonlar: ${[...touched[kind]].sort().join(', ')}${missing.length ? `  EKSİK: ${missing.join(', ')}` : ''}`);
+  print(`${kind.padEnd(6)} koleksiyonlar: ${[...touched[kind]].sort((a, b) => a.localeCompare(b)).join(', ')}${missing.length ? `  EKSİK: ${missing.join(', ')}` : ''}`);
 }
 print(`seed kullanıcı sayısı değişmedi: ${C('users').countDocuments({ email: { $not: MARK } }) === seedUsers}`);
