@@ -20,9 +20,7 @@ async function readState(check, timeoutMs) {
 
 /**
  * `mongoStatus()` returns (or resolves to) 'up', 'down' or null (not checked).
- * Checks that are not wired yet report null: mlService (K2-06), linkCheck
- * and modes.safeBrowsingMode (read from link-check's own /health, K2-07),
- * notification and complaintSoap (K2-10), modelVersion (model_versions).
+ * Independent checks share the same timeout budget.
  */
 export function createHealthHandler({
   config,
@@ -31,17 +29,27 @@ export function createHealthHandler({
   checkTimeoutMs = DEFAULT_HEALTH_CHECK_TIMEOUT_MS,
 }) {
   return async function health(req, res) {
-    const [mongo, mlService, modelVersion] = await Promise.all([
+    const [mongo, mlService, modelVersion, complaintSoap] = await Promise.all([
       readState(mongoStatus, checkTimeoutMs),
       readState(() => classifier?.status(), checkTimeoutMs),
       withTimeout(Promise.resolve().then(() => classifier?.modelVersion()), checkTimeoutMs, 'model version').catch(() => null),
+      readState(async () => {
+        if (!config.complaintSoapUrl) return null;
+        const response = await fetch(new URL('/health', config.complaintSoapUrl), {
+          headers: { 'X-Request-Id': req.id },
+          signal: AbortSignal.timeout(checkTimeoutMs),
+          redirect: 'error',
+        });
+        await response.body?.cancel();
+        return response.status === 200 ? 'up' : 'down';
+      }, checkTimeoutMs),
     ]);
     const services = {
       mongo,
       mlService,
       linkCheck: null,
       notification: null,
-      complaintSoap: null,
+      complaintSoap,
     };
     const degraded = Object.values(services).includes('down');
     res.json({
