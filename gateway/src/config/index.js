@@ -30,6 +30,7 @@ const envSchema = z
     // network. Plain HTTP by design: the port is never published and the
     // services talk over the private network (docs/decisions.md §1).
     LINK_CHECK_URL: z.url({ protocol: /^https?$/ }).default('http://link-check:3001'), // NOSONAR
+    NOTIFICATION_URL: z.url({ protocol: /^https?$/ }).default('http://notification:3002'), // NOSONAR
     COMPLAINT_SOAP_URL: z.url({ protocol: /^https?$/ }).optional(),
     MONGO_URI: z
       .string()
@@ -81,6 +82,7 @@ export function loadConfig(env = process.env) {
     modelBackend: data.MODEL_BACKEND,
     safeBrowsingMode: data.SAFE_BROWSING_MODE,
     linkCheckUrl: data.LINK_CHECK_URL,
+    notificationUrl: data.NOTIFICATION_URL,
     complaintSoapUrl: data.COMPLAINT_SOAP_URL,
     mongoUri: data.MONGO_URI ?? null,
     jwtSecret: data.JWT_SECRET,

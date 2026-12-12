@@ -38,6 +38,7 @@ Yalnız `src/config/index.js` içinde okunur ve zod ile doğrulanır.
 | `MONGO_URI` | – | `production` kipinde zorunlu; compose `MONGO_URI_GATEWAY` değerini verir |
 | `MODEL_BACKEND` | `stub` | `real` \| `stub`; `/health` yanıtında `modes.modelBackend` |
 | `SAFE_BROWSING_MODE` | `mock` | `live` \| `mock`; link-check bağlanınca kullanılacak |
+| `NOTIFICATION_URL` | `http://notification:3002` | Dahili bildirim servisi; aile daveti `FAMILY_INVITE` olayını buraya iletir (2 sn zaman aşımı) |
 | `CORS_ORIGIN` | `http://localhost:5173` | Tarayıcıdan erişebilen tek köken; `http(s)://host[:port]` biçiminde, sonda `/` ya da yol olmadan |
 | `LOG_LEVEL` | `info` | pino düzeyi (testte `silent`) |
 | `OPENAPI_PATH` | depodaki `gateway.yaml` | Swagger UI'ın okuduğu sözleşme dosyası |
