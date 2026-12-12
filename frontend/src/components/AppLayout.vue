@@ -77,13 +77,13 @@ async function handleLogout() {
         <v-btn
           variant="outlined"
           color="white"
-          :icon="!mdAndUp ? 'mdi-logout' : undefined"
-          :prepend-icon="mdAndUp ? 'mdi-logout' : undefined"
+          :icon="!mdAndUp"
           :aria-label="tr.nav.logout"
           class="tap-target"
           :loading="loggingOut"
           @click="handleLogout"
         >
+          <v-icon icon="mdi-logout" :start="mdAndUp" aria-hidden="true" />
           <span v-if="mdAndUp">{{ tr.nav.logout }}</span>
         </v-btn>
       </div>
