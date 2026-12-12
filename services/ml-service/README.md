@@ -7,7 +7,7 @@ Python gRPC servisi, port 50051. Sözleşme: [`contracts/proto/classifier.proto`
 | Klasör | İçerik |
 |---|---|
 | `app/` | gRPC sunucusu (`server.py`) ve sınıflandırıcılar (`classifier/`) |
-| `training/` | Eğitim ve MongoDB aktarım betikleri |
+| `training/` | Etiketleme (bölüştürme, ekran, kappa), eğitim ve MongoDB aktarım betikleri |
 | `scripts/` | Yardımcı betikler (`gen_proto.sh`) |
 | `patterns/` | `scam_patterns.json` kalıp listesi |
 | `notebooks/` | Keşif defterleri |
@@ -19,6 +19,35 @@ Python gRPC servisi, port 50051. Sözleşme: [`contracts/proto/classifier.proto`
 ## Veri seti
 
 TurkishSMSCollection, lisansı belirtilmediği için depoya konmaz. Kaynak, atıf, indirme komutu ve gerçek satır sayıları: [`data/README.md`](data/README.md). Keşif defteri: [`notebooks/01-exploration.ipynb`](notebooks/01-exploration.ipynb). Etiketleme kuralları: [`docs/labeling-guide.md`](../../docs/labeling-guide.md).
+
+## Etiketleme (K1-04)
+
+Spam havuzu Kişi 1 ve Kişi 3 tarafından elle `normal | advertisement | fraud` olarak etiketlenir; kurallar [`docs/labeling-guide.md`](../../docs/labeling-guide.md). Etiketleme dosyaları ham mesaj içerdiği için `data/labeling/` altında durur ve **git'e girmez**.
+
+**1. Bölüştürme** (depo kökünden, bir kez):
+
+```bash
+python services/ml-service/training/split_for_labeling.py
+# Spam 2536 satır, 10 yinelenen ayrıldı, havuz 2526: kalibrasyon 100, part_k1 1213, part_k3 1213
+```
+
+- `sample_id` = `tsc-` + veri setindeki satır numarası (pandas index, 0'dan; kılavuzdaki örnek numaralarıyla aynı), 6 hane.
+- Birebir aynı 10 metin bir kez etiketlenir; tekrarlar `duplicates.csv`'de, birleştirmede ilk satırın etiketini alır.
+- Sabit tohum (`random_state=42`) ve kaynak dosyanın SHA-256 denetimi sayesinde betiği çalıştıran herkes **aynı** dosyaları alır: Kişi 3 kendi `calibration_k3.csv` ve `part_k3.csv` dosyasını kendisi üretebilir, ham veri paylaşmak gerekmez.
+- Var olan dosyaların üzerine yazmaz (içlerinde etiket olabilir); bilerek yeniden üretmek için `--force`.
+
+**2. Etiketleme ekranı:** [`training/labeling_tool.html`](training/labeling_tool.html) dosyasını tarayıcıda aç (çift tıkla), kendi CSV'ni seç. `1` normal, `2` advertisement, `3` fraud, `0` emin değilim (label boş kalır), `←` `→` gezinme, `N` bakılmamış ilk mesaj. İlerleme tarayıcıya kendiliğinden kaydedilir; asıl kayıt **CSV olarak kaydet** ile inen dosyadır, onu `data/labeling/` altına eskisinin yerine koy. Sayfanın ağ erişimi yoktur (CSP `default-src 'none'`), mesajlar bilgisayardan çıkmaz. Excel de kullanılabilir; kaydederken "CSV UTF-8 (virgülle ayrılmış)" seçilmelidir.
+
+**3. Kalibrasyon uyumu** (iki dosya da bitince):
+
+```bash
+python services/ml-service/training/agreement.py \
+    services/ml-service/data/labeling/calibration_k1.csv \
+    services/ml-service/data/labeling/calibration_k3.csv \
+    --disagreements services/ml-service/data/labeling/disagreements.csv
+```
+
+Cohen kappa (hedef ≥ 0,70), yüzde uyum ve 3x3 uyuşmazlık matrisini Markdown olarak yazar (`reports/labeling-summary.md`'ye kopyalanır). Uyuşmayan ve boş satırlar `disagreements.csv`'ye `final_label` sütunu boş olarak çıkar; karar oturumunda doldurulur. Çıkış kodu: 0 hedef tuttu, 1 hedefin altında, 2 dosya hatası.
 
 ## Kurulum (Python 3.11)
 
