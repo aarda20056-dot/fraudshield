@@ -17,5 +17,6 @@ Closes #<!-- issue numarası -->
 - [ ] Dal adı `k<no>/<kart-id>-kisa-ad` biçiminde
 - [ ] Adlar `docs/decisions.md` ile uyumlu (İngilizce)
 - [ ] Yalnızca kendi klasörüme / modülüme dokundum (değilse sahibini onaycı ekledim)
+- [ ] Karttaki onaycılardan (issue'daki `approver-N` etiketleri) inceleme istedim; **approvals** denetimi yeşil olmadan birleştirmeyeceğim
 - [ ] `.env`, anahtar ya da lisansı belirsiz veri eklemedim
 - [ ] Yeni ortam değişkeni varsa `.env.example` güncellendi
