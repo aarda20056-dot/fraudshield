@@ -4,6 +4,12 @@ import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 
 let groupSeq = 600
 
+const NOTIFICATION_502 = {
+  unavailable502Code: 'NOTIFICATION_SERVICE_UNAVAILABLE',
+  unavailable502Message: 'Bildirim servisine şu an ulaşılamıyor.',
+  unavailable502Details: null,
+}
+
 function toFamilyGroupView(group, currentUser) {
   const myMember = group.members.find((m) => m.userId === currentUser.id)
   const isOwner = group.ownerId === currentUser.id
@@ -69,12 +75,12 @@ export const familyHandlers = [
   }),
 
   http.post('*/api/v1/family-groups/:id/invites', async ({ request, params }) => {
-    const scenarioRes = await maybeApplyScenario(request)
+    const scenarioRes = await maybeApplyScenario(request, NOTIFICATION_502)
     if (scenarioRes) return scenarioRes
 
     const user = getCurrentMockUser(request)
     const group = mockState.familyGroups.find((g) => g.id === params.id)
-    if (!group) {
+    if (!group || !group.members.some((m) => m.userId === user.id)) {
       return errorJson(404, 'NOT_FOUND', 'Aile grubu bulunamadı.')
     }
     if (group.ownerId !== user.id) {
@@ -166,14 +172,14 @@ export const familyHandlers = [
 
     const user = getCurrentMockUser(request)
     const group = mockState.familyGroups.find((g) => g.id === params.id)
-    if (!group) {
+    if (!group || !group.members.some((m) => m.userId === user.id)) {
       return errorJson(404, 'NOT_FOUND', 'Aile grubu bulunamadı.')
-    }
-    if (params.userId === group.ownerId) {
-      return errorJson(409, 'FAMILY_OWNER_CANNOT_LEAVE', 'Grubu kuran kişi gruptan çıkamaz.')
     }
     if (group.ownerId !== user.id && params.userId !== user.id) {
       return errorJson(403, 'FORBIDDEN', 'Bu üyeyi çıkarmaya yetkiniz yok.')
+    }
+    if (params.userId === group.ownerId) {
+      return errorJson(409, 'FAMILY_OWNER_CANNOT_LEAVE', 'Grubu kuran kişi gruptan çıkamaz.')
     }
 
     const idx = group.members.findIndex((m) => m.userId === params.userId)
