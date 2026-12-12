@@ -98,8 +98,16 @@ export const useAuthStore = defineStore('auth', () => {
         try {
           await fetchMe()
         } catch (err) {
-          if (err?.response?.status === 401) {
-            await recoverFromUnauthorized()
+          const status = err?.response?.status
+          const url = err?.config?.url || ''
+          if (status === 401) {
+            if (err?.config?._retry || url.includes('/auth/refresh')) {
+              clearSession()
+            } else {
+              await recoverFromUnauthorized()
+            }
+          } else if (err?.message === 'NO_REFRESH_TOKEN') {
+            clearSession()
           } else {
             hydrateError.value = normalizeApiError(err)
           }
