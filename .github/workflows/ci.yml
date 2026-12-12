@@ -27,8 +27,9 @@ jobs:
       fail-fast: false
       matrix:
         # Add: a Node workspace with "test" (and optionally "lint") scripts in
-        # its package.json, e.g. services/notification and services/complaint-soap (#92).
-        workspace: [gateway, services/link-check]
+        # its package.json. complaint-soap's "npm test" also runs its MongoDB
+        # integration tests here, because TEST_MONGO_URI is set (#92).
+        workspace: [gateway, services/link-check, services/notification, services/complaint-soap]
     services:
       # For tests that need a database; they read TEST_MONGO_URI. Auth is on,
       # as in docker-compose.yml.
