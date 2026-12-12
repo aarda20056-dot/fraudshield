@@ -12,11 +12,17 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "lint": "eslint ."
   },
   "dependencies": {
     "express": "5.3.0",
     "nodemailer": "10.6.6",
     "pino": "10.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0"
   }
 }
