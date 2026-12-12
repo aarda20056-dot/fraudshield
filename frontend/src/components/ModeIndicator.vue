@@ -132,20 +132,14 @@ onUnmounted(() => {
         <div class="d-flex justify-space-between ga-2">
           <span class="text-secondary">ML Modeli:</span>
           <strong data-testid="mode-ml">
-            {{
-              tr.modes.modelBackend[healthStore.modes.modelBackend] ||
-              healthStore.modes.modelBackend
-            }}
+            {{ tr.modes.modelBackend[healthStore.modes.modelBackend] || 'Bilinmiyor' }}
             <span v-if="healthStore.modelVersion">({{ healthStore.modelVersion }})</span>
           </strong>
         </div>
         <div class="d-flex justify-space-between ga-2">
           <span class="text-secondary">Link Kontrolü:</span>
           <strong data-testid="mode-link">
-            {{
-              tr.modes.safeBrowsingMode[healthStore.modes.safeBrowsingMode] ||
-              healthStore.modes.safeBrowsingMode
-            }}
+            {{ tr.modes.safeBrowsingMode[healthStore.modes.safeBrowsingMode] || 'Bilinmiyor' }}
           </strong>
         </div>
       </div>
