@@ -1,0 +1,24 @@
+{
+  "_id": {
+    "$oid": "6b1dc075847ea63c64f594a1"
+  },
+  "email": "ayse.demo@example.com",
+  "passwordHash": "<gizlendi>",
+  "fullName": "Ayşe Demir",
+  "role": "user",
+  "lastLoginAt": null,
+  "preferences": {
+    "shareMessageText": false,
+    "notifications": {
+      "email": true,
+      "inApp": true
+    }
+  },
+  "createdAt": {
+    "$date": "2026-12-12T21:45:25.907Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-12T21:45:25.907Z"
+  },
+  "__v": 0
+}

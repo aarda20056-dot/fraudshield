@@ -28,7 +28,7 @@ const NUM = { bsonType: 'number' };
 const OBJ = { bsonType: 'object' };
 const str = (extra) => ({ bsonType: 'string', ...extra });
 const num = (minimum, maximum) => ({ bsonType: 'number', ...(minimum !== undefined && { minimum }), ...(maximum !== undefined && { maximum }) });
-const en = (values) => ({ bsonType: 'string', enum: values });
+const en = (values) => ({ bsonType: 'string', enum: [...values] });
 const nullable = (s) => {
   const out = { ...s, bsonType: [].concat(s.bsonType, 'null') };
   if (s.enum) out.enum = [...s.enum, null];
@@ -39,25 +39,33 @@ const arr = (items, extra) => ({ bsonType: 'array', items, ...extra });
 const doc = (properties, required) => ({ $jsonSchema: obj(properties, required) });
 
 // ---------- Sözlük (docs/enums.md) ----------
-const CHANNEL = ['sms', 'whatsapp', 'email'];
-const LABEL = ['normal', 'advertisement', 'fraud'];
-const RISK_LEVEL = ['low', 'medium', 'high'];
-const VERDICT = ['clean', 'malicious', 'unknown'];
-const LINK_SOURCE = ['blacklist', 'cache', 'safe_browsing'];
-const APP_ROLE = ['user', 'admin'];
-const MEMBER_ROLE = ['protected', 'guardian'];
-const COMPLAINT_STATUS = ['pending', 'received', 'in_review', 'resolved', 'rejected', 'failed'];
-const INSTITUTION_STATUS = ['RECEIVED', 'IN_REVIEW', 'RESOLVED', 'REJECTED'];
-const EVENT_TYPE = ['HIGH_RISK_DETECTED', 'FAMILY_INVITE', 'COMPLAINT_STATUS_CHANGED'];
-const NOTIF_CHANNEL = ['email', 'in_app'];
-const NOTIF_STATUS = ['queued', 'sent', 'failed'];
-const FEEDBACK_STATUS = ['pending', 'approved', 'rejected'];
-const STEP_NAME = ['classify', 'link_check', 'reported_number', 'persist', 'notify'];
-const SENDER_KIND = ['phone', 'alphanumeric'];
-const BLACKLIST_SOURCE = ['seed', 'safe_browsing'];
-const SAMPLE_SOURCE = ['turkish_sms', 'collected', 'synthetic', 'feedback'];
-const SPLIT = ['train', 'val', 'test'];
-const PATTERN_TYPE = ['keyword', 'regex'];
+// Tek kaynak packages/db-models/enums.js (K4-04): Mongoose modelleri de aynı dosyayı okur.
+// Yol bu betiğin klasörüne göre çözülür; üç çalıştırma yolunda da dosya iki üst klasörün altındadır:
+//  - compose entrypoint: /docker-entrypoint-initdb.d → /packages/db-models/enums.js
+//    (db/docker-compose.mongo.yml dosyayı oraya salt okunur bağlar)
+//  - kanıt betikleri (/repo bağlaması) ve depo kökünden elle: <depo>/packages/db-models/enums.js
+// FS_ENUMS_PATH ile başka bir yol verilebilir.
+const ENUMS_PATH = process.env.FS_ENUMS_PATH || `${__dirname}/../../packages/db-models/enums.js`;
+const E = require(ENUMS_PATH);
+const CHANNEL = E.CHANNELS;
+const LABEL = E.LABELS;
+const RISK_LEVEL = E.RISK_LEVELS;
+const VERDICT = E.VERDICTS;
+const LINK_SOURCE = E.LINK_SOURCES;
+const APP_ROLE = E.ROLES;
+const MEMBER_ROLE = E.MEMBER_ROLES;
+const COMPLAINT_STATUS = E.COMPLAINT_STATUSES;
+const INSTITUTION_STATUS = E.INSTITUTION_STATUSES;
+const EVENT_TYPE = E.EVENT_TYPES;
+const NOTIF_CHANNEL = E.NOTIFICATION_CHANNELS;
+const NOTIF_STATUS = E.NOTIFICATION_STATUSES;
+const FEEDBACK_STATUS = E.FEEDBACK_STATUSES;
+const STEP_NAME = E.STEP_NAMES;
+const SENDER_KIND = E.SENDER_KINDS;
+const BLACKLIST_SOURCE = E.BLACKLIST_SOURCES;
+const SAMPLE_SOURCE = E.SAMPLE_SOURCES;
+const SPLIT = E.SPLITS;
+const PATTERN_TYPE = E.PATTERN_TYPES;
 
 // ---------- Biçimler ----------
 const HEX64 = str({ pattern: '^[a-f0-9]{64}$' });
@@ -109,7 +117,7 @@ const SCHEMAS = {
   }, ['userId', 'refreshTokenHash', 'expiresAt', 'createdAt']),
 
   messages: doc({ // polimorfik: kanala göre senderKind/countryCode (sms) ya da senderDomain/subject (email)
-    userId: OID, channel: en(CHANNEL), sender: str({ minLength: 1 }), text: str({ minLength: 1 }),
+    userId: OID, channel: en(CHANNEL), sender: nullable(str({ minLength: 1 })), text: str({ minLength: 1 }),
     senderKind: en(SENDER_KIND), countryCode: str({ pattern: '^[A-Z]{2}$' }), senderDomain: STR, subject: STR,
     analysis: obj({ label: en(LABEL), riskScore: SCORE, riskLevel: en(RISK_LEVEL), modelVersion: STR },
       ['label', 'riskScore', 'riskLevel', 'modelVersion']),
@@ -148,6 +156,8 @@ const SCHEMAS = {
 
   blacklisted_domains: doc({
     domain: str({ pattern: '^[a-z0-9.-]+\\.[a-z]{2,}$' }), source: en(BLACKLIST_SOURCE), isActive: BOOL, note: STR, addedAt: DATE,
+    // Yalnız source 'safe_browsing': Google kuralı gereği kayıt eşleşen URL'ye ve cacheDuration süresine bağlıdır (#105).
+    urlHash: HEX64, expiresAt: DATE,
   }, ['domain', 'source', 'isActive', 'addedAt']),
 
   complaints: doc({
@@ -228,10 +238,31 @@ const INDEXES = {
   scam_patterns: [[{ code: 1 }, { unique: true }]],
   scam_categories: [[{ slug: 1 }, { unique: true }]],
   complaints: [[{ userId: 1, messageId: 1 }, { unique: true }]],
+  user_feedback: [[{ userId: 1, messageId: 1 }, { unique: true }]],
   institution_complaints: [[{ complaintNo: 1 }, { unique: true }], [{ clientReferenceNo: 1 }, { unique: true }]],
   notifications: [[{ dedupeKey: 1 }, { unique: true }]], // K3-06 upsert'ü buna dayanır: aynı olay iki kayıt açmaz
   training_samples: [[{ textHash: 1 }, { unique: true }], [{ label: 1, split: 1 }, {}]],
   model_versions: [[{ version: 1 }, { unique: true }]],
+};
+
+// K4-04 ile eklenenler: servislerin bugün dayandığı indeksler. Ölçümleri K4-10'da (performance.md).
+const SERVICE_INDEXES = {
+  // link-check (#105): upsert anahtarı {domain, source}; aynı alan adı hem seed hem safe_browsing olabilir.
+  // {domain, isActive} kapsayan sorgu içindir (K4-10). TTL yalnız expiresAt'i olan safe_browsing kayıtlarını
+  // siler; seed kayıtlarında expiresAt yoktur, onlara dokunmaz.
+  blacklisted_domains: [
+    [{ domain: 1, source: 1 }, { unique: true }],
+    [{ domain: 1, isActive: 1 }, {}],
+    [{ expiresAt: 1 }, { expireAfterSeconds: 0 }],
+  ],
+  // notification (#117) yeniden deneme turu. Ad ve süzgeç servisin kendi createIndexes'iyle birebir aynı
+  // olmalı, yoksa sunucu "Index already exists with a different name" hatası verir.
+  notifications: [[{ nextAttemptAt: 1 }, { name: 'nextAttemptAt_1_queued', partialFilterExpression: { status: 'queued' } }]],
+  // family (#118): "üyesi olduğum grup" ve davet kabulü (token ile arama), multikey.
+  // notification_templates (#117 load-templates, K4-05 seed): {eventType, channel} upsert anahtarı, 3 olay × 2 kanal.
+  notification_templates: [[{ eventType: 1, channel: 1 }, { unique: true }]],
+  // ownerId benzersiz: grup kurma ownerId üzerinde upsert; eşzamanlı iki ilk istek iki grup açamaz.
+  family_groups: [[{ 'members.userId': 1 }, {}], [{ 'invites.token': 1 }, {}], [{ ownerId: 1 }, { unique: true }]],
 };
 
 // ---------- Uygulama ----------
@@ -265,8 +296,10 @@ if (existing.has('risk_events')) {
   report.push(`${'risk_events'.padEnd(24)} oluşturuldu (timeseries)`);
 }
 
-for (const [name, list] of Object.entries(INDEXES)) {
-  for (const [keys, options] of list) target.getCollection(name).createIndex(keys, options);
+for (const group of [INDEXES, SERVICE_INDEXES]) {
+  for (const [name, list] of Object.entries(group)) {
+    for (const [keys, options] of list) target.getCollection(name).createIndex(keys, options);
+  }
 }
 
 print(`# 01-collections.js → ${DB_NAME}`);

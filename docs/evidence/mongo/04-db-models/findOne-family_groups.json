@@ -1,0 +1,49 @@
+{
+  "_id": {
+    "$oid": "6b1dc075847ea63c64f594a7"
+  },
+  "name": "Demir Ailesi",
+  "ownerId": {
+    "$oid": "6b1dc075847ea63c64f594a1"
+  },
+  "members": [
+    {
+      "userId": {
+        "$oid": "6b1dc075847ea63c64f594a1"
+      },
+      "role": "protected",
+      "joinedAt": {
+        "$date": "2026-12-12T21:45:25.947Z"
+      }
+    },
+    {
+      "userId": {
+        "$oid": "6b1dc075847ea63c64f594a2"
+      },
+      "role": "guardian",
+      "joinedAt": {
+        "$date": "2026-12-12T21:45:25.958Z"
+      }
+    }
+  ],
+  "invites": [
+    {
+      "email": "mehmet.demo@example.com",
+      "token": "1c31928a46fe6199149cb52d507c6590ae48029db5ca74219addcb8c5a32ddaf",
+      "role": "guardian",
+      "expiresAt": {
+        "$date": "2026-12-19T21:45:25.957Z"
+      },
+      "acceptedAt": {
+        "$date": "2026-12-12T21:45:25.958Z"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2026-12-12T21:45:25.948Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-12T21:45:25.959Z"
+  },
+  "__v": 0
+}

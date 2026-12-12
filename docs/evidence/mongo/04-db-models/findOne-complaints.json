@@ -1,0 +1,40 @@
+{
+  "_id": {
+    "$oid": "6b1dc075847ea63c64f594a9"
+  },
+  "userId": {
+    "$oid": "6b1dc075847ea63c64f594a1"
+  },
+  "messageId": {
+    "$oid": "6b1dc075847ea63c64f594a3"
+  },
+  "reportedNumber": "+905550000123",
+  "category": "credential-request",
+  "clientReferenceNo": "b06aaf7c5242107312dfbb77",
+  "complaintNo": "CMP-2026-AB12CD34",
+  "status": "received",
+  "statusHistory": [
+    {
+      "status": "pending",
+      "note": null,
+      "at": {
+        "$date": "2026-12-12T21:45:25.970Z"
+      }
+    },
+    {
+      "status": "received",
+      "at": {
+        "$date": "2026-12-12T21:45:25.973Z"
+      },
+      "note": "CreateComplaint başarılı"
+    }
+  ],
+  "rawSoapEnvelope": null,
+  "createdAt": {
+    "$date": "2026-12-12T21:45:25.971Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-12T21:45:25.973Z"
+  },
+  "__v": 0
+}

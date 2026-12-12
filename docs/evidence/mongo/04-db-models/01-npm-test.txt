@@ -1,0 +1,28 @@
+▶ MongoDB ile
+  ✔ modeller bağlanınca yeni koleksiyon ya da indeks açılmıyor
+  ✔ discriminator: üç kanal tek koleksiyonda, kanala özel alanlar sender'dan
+  ✔ mesaja link ekleme ($push links)
+  ✔ aile: üye ekle ve çıkar
+  ✔ aile: davet ekle, token ile kabul et (acceptedAt + üye, arrayFilters)
+  ✔ ihbar: statusHistory kaydı ekleme
+  ✔ user_feedback: aynı kullanıcı + mesaj için ikinci kayıt reddediliyor (#137)
+  ✔ recordAnalysisStats: iki çağrıda sayaç 2, risk_events iki olay
+  ✔ 6 gömülü yapı findOne() çıktısında: preferences, analysis, links[], members[], invites[], statusHistory[]
+✔ MongoDB ile
+✔ init betiğinin enumları enums.js ile aynı (tek kaynak)
+✔ fark betiği: 24 model ↔ $jsonSchema 0 fark
+✔ fark betiği bir enum farkını yakalıyor
+✔ 24 koleksiyonun örnek belgeleri (K4-02) Mongoose doğrulamasından geçiyor
+✔ deriveSenderFields: sms phone/alphanumeric, whatsapp ülke, email alan adı
+✔ User.toSafeJSON() ve JSON.stringify passwordHash içermiyor
+✔ istanbulDay: gün sınırı Europe/Istanbul
+✔ recordAnalysisStats geçersiz girdiyi veritabanına gitmeden reddediyor
+✔ gönderensiz mesaj (sender null) geçerli, kanala özel alan türetilmez (#110)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 795.267152

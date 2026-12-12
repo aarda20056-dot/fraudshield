@@ -1,0 +1,31 @@
+{
+  "_id": "2026-12-09",
+  "date": {
+    "$date": "2026-12-08T21:00:00Z"
+  },
+  "hourly": {
+    "09": {
+      "count": 2,
+      "fraud": 1
+    }
+  },
+  "totals": {
+    "channel": {
+      "sms": 1,
+      "email": 1
+    },
+    "count": 2,
+    "label": {
+      "fraud": 1,
+      "normal": 1
+    },
+    "riskLevel": {
+      "high": 1,
+      "low": 1
+    },
+    "riskScoreSum": 100
+  },
+  "updatedAt": {
+    "$date": "2026-12-12T21:45:25.990Z"
+  }
+}
