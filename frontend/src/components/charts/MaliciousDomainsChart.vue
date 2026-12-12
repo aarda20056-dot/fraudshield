@@ -1,0 +1,123 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { Bar } from 'vue-chartjs'
+import './chartSetup.js'
+import EmptyState from '@/components/EmptyState.vue'
+import ErrorBox from '@/components/ErrorBox.vue'
+import tr from '@/locales/tr.js'
+
+const props = defineProps({
+  data: { type: Object, default: null },
+  loading: { type: Boolean, default: false },
+  error: { type: Object, default: null },
+})
+
+defineEmits(['retry'])
+
+const showTable = ref(false)
+
+const items = computed(() => props.data?.items || [])
+
+const chartData = computed(() => ({
+  labels: items.value.map((item) => item.domain),
+  datasets: [
+    {
+      label: 'Tespit Sayısı',
+      backgroundColor: '#D55E00',
+      data: items.value.map((item) => item.count),
+    },
+  ],
+}))
+
+const chartOptions = {
+  indexAxis: 'y',
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { position: 'bottom' },
+  },
+  scales: {
+    x: {
+      beginAtZero: true,
+      title: { display: true, text: 'Görülme Sayısı' },
+    },
+    y: {
+      title: { display: true, text: 'Zararlı Alan Adı (Tıklanamaz)' },
+    },
+  },
+}
+</script>
+
+<template>
+  <v-card variant="outlined" class="pa-5" data-testid="chart-malicious-domains">
+    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
+      <div>
+        <h2 class="text-h6 font-weight-bold mb-0">En Sık Zararlı Alan Adları</h2>
+        <div class="text-body-2 text-secondary">
+          Güvenlik nedeniyle alan adları tıklanamaz düz metin olarak gösterilir
+        </div>
+      </div>
+      <v-switch
+        v-model="showTable"
+        :label="tr.buttons.showAsTable"
+        color="primary"
+        density="compact"
+        hide-details
+        data-testid="domains-table-toggle"
+      />
+    </div>
+
+    <ErrorBox
+      v-if="error"
+      :message="error.message"
+      :request-id="error.requestId || ''"
+      @retry="$emit('retry')"
+    />
+
+    <v-skeleton-loader v-else-if="loading" type="image" class="mb-3" />
+
+    <EmptyState
+      v-else-if="items.length === 0"
+      icon="mdi-web-off"
+      title="Zararlı alan adı bulunamadı"
+      description="Seçili dönemde tespit edilmiş zararlı alan adı yok."
+    />
+
+    <template v-else>
+      <v-table v-if="showTable" density="comfortable" class="border rounded-lg mb-3">
+        <thead>
+          <tr>
+            <th>Alan Adı</th>
+            <th class="text-right">Sayı</th>
+            <th>Kara Liste</th>
+            <th>Kaynak</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in items" :key="item.domain">
+            <td>
+              <code>{{ item.domain }}</code>
+            </td>
+            <td class="text-right font-weight-bold">{{ item.count }}</td>
+            <td>{{ item.isBlacklisted ? 'Evet' : 'Hayır' }}</td>
+            <td>{{ tr.linkSources[item.blacklistSource] || item.blacklistSource || '—' }}</td>
+          </tr>
+        </tbody>
+      </v-table>
+
+      <div
+        v-else
+        style="height: 280px"
+        role="img"
+        aria-label="En sık zararlı alan adları yatay çubuk grafiği"
+      >
+        <Bar :data="chartData" :options="chartOptions" />
+      </div>
+    </template>
+
+    <div class="text-caption text-secondary mt-3">
+      Kaynak: <code>messages.links[]</code> → alan adı kümeleme →
+      <code>GET /stats/malicious-domains</code>
+    </div>
+  </v-card>
+</template>
