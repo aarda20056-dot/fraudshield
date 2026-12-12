@@ -123,12 +123,9 @@ function readEducationContents() {
 // ---------- demo hesapları ----------
 // Her koşuda (--reference-only dahil) oluşur. İkisi hiçbir family_groups kaydının üyesi değildir:
 // demo "aile daveti → kabul" adımıyla başlar (#41 madde 3).
-const DEMO_PASSWORD = 'Demo1234!';
-const DEMO_ACCOUNTS = [
-  { key: 'protected', email: 'demo.korunan@example.com', fullName: 'Ayşe Demo', role: 'user' },
-  { key: 'guardian', email: 'demo.yakin@example.com', fullName: 'Mehmet Demo', role: 'user' },
-  { key: 'admin', email: 'demo.admin@example.com', fullName: 'Admin Demo', role: 'admin' },
-];
+// Bilinen giriş bilgileri data/demo-accounts.json'dadır (yalnız yerel demo; README'de de yazılı).
+const DEMO = JSON.parse(readFileSync(path.join(__dirname, '../data/demo-accounts.json'), 'utf8'));
+const DEMO_ACCOUNTS = DEMO.accounts;
 
 module.exports = {
   REPO,
@@ -140,8 +137,8 @@ module.exports = {
   readNotificationTemplates,
   readEducationContents,
   readPatternFile,
-  DEMO_PASSWORD,
   DEMO_ACCOUNTS,
+  FAKER_USER_SECRET: DEMO.fakerUserSecret,
   TEMPLATE_FILE,
   TEMPLATE_FALLBACK,
 };

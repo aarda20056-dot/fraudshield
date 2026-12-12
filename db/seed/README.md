@@ -29,7 +29,7 @@ Seed, doğrulayıcıların hepsi `error` kipinde değilse başlamaz. Eski bir vo
 
 ## Demo hesapları
 
-Her koşuda (`--reference-only` dahil) oluşur ya da güncellenir. Parolalar yalnız yerel demo içindir.
+Her koşuda (`--reference-only` dahil) oluşur ya da güncellenir. Giriş bilgileri `data/demo-accounts.json` dosyasındadır ve yalnız yerel demo içindir.
 
 | E-posta | Rol | Parola | Not |
 |---|---|---|---|

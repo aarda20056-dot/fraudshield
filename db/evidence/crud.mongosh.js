@@ -33,7 +33,7 @@ function example(kind, collection, title, endpoint, { before, run, after }) {
 
 // ---------- hazırlık ----------
 const MARK = /^crud\./;
-const BCRYPT = '$2b$10$C6UzMDM.H6dfI/f/IKcEeO5Z1h9pP0x0Qe1tS3fA2iJ3wqzv7yW9e'; // örnek özet (data-model §2.1)
+const BCRYPT = `$2b$10$${'x'.repeat(53)}`; // doğrulayıcının bcrypt biçimine uyan yer tutucu özet
 function cleanup() {
   const users = C('users').find({ email: MARK }, { _id: 1 }).toArray().map((u) => u._id);
   const messages = C('messages').find({ userId: { $in: users } }, { _id: 1 }).toArray().map((m) => m._id);

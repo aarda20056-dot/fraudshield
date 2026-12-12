@@ -14,7 +14,8 @@ const { compilePatterns, findTriggers, normalize, topCategory } = require('../li
 const { generateVolume, SMALL, DAYS } = require('../lib/volume.js');
 const { SEEDED, UNTOUCHED } = require('../seed.js');
 
-const sorted = (list) => [...list].sort();
+const byText = (a, b) => a.localeCompare(b);
+const sorted = (list) => [...list].sort(byText);
 
 test('roles: api-conventions §4 (user 21, admin 26) ve gateway/scripts/seed-dev-roles.mongosh.js ile aynı', () => {
   const table = R.readPermissionTable();
@@ -38,7 +39,7 @@ test('scam_categories: 3 seviye, yaklaşık 25 düğüm, her categorySlug ve enu
   const slugs = new Set(nodes.map((n) => n.slug));
   assert.equal(slugs.size, nodes.length);
   assert.ok(nodes.length >= 22 && nodes.length <= 30, `düğüm sayısı ${nodes.length}`);
-  assert.deepEqual([...new Set(nodes.map((n) => n.level))].sort(), [1, 2, 3]);
+  assert.deepEqual([...new Set(nodes.map((n) => n.level))].sort((a, b) => a - b), [1, 2, 3]);
   for (const slug of enums.ROOT_CATEGORY_SLUGS) assert.ok(slugs.has(slug), slug);
   for (const pattern of R.readPatternFile()) assert.ok(slugs.has(pattern.categorySlug), pattern.code);
   for (const node of nodes) assert.equal(node.ancestors.length, node.level - 1, node.slug);
@@ -57,7 +58,7 @@ test('tetikleyiciler ml-service kuralıyla bulunuyor (normalize, keyword sınır
   assert.equal(normalize('ŞİFRENİZİ Giriniz'), 'sifrenizi giriniz');
   const compiled = compilePatterns(R.readPatternFile());
   const triggers = findTriggers(compiled, 'Hesabınız askıya alındı, şifrenizi giriniz. Acil!');
-  assert.deepEqual(triggers.map((t) => t.patternCode).sort(), ['CRED-001', 'URG-001', 'URG-002']);
+  assert.deepEqual(sorted(triggers.map((t) => t.patternCode)), ['CRED-001', 'URG-001', 'URG-002']);
   assert.equal(triggers.find((t) => t.patternCode === 'CRED-001').term, 'şifrenizi giriniz');
   assert.equal(topCategory(triggers), 'credential-request');
   assert.equal(findTriggers(compiled, 'acilen değil, aciliyet yok').length, 0, 'keyword kelime sınırı');
@@ -76,8 +77,8 @@ test('blacklisted_domains: eTLD+1, .example/.test, source seed, expiresAt ve url
 test('notification_templates: 3 olay × 2 kanal; servis dosyası varsa kopya onunla aynı', () => {
   const { templates } = R.readNotificationTemplates();
   assert.deepEqual(
-    templates.map((t) => `${t.eventType}:${t.channel}`).sort(),
-    enums.EVENT_TYPES.flatMap((e) => enums.NOTIFICATION_CHANNELS.map((c) => `${e}:${c}`)).sort(),
+    sorted(templates.map((t) => `${t.eventType}:${t.channel}`)),
+    sorted(enums.EVENT_TYPES.flatMap((e) => enums.NOTIFICATION_CHANNELS.map((c) => `${e}:${c}`))),
   );
   if (existsSync(R.TEMPLATE_FILE)) {
     assert.deepEqual(JSON.parse(readFileSync(R.TEMPLATE_FALLBACK, 'utf8')), JSON.parse(readFileSync(R.TEMPLATE_FILE, 'utf8')));

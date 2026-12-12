@@ -10,11 +10,11 @@
 //  7) koleksiyon başına belge sayısı (training_samples ve model_versions dahil)
 'use strict';
 
-const { MongoClient } = require('mongodb');
-const { resolveUri, SEEDED, UNTOUCHED } = require('./seed.js');
+const { createClient, SEEDED, UNTOUCHED } = require('./seed.js');
 const R = require('./lib/reference.js');
 
 const TZ = 'Europe/Istanbul';
+const byText = (a, b) => a.localeCompare(b);
 const PAYLOAD_KEYS = {
   HIGH_RISK_DETECTED: ['messageId', 'riskScore', 'riskLevel', 'label'],
   FAMILY_INVITE: ['groupId', 'email', 'token'],
@@ -36,7 +36,7 @@ async function orphans(db, from, localField, to, foreignField = '_id', match = {
 }
 
 async function main() {
-  const client = new MongoClient(resolveUri(), { appName: 'fraudshield-seed-check' });
+  const client = createClient('fraudshield-seed-check');
   await client.connect();
   const db = client.db();
   const problems = [];
@@ -184,12 +184,12 @@ async function main() {
     let roleDiff = 0;
     for (const name of ['user', 'admin']) {
       const doc = await db.collection('roles').findOne({ name });
-      if (!doc || [...doc.permissions].sort().join() !== [...table[name]].sort().join()) roleDiff += 1;
+      if (!doc || [...doc.permissions].sort(byText).join() !== [...table[name]].sort(byText).join()) roleDiff += 1;
     }
     report('roles ile api-conventions §4 farkı', roleDiff);
 
     console.log('\n# 7) Belge sayıları');
-    for (const name of [...SEEDED, ...UNTOUCHED].sort()) {
+    for (const name of [...SEEDED, ...UNTOUCHED].sort(byText)) {
       const n = await db.collection(name).countDocuments({});
       console.log(`${name.padEnd(26)} ${String(n).padStart(6)}${UNTOUCHED.includes(name) ? '  (seed dokunmaz, yalnız Kişi 1)' : ''}`);
     }

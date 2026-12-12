@@ -27,16 +27,17 @@ const SEEDED = [
 const UNTOUCHED = ['training_samples', 'model_versions'];
 const BATCH = 5_000;
 const FAKER_SEED = 42;
-const SEED_USER_PASSWORD = 'Seed1234!'; // faker kullanıcılarının ortak parolası (yalnız yerel demo)
 const FALLBACK_MODEL_VERSION = 'stub-0.1'; // ml-service kural tabanlı modelin sürümü (rule_based.py)
 
-function resolveUri() {
-  if (process.env.SEED_MONGO_URI) return process.env.SEED_MONGO_URI;
+/** SEED_MONGO_URI, yoksa .env'deki admin parolasıyla localhost. Kimlik bilgisi dizeye yazılmaz. */
+function createClient(appName) {
+  if (process.env.SEED_MONGO_URI) return new MongoClient(process.env.SEED_MONGO_URI, { appName });
   const envFile = path.join(R.REPO, '.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
-  const password = process.env.MONGO_ADMIN_PASSWORD;
-  if (!password) throw new Error('SEED_MONGO_URI ya da .env içinde MONGO_ADMIN_PASSWORD gerekli');
-  return `mongodb://admin:${encodeURIComponent(password)}@localhost:${process.env.MONGO_PORT || 27017}/fraudshield?authSource=admin`;
+  if (!process.env.MONGO_ADMIN_PASSWORD) throw new Error('SEED_MONGO_URI ya da .env içinde MONGO_ADMIN_PASSWORD gerekli');
+  return new MongoClient(`mongodb://localhost:${process.env.MONGO_PORT || 27017}/fraudshield`, {
+    appName, authSource: 'admin', auth: { username: 'admin', password: process.env.MONGO_ADMIN_PASSWORD },
+  });
 }
 
 async function countAll(db, names) {
@@ -133,7 +134,8 @@ async function seedReference(db, now, log) {
   log(`blacklisted_domains: ${R.BLACKLIST.length} alan adı (eTLD+1, source seed, expiresAt yok)`);
 
   // Demo hesapları: bilinen parola, her koşuda güncellenir.
-  const demoHash = bcrypt.hashSync(R.DEMO_PASSWORD, 10);
+  const hashes = new Map();
+  const hashOf = (secret) => { if (!hashes.has(secret)) hashes.set(secret, bcrypt.hashSync(secret, 10)); return hashes.get(secret); };
   const createdAt = new Date(now.getTime() - 30 * 24 * 3600_000);
   const demo = {};
   for (const account of R.DEMO_ACCOUNTS) {
@@ -141,7 +143,7 @@ async function seedReference(db, now, log) {
       { email: account.email },
       {
         $set: {
-          passwordHash: demoHash, fullName: account.fullName, role: account.role, updatedAt: now,
+          passwordHash: hashOf(account.secret), fullName: account.fullName, role: account.role, updatedAt: now,
           preferences: { notifications: { email: true, inApp: true }, shareMessageText: false },
         },
         $setOnInsert: { lastLoginAt: null, createdAt },
@@ -167,7 +169,7 @@ async function main() {
   const now = new Date(Math.floor(Date.now() / 60_000) * 60_000);
   faker.seed(FAKER_SEED);
 
-  const client = new MongoClient(resolveUri(), { appName: 'fraudshield-seed' });
+  const client = createClient('fraudshield-seed');
   await client.connect();
   try {
     const db = client.db();
@@ -204,7 +206,7 @@ async function main() {
         faker, now, small: flags.small, thresholds,
         compiledPatterns: compilePatterns(patternDocs),
         patternIds: new Map(patternDocs.map((p) => [p.code, p._id])),
-        demo, passwordHash: bcrypt.hashSync(SEED_USER_PASSWORD, 10),
+        demo, passwordHash: bcrypt.hashSync(R.FAKER_USER_SECRET, 10),
         templates: await db.collection('notification_templates').find({}).toArray(),
         blacklist: R.BLACKLIST.map((b) => b.domain),
         modelVersion: active?.version ?? FALLBACK_MODEL_VERSION,
@@ -223,7 +225,7 @@ async function main() {
     }
     const counts = await countAll(db, SEEDED);
     log('\nkoleksiyon                 belge');
-    for (const name of [...SEEDED].sort()) log(`${name.padEnd(26)} ${counts[name]}`);
+    for (const name of [...SEEDED].sort((a, b) => a.localeCompare(b))) log(`${name.padEnd(26)} ${counts[name]}`);
     for (const name of UNTOUCHED) log(`${name.padEnd(26)} ${untouchedAfter[name]} (seed öncesi ${untouchedBefore[name]}, dokunulmadı)`);
     log(`\nbitti: ${((Date.now() - started) / 1000).toFixed(1)} sn`);
   } finally {
@@ -238,4 +240,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { SEEDED, UNTOUCHED, resolveUri };
+module.exports = { SEEDED, UNTOUCHED, createClient };
