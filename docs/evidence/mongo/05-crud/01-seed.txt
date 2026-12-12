@@ -1,0 +1,53 @@
+# seed → fraudshield (tam hacim, --reset); doğrulayıcılar 'error' kipinde
+--reset: 22 koleksiyon deleteMany({}) ile boşaltıldı
+roles: user 21, admin 26 izin (api-conventions §4)
+scam_categories: 27 düğüm, 3 seviye
+scam_patterns: 24 kalıp (services/ml-service/patterns/scam_patterns.json)
+notification_templates: 6 şablon (db/seed/data/notification-templates.fallback.json)
+education_contents: 10 içerik
+blacklisted_domains: 15 alan adı (eTLD+1, source seed, expiresAt yok)
+demo hesapları: demo.korunan@example.com, demo.yakin@example.com, demo.admin@example.com (parola README'de)
+hacim verisi üretildi (1.7 sn); eşikler 40/70
+  users                       197 belge  0.1 sn
+  devices                     393 belge  0.0 sn
+  sessions                     65 belge  0.0 sn
+  family_groups                60 belge  0.0 sn
+  messages                  50000 belge  0.8 sn
+  analysis_results          50000 belge  1.1 sn
+  link_checks                 429 belge  0.0 sn
+  complaints                 1500 belge  0.1 sn
+  institution_complaints     1430 belge  0.0 sn
+  reported_numbers            284 belge  0.0 sn
+  notifications              7379 belge  0.2 sn
+  user_feedback              1000 belge  0.0 sn
+  audit_logs                 2813 belge  0.0 sn
+  daily_stats                 180 belge  0.0 sn
+  risk_events               50000 belge  0.8 sn
+
+koleksiyon                 belge
+analysis_results           50000
+audit_logs                 2813
+blacklisted_domains        15
+complaints                 1500
+daily_stats                180
+devices                    393
+education_contents         10
+family_groups              60
+institution_complaints     1430
+link_checks                429
+messages                   50000
+notification_templates     6
+notifications              7379
+reported_numbers           284
+risk_events                50000
+roles                      2
+scam_categories            27
+scam_patterns              24
+sessions                   65
+settings                   2
+user_feedback              1000
+users                      200
+training_samples           0 (seed öncesi 0, dokunulmadı)
+model_versions             0 (seed öncesi 0, dokunulmadı)
+
+bitti: 5.7 sn
