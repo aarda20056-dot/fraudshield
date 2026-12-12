@@ -107,7 +107,7 @@ export function createNotifier({ repository, delivery, logger, config, now = () 
     for (const recipient of recipients) {
       let delivered = false;
       for (const channel of recipient.channels) {
-        const doc = await channelRecord({ event, recipient, channel, shared, at, template: await template(channel), log });
+        const doc = channelRecord({ event, recipient, channel, shared, at, template: await template(channel), log });
         if (doc.status !== 'failed') delivered = true;
         const { id, inserted } = await repository.insertNotificationOnce(doc);
         notificationIds.push(id);

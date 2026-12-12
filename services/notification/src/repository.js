@@ -13,9 +13,10 @@ const OBJECT_ID = /^[0-9a-f]{24}$/;
  * edilir: istekten gelen bir nesne ({$ne: …} gibi) sorguya hiçbir yoldan giremez.
  */
 function toId(value) {
-  if (value instanceof ObjectId) return value;
-  if (typeof value !== 'string' || !OBJECT_ID.test(value)) throw new TypeError('geçersiz ObjectId');
-  return ObjectId.createFromHexString(value);
+  // String(ObjectId) onaltılık metni verir; bir nesne '[object Object]' olur ve desene uymaz.
+  const hex = typeof value === 'string' || value instanceof ObjectId ? String(value) : '';
+  if (!OBJECT_ID.test(hex)) throw new TypeError('geçersiz ObjectId');
+  return ObjectId.createFromHexString(hex);
 }
 
 /** Metin alanı eşitliği: değer metne çevrilir ve $eq ile aranır, işleç olarak yorumlanamaz. */
