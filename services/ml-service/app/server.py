@@ -67,14 +67,12 @@ class ClassifierServicer(pb_grpc.ClassifierServiceServicer):
         text = request.text
         if not text.strip():
             fail(grpc.StatusCode.INVALID_ARGUMENT, "text boş olamaz")
-        if self.classifier is None:
-            fail(grpc.StatusCode.UNAVAILABLE, "model ya da kalıplar yüklenmedi")
         truncated = len(text) > MAX_TEXT_CHARS
         text = text[:MAX_TEXT_CHARS]
         try:
             p = self.classifier.predict(text)
         except Exception:
-            log.exception("predict hatası (message_id=%s)", request.message_id)
+            log.exception("predict hatası")  # message_id aşağıdaki JSON satırında, kaçışlı olarak yazılır
             fail(grpc.StatusCode.INTERNAL, "sınıflandırma sırasında beklenmeyen hata")
 
         response = pb.ClassifyResponse(
