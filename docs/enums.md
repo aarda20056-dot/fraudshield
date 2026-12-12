@@ -2,9 +2,9 @@
 
 Bütün sabit değerlerin tek tablosu. Kaynak [`decisions.md`](decisions.md) §2-§7 ve §13; çelişkide decisions.md geçerlidir. Değer eklemek ya da değiştirmek decisions.md'deki değişiklik kuralına tabidir (PR + etkilenen kişilerin onayı + kanalda duyuru).
 
-Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Python tarafında `classifier.proto` (Kişi 1). Bu tablo ile o dosyalar aynı değerleri taşır.
+Kodda tek kaynak: Python tarafında `contracts/proto/classifier.proto` (Kişi 1); Node tarafında `packages/db-models/enums.js` (Kişi 4'ün ortak model kartında yazılacak — `packages/db-models/` şu an boştur). Yazıldığında bu tablo ile aynı değerleri taşıyacaktır.
 
-> **Durum: donduruldu (`contracts-v1`).** Dört sözleşme dosyasıyla (`contracts/proto/classifier.proto`, `contracts/openapi/gateway.yaml`, `contracts/wsdl/complaint.wsdl`, `db/init/01-collections.js` / `docs/nosql/data-model.md`) satır satır karşılaştırılarak ORT-02 ile dondurulmuştur. Bundan sonra değişiklik yalnızca `docs/decisions.md` başındaki kurala göre (PR + etkilenen kişilerin onayı + kanalda duyuru) yapılır.
+> **Durum: ORT-02 inceleme düzeltmeleri işlendi (`contracts-v1` etiketi Kişi 1–4 onayı sonrası güncellenecektir).** Dört sözleşme dosyasıyla (`contracts/proto/classifier.proto`, `contracts/openapi/gateway.yaml`, `contracts/wsdl/complaint.wsdl`, `db/init/01-collections.js` / `docs/nosql/data-model.md`) satır satır karşılaştırılmıştır. Bundan sonra değişiklik yalnızca `docs/decisions.md` başındaki kurala göre (PR + etkilenen kişilerin onayı + kanalda duyuru) yapılır.
 
 ## Mesaj ve analiz
 
@@ -20,7 +20,7 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 
 **Eşleme kuralları**
 
-- Proto → REST: `LABEL_NORMAL → normal`, `LABEL_ADVERTISEMENT → advertisement`, `LABEL_FRAUD → fraud`. Dönüşüm yalnız gateway'de yapılır; `LABEL_UNSPECIFIED` gelirse gateway hata loglar ve 502 döner. *(Toplantıda onaylanacak: decisions.md bu durumu tanımlamıyor.)*
+- Proto → REST: `LABEL_NORMAL → normal`, `LABEL_ADVERTISEMENT → advertisement`, `LABEL_FRAUD → fraud`. Dönüşüm yalnız gateway'de yapılır; `LABEL_UNSPECIFIED` gelirse gateway hata loglar ve `502 ML_BAD_RESPONSE` döner (`api-conventions.md` §5–§6; ORT-02 ile kapatıldı).
 - `riskLevel` bant sınırları sabit değildir: `settings` koleksiyonundaki `risk.mediumThreshold` (varsayılan 40) ve `risk.highThreshold` (varsayılan 70) değerlerinden okunur.
 - `category` = en yüksek ağırlıklı tetikleyicinin `categorySlug` değeri; tetikleyici yoksa `other`.
 
@@ -83,7 +83,7 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 | Ad | Değerler | Varsayılan (.env.example) | Demo ve kanıt |
 |---|---|---|---|
 | `MODEL_BACKEND` | `real` · `stub` | `stub` | `real` |
-| `SAFE_BROWSING_MODE` | `live` · `mock` | `mock` | `live` |
+| `SAFE_BROWSING_MODE` / `/health.modes.safeBrowsingMode` | Ortam değişkeni: `live` · `mock`; `/health` yanıtı: `live` · `mock` · `null` (`link-check` ulaşılamazsa `null`, bkz. `gateway.yaml:2274`) | `mock` | `live` |
 | `VITE_USE_MOCKS` | `true` · `false` | `true` | `false` |
 
 | `settings` anahtarı | Varsayılan |
@@ -98,6 +98,7 @@ Kodda tek kaynak: Node tarafında `packages/db-models/enums.js` (Kişi 4), Pytho
 | HTTP durum kodları | `400` · `401` · `403` · `404` · `409` · `429` · `502` · `503` · `504` |
 | Uygulama hata kodları | 27 kod; tam liste ve HTTP karşılıkları [`api-conventions.md`](api-conventions.md) §5 (`VALIDATION_ERROR`, `MESSAGE_HAS_NO_SENDER`, `UNAUTHORIZED`, `TOKEN_EXPIRED`, `INVALID_CREDENTIALS`, `INVALID_REFRESH_TOKEN`, `FORBIDDEN`, `FAMILY_INVITE_EMAIL_MISMATCH`, `NOT_FOUND`, `EMAIL_ALREADY_REGISTERED`, `COMPLAINT_ALREADY_EXISTS`, `FAMILY_GROUP_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_ACCEPTED`, `FAMILY_OWNER_CANNOT_LEAVE`, `FEEDBACK_ALREADY_REVIEWED`, `RATE_LIMITED`, `INTERNAL_ERROR`, `ML_BAD_RESPONSE`, `COMPLAINT_SERVICE_UNAVAILABLE`, `COMPLAINT_FAULT`, `NOTIFICATION_SERVICE_UNAVAILABLE`, `SERVICE_UNAVAILABLE`, `ML_UNAVAILABLE`, `ML_TIMEOUT`, `COMPLAINT_SERVICE_TIMEOUT`) |
 | `/health.status` | `ok` · `degraded` (bir servis `down` ise `degraded`); her servisin durumu `up` · `down` · `null` |
+| `/health.modes` | `modelBackend`: `real` · `stub` · `safeBrowsingMode`: `live` · `mock` · `null` (`link-check` ulaşılamazsa `null`) |
 | `/health.services` anahtarları | `mongo` · `mlService` · `linkCheck` · `notification` · `complaintSoap` |
 | Stats parametreleri | `weeks` 1-26 (varsayılan 8) · `limit` 1-50 (varsayılan 10) |
 
@@ -111,7 +112,7 @@ Kart metinlerinde geçen ve yalnız veritabanında görülen değerler. Ayrınt�
 | `blacklisted_domains.source` | `seed` · `safe_browsing` | blacklisted_domains | Kişi 2 / Kişi 4 |
 | `training_samples.source` | `turkish_sms` · `collected` · `synthetic` · `feedback` | training_samples | Kişi 1 |
 | `training_samples.split` | `train` · `val` · `test` | training_samples | Kişi 1 |
-| `audit_logs.action` biçimi | `<module>.<işlem>` (ör. `auth.login.success`, `auth.login.failure`, `complaints.create`, `admin.feedback.review`, `admin.settings.update`) | audit_logs | Kişi 2 (yazar) · *(öneri; toplantıda onaylanacak)* |
+| `audit_logs.action` biçimi | `<module>.<işlem>` (ör. `auth.login.success`, `auth.login.failure`, `complaints.create`, `admin.feedback.review`, `admin.settings.update`) | audit_logs | Kişi 2 (sahip) · Açık nokta: kesin aksiyon listesi Kişi 2 + Kişi 4 onayıyla 2026-12-14'e kadar sabitlenecek |
 | `daily_stats` sayaç anahtarları | `totals.label.{normal, advertisement, fraud}` · `totals.riskLevel.{low, medium, high}` · `totals.channel.{sms, whatsapp, email}` · `hourly.<"00"-"23">` | daily_stats (`recordAnalysisStats()`) | Kişi 4 |
 
 ## Toplantıda kapatılan açık noktalar (`ORT-02` — `contracts-v1`)
