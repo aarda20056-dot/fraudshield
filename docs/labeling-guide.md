@@ -1,6 +1,6 @@
 # Etiketleme kılavuzu
 
-**Sürüm: v1 taslak** (2026-12-10, K1-02). Kişi 3 ile gözden geçirildikten sonra "v1" olarak dondurulur; sonraki değişiklikler yeni sürüm numarasıyla yapılır.
+**Sürüm: v1** (2026-12-12, K1-02). Kişi 3 ile gözden geçirildi (#79); sonraki değişiklikler yeni sürüm numarasıyla yapılır.
 
 - **Kimler kullanır:** yalnızca Kişi 1 ve Kişi 3 (K1-04, decisions §9). Başka kimse etiketleme yapmaz.
 - **Ne etiketlenir:** TurkishSMSCollection içindeki Spam mesajları (≈2.500). Veri setinin Normal sınıfı olduğu gibi `normal` alınır.
@@ -18,7 +18,7 @@
 
 Sorular sırayla sorulur, ilk "evet" etiketi belirler.
 
-1. **Mesajda kurum taklidi, aldatma ya da şifre, kod, para veya kişisel bilgi talebi var mı?** Evet → `fraud`
+1. **Mesajda kurum taklidi, aldatma, şifre, kod, para veya kişisel bilgi talebi ya da yasa dışı bir hizmetin (bahis, kumar) tanıtımı var mı?** Evet → `fraud`
 2. **Mesaj gerçek bir işletmenin ticari tanıtımı mı?** Evet → `advertisement`
 3. **Hiçbiri** → `normal`
 
@@ -28,7 +28,7 @@ Mesajın büyük harfle yazılması, link ya da telefon numarası içermesi tek 
 
 | # | Durum | Kural |
 |---|---|---|
-| S1 | Yasa dışı bahis ya da kumar tanıtımı | `fraud`. Lisanssız siteler yasal işletme sayılmaz, mesaj para yatırtmaya yöneliktir. Bu kural için Kişi 3'ün onayı gerekir. |
+| S1 | Yasa dışı bahis ya da kumar tanıtımı | `fraud`. Lisanssız siteler yasal işletme sayılmaz, mesaj para yatırtmaya yöneliktir; `advertisement` demek kullanıcıya zararsız göstermek olur. Kişi 3 onayladı (#79). Lisanslı oyunlar için S9'a bakılır. |
 | S2 | Gerçek banka kampanyası mı, sahte banka mesajı mı | Bankanın adı açıkça geçiyor, işlem bankanın kendi kanalına (kurumsal kısa numara, `banka.com.tr`, şube) yönlendiriliyor ve şifre ya da kart bilgisi istenmiyorsa → `advertisement`. Banka adı yoksa ya da belirsizse ("Banka tarafından"), alıcı normal bir telefon numarasını aramaya ya da bir linke bilgi girmeye yönlendiriliyorsa → `fraud`. |
 | S3 | "Tıkla, kazan" çekilişleri | Katılım bir harcamaya ya da kurumun kampanya SMS'ine bağlıysa → `advertisement`. Alıcının katılmadığı bir çekilişten "kazandınız" deniyor ve aramak, ücret ödemek ya da bilgi vermek isteniyorsa → `fraud`. |
 | S4 | Kredi ve borç kapatma teklifleri | Lisanslı bir bankanın adıyla gelen kredi kampanyası → `advertisement`. Kurum adı olmadan "borcunuzu kapatıyoruz", "kredi notunuz ne olursa olsun" diyen ya da ön ödeme, masraf veya kimlik isteyen teklif → `fraud`. Kurum adı yok ama hiçbir talep de yoksa emin olunamaz: `label` boş bırakılır. |
@@ -36,6 +36,7 @@ Mesajın büyük harfle yazılması, link ya da telefon numarası içermesi tek 
 | S6 | TC kimlik numarası isteyen başvuru SMS'i | Bilgi, adı geçen bankanın kurumsal kısa numarasına gönderiliyorsa (kredi başvurusu) → `advertisement`. Bilgi bir kişiye, normal bir telefon numarasına ya da linkteki bir forma isteniyorsa → `fraud`. |
 | S7 | Doğrulama ve tek kullanımlık kodlar | Gerçek işlem kodu ("bu kodu kimseyle paylaşmayın") → `normal`. Kodun birine geri gönderilmesini ya da söylenmesini isteyen mesaj → `fraud`. Kampanya kodu ya da indirim "şifresi" veren reklam → `advertisement`. |
 | S8 | Kişisel mesajda "şifre" geçmesi | Tanıdıklar arasındaki yazışmada geçen "şifre" (Wi-Fi şifresi gibi) aldatma değildir → `normal`. |
+| S9 | Lisanslı şans oyunu ya da bahis tanıtımı (İddaa, Milli Piyango gibi) | Lisanslı kurumun adı açıkça geçiyor ve kendi kurumsal kanalına yönlendiriyorsa → `advertisement`. Kurum adı yoksa, alan adı tanınmıyorsa ya da "bonus", "free", "anında çekim" gibi vaatlerle üyelik linki veriliyorsa → `fraud` (S1). Kişi 3'ün önerisi (#79). |
 
 ## 4. Örnekler
 
