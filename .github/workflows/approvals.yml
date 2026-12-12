@@ -1,0 +1,162 @@
+# Approval check (ORT-01). The repository is private on the free plan, where
+# GitHub offers no branch protection, so this workflow stands in for it:
+#
+#   - On a pull request it sets the commit status "approvals": red until the
+#     people named by the card's approver-N labels have approved (rules and
+#     usage: .github/scripts/approvals.mjs, docs/contributing.md).
+#   - On a push to main it checks the same thing after the fact. A merge without
+#     the approvals, or a direct push, fails the run and opens a pull request
+#     that undoes it.
+#
+# The merge button itself stays clickable; with branch protection (GitHub Pro or
+# a public repository) "approvals" can be made a required status check.
+#
+# The jobs never check out or run a pull request's code: pull_request_target and
+# the explicit ref below make them run this file's and the script's main version.
+name: Approvals
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+  issues:
+    types: [labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pull-request:
+    name: pull request
+    if: github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One at a time per pull request; the run that starts last reads the latest reviews.
+    concurrency: approvals-pr-${{ github.event.pull_request.number }}
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Check approvals
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node .github/scripts/approvals.mjs pr "$PR_NUMBER"
+
+  # An approver label changed, or someone asked for a fresh look.
+  open-pull-requests:
+    name: open pull requests
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' && startsWith(github.event.label.name, 'approver-'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: approvals-open
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Check approvals
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/approvals.mjs open
+
+  main:
+    name: main
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: approvals-main-${{ github.sha }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.event.after }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check the push
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/approvals.mjs push "$BEFORE" "$AFTER"
+      # One commit that puts the tree back to what it was before the push. The
+      # token cannot push workflow files and may not be allowed to open pull
+      # requests (Settings → Actions → Workflow permissions); then an issue with
+      # the manual steps is opened instead.
+      - name: Open the revert pull request
+        if: steps.check.outputs.revert == 'true'
+        env:
+          BRANCH: ${{ steps.check.outputs.branch }}
+          TITLE: ${{ steps.check.outputs.title }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
+            echo "$BRANCH already exists, nothing to do"
+            exit 0
+          fi
+          printf '\nGönderen: @%s\n' "$ACTOR" >> revert-body.md
+          pushed=false
+          opened=false
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch --quiet -c "$BRANCH" "$AFTER"
+            git restore --source="$BEFORE" --staged --worktree -- .
+            if git diff --cached --quiet; then
+              echo "The push changed no files, nothing to revert"
+              exit 0
+            fi
+            git commit --quiet -m "$TITLE"
+            if git push --quiet origin "$BRANCH"; then
+              pushed=true
+              # Back to the pushed commit, so the script below is main's own version.
+              git switch --quiet --detach "$AFTER"
+              if gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file revert-body.md; then
+                opened=true
+                number=$(gh pr view "$BRANCH" --json number --jq .number)
+                GITHUB_TOKEN="$GH_TOKEN" node .github/scripts/approvals.mjs pr "$number" || true
+              fi
+            fi
+          fi
+          if [ "$opened" != true ]; then
+            {
+              echo
+              if [ "$pushed" = true ]; then
+                echo "Geri alma dalı hazır ama PR otomatik açılamadı. PR'ı açmak için:"
+                echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+              else
+                echo "Geri alma dalı otomatik gönderilemedi. Elle:"
+                echo
+                echo '```sh'
+                echo "git fetch origin && git switch -c $BRANCH $AFTER"
+                echo "git restore --source=$BEFORE --staged --worktree -- ."
+                echo "git commit -m 'Geri al: onaysız değişiklik' && git push origin $BRANCH"
+                echo '```'
+              fi
+            } >> revert-body.md
+            gh issue create --title "$TITLE" --body-file revert-body.md
+          fi
+      - name: Fail on an unapproved change
+        if: steps.check.outputs.violation == 'true'
+        run: exit 1
