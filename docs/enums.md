@@ -98,7 +98,7 @@ Kodda tek kaynak: Python tarafında `contracts/proto/classifier.proto` (Kişi 1)
 | HTTP durum kodları | `400` · `401` · `403` · `404` · `409` · `429` · `502` · `503` · `504` |
 | Uygulama hata kodları | 27 kod; tam liste ve HTTP karşılıkları [`api-conventions.md`](api-conventions.md) §5 (`VALIDATION_ERROR`, `MESSAGE_HAS_NO_SENDER`, `UNAUTHORIZED`, `TOKEN_EXPIRED`, `INVALID_CREDENTIALS`, `INVALID_REFRESH_TOKEN`, `FORBIDDEN`, `FAMILY_INVITE_EMAIL_MISMATCH`, `NOT_FOUND`, `EMAIL_ALREADY_REGISTERED`, `COMPLAINT_ALREADY_EXISTS`, `FAMILY_GROUP_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_PENDING`, `FAMILY_MEMBER_ALREADY_EXISTS`, `FAMILY_INVITE_ALREADY_ACCEPTED`, `FAMILY_OWNER_CANNOT_LEAVE`, `FEEDBACK_ALREADY_REVIEWED`, `RATE_LIMITED`, `INTERNAL_ERROR`, `ML_BAD_RESPONSE`, `COMPLAINT_SERVICE_UNAVAILABLE`, `COMPLAINT_FAULT`, `NOTIFICATION_SERVICE_UNAVAILABLE`, `SERVICE_UNAVAILABLE`, `ML_UNAVAILABLE`, `ML_TIMEOUT`, `COMPLAINT_SERVICE_TIMEOUT`) |
 | `/health.status` | `ok` · `degraded` (bir servis `down` ise `degraded`); her servisin durumu `up` · `down` · `null` |
-| `/health.modes` | `modelBackend`: `real` · `stub` · `safeBrowsingMode`: `live` · `mock` · `null` (`link-check` ulaşılamazsa `null`) |
+| `/health.modes` | `modelBackend`: `real` · `stub`; `safeBrowsingMode`: `live` · `mock` · `null` (`link-check` ulaşılamazsa `null`) |
 | `/health.services` anahtarları | `mongo` · `mlService` · `linkCheck` · `notification` · `complaintSoap` |
 | Stats parametreleri | `weeks` 1-26 (varsayılan 8) · `limit` 1-50 (varsayılan 10) |
 

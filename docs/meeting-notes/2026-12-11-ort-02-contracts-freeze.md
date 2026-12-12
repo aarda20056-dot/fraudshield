@@ -41,7 +41,7 @@
 | `LABEL_UNSPECIFIED` için çelişkili "toplantıda onaylanacak" notu | `docs/enums.md:23` | `502 ML_BAD_RESPONSE` kararıyla eşitlendi; çelişki kaldırıldı. | ✅ Kapatıldı |
 | `ComplaintFault.code` ve 27 REST hata kodunun tekilleştirilmesi | `complaint.wsdl`, `api-conventions.md`, `gateway.yaml` | 3 SOAP fault ve 27 REST kodunun tamamı sözleşmede kilitlendi. | ✅ Kapatıldı |
 | `safeBrowsingMode` için `null` değerinin eksik olması | `docs/enums.md:86` vs `gateway.yaml:2274` | `/health` yanıtı için `live · mock · null` değeri eklendi. | ✅ Kapatıldı |
-| Var olmayan `packages/db-models/enums.js` dosyasının tek kaynak gösterilmesi | `docs/enums.md:5` | Klasörün şu an boş olduğu ve Kişi 4'ün ortak model kartında yazılacağı açıkça işaretlendi. | 🟡 Takip (`K4-03`) |
+| Var olmayan `packages/db-models/enums.js` dosyasının tek kaynak gösterilmesi | `docs/enums.md:5` | Klasörün şu an boş olduğu ve Kişi 4'ün ortak model kartında yazılacağı açıkça işaretlendi. | 🟡 Takip (`K4-04`) |
 | `audit_logs.action` biçiminin sahipsiz/tarihsiz açık bırakılması | `docs/enums.md:114` | Kişi 2 sahipliğinde, Kişi 4 onayıyla `2026-12-14` tarihli aksiyona bağlandı. | 🟡 Takip |
 | `/403` anonim davranışının router ile çelişmesi (`Görür` / `404` vs `/login?redirect=/403`) | `role-screen-endpoint-matrix.md:27`, `screens.md:104`, `router/index.js:106-108` | Router korumasındaki gerçek davranışa (`/login?redirect=/403`) çekildi. | ✅ Kapatıldı |
 | `/analyze` satırında `POST /complaints` eksikliği | `docs/frontend/screens.md:15` | `POST /complaints` eklendi (PR `#130`). | ✅ Kapatıldı |
@@ -90,5 +90,5 @@ Sonuç: OpenAPI şema/örnek kontrolleri ve sözleşme uyum testleri yeşil; bu 
 | `ORT-02` inceleme düzeltme PR'ının gözden geçirilip onaylanması | Kişi 1, Kişi 2, Kişi 3, Kişi 4 | 2026-12-13 |
 | Birleşme sonrası `contracts-v1` etiketinin güncel `main` commit'ine yeniden atılması | Kişi 5 (`@Mucahit7288`) | 2026-12-13 (onay ve birleşme hemen sonrası) |
 | `docs/soa-layers.md` ders slaytı karşılaştırması ve son halinin birleştirilmesi (`K2-11` / `PR #108`) | Kişi 2 | 2026-12-13 |
-| `packages/db-models/enums.js` dosyasının `docs/enums.md` değerleriyle oluşturulması (`K4-03`) | Kişi 4 | 2026-12-14 |
+| `packages/db-models/enums.js` dosyasının `docs/enums.md` değerleriyle oluşturulması (`K4-04`) | Kişi 4 | 2026-12-14 |
 | `audit_logs.action` kesin aksiyon adlarının sabitlenmesi ve `docs/enums.md`'ye işlenmesi | Kişi 2 (Kişi 4 onayıyla) | 2026-12-14 |
