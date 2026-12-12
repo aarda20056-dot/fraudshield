@@ -158,9 +158,14 @@ const isListOperation = ({ operation }) =>
   operation.parameters.some((parameter) => parameter.$ref === '#/components/parameters/Page');
 
 // Registering the example e-mail needs a store without that user; every other
-// operation finds the contract user, its devices and its refresh token.
+// operation finds the contract user, its devices and its refresh token. The
+// family operations also find the contract user's group (test/fixtures.js),
+// except creating one, which needs a user without a group.
 async function send(app, op, { headers = {}, query = '', withBody = true, pathValues } = {}) {
-  await seedStore(store, { withUser: op.operationId !== 'registerUser' });
+  await seedStore(store, {
+    withUser: op.operationId !== 'registerUser',
+    withFamily: op.tag === 'family' && op.operationId !== 'createFamilyGroup',
+  });
   let req = request(app)[op.method](urlOf(op, query, pathValues)).set(headers);
   const body = exampleOf(jsonContent(op.operation.requestBody));
   if (withBody && body !== undefined) req = req.send(body);
