@@ -5,6 +5,8 @@
 // Without TEST_MONGO_URI the Mongo variants of the tests are skipped.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { MongoClient } from 'mongodb';
@@ -32,6 +34,10 @@ function recordInitScript() {
     db: { getSiblingDB: () => target },
     process: { env: {} },
     print: () => {},
+    // Since K4-04 the script reads its enums with
+    // require(`${__dirname}/../../packages/db-models/enums.js`).
+    require: createRequire(INIT_SCRIPT),
+    __dirname: dirname(INIT_SCRIPT),
   });
   // The code run here is db/init/01-collections.js from this repository, in a
   // context that only offers the recording stand-in above; no outside input.
