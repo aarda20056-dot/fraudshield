@@ -2,6 +2,9 @@
 // Tests never import this file; they build the app with createApp().
 import { MongoClient } from 'mongodb';
 import { createClassifierClient } from './clients/classifierClient.js';
+import { createLinkCheckClient } from './clients/linkCheckClient.js';
+import { createRiskNotifier } from './clients/notificationClient.js';
+import { createAnalyzer } from './modules/messages/analysis.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
 import { createMemoryStore } from './data/memoryStore.js';
@@ -63,7 +66,12 @@ function main() {
 
   const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
   const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
-  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, catalog });
+  const analyze = createAnalyzer({
+    classifier, catalog, db: mongo?.client.db(), store,
+    linkCheck: createLinkCheckClient({ baseUrl: config.linkCheckUrl, logger }),
+    notify: createRiskNotifier(config.notificationUrl),
+  });
+  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, analyze });
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.

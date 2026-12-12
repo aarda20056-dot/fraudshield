@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
+import exampleAnalysis from '../src/modules/messages/mocks/analyzeMessage.json' with { type: 'json' };
 import { createMemoryStore } from '../src/data/memoryStore.js';
 import { loadConfig } from '../src/config/index.js';
 import { createLogger } from '../src/lib/logger.js';
@@ -76,6 +77,7 @@ export function buildApp({ env, roles = readPermissionTable(), ...overrides } = 
     rolesRepository: createStaticRolesRepository(roles),
     mongoStatus: () => 'up',
     store: createMemoryStore(),
+    analyze: async () => exampleAnalysis,
     ...overrides,
   });
 }

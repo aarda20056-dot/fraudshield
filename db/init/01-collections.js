@@ -109,7 +109,7 @@ const SCHEMAS = {
   }, ['userId', 'refreshTokenHash', 'expiresAt', 'createdAt']),
 
   messages: doc({ // polimorfik: kanala göre senderKind/countryCode (sms) ya da senderDomain/subject (email)
-    userId: OID, channel: en(CHANNEL), sender: str({ minLength: 1 }), text: str({ minLength: 1 }),
+    userId: OID, channel: en(CHANNEL), sender: nullable(str({ minLength: 1 })), text: str({ minLength: 1 }),
     senderKind: en(SENDER_KIND), countryCode: str({ pattern: '^[A-Z]{2}$' }), senderDomain: STR, subject: STR,
     analysis: obj({ label: en(LABEL), riskScore: SCORE, riskLevel: en(RISK_LEVEL), modelVersion: STR },
       ['label', 'riskScore', 'riskLevel', 'modelVersion']),

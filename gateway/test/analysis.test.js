@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import * as grpc from '@grpc/grpc-js';
+import request from 'supertest';
+import { ClassifierService, createClassifierClient } from '../src/clients/classifierClient.js';
+import { createLinkCheckClient } from '../src/clients/linkCheckClient.js';
+import { createRiskNotifier } from '../src/clients/notificationClient.js';
+import { createMemoryStore } from '../src/data/memoryStore.js';
+import { createMongoStore } from '../src/data/mongoStore.js';
+import { createAnalyzer, extractUrls } from '../src/modules/messages/analysis.js';
+import { bearer, buildApp, createMemoryLogger } from './helpers.js';
+import { TEST_MONGO_URI, openTestDatabase } from './mongo.js';
+
+const server = new grpc.Server();
+const url = 'https://example.org/ödül';
+let classifier;
+before(async () => {
+  server.addService(ClassifierService.service, {
+    classifyMessage(call, callback) {
+      if (call.request.text === 'offline') return callback({ code: grpc.status.UNAVAILABLE });
+      callback(null, {
+        label: 'LABEL_NORMAL', risk_score: 12, model_version: 'stub',
+        probabilities: { normal: 0.9, fraud: 0.1, advertisement: 0 },
+        triggers: [
+          { term: 'a', category: 'first', weight: 0.1 },
+          { term: 'b', category: 'second', weight: 0.9 },
+        ],
+      });
+    },
+  });
+  const port = await new Promise((resolve, reject) => {
+    server.bindAsync('127.0.0.1:0', grpc.ServerCredentials.createInsecure(), (err, value) => {
+      if (err) reject(err);
+      else resolve(value);
+    });
+  });
+  classifier = createClassifierClient({
+    address: '127.0.0.1:' + port, logger: createMemoryLogger().logger, catalog: { patternId: () => null },
+  });
+});
+after(() => {
+  classifier?.close();
+  server.forceShutdown();
+});
+
+async function run({ text = url, sender, high = 70, reported = false, recipients = 1, linksDown, database } = {}) {
+  const writes = [];
+  const requests = [];
+  const stats = [];
+  const store = database ? createMongoStore(database) : createMemoryStore();
+  const db = database ?? {
+    collection: () => ({
+      findOne: async () => reported,
+      insertOne: async (doc) => writes.push(doc),
+      updateOne: async (_, patch) => writes.push(patch.$set),
+    }),
+  };
+  const baseUrl = 'https://internal.example';
+  const linkCheck = createLinkCheckClient({
+    baseUrl,
+    fetch: async (_, init) => {
+      requests.push(init);
+      if (linksDown) throw new Error('offline');
+      const results = JSON.parse(init.body).urls.map((url) => ({ url, verdict: 'malicious', source: 'blacklist' }));
+      return Response.json({ results });
+    },
+  });
+  const notify = createRiskNotifier(baseUrl, async (_, init) => {
+    requests.push(init);
+    if (recipients === null) throw new Error('offline');
+    return Response.json({ notificationIds: [], recipientCount: recipients });
+  });
+  const analyze = createAnalyzer({
+    db, store, classifier, linkCheck, notify,
+    catalog: { thresholds: async () => ({ medium: 40, high }) },
+    recordAnalysisStats: async (entry) => stats.push(entry),
+  });
+  const response = await request(buildApp({ analyze, store })).post('/api/v1/messages/analyze')
+    .set(bearer('user')).send({ text, sender, channel: 'sms' });
+  return { response, body: response.body, requests, writes, stats, store };
+}
+
+test('high risk records ordered steps and forwards only the notification payload', async () => {
+  const { body, requests, response, writes, stats, store } = await run({ sender: '+905551112233' });
+  assert.equal(response.status, 200);
+  assert.equal(body.riskScore, 70);
+  assert.equal(body.label, 'normal');
+  assert.equal(body.familyNotified, true);
+  assert.deepEqual(body.steps.map((s) => s.name), ['classify', 'link_check', 'reported_number', 'persist', 'notify']);
+  assert.equal(writes[0].countryCode, 'TR');
+  assert.equal(writes[1].probabilities.normal, 0.9);
+  assert.deepEqual(writes[2].steps, body.steps);
+  assert.equal(stats[0].category, 'second');
+  assert.equal((await store.auditLogs.list()).length, 1);
+  for (const req of requests) assert.equal(req.headers['X-Request-Id'], response.headers['x-request-id']);
+  assert.deepEqual(JSON.parse(requests[1].body).payload, {
+    messageId: body.id, label: 'normal', riskScore: 70, riskLevel: 'high',
+  });
+});
+
+test('unavailable ML stops before any writes or HTTP requests', async () => {
+  const { response, body, writes, stats, store, requests } = await run({ text: 'offline' });
+  assert.equal(response.status, 503);
+  assert.equal(body.code, 'ML_UNAVAILABLE');
+  assert.deepEqual([...writes, ...stats, ...requests, ...await store.auditLogs.list()], []);
+});
+
+test('missing link service gives unknown and preserves model score', async () => {
+  const { body } = await run({ linksDown: true });
+  assert.deepEqual(body.links, [{ url, verdict: 'unknown', source: null }]);
+  assert.equal(body.riskScore, 12);
+});
+
+test('malicious link applies the configured high threshold', async () => {
+  const { body } = await run({ high: 83 });
+  assert.equal(body.riskScore, 83);
+  assert.equal(body.riskLevel, 'high');
+});
+
+for (const recipients of [null, 0]) {
+  test('notification failure or no recipients keeps the result: ' + recipients, async () => {
+    const { body, writes } = await run({ recipients });
+    assert.equal(body.familyNotified, false);
+    assert.equal(writes[2].familyNotified, false);
+  });
+}
+
+test('reported number only adds a recommendation', async () => {
+  const { body } = await run({ text: 'Merhaba', sender: '+905551112233', reported: true });
+  assert.equal(body.riskScore, 12);
+  assert.equal(body.riskLevel, 'low');
+  assert.match(body.recommendations.at(-1), /ihbar/);
+  assert.deepEqual(body.steps.map((s) => s.name), ['classify', 'reported_number', 'persist']);
+});
+
+test('extracts ten distinct links and skips email addresses', () => {
+  const urls = Array.from({ length: 11 }, (_, i) => 'https://example.org/' + i);
+  assert.deepEqual(extractUrls(['a@example.org', urls[0], ...urls].join(' ')), urls.slice(0, 10));
+});
+
+test('Mongo validators accept missing sender and completed steps', { skip: !TEST_MONGO_URI }, async () => {
+  const database = await openTestDatabase();
+  try {
+    const { body, response } = await run({ database: database.db });
+    assert.equal(response.status, 200);
+    const message = await database.db.collection('messages').findOne({});
+    assert.equal(message.sender, null);
+    const result = await database.db.collection('analysis_results').findOne({ messageId: message._id });
+    assert.deepEqual(result.steps, body.steps);
+    assert.equal(result.familyNotified, true);
+    assert.equal(await database.db.collection('audit_logs').countDocuments(), 1);
+  } finally {
+    await database.close();
+  }
+});
