@@ -16,6 +16,10 @@ Python gRPC servisi, port 50051. Sözleşme: [`contracts/proto/classifier.proto`
 | `gen/` | Üretilen gRPC stub'ları (git'e girmez) |
 | `data/`, `models/` | Veri seti ve model dosyaları (git'e girmez) |
 
+## Veri seti
+
+TurkishSMSCollection, lisansı belirtilmediği için depoya konmaz. Kaynak, atıf, indirme komutu ve gerçek satır sayıları: [`data/README.md`](data/README.md). Keşif defteri: [`notebooks/01-exploration.ipynb`](notebooks/01-exploration.ipynb). Etiketleme kuralları: [`docs/labeling-guide.md`](../../docs/labeling-guide.md).
+
 ## Kurulum (Python 3.11)
 
 Komutlar depo kökünden, Git Bash'te çalıştırılır. Linux ya da macOS'ta `.venv/Scripts/` yerine `.venv/bin/` yazılır.
