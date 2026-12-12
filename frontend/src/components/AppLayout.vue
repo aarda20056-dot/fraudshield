@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.js'
 import { useNotificationsStore } from '@/stores/notifications.js'
+import ModeIndicator from './ModeIndicator.vue'
 import NotificationBell from './NotificationBell.vue'
 import tr from '@/locales/tr.js'
 
@@ -64,6 +65,8 @@ async function handleLogout() {
       </v-app-bar-title>
 
       <slot name="topbar" />
+
+      <ModeIndicator class="mr-2" />
 
       <NotificationBell v-if="authStore.isAuthenticated" class="mr-1" />
 
