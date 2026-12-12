@@ -331,10 +331,9 @@ onMounted(() => {
             </v-chip>
           </div>
 
-          <v-progress-linear
+          <v-skeleton-loader
             v-if="familyStore.alertsLoading"
-            indeterminate
-            color="primary"
+            type="list-item-two-line@2"
             class="mb-4"
           />
 
