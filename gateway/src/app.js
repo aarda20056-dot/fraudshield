@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import { notFound } from './lib/errors.js';
+import { createNotificationClient } from './clients/notificationServiceClient.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createLogger } from './lib/logger.js';
 import { loadOpenapiDocument } from './lib/openapi.js';
@@ -63,6 +64,7 @@ function docsAssetGuard(req, res, next) {
  * @param {Function} [options.mongoStatus]  () => 'up' | 'down' | null (may be async)
  * @param {object} [options.store]          data store (src/data); in memory by default
  * @param {object} [options.logger]         pino logger
+ * @param {object} [options.notificationClient] { send(event, {requestId}) }; HTTP to NOTIFICATION_URL by default
  * @param {Array}  [options.modules]        module list; defaults to the registry
  */
 export function createApp({
@@ -73,6 +75,7 @@ export function createApp({
   catalog,
   store = createMemoryStore(),
   logger = createLogger({ level: config.logLevel }),
+  notificationClient = createNotificationClient({ baseUrl: config.notificationUrl }),
   modules = registeredModules,
 }) {
   const app = express();
@@ -115,6 +118,7 @@ export function createApp({
       validate,
       paginate,
       parsePagination,
+      notificationClient,
       classifier,
       catalog,
       config,
