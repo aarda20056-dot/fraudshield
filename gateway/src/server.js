@@ -1,6 +1,8 @@
 // Process entry point: wires the real dependencies and listens.
 // Tests never import this file; they build the app with createApp().
 import { MongoClient } from 'mongodb';
+import { createClassifierClient } from './clients/classifierClient.js';
+import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createMongoStore } from './data/mongoStore.js';
@@ -59,7 +61,9 @@ function main() {
     );
   }
 
-  const app = createApp({ config, rolesRepository, mongoStatus, store, logger });
+  const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
+  const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
+  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, catalog });
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.
@@ -81,6 +85,8 @@ function main() {
     closing = true;
     logger.info({ signal }, 'shutting down');
     server.close(() => {
+      classifier.close();
+      catalog.close();
       Promise.resolve(mongo?.client.close())
         .catch(() => {})
         .finally(() => process.exit(0));
