@@ -1,0 +1,44 @@
+# Stats uçları (K4-08): VS Code REST Client ya da JetBrains HTTP Client ile çalıştırılır.
+# Belirteç (gateway ile aynı JWT_SECRET ile):
+#   npm run token:dev -w gateway -- --role admin
+# Çıktıyı aşağıdaki @adminToken satırına yapıştırın; @userToken için --role user.
+# Dördü de yalnız admin içindir: belirteçsiz 401, user 403, geçersiz weeks/limit 400.
+
+@base = http://localhost:8080/api/v1
+@adminToken = BURAYA_ADMIN_BELIRTECI
+@userToken = BURAYA_USER_BELIRTECI
+
+### Özet kutucukları (varsayılan weeks=8)
+GET {{base}}/stats/summary
+Authorization: Bearer {{adminToken}}
+
+### Özet, son 4 hafta
+GET {{base}}/stats/summary?weeks=4
+Authorization: Bearer {{adminToken}}
+
+### Haftalık kategori dağılımı (yığılmış sütun)
+GET {{base}}/stats/weekly-by-category?weeks=8
+Authorization: Bearer {{adminToken}}
+
+### En çok ihbar edilen numaralar (maskeli)
+GET {{base}}/stats/top-reported-numbers?weeks=8&limit=10
+Authorization: Bearer {{adminToken}}
+
+### Zararlı alan adları
+GET {{base}}/stats/malicious-domains?weeks=8&limit=10
+Authorization: Bearer {{adminToken}}
+
+### 401: belirteç yok
+GET {{base}}/stats/summary
+
+### 403: user rolü
+GET {{base}}/stats/summary
+Authorization: Bearer {{userToken}}
+
+### 400: weeks 1-26 dışında
+GET {{base}}/stats/weekly-by-category?weeks=27
+Authorization: Bearer {{adminToken}}
+
+### 400: limit 1-50 dışında
+GET {{base}}/stats/top-reported-numbers?limit=51
+Authorization: Bearer {{adminToken}}

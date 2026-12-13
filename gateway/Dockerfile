@@ -7,6 +7,7 @@
 #   /app/package.json, /app/package-lock.json   npm workspace root
 #   /app/node_modules                           production dependencies (hoisted)
 #   /app/gateway                                the service
+#   /app/packages/db-models/pipelines           Kişi 4's stats pipelines (K4-08), a workspace dependency
 #   /app/contracts/openapi/gateway.yaml         served by Swagger UI at /api/v1/docs
 FROM node:24-bookworm-slim
 
@@ -19,10 +20,14 @@ WORKDIR /app
 # Only the gateway workspace is installed, from the root lockfile.
 COPY package.json package-lock.json ./
 COPY gateway/package.json gateway/
+COPY packages/db-models/package.json packages/db-models/
 RUN npm ci --workspace gateway --omit=dev --ignore-scripts --no-audit --no-fund \
     && npm cache clean --force
 
 COPY gateway/src gateway/src
+# The stats module imports only @fraudshield/db-models/pipelines (plain
+# pipeline builders, no mongoose), so only that folder is copied.
+COPY packages/db-models/pipelines packages/db-models/pipelines
 COPY contracts/openapi/gateway.yaml contracts/openapi/gateway.yaml
 COPY contracts/proto/classifier.proto contracts/proto/classifier.proto
 

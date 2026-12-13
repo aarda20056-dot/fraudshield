@@ -16,6 +16,7 @@
     "token:dev": "node --env-file-if-exists=../.env scripts/dev-token.js"
   },
   "dependencies": {
+    "@fraudshield/db-models": "0.1.0",
     "@grpc/grpc-js": "1.14.7",
     "@grpc/proto-loader": "0.8.1",
     "bcryptjs": "3.0.3",

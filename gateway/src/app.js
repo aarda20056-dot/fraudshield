@@ -62,6 +62,7 @@ function docsAssetGuard(req, res, next) {
  * @param {object} options.rolesRepository  { getPermissions(roleName) -> string[] | null }
  * @param {Function} [options.mongoStatus]  () => 'up' | 'down' | null (may be async)
  * @param {object} [options.store]          data store (src/data); in memory by default
+ * @param {object} [options.stats]          stats service (modules/stats/service.js); mocks without it
  * @param {object} [options.logger]         pino logger
  * @param {Array}  [options.modules]        module list; defaults to the registry
  */
@@ -71,6 +72,7 @@ export function createApp({
   mongoStatus = () => null,
   classifier,
   catalog,
+  stats,
   store = createMemoryStore(),
   logger = createLogger({ level: config.logLevel }),
   modules = registeredModules,
@@ -117,6 +119,7 @@ export function createApp({
       parsePagination,
       classifier,
       catalog,
+      stats,
       config,
       store,
     },

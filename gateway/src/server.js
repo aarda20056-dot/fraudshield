@@ -4,6 +4,7 @@ import { MongoClient } from 'mongodb';
 import { createClassifierClient } from './clients/classifierClient.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
+import { createStatsService } from './modules/stats/service.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createMongoStore } from './data/mongoStore.js';
 import { getConfig } from './config/index.js';
@@ -63,7 +64,9 @@ function main() {
 
   const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
   const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
-  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, catalog });
+  // Without MONGO_URI the stats endpoints answer 503, never a mock body.
+  const stats = createStatsService(mongo?.client.db());
+  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, catalog, stats });
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.
