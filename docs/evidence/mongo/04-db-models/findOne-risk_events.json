@@ -1,0 +1,26 @@
+[
+  {
+    "ts": {
+      "$date": "2026-12-09T06:15:00Z"
+    },
+    "meta": {
+      "category": "credential-request",
+      "channel": "sms",
+      "label": "fraud",
+      "riskLevel": "high"
+    },
+    "riskScore": 92
+  },
+  {
+    "ts": {
+      "$date": "2026-12-09T06:40:00Z"
+    },
+    "meta": {
+      "category": "other",
+      "channel": "email",
+      "label": "normal",
+      "riskLevel": "low"
+    },
+    "riskScore": 8
+  }
+]
