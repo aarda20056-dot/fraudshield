@@ -93,13 +93,13 @@ Veri etiketleme tek bir iştir ve sahibi Kişi 1'dir; bu kart yalnızca o işin 
 - **Aşama:** Aşama 2 – Çekirdek özellikler
 - **Sorumlu:** Kişi 3
 - **İster:** SOAP ile iletişim; NoSQL 5: CRUD
-- **Bağımlılık:** K3-03; Kişi 4 (institution_complaints modeli ve indeksleri)
+- **Bağımlılık:** K3-03; Kişi 4 (institution_complaints doğrulayıcısı ve indeksleri)
 
 Kurum servisini sabit yanıttan çıkar: gelen ihbarı doğrula, fraudshield veritabanındaki institution_complaints koleksiyonuna yaz, CMP-<yıl>-<8 karakter> biçiminde benzersiz complaintNo üret ve durum sorgusuna gerçek kayıttan yanıt ver. Kurum tarafı yalnızca bu koleksiyonu kullanır; sayaç ya da geçmiş için ikinci koleksiyon açılmaz. Hatalar düz metin ya da HTTP 500 olarak değil, WSDL'deki ComplaintFault ayrıntısını taşıyan SOAP Fault olarak döner. Aynı clientReferenceNo ile gelen ikinci istek ilk kaydın complaintNo değerini döndürür; böylece gateway failed kalan bir ihbarı güvenle yeniden deneyebilir. Kurum tarafında durum zamanlayıcıyla ilerler (STATUS_STEP_SECONDS, varsayılan 60): RECEIVED → IN_REVIEW → RESOLVED; demo için ayrıca elle ilerletme betiği vardır.
 
 **Yapılacaklar**
 
-- [ ] MongoDB bağlantısını ortam değişkeninden kur (veritabanı fraudshield) ve packages/db-models içindeki institution_complaints modelini kullan; complaintNo ve clientReferenceNo benzersiz indekslerinin Kişi 4'ün init betiğiyle geldiğini mongosh getIndexes() çıktısında gör
+- [ ] MongoDB bağlantısını ortam değişkeninden kur (veritabanı fraudshield) ve koleksiyona resmî mongodb sürücüsüyle tek bir veri katmanından (src/repository.js) eriş; kurum dış bir sistemdir, packages/db-models kullanılmaz (decisions §13.7); complaintNo ve clientReferenceNo benzersiz indekslerinin Kişi 4'ün init betiğiyle geldiğini mongosh getIndexes() çıktısında gör
 - [ ] CreateComplaint doğrulamasını yaz: zorunlu alanlar, messageText uzunluğu, reportedNumber biçimi, boş olmayan category; ihlalde INVALID_REQUEST kodlu Fault
 - [ ] complaintNo üret: CMP-<yıl>-<8 karakter> (crypto ile rastgele, büyük harf ve rakam); benzersiz indeks çakışırsa yeniden üret. Belge sayarak numara verme, eşzamanlı isteklerde çakışır
 - [ ] Tekrarlanan clientReferenceNo için yeni kayıt açma: yinelenen anahtar hatasını yakala, var olan kaydı okuyup aynı complaintNo, status ve receivedAt değerlerini dön

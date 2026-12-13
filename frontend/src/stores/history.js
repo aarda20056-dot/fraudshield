@@ -31,7 +31,8 @@ export const useHistoryStore = defineStore('history', () => {
     if (activeController) {
       activeController.abort()
     }
-    activeController = new AbortController()
+    const controller = new AbortController()
+    activeController = controller
 
     loading.value = true
     error.value = null
@@ -47,18 +48,26 @@ export const useHistoryStore = defineStore('history', () => {
       if (f.to) params.to = f.to
       if (f.q?.trim()) params.q = f.q.trim()
 
-      const res = await messageService.list(params, activeController.signal)
+      const res = await messageService.list(params, controller.signal)
+      if (activeController !== controller) return
       items.value = res.items || []
       page.value = res.page ?? params.page
       limit.value = res.limit ?? params.limit
       total.value = res.total ?? items.value.length
     } catch (err) {
-      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+      if (
+        activeController !== controller ||
+        err?.name === 'CanceledError' ||
+        err?.code === 'ERR_CANCELED'
+      ) {
         return
       }
       error.value = normalizeApiError(err)
     } finally {
-      loading.value = false
+      if (activeController === controller) {
+        loading.value = false
+        activeController = null
+      }
     }
   }
 

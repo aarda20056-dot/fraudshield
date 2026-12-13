@@ -89,6 +89,7 @@ test('the gateway listens on PORT and serves /health, Swagger UI and the API', {
     PORT: String(port),
     JWT_SECRET: SECRET,
     MODEL_BACKEND: 'real',
+    ML_SERVICE_ADDRESS: '127.0.0.1:1',
   });
   const base = `http://127.0.0.1:${port}`;
   const bearer = (role) => ({
@@ -106,10 +107,10 @@ test('the gateway listens on PORT and serves /health, Swagger UI and the API', {
     assert.equal(health.status, 200);
     assert.match(health.headers.get('x-request-id'), UUID_PATTERN);
     assert.deepEqual(await health.json(), {
-      status: 'ok',
+      status: 'degraded',
       modes: { modelBackend: 'real', safeBrowsingMode: null },
       modelVersion: null,
-      services: { mongo: null, mlService: null, linkCheck: null, notification: null, complaintSoap: null },
+      services: { mongo: null, mlService: 'down', linkCheck: null, notification: null, complaintSoap: null },
     });
 
     const docs = await fetch(`${base}/api/v1/docs/`);

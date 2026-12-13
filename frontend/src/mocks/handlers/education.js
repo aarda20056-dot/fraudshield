@@ -2,6 +2,13 @@ import { http, HttpResponse } from 'msw'
 import { mockState } from '../state.js'
 import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 
+function toEducationSummary(item) {
+  const summary = { ...item }
+  delete summary.body
+  delete summary.updatedAt
+  return summary
+}
+
 export const educationHandlers = [
   http.get('*/api/v1/education-contents', async ({ request }) => {
     const scenarioRes = await maybeApplyScenario(request, { allowEmptyList: true })
@@ -15,7 +22,7 @@ export const educationHandlers = [
     const result = paginate(filtered, url)
     return HttpResponse.json({
       ...result,
-      items: result.items.map(({ body: _omitted, updatedAt: _u, ...summary }) => summary),
+      items: result.items.map(toEducationSummary),
     })
   }),
 

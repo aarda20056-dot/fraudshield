@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useComplaintsStore } from '@/stores/complaints.js'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
@@ -14,6 +15,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'created'])
 
+const router = useRouter()
 const complaintsStore = useComplaintsStore()
 const confirmedCheck = ref(false)
 const submitError = ref(null)
@@ -44,6 +46,11 @@ async function submitComplaint() {
 function close() {
   emit('update:modelValue', false)
 }
+
+function goToComplaints() {
+  close()
+  router.push('/complaints')
+}
 </script>
 
 <template>
@@ -51,13 +58,15 @@ function close() {
     :model-value="modelValue"
     title="Mesajı Kuruma İhbar Et"
     :confirm-text="createdComplaint ? 'Kapat' : tr.buttons.reportComplaint"
-    :cancel-text="createdComplaint ? 'İhbarlarım' : tr.buttons.cancel"
+    :cancel-text="tr.buttons.cancel"
+    :secondary-text="createdComplaint ? 'İhbarlarım' : ''"
     :confirm-color="createdComplaint ? 'primary' : 'error'"
     :confirm-disabled="!createdComplaint && (!confirmedCheck || !sender)"
     :loading="complaintsStore.submitting"
     @update:model-value="emit('update:modelValue', $event)"
     @confirm="createdComplaint ? close() : submitComplaint()"
-    @cancel="createdComplaint ? $router.push('/complaints') : close()"
+    @cancel="close()"
+    @secondary="goToComplaints()"
   >
     <v-alert type="info" variant="tonal" class="mb-4">
       {{ tr.disclaimers.complaintSimulation }}
