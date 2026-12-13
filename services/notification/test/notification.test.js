@@ -265,6 +265,42 @@ test('şablon bulunamazsa o kanalın kaydı failed olur ve alıcı sayılmaz', a
   assert.equal((await none.notify(highRisk(FATMA))).body.recipientCount, 0);
 });
 
+test('şablon eksikken failed yazılan olay, şablon eklenip tekrar gelince alıcı sayılmaz ve e-posta gitmez', async (t) => {
+  // Yalnız e-postası açık bir guardian: tek kanalı şablonsuz kalırsa hiç bildirim almamıştır.
+  const users = [USERS[0], { ...USERS[1], preferences: { notifications: { email: true, inApp: false }, shareMessageText: false } }];
+  const groups = [{ id: id(31), name: 'Tek', members: [{ userId: AYSE, role: 'protected' }, { userId: MEHMET, role: 'guardian' }] }];
+  const missing = TEMPLATES.filter((tpl) => tpl.eventType !== 'HIGH_RISK_DETECTED' || tpl.channel !== 'email');
+  const s = await start(t, { users, groups, templates: missing });
+
+  const first = await s.notify(highRisk());
+  assert.equal(first.status, 202);
+  assert.equal(first.body.recipientCount, 0);
+  assert.equal(s.records.length, 1);
+  assert.equal(s.records[0].status, 'failed');
+
+  // Şablon mongosh ile eklendi; aynı olay (aynı messageId) yeniden geliyor.
+  s.repository.state.templates.push(structuredClone(TEMPLATES.find((tpl) => tpl.eventType === 'HIGH_RISK_DETECTED' && tpl.channel === 'email')));
+  const again = await s.notify(highRisk());
+  assert.equal(again.status, 202);
+  assert.deepEqual(again.body.notificationIds, first.body.notificationIds);
+  assert.equal(again.body.recipientCount, 0, 'dedupe eski failed kaydı korur; familyNotified false kalmalı');
+  assert.equal(s.records.length, 1);
+  assert.equal(s.records[0].status, 'failed');
+  await s.settle();
+  assert.equal(s.sent.length, 0);
+
+  // Yeni bir olay (başka messageId) artık şablonu bulur ve sayılır.
+  const next = await s.notify(highRisk(AYSE, id(52)));
+  assert.equal(next.body.recipientCount, 1);
+});
+
+test('tekrar gelen olayda recipientCount saklanan kayıtlara göre aynı kalır', async (t) => {
+  const s = await start(t);
+  const first = await s.notify(highRisk());
+  const again = await s.notify(highRisk());
+  assert.deepEqual(again.body, first.body);
+});
+
 test('mongosh ile değiştirilen şablon metni kod değişmeden sonraki olayda kullanılır', async (t) => {
   const s = await start(t);
   await s.notify(complaintStatus(AYSE, 'in_review'));

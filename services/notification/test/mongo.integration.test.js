@@ -106,6 +106,21 @@ test('aynı olay için eşzamanlı 10 istek tek kayıt bırakır', { skip }, asy
   assert.ok(stored.userId instanceof ObjectId, 'userId ObjectId olarak yazılır');
 });
 
+test('insertNotificationOnce saklanan kaydın durumunu döner: tekrar gelen olayda eski failed kalır', { skip }, async () => {
+  const base = {
+    userId: GUARDIAN.toHexString(), eventType: 'HIGH_RISK_DETECTED', channel: 'email', payload: {},
+    dedupeKey: 'HIGH_RISK_DETECTED:m:g:email', attempts: 0, readAt: null, createdAt: new Date(),
+  };
+  const first = await repository.insertNotificationOnce({
+    ...base, status: 'failed', sentAt: null, nextAttemptAt: null, lastError: 'şablon: şablon bulunamadı',
+  });
+  assert.deepEqual([first.inserted, first.status], [true, 'failed']);
+  const again = await repository.insertNotificationOnce({
+    ...base, title: 't', body: 'b', status: 'queued', sentAt: null, nextAttemptAt: new Date(), lastError: null,
+  });
+  assert.deepEqual([again.id, again.inserted, again.status], [first.id, false, 'failed']);
+});
+
 test('akış: kayıtlar, e-posta gönderimi, yeniden deneme kilidi ve okundu işareti gerçek veritabanında', { skip }, async () => {
   let clock = new Date('2026-12-12T10:00:00Z');
   const now = () => new Date(clock);
