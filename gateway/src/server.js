@@ -74,7 +74,7 @@ function main() {
     notify: createRiskNotifier(config.notificationUrl),
   });
   const history = createHistory(mongo?.client.db());
-  const complaintReader = createComplaintReader(mongo?.client.db());
+  const complaintReader = createComplaintReader(store);
   const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, analyze, history, complaintReader });
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without

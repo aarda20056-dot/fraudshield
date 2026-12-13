@@ -7,29 +7,8 @@ import { presentComplaint } from './reader.js';
 const phone = /^\+[1-9][0-9]{6,14}$/;
 const complaintNo = /^CMP-[0-9]{4}-[A-Z0-9]{8}$/;
 
-async function reserve(collection, key, fields, at) {
-  const pending = { status: 'pending', at, note: null };
-  try {
-    const { insertedId } = await collection.insertOne({
-      ...key, ...fields, status: 'pending', statusHistory: [pending], createdAt: at, updatedAt: at,
-    });
-    return { id: insertedId, httpStatus: 201 };
-  } catch (error) {
-    if (error.code !== 11000) throw error;
-    const retried = await collection.findOneAndUpdate({ ...key, status: 'failed' }, {
-      $set: { status: 'pending', updatedAt: at }, $push: { statusHistory: pending },
-    }, { returnDocument: 'after' });
-    if (retried) return { id: retried._id, httpStatus: 200 };
-    const existing = await collection.findOne(key);
-    if (!existing) throw error;
-    throw new AppError(409, 'COMPLAINT_ALREADY_EXISTS', 'Bu mesaj daha önce ihbar edildi.', {
-      complaintId: existing._id.toHexString(), status: existing.status,
-    });
-  }
-}
-
 function soapFailure(error, id) {
-  const details = { complaintId: id.toHexString() };
+  const details = { complaintId: id };
   switch (error.name) {
     case 'ComplaintTimeoutError':
       return new AppError(504, 'COMPLAINT_SERVICE_TIMEOUT', 'İhbar servisi zamanında yanıt vermedi.', details);
@@ -41,6 +20,7 @@ function soapFailure(error, id) {
 }
 
 export function createComplaintWriter(db, soap, store) {
+  const { complaints } = store;
   return async function createComplaint(req) {
     const userId = new ObjectId(req.user.id);
     const messageId = new ObjectId(req.validated.body.messageId);
@@ -54,31 +34,36 @@ export function createComplaintWriter(db, soap, store) {
     const category = categoryFor(analysis?.triggers ?? []);
     const clientReferenceNo = messageId.toHexString();
     const fields = { clientReferenceNo, reportedNumber: sender, category };
-    const collection = db.collection('complaints');
-    const { id, httpStatus } = await reserve(collection, key, fields, new Date());
-    const pending = { _id: id, status: 'pending' };
+    const { complaint, created, conflict } = await complaints.reserve(req.user.id, clientReferenceNo, fields, new Date());
+    if (conflict) {
+      throw new AppError(409, 'COMPLAINT_ALREADY_EXISTS', 'Bu mesaj daha önce ihbar edildi.', {
+        complaintId: conflict.id, status: conflict.status,
+      });
+    }
+    const { id } = complaint;
 
     let answer;
     try {
-      answer = await soap.createComplaint({ ...fields, messageText: message.text, reporterId: req.user.id }, { requestId: req.id });
+      answer = await soap.createComplaint({
+        clientReferenceNo: complaint.clientReferenceNo, reportedNumber: complaint.reportedNumber,
+        category: complaint.category, messageText: message.text, reporterId: req.user.id,
+      }, { requestId: req.id });
       if (!complaintNo.test(answer.complaintNo) || !(answer.receivedAt instanceof Date) || !Number.isFinite(answer.receivedAt.getTime())) {
         throw Object.assign(new Error('Invalid complaint response'), { rawSoapEnvelope: answer.rawSoapEnvelope });
       }
     } catch (error) {
       const failure = soapFailure(error, id);
-      const at = new Date();
-      await collection.updateOne(pending, {
-        $set: { status: 'failed', updatedAt: at, rawSoapEnvelope: error.rawSoapEnvelope ?? null },
-        $push: { statusHistory: { status: 'failed', at, note: failure.code } },
+      await complaints.finishSubmission(id, {
+        status: 'failed', at: new Date(), note: failure.code, rawSoapEnvelope: error.rawSoapEnvelope ?? null,
       });
       throw failure;
     }
 
     const at = answer.receivedAt;
-    const received = await collection.findOneAndUpdate(pending, {
-      $set: { status: 'received', complaintNo: answer.complaintNo, updatedAt: at, rawSoapEnvelope: answer.rawSoapEnvelope ?? null },
-      $push: { statusHistory: { status: 'received', at, note: 'CreateComplaint OK' } },
-    }, { returnDocument: 'after' });
+    const received = await complaints.finishSubmission(id, {
+      status: 'received', at, complaintNo: answer.complaintNo, rawSoapEnvelope: answer.rawSoapEnvelope ?? null,
+      note: 'CreateComplaint OK',
+    });
     // The institution accepts e-mail and SMS sender IDs too. Only E.164 numbers belong in this collection.
     if (phone.test(sender)) {
       try {
@@ -86,13 +71,13 @@ export function createComplaintWriter(db, soap, store) {
           $inc: { reportCount: 1 }, $setOnInsert: { firstReportedAt: at }, $max: { lastReportedAt: at },
         }, { upsert: true });
       } catch {
-        req.log.warn({ complaintId: id.toHexString() }, 'reported number counter could not be updated');
+        req.log.warn({ complaintId: id }, 'reported number counter could not be updated');
       }
     }
     await writeAuditLog({ store, log: req.log }, {
       actorId: req.user.id, actorRole: req.user.role, action: 'complaints.create',
-      resource: { type: 'complaint', id: id.toHexString() }, req, at,
+      resource: { type: 'complaint', id }, req, at,
     });
-    return { status: httpStatus, body: presentComplaint(received) };
+    return { status: created ? 201 : 200, body: presentComplaint(received) };
   };
 }

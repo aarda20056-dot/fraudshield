@@ -1,12 +1,11 @@
-import { ObjectId } from 'mongodb';
-import { notFound, serviceUnavailable } from '../../lib/errors.js';
+import { notFound } from '../../lib/errors.js';
 
 export function presentComplaint(doc, includeEnvelope = false) {
   const result = {
-    id: doc._id.toHexString(), messageId: doc.messageId.toHexString(),
+    id: doc.id, messageId: doc.messageId,
     complaintNo: doc.complaintNo ?? null, reportedNumber: doc.reportedNumber,
     category: doc.category, status: doc.status,
-    statusHistory: doc.statusHistory.map(({ status, at, note }) => ({ status, at, note: note ?? null })),
+    statusHistory: (doc.statusHistory ?? []).map(({ status, at, note }) => ({ status, at, note: note ?? null })),
     createdAt: doc.createdAt, updatedAt: doc.updatedAt ?? doc.createdAt,
   };
   if (includeEnvelope) result.rawSoapEnvelope = {
@@ -16,24 +15,14 @@ export function presentComplaint(doc, includeEnvelope = false) {
   return result;
 }
 
-export function createComplaintReader(db) {
-  const complaints = () => {
-    if (!db) throw serviceUnavailable();
-    return db.collection('complaints');
-  };
+export function createComplaintReader({ complaints }) {
   return {
     async list(userId, { page, limit }) {
-      const filter = { userId: new ObjectId(userId) };
-      const collection = complaints();
-      const [docs, total] = await Promise.all([
-        collection.find(filter, { projection: { rawSoapEnvelope: 0 } })
-          .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
-        collection.countDocuments(filter),
-      ]);
-      return { items: docs.map((doc) => presentComplaint(doc)), page, limit, total };
+      const { items, total } = await complaints.list(userId, { page, limit });
+      return { items: items.map((doc) => presentComplaint(doc)), page, limit, total };
     },
     async get(userId, complaintId) {
-      const doc = await complaints().findOne({ _id: new ObjectId(complaintId), userId: new ObjectId(userId) });
+      const doc = await complaints.get(userId, complaintId);
       if (!doc) throw notFound();
       return presentComplaint(doc, true);
     },
