@@ -277,7 +277,7 @@ const userFeedbackSchema = schema({
   reviewedBy: nullableRef('User'),
   reviewedAt: { type: Date, default: null },
   usedInModelVersion: { type: String, default: null },
-}, 'user_feedback', { timestamps: CREATED });
+}, 'user_feedback', { timestamps: BOTH }); // updatedAt: gateway geri bildirim güncellemesi (#137)
 
 // training_samples ve model_versions'ı yalnız Kişi 1 (ml-service, Python) yazar; seed dokunmaz.
 const trainingSampleSchema = schema({

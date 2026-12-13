@@ -447,7 +447,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 ### 2.17 user_feedback
 
 - **Amaç:** Kullanıcının "model doğru mu?" geri bildirimi. Admin onaylar, ml-service yeniden eğitimde kullanır.
-- **Ana alanlar:** `userId`, `messageId` → messages, `messageText` (**kopya**), `isCorrect`, `suggestedLabel`, `note`, `status` (`pending | approved | rejected`), `reviewedBy`, `reviewedAt`, `usedInModelVersion`, `createdAt`.
+- **Ana alanlar:** `userId`, `messageId` → messages, `messageText` (**kopya**), `isCorrect`, `suggestedLabel`, `note`, `status` (`pending | approved | rejected`), `reviewedBy`, `reviewedAt`, `usedInModelVersion`, `createdAt`, `updatedAt` (kullanıcı geri bildirimini değiştirince gateway yazar, #137).
 - **Karar:** **Referans ve bilinçli metin kopyası.** ml_service DB kullanıcısı `messages` koleksiyonunu okuyamaz (en az yetki), bu yüzden eğitim metni geri bildirime kopyalanır (§13.3). Kopyayı yalnız admin ucu ve ml_service okur (KVKK, §7). Onay `{_id, status: 'pending'}` koşullu güncellemesiyle yapılır: aynı kayda ikinci karar verilirse 409 döner. Yeniden eğitim (K1-10) yalnız `status: approved` **ve** `isCorrect: false` olan kayıtları kullanır, `usedInModelVersion` alanını da yalnız onlara yazar.
 - **Yazan:** gateway messages (oluşturma), admin (onay), ml_service (yalnız `usedInModelVersion`). **Okuyan:** ml-service (yeniden eğitim), GET /admin/feedback.
 
@@ -464,7 +464,8 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   "reviewedBy": { "$oid": "6650a0000000000000000003" },
   "reviewedAt": { "$date": "2026-12-09T11:00:00Z" },
   "usedInModelVersion": "v1.1-20261210",
-  "createdAt": { "$date": "2026-12-08T14:05:00Z" }
+  "createdAt": { "$date": "2026-12-08T14:05:00Z" },
+  "updatedAt": { "$date": "2026-12-08T14:05:00Z" }
 }
 ```
 
