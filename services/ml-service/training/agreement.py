@@ -9,7 +9,9 @@ sample_id'ye göre eşleştirip şunları yazar:
   final_label (boş) sütunlu bir CSV; 30 dakikalık karar oturumunda doldurulur
 
 Boş label (emin olunamayan satır, docs/labeling-guide.md §5) kappa hesabına girmez,
-sayısı ayrıca yazılır ve uyuşmazlık dosyasına eklenir.
+sayısı ayrıca yazılır ve uyuşmazlık dosyasına eklenir. Kartın ölçütü 100 mesajın tamamının
+kappasıdır: boş satır varken sonuç "kesin değil" sayılır ve hedef tutmuş görünse bile
+çıkış kodu 1 olur. Boşlar karar oturumunda doldurulup betik yeniden çalıştırılır.
 
 Kullanım (depo kökünden):
   python services/ml-service/training/agreement.py \
@@ -17,7 +19,8 @@ Kullanım (depo kökünden):
       services/ml-service/data/labeling/calibration_k3.csv \
       --disagreements services/ml-service/data/labeling/disagreements.csv
 
-Çıkış kodu: 0 kappa ≥ hedef, 1 kappa hedefin altında ya da hesaplanamadı, 2 dosya hatası.
+Çıkış kodu: 0 boş satır yok ve kappa ≥ hedef; 1 kappa hedefin altında, hesaplanamadı ya da
+boş satır var (sonuç kesin değil); 2 dosya hatası.
 """
 
 from __future__ import annotations
@@ -112,11 +115,21 @@ def write_disagreements(path: Path, result: Result, first: dict, second: dict) -
     return len(ids)
 
 
+def passed(result: Result, target: float = TARGET) -> bool:
+    """Hedef ancak boş satır yokken ve kappa hesaplanıp hedefe ulaştığında tutar."""
+    return not result.empty and not math.isnan(result.kappa) and result.kappa >= target
+
+
 def format_report(result: Result, target: float = TARGET) -> str:
     """Markdown olarak (reports/labeling-summary.md'ye doğrudan kopyalanabilir)."""
     total = len(result.compared) + len(result.empty)
     kappa = "hesaplanamadı" if math.isnan(result.kappa) else f"{result.kappa:.3f}"
-    verdict = "hedefin altında" if math.isnan(result.kappa) or result.kappa < target else "hedef tuttu"
+    if result.empty:
+        verdict = f"kesin değil: {len(result.empty)} boş satır karar oturumunda doldurulup yeniden ölçülmeli"
+    elif passed(result, target):
+        verdict = "hedef tuttu"
+    else:
+        verdict = "hedefin altında"
     lines = [
         f"- Karşılaştırılan: {len(result.compared)} / {total} mesaj (boş label: {len(result.empty)})",
         f"- Cohen kappa: **{kappa}** (hedef ≥ {target:.2f}, {verdict})",
@@ -148,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     except InputError as error:
         print(f"HATA: {error}", file=sys.stderr)
         return 2
-    return 0 if not math.isnan(result.kappa) and result.kappa >= args.target else 1
+    return 0 if passed(result, args.target) else 1
 
 
 if __name__ == "__main__":

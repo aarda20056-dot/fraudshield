@@ -86,7 +86,7 @@ def test_kappa_matrix_and_empty_labels(tmp_path):
     result = agreement.measure(first, second)
     assert result.empty == ["tsc-000005"] and len(result.compared) == 4
     assert result.disagreements == ["tsc-000002"]
-    assert result.agreement == 0.75
+    assert result.agreement == pytest.approx(0.75)
     assert result.matrix[2] == [0, 1, 0]  # Kişi 1 fraud dedi, Kişi 3 advertisement
     assert 0 < result.kappa < 1
     assert "Cohen kappa" in agreement.format_report(result)
@@ -102,7 +102,7 @@ def test_perfect_agreement_and_mismatched_files(tmp_path):
     rows = [("tsc-000001", "x1", "advertisement"), ("tsc-000002", "x2", "fraud"), ("tsc-000003", "x3", "normal")]
     first = agreement.read_labels(write_labels(tmp_path / "k1.csv", rows))
     result = agreement.measure(first, dict(first))
-    assert result.kappa == 1.0
+    assert result.kappa == pytest.approx(1.0)
     assert agreement.main([str(tmp_path / "k1.csv"), str(tmp_path / "k1.csv")]) == 0
 
     other = agreement.read_labels(write_labels(tmp_path / "k3.csv", rows[:2]))
@@ -118,3 +118,15 @@ def test_all_empty_gives_nan_and_exit_1(tmp_path):
     result = agreement.measure(agreement.read_labels(path), agreement.read_labels(path))
     assert math.isnan(result.kappa)
     assert agreement.main([str(path), str(path)]) == 1
+
+
+def test_empty_labels_make_result_inconclusive(tmp_path):
+    """Kişi 3'ün #135 senaryosu: dolu satırlarda kappa hedefi geçse bile boş satır varken sonuç kesin değil."""
+    rows = [("tsc-000001", "x1", "advertisement"), ("tsc-000002", "x2", "fraud"), ("tsc-000003", "x3", "normal")]
+    full = write_labels(tmp_path / "k1.csv", rows)
+    with_empty = write_labels(tmp_path / "k3.csv", rows[:2] + [("tsc-000003", "x3", "")])
+    result = agreement.measure(agreement.read_labels(full), agreement.read_labels(with_empty))
+    assert result.kappa == pytest.approx(1.0)
+    assert not agreement.passed(result)
+    assert "kesin değil" in agreement.format_report(result)
+    assert agreement.main([str(full), str(with_empty)]) == 1

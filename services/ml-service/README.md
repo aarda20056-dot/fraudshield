@@ -33,10 +33,11 @@ python services/ml-service/training/split_for_labeling.py
 
 - `sample_id` = `tsc-` + veri setindeki satır numarası (pandas index, 0'dan; kılavuzdaki örnek numaralarıyla aynı), 6 hane.
 - Birebir aynı 10 metin bir kez etiketlenir; tekrarlar `duplicates.csv`'de, birleştirmede ilk satırın etiketini alır.
+- Kalibrasyon kümesi kartta `calibration_100.csv` diye geçer; her etiketleyici diğerinin etiketini görmesin diye aynı 100 mesaj iki ayrı dosyaya yazılır: `calibration_k1.csv`, `calibration_k3.csv`.
 - Sabit tohum (`random_state=42`) ve kaynak dosyanın SHA-256 denetimi sayesinde betiği çalıştıran herkes **aynı** dosyaları alır: Kişi 3 kendi `calibration_k3.csv` ve `part_k3.csv` dosyasını kendisi üretebilir, ham veri paylaşmak gerekmez.
 - Var olan dosyaların üzerine yazmaz (içlerinde etiket olabilir); bilerek yeniden üretmek için `--force`.
 
-**2. Etiketleme ekranı:** [`training/labeling_tool.html`](training/labeling_tool.html) dosyasını tarayıcıda aç (çift tıkla), kendi CSV'ni seç. `1` normal, `2` advertisement, `3` fraud, `0` emin değilim (label boş kalır), `←` `→` gezinme, `N` bakılmamış ilk mesaj. İlerleme tarayıcıya kendiliğinden kaydedilir; asıl kayıt **CSV olarak kaydet** ile inen dosyadır, onu `data/labeling/` altına eskisinin yerine koy. Sayfanın ağ erişimi yoktur (CSP `default-src 'none'`), mesajlar bilgisayardan çıkmaz. Excel de kullanılabilir; kaydederken "CSV UTF-8 (virgülle ayrılmış)" seçilmelidir.
+**2. Etiketleme ekranı:** [`training/labeling_tool.html`](training/labeling_tool.html) dosyasını tarayıcıda aç (çift tıkla), kendi CSV'ni seç. `1` normal, `2` advertisement, `3` fraud, `0` emin değilim (label boş kalır), `←` `→` gezinme, `N` bakılmamış ilk mesaj. İlerleme tarayıcıya kendiliğinden kaydedilir; asıl kayıt **CSV olarak kaydet** ile inen dosyadır, onu `data/labeling/` altına eskisinin yerine koy. Sayfanın ağ erişimi yoktur (CSP `default-src 'none'`), mesajlar bilgisayardan çıkmaz. **Excel ile açıp kaydetme:** Türkçe bölge ayarlı Windows'ta Excel dosyayı `;` ile ayırarak kaydeder (başlık `sample_id;text;label` olur, betikler dosyayı reddeder) ve uzun rakam dizilerini ya da tarihe benzeyen metinleri değiştirebilir. Etiketleme için yalnızca bu ekranı kullan.
 
 **3. Kalibrasyon uyumu** (iki dosya da bitince):
 

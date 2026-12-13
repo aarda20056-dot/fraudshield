@@ -177,6 +177,7 @@ function load(name, text) {
     const hint = header.length === 1 && header[0].includes(';') ? ' Ayırıcı noktalı virgül görünüyor; dosya virgülle ayrılmış olmalı.' : '';
     return notice(`Başlık ${JSON.stringify(header)}, beklenen ${JSON.stringify(COLUMNS)}.${hint}`, 'err');
   }
+  if (!table.length) return notice('Dosyada başlıktan başka satır yok.', 'err');
   const bad = table.findIndex((r) => r.length !== 3 || !/^tsc-\d{6}$/.test(r[0].trim()));
   if (bad !== -1) return notice(`Satır ${bad + 2}: 3 sütun ve tsc-000000 biçiminde sample_id olmalı.`, 'err');
   const invalid = table.find((r) => r[2].trim() && !LABELS.includes(r[2].trim()));
@@ -264,7 +265,9 @@ $('file').addEventListener('change', (e) => {
   reader.onerror = () => notice('Dosya okunamadı.', 'err');
   reader.readAsText(f, 'utf-8');
 });
-document.querySelectorAll('.labels button').forEach((b) => b.addEventListener('click', () => setLabel(b.dataset.l)));
+// Tıklamadan sonra odak düğmede kalmasın: yoksa sonraki mesajda Space/Enter aynı etiketi sessizce verir.
+document.querySelectorAll('.labels button').forEach((b) => b.addEventListener('click', () => { b.blur(); setLabel(b.dataset.l); }));
+document.querySelectorAll('.nav button, #save').forEach((b) => b.addEventListener('click', () => b.blur()));
 $('prev').addEventListener('click', () => move(-1));
 $('next').addEventListener('click', () => move(1));
 $('todo').addEventListener('click', () => goTodo());
