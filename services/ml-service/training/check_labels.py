@@ -5,21 +5,29 @@ sample_id, text, label; sample_id "tsc-" + 6 hane; label yalnızca normal,
 advertisement ya da fraud. Etiketleme dosyaları ham veri içerdiği için git'e girmez;
 betik onları yalnızca okur ve hiçbir girdi dosyasını değiştirmez.
 
+Etiketleme dosyalarını services/ml-service/data/ altında tutun: yalnızca o klasör
+.gitignore'dadır. Başka yerdeki bir dosya yanlışlıkla commit'e girebilir; betik bu
+durumda uyarı basar.
+
 Komutlar depo kökünden (yalnızca standart kütüphane, ek kurulum gerekmez):
 
-  # Teslim öncesi: boş label yok, satır sayısı payla aynı
-  python services/ml-service/training/check_labels.py check part_k3.csv --expected-rows 1218
+  # Teslim öncesi: satır sayısı payla aynı; boş label uyarıdır
+  python services/ml-service/training/check_labels.py check services/ml-service/data/part_k3.csv --expected-rows 1218
 
-  # 200'lük parti sürerken: boş label uyarıdır, hata değil
-  python services/ml-service/training/check_labels.py check part_k3.csv --allow-empty
+  # Boş label de hata sayılsın (tam doluluk istendiğinde)
+  python services/ml-service/training/check_labels.py check services/ml-service/data/part_k3.csv --strict
 
   # Öz tutarlılık: ilk partiden 50 mesaj, label sütunu boş yeni dosya
-  python services/ml-service/training/check_labels.py sample part_k3.csv --size 50 --out recheck_k3.csv
+  python services/ml-service/training/check_labels.py sample services/ml-service/data/part_k3.csv --size 50 --out services/ml-service/data/recheck_k3.csv
 
   # Birkaç gün sonra yeniden etiketlenen dosyayı ilkiyle karşılaştır
-  python services/ml-service/training/check_labels.py compare part_k3.csv recheck_k3.csv
+  python services/ml-service/training/check_labels.py compare services/ml-service/data/part_k3.csv services/ml-service/data/recheck_k3.csv
 
 Dosya yolları çalışma klasörünün altında ve .csv uzantılı olmalıdır.
+
+Boş label: kılavuz §5'e göre emin olunamayan satırda label boş bırakılır, tahminle
+doldurulmaz; boşlar K1-04'te birlikte karara bağlanır. Bu yüzden varsayılan olarak
+boş label uyarıdır; --strict verilirse hata sayılır.
 
 Çıkış kodu: 0 sorun yok, 1 dosyada hata var, 2 komut ya da dosya kullanılamıyor.
 """
@@ -43,6 +51,7 @@ SAMPLE_ID = re.compile(r"^tsc-\d{6}$")
 MAX_LISTED = 20
 # Etiketleme dosyalarının durması gereken, .gitignore'daki klasör.
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+EMPTY_NOTE = "emin değilseniz boş bırakmak doğru, K1-04'te birlikte karar verilir"
 
 
 class UsageError(Exception):
@@ -130,7 +139,7 @@ def row_errors(row: Row, seen: dict[str, int]) -> list[str]:
     return errors
 
 
-def check(path: Path, *, expected_rows: int | None, allow_empty: bool) -> Report:
+def check(path: Path, *, expected_rows: int | None, strict: bool = False) -> Report:
     rows, errors = read_rows(path)
     report = Report(rows=rows, errors=errors)
 
@@ -140,8 +149,8 @@ def check(path: Path, *, expected_rows: int | None, allow_empty: bool) -> Report
 
     empty = report.empty
     if empty:
-        message = f"{len(empty)} satırda label boş: " + list_ids(empty)
-        (report.warnings if allow_empty else report.errors).append(message)
+        message = f"{len(empty)} satırda label boş ({EMPTY_NOTE}): " + list_ids(empty)
+        (report.errors if strict else report.warnings).append(message)
     if expected_rows is not None and len(rows) != expected_rows:
         report.errors.append(f"{len(rows)} satır var, pay {expected_rows} satır")
     return report
@@ -256,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     check_cmd = commands.add_parser("check", help="biçim denetimi")
     check_cmd.add_argument("file")
     check_cmd.add_argument("--expected-rows", type=int, help="payın satır sayısı")
-    check_cmd.add_argument("--allow-empty", action="store_true", help="boş label hata değil uyarı olsun (parti sürerken)")
+    check_cmd.add_argument("--strict", action="store_true", help=f"boş label uyarı değil hata olsun ({EMPTY_NOTE})")
 
     sample_cmd = commands.add_parser("sample", help="öz tutarlılık için label'sız örneklem")
     sample_cmd.add_argument("file")
@@ -278,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "check":
             path = csv_path(args.file)
             warn_outside_data_dir(path)
-            report = check(path, expected_rows=args.expected_rows, allow_empty=args.allow_empty)
+            report = check(path, expected_rows=args.expected_rows, strict=args.strict)
             print_report(path, report)
             return 1 if report.errors else 0
 

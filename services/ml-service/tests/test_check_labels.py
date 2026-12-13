@@ -34,16 +34,21 @@ def test_clean_file_passes_with_distribution(tmp_path, capsys, monkeypatch):
 
 def test_bom_from_excel_is_accepted(tmp_path):
     path = write(tmp_path, labeled(3), encoding="utf-8-sig")
-    assert check_labels.check(path, expected_rows=None, allow_empty=False).errors == []
+    assert check_labels.check(path, expected_rows=None).errors == []
 
 
-def test_empty_label_is_error_unless_allowed(tmp_path):
+def test_empty_label_is_warning_by_default_and_error_with_strict(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     path = write(tmp_path, labeled(2) + 'tsc-000009,"Emin değilim",\n')
-    report = check_labels.check(path, expected_rows=None, allow_empty=False)
-    assert report.errors == ["1 satırda label boş: tsc-000009"]
-    report = check_labels.check(path, expected_rows=None, allow_empty=True)
+    message = f"1 satırda label boş ({check_labels.EMPTY_NOTE}): tsc-000009"
+    report = check_labels.check(path, expected_rows=None)
     assert report.errors == []
-    assert report.warnings == ["1 satırda label boş: tsc-000009"]
+    assert report.warnings == [message]
+    report = check_labels.check(path, expected_rows=None, strict=True)
+    assert report.errors == [message]
+    assert "K1-04'te birlikte karar verilir" in message
+    assert check_labels.main(["check", str(path)]) == 0
+    assert check_labels.main(["check", str(path), "--strict"]) == 1
 
 
 def test_invalid_label_duplicate_id_bad_id_empty_text_and_row_count(tmp_path):
@@ -54,7 +59,7 @@ def test_invalid_label_duplicate_id_bad_id_empty_text_and_row_count(tmp_path):
         'tsc-12,"Dört",normal\n'
         'tsc-000005,"  ",normal\n'
     )
-    errors = check_labels.check(write(tmp_path, body), expected_rows=1218, allow_empty=False).errors
+    errors = check_labels.check(write(tmp_path, body), expected_rows=1218).errors
     assert any("label 'Fraud' geçersiz" in e and "'fraud' mı" in e for e in errors)
     assert any("label 'spam' geçersiz" in e for e in errors)
     assert any("sample_id 3. satırda da var" in e for e in errors)
@@ -64,7 +69,7 @@ def test_invalid_label_duplicate_id_bad_id_empty_text_and_row_count(tmp_path):
 
 
 def test_unquoted_comma_in_text_is_reported(tmp_path):
-    errors = check_labels.check(write(tmp_path, "tsc-000001,Merhaba, nasılsın,normal\n"), expected_rows=None, allow_empty=False).errors
+    errors = check_labels.check(write(tmp_path, "tsc-000001,Merhaba, nasılsın,normal\n"), expected_rows=None).errors
     assert errors == ["satır 2: 4 sütun var, 3 olmalı (metindeki virgül tırnak içinde mi?)"]
 
 
