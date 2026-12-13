@@ -1,0 +1,225 @@
+udf.js yüklendi: fraudshieldUdf, fraudshield.userSummary(email), fraudshield.weeklyReport(weekStart)
+# K4-07 kullanıcı tanımlı fonksiyonlar · MongoDB 7.0.50 · javascriptEnabled varsayılan (açık)
+
+## 0) Sunucuda Türkçe küçük harf (beklenen: "istanbul ışık")
+{
+  toLocaleLowerCase_tr: 'i̇stanbul işik',
+  acikEsleme: 'istanbul ışık'
+}
+  TAMAM  açık İ/I eşlemesi doğru; toLocaleLowerCase("tr") yerel ayarı uygulamıyor
+
+## 1) $function riskLevel · eşikler settings'ten: medium=40, high=70
+  saklanan=high   $function=high   7482
+  saklanan=low    $function=low    42084
+  saklanan=medium $function=medium 434
+  TAMAM  50000 belgede uyumsuz: 0
+  elle doğrulama için 10 örnek (sınır değerleri dahil):
+  TAMAM  riskScore=  0 → low (saklanan low)
+  TAMAM  riskScore=  4 → low (saklanan low)
+  TAMAM  riskScore=  9 → low (saklanan low)
+  TAMAM  riskScore= 16 → low (saklanan low)
+  TAMAM  riskScore= 25 → low (saklanan low)
+  TAMAM  riskScore= 35 → low (saklanan low)
+  TAMAM  riskScore= 39 → low (saklanan low)
+  TAMAM  riskScore= 40 → medium (saklanan medium)
+  TAMAM  riskScore= 70 → high (saklanan high)
+  TAMAM  riskScore=100 → high (saklanan high)
+
+## 2) $function maskPhone · reported_numbers, reportCount'a göre ilk 10
+  TAMAM   1. +905550001007 → +90 5** *** ** 07  reportCount=68
+  TAMAM   2. +905550001049 → +90 5** *** ** 49  reportCount=67
+  TAMAM   3. +905550001042 → +90 5** *** ** 42  reportCount=62
+  TAMAM   4. +905550001021 → +90 5** *** ** 21  reportCount=60
+  TAMAM   5. +905550001028 → +90 5** *** ** 28  reportCount=60
+  TAMAM   6. +905550001014 → +90 5** *** ** 14  reportCount=59
+  TAMAM   7. +905550001000 → +90 5** *** ** 00  reportCount=58
+  TAMAM   8. +905550001063 → +90 5** *** ** 63  reportCount=56
+  TAMAM   9. +905550001056 → +90 5** *** ** 56  reportCount=51
+  TAMAM  10. +905550001035 → +90 5** *** ** 35  reportCount=46
+  TAMAM  283 numarada $function maskesi yerleşik maskeyle aynı
+
+## 3) $accumulator · fraud analizlerinde kategori başına en sık 10 terim (init → accumulate → merge → finalize)
+  institution-impersonation (2693 analiz)
+     1. kargo ücreti                                     559
+     2. teslimat ücreti                                  528
+     3. icra işlemi                                      521
+     4. banka tarafından                                 501
+     5. vergi dairesi                                    462
+     6. gümrük bedeli                                    122
+  credential-request (2202 analiz)
+     1. şifrenizi giriniz                                529
+     2. doğrulama kodunu paylaş                          499
+     3. kart bilgilerinizi                               465
+     4. kimlik bilgilerinizi doğrulayın                  462
+     5. hesap bilgilerinizi güncelleyin                  129
+     6. kart numaranızı                                  118
+  urgency (2131 analiz)
+     1. acil                                             1016
+     2. hesabınız güvenlik nedeniyle askıya              529
+     3. aksi halde                                       521
+     4. 24 saat içinde                                   465
+     5. aksi takdirde                                    129
+     6. hesabınız kapatıl                                129
+  money-transfer (2044 analiz)
+     1. kapora yatır                                     540
+     2. borcunuzu kapat                                  521
+     3. dosya masrafı öde                                496
+     4. havale yapınız                                   496
+     5. ıban numarama hemen gönder                       487
+  prize-reward (1093 analiz)
+     1. kazandınız! hemen arayın                         559
+     2. ödülünüz için kargo                              559
+     3. hediyenizi almak için tıklayın                   534
+     4. iphone kazandınız                                534
+     5. tebrikler! yılbaşı çekilişimizde iphone kazan    534
+     6. cep telefonu kazandınız                          198
+     7. tebrik ederiz, cep telefonu kazan                198
+     8. otomobil kazandınız                              192
+     9. tebrik ederiz, otomobil kazan                    192
+    10. tatil kazandınız                                 169
+  suspicious-link (539 analiz)
+     1. http://203.0.113.66                              8
+     2. http://203.0.113.120                             6
+     3. http://203.0.113.245                             6
+     4. http://203.0.113.116                             5
+     5. http://203.0.113.166                             5
+     6. http://203.0.113.177                             5
+     7. http://203.0.113.197                             5
+     8. http://203.0.113.21                              5
+     9. http://203.0.113.211                             5
+    10. http://203.0.113.225                             5
+  TAMAM  6 kategori; $accumulator sayıları yerleşik $group sayımıyla aynı (uyumsuz: 0)
+  TAMAM  her kategoride en çok 10 terim, sayıya göre azalan
+
+## 4) Kabuk yardımcıları
+
+fraudshield.userSummary('demo.korunan@example.com')
+{
+  email: 'demo.korunan@example.com',
+  fullName: 'Ayşe Demo',
+  role: 'user',
+  createdAt: ISODate('2026-11-12T23:03:00.000Z'),
+  messages: {
+    total: 388,
+    fraud: 53,
+    highRisk: 53,
+    lastAt: ISODate('2026-12-12T23:03:00.000Z')
+  },
+  complaints: {
+    in_review: 4,
+    received: 3,
+    resolved: 3
+  },
+  family: null
+}
+  TAMAM  kullanıcı bulundu, parola özeti yok
+
+fraudshield.userSummary('gundogmus.kocab8hy8hk@example.com')
+{
+  email: 'gundogmus.kocab8hy8hk@example.com',
+  fullName: 'Gündoğmuş Kocabıyık',
+  role: 'user',
+  createdAt: ISODate('2026-06-08T02:00:41.410Z'),
+  messages: {
+    total: 491,
+    fraud: 62,
+    highRisk: 62,
+    lastAt: ISODate('2026-12-12T12:42:23.314Z')
+  },
+  complaints: {
+    in_review: 2,
+    received: 5,
+    rejected: 3,
+    resolved: 1
+  },
+  family: null
+}
+  TAMAM  kullanıcı bulundu, parola özeti yok
+
+fraudshield.weeklyReport('2026-12-07')
+{
+  week: '2026-12-07',
+  summary: {
+    total: 1802,
+    byLabel: {
+      normal: 1127,
+      advertisement: 419,
+      fraud: 256
+    },
+    fraudRate: 0.142
+  },
+  riskBandsByFunction: {
+    high: 255,
+    low: 1523,
+    medium: 24
+  },
+  topCategories: [
+    {
+      slug: 'credential-request',
+      count: 70
+    },
+    {
+      slug: 'prize-reward',
+      count: 52
+    },
+    {
+      slug: 'institution-impersonation',
+      count: 51
+    },
+    {
+      slug: 'money-transfer',
+      count: 46
+    },
+    {
+      slug: 'other',
+      count: 18
+    }
+  ],
+  topReportedNumbers: [
+    {
+      maskedNumber: '+90 5** *** ** 07',
+      total: 6
+    },
+    {
+      maskedNumber: '+90 5** *** ** 21',
+      total: 6
+    },
+    {
+      maskedNumber: '+90 5** *** ** 49',
+      total: 6
+    },
+    {
+      maskedNumber: '+90 5** *** ** 14',
+      total: 3
+    },
+    {
+      maskedNumber: '+90 5** *** ** 35',
+      total: 3
+    }
+  ],
+  topMaliciousDomains: [
+    {
+      domain: 'giris-yap.test',
+      count: 9
+    },
+    {
+      domain: 'vergi-iade.example',
+      count: 9
+    },
+    {
+      domain: 'kripto-kazanc.example',
+      count: 6
+    },
+    {
+      domain: 'odeme-onay.test',
+      count: 6
+    },
+    {
+      domain: 'e-devlet-borc.example',
+      count: 4
+    }
+  ]
+}
+  TAMAM  hafta özeti dolu; $function bantlarının toplamı (1802) summary toplamıyla aynı
+
+SONUÇ: 2 $function + 1 $accumulator seed veride doğru; 2 kabuk yardımcısı çalışıyor

@@ -200,3 +200,31 @@ test('MongoDB ile pipeline sonuçları', { skip: !URI && 'TEST_MONGO_URI verilme
     });
   });
 });
+
+// K4-07 koruma testi: kullanıcı tanımlı fonksiyonlar yalnız mongosh kanıtındadır (db/evidence/udf.js).
+// pipelines/ altına $function, $accumulator ya da $where girerse bu test başarısız olur.
+test('koruma: pipelines/ içinde $function, $accumulator, $where yok (K4-07)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const UDF = /\$(function|accumulator|where)\b/;
+  const dir = path.join(__dirname, '..', 'pipelines');
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+    // Yorumlar çıkarılır: açıklamalarda operatör adının geçmesi serbest, kodda geçmesi yasak.
+    const code = fs.readFileSync(path.join(dir, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+    assert.doesNotMatch(code, UDF, `${file} kaynak kodunda kullanıcı tanımlı fonksiyon var`);
+  }
+  // Üretilen her pipeline da taranır (kod dinamik olarak eklese bile yakalanır).
+  const built = [
+    ...Object.values(P.STATS).map(({ build }) => build({ now: NOW })),
+    P.crossCheckPipeline({ now: NOW, mediumThreshold: 40, highThreshold: 70 }),
+    P.categoryTreePipeline(),
+    P.movingAveragePipeline({ now: NOW }),
+    P.rebuildDailyStatsPipeline({ into: { db: 'x', coll: 'y' } }),
+  ];
+  for (const pipeline of built) {
+    const ops = operators(pipeline);
+    for (const op of ['$function', '$accumulator', '$where']) assert.ok(!ops.has(op), `${op} bir pipeline'da üretildi`);
+  }
+  // Testin kendisi çalışıyor mu: udf.js'teki gövde yakalanmalı.
+  assert.match(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'db', 'evidence', 'udf.js'), 'utf8'), UDF);
+});
