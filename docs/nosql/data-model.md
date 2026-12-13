@@ -345,6 +345,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   - **`statusHistory[]` gömülü:** ihbar ekranı geçmişi kayıtla birlikte gösterir. Dizi sınırlıdır, en çok altı durum olur. Durum değişikliğinde `$set status` ve `$push statusHistory` tek atomik güncellemede yapılır.
   - **`rawSoapEnvelope` gömülü:** ham XML dizeleridir ve GET /complaints/:id yanıtında aynen döner.
   - **Kurum kaydı ayrı koleksiyondadır** (`institution_complaints`). Sahibi ve DB kullanıcısı farklıdır ve SOA sınırını gösterir.
+  - **`lastSyncedAt` (öneri, K3-08 / #120; Kişi 4 şemaya ve `{status: 1, lastSyncedAt: 1}` indeksine ekleyecek):** durum eşitleme işinin kurumu bu ihbar için en son sorduğu zaman (gateway saati). İş her turda açık ihbarları `{lastSyncedAt: 1}` sırasıyla alır (hiç sorulmamış olan alan yokken en başa gelir) ve sorduğu her kayda yazar; böylece 100'den fazla açık ihbar turlar boyunca sırayla sorulur. API yanıtlarında dönmez. Kurumdan gelen durum satırlarında `statusHistory[].at` kurumun `updatedAt` değeridir (`docs/soap-examples.md` §6).
 - **Yazan:** gateway complaints (durum eşitleme işi Kişi 3'te). **Okuyan:** ihbar ekranları, stats (top-reported-numbers).
 
 ```json
