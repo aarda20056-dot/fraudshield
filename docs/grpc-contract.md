@@ -4,7 +4,7 @@
 - **Sahibi:** Kişi 1 (ml-service). İstemciyi Kişi 2 (gateway) yazar.
 - **Paket ve servis:** `package fraudshield.v1`, `service ClassifierService { rpc ClassifyMessage(ClassifyRequest) returns (ClassifyResponse); }`
 - **Adres:** compose içinde `ml-service:50051`, TLS yok (`insecure`).
-- **Sağlık kontrolü:** sözleşmede ayrı RPC yoktur, standart `grpc.health.v1.Health/Check` kullanılır. Model ve kalıplar yüklüyse `SERVING`, değilse `NOT_SERVING` döner (K1-03).
+- **Sağlık kontrolü:** sözleşmede ayrı RPC yoktur, standart `grpc.health.v1.Health/Check` kullanılır. Çalışan servis `SERVING` döner. Model ya da kalıp listesi açılışta yüklenemezse servis hiç açılmaz (süreç çıkış kodu 1 ile kapanır); istemci bağlanamaz ve `UNAVAILABLE` alır (gateway: 503 `ML_UNAVAILABLE`). SIGTERM ile kapanırken `NOT_SERVING` döner (K1-03).
 - **Kaynak kararlar:** [`docs/decisions.md`](decisions.md) §2 ve §13.3.
 
 ## 1. 6 katmandaki yeri
@@ -92,17 +92,19 @@ grpcurl -plaintext -d '{"message_id":"6650a0000000000000000051","text":"Hesabın
 grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check
 ```
 
-grpcurl çıktıyı JSON kuralı gereği camelCase alan adlarıyla (`riskScore`, `modelVersion`) yazar. Bu yalnızca görünüm farkıdır, sözleşmedeki adlar değişmez.
+grpcurl çıktıda alan adlarını `.proto` dosyasındaki gibi snake_case yazar (`risk_score`, `model_version`). Girdide snake_case de camelCase de (`messageId`) kabul edilir. Gerçek çıktı örnekleri: [`services/ml-service/README.md`](../services/ml-service/README.md).
 
 ## 4. Hata kodları
 
 | Durum | gRPC durum kodu | Gateway'in HTTP yanıtı (K2-06) |
 |---|---|---|
-| `text` boş | `INVALID_ARGUMENT` | 400 |
-| Model ya da kalıplar yüklenmedi | `UNAVAILABLE` | 503 `ML_UNAVAILABLE` |
-| Servise ulaşılamıyor (kapalı, bağlantı hatası) | `UNAVAILABLE` (istemci tarafında oluşur) | 503 `ML_UNAVAILABLE` |
-| 2 sn içinde yanıt yok | `DEADLINE_EXCEEDED` (istemci tarafında oluşur) | 504 |
-| Beklenmeyen hata | `INTERNAL` | 502 |
+| `text` boş ya da yalnız boşluk | `INVALID_ARGUMENT` | 400 `VALIDATION_ERROR` |
+| Servise ulaşılamıyor (kapalı, bağlantı hatası; model ya da kalıplar açılışta yüklenemediği için servis açılmadı) | `UNAVAILABLE` (istemci tarafında oluşur) | 503 `ML_UNAVAILABLE` |
+| 2 sn içinde yanıt yok | `DEADLINE_EXCEEDED` (istemci tarafında oluşur) | 504 `ML_TIMEOUT` |
+| Beklenmeyen hata | `INTERNAL` | 502 `ML_BAD_RESPONSE` |
+| Yanıt sözleşmeye uymuyor (`LABEL_UNSPECIFIED`, `risk_score` 0-100 dışında, boş `model_version`) | `OK` (gateway denetler) | 502 `ML_BAD_RESPONSE` |
+
+Hata kodu adları `contracts/openapi/gateway.yaml` ile aynıdır.
 
 Gateway yeniden deneme yapmaz. ML servisi kapalıysa bekleyen kayıt açılmaz ve sonradan yeniden analiz yapılmaz (decisions §2).
 
@@ -117,9 +119,11 @@ Gateway yeniden deneme yapmaz. ML servisi kapalıysa bekleyen kayıt açılmaz v
 const packageDefinition = protoLoader.loadSync('contracts/proto/classifier.proto', {
   keepCase: true,   // alan adları snake_case kalır: risk_score, pattern_code, model_version
   enums: String,    // label 'LABEL_FRAUD' gibi metin olarak gelir
-  defaults: true,   // önerilir: boş triggers [] ve 0 değerli alanlar yanıtta eksik kalmaz
+  defaults: true,   // zorunlu: risk_score = 0 gibi 0 değerli alanlar ve boş triggers / map'ler ([] / {}) yanıtta eksik kalmaz
 });
 ```
+
+Üç seçenek de **zorunludur**. `defaults: true` olmadan eşleşme olmayan yanıtlarda `triggers` alanı hiç gelmez ve istemcide `undefined.map` hatası çıkar. Python sunucusu proto3 kuralı gereği varsayılan değerdeki alanları (`0`, boş dize, boş liste) tele hiç yazmaz; bu yüzden `risk_score` 0 olduğunda da alan `undefined` gelir ve `riskLevel` hesabı bozulur.
 
 - `label` değerini gateway küçük harfe çevirir: `LABEL_FRAUD` → `fraud`.
 - `riskLevel` bu sözleşmede **yoktur**. Gateway `risk_score` değerinden ve `settings` eşiklerinden (`risk.mediumThreshold` 40, `risk.highThreshold` 70) hesaplar: low 0-39, medium 40-69, high 70-100.

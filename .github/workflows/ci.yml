@@ -27,8 +27,9 @@ jobs:
       fail-fast: false
       matrix:
         # Add: a Node workspace with "test" (and optionally "lint") scripts in
-        # its package.json, e.g. services/notification and services/complaint-soap (#92).
-        workspace: [gateway, services/link-check]
+        # its package.json. complaint-soap's "npm test" also runs its MongoDB
+        # integration tests here, because TEST_MONGO_URI is set (#92).
+        workspace: [gateway, services/link-check, services/notification, services/complaint-soap]
     services:
       # For tests that need a database; they read TEST_MONGO_URI. Auth is on,
       # as in docker-compose.yml.
@@ -98,7 +99,9 @@ jobs:
         run: node .github/scripts/ci-env.mjs
       # Add: your service to this list once its image builds and reports healthy.
       - name: Build and start
-        run: docker compose up -d --build --wait --wait-timeout 180 mongo mailpit gateway link-check
+        run: docker compose up -d --build --wait --wait-timeout 180 mongo mailpit gateway ml-service link-check notification complaint-soap
+      - name: Analyze a message through the Compose stack
+        run: docker compose exec -T gateway node --input-type=module - < .github/scripts/analysis-smoke.mjs
       - name: Smoke test
         run: |
           curl -fsS http://127.0.0.1:8080/health
@@ -117,6 +120,33 @@ jobs:
               })
               .catch(() => process.exit(1));"
           if curl -s -m 3 http://127.0.0.1:3001/health; then echo "link-check must not be published"; exit 1; fi
+          # notification (internal REST, not published): a valid event is accepted.
+          docker compose exec -T gateway node -e "
+            fetch('http://notification:3002/internal/notifications', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                eventType: 'COMPLAINT_STATUS_CHANGED',
+                userId: '6650a0000000000000000001',
+                payload: { complaintId: '6650a0000000000000000031', complaintNo: 'CMP-2026-AB12CD34', status: 'in_review' },
+              }),
+            })
+              .then(async (r) => {
+                const b = await r.json();
+                console.log(r.status, JSON.stringify(b));
+                process.exit(r.status === 202 && Array.isArray(b.notificationIds) ? 0 : 1);
+              })
+              .catch(() => process.exit(1));"
+          if curl -s -m 3 http://127.0.0.1:3002/health; then echo "notification must not be published"; exit 1; fi
+          # complaint-soap (SOAP 1.1, published on 8001): the WSDL is served and
+          # an unknown complaintNo returns a ComplaintFault.
+          curl -fsS 'http://127.0.0.1:8001/complaint?wsdl' | grep -q 'name="ComplaintService"'
+          fault=$(curl -sS -X POST http://127.0.0.1:8001/complaint \
+            -H 'Content-Type: text/xml; charset=utf-8' \
+            -H 'SOAPAction: "urn:fraudshield:complaint:v1/GetComplaintStatus"' \
+            --data '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><GetComplaintStatus xmlns="urn:fraudshield:complaint:v1"><complaintNo>CMP-2026-ZZZZZZZZ</complaintNo></GetComplaintStatus></soap:Body></soap:Envelope>')
+          echo "$fault"
+          echo "$fault" | grep -q 'COMPLAINT_NOT_FOUND'
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color --tail 100

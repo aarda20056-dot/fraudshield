@@ -1,0 +1,84 @@
+flowchart TB
+  subgraph L1["1. İşletme alanı"]
+    direction LR
+    actors["Kullanıcı · Guardian · Admin · Kurum"]
+    vue["Vue panelleri<br/>frontend :5173"]
+  end
+  subgraph L2["2. İş prosesi (gateway :8080)"]
+    direction LR
+    analyze["Mesaj analizi<br/>POST /messages/analyze"]
+    complain["İhbar<br/>POST /complaints"]
+    sync["Durum eşitleme<br/>60 sn'lik iş"]
+    alert["Aile uyarısı<br/>HIGH_RISK_DETECTED"]
+  end
+  subgraph L3["3. İş hizmeti"]
+    direction LR
+    classifier["ClassifierService<br/>ml-service"]
+    complaintSvc["ComplaintService<br/>complaint-soap"]
+    restSvc["family · notifications · stats<br/>education · admin<br/>REST hizmetleri"]
+  end
+  subgraph L4["4. Altyapı hizmetleri"]
+    direction LR
+    auth["auth / JWT"]
+    linkcheck["link-check"]
+    notify["notification gönderimi"]
+    audit["audit kaydı"]
+  end
+  subgraph L5["5. Bileşen gerçekleme"]
+    direction LR
+    pyCode["Python modeli ve<br/>ml-service kodu"]
+    nodeCode["Node modülleri"]
+    dbModels["packages/db-models"]
+  end
+  subgraph L6["6. Operasyonel bileşenler"]
+    direction LR
+    mongo[("MongoDB 7.0")]
+    modelFile["model.joblib"]
+    mailpit["Mailpit"]
+    gsb["Google Safe Browsing"]
+    institution["Kurum sistemi<br/>(benzetim)"]
+  end
+
+  actors --> vue
+  vue -- "REST/JSON :8080" --> analyze
+  vue -- "REST/JSON :8080" --> complain
+  vue -- "REST/JSON :8080" --> restSvc
+  vue -- "REST/JSON :8080" --> auth
+  analyze -- "gRPC :50051" --> classifier
+  analyze -- "dahili REST :3001" --> linkcheck
+  analyze --> alert
+  alert -- "dahili REST :3002<br/>HIGH_RISK_DETECTED" --> notify
+  complain -- "SOAP/XML :8001<br/>CreateComplaint" --> complaintSvc
+  sync -- "SOAP/XML :8001<br/>GetComplaintStatus" --> complaintSvc
+  sync -- "dahili REST :3002<br/>COMPLAINT_STATUS_CHANGED" --> notify
+  restSvc -- "dahili REST :3002<br/>FAMILY_INVITE, okundu" --> notify
+  analyze --> audit
+  complain --> audit
+  auth --> audit
+  classifier --> pyCode
+  complaintSvc --> nodeCode
+  restSvc --> nodeCode
+  linkcheck --> nodeCode
+  notify --> nodeCode
+  nodeCode --> dbModels
+  linkcheck -- "HTTPS" --> gsb
+  notify -- "SMTP :1025" --> mailpit
+  pyCode --> modelFile
+  complaintSvc --> institution
+  institution -- "MongoDB :27017" --> mongo
+  dbModels -- "MongoDB :27017" --> mongo
+  pyCode -- "MongoDB :27017" --> mongo
+
+  %% Invisible links keep the six bands stacked in the instructor's order.
+  L1 ~~~ L2
+  L2 ~~~ L3
+  L3 ~~~ L4
+  L4 ~~~ L5
+  L5 ~~~ L6
+  audit ~~~ pyCode
+  audit ~~~ nodeCode
+  linkcheck ~~~ dbModels
+  alert ~~~ classifier
+  alert ~~~ restSvc
+  dbModels ~~~ mongo
+  pyCode ~~~ modelFile

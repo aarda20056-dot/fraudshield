@@ -10,7 +10,8 @@ __pycache__/
 .pytest_cache/
 *.joblib
 *.pkl
-services/ml-service/data/
+services/ml-service/data/*
+!services/ml-service/data/README.md
 services/ml-service/models/
 .DS_Store
 .idea/
