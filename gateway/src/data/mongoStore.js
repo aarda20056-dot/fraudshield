@@ -28,6 +28,33 @@ function toSession(doc) {
   return { userId: hex(userId), deviceId: hex(deviceId ?? null), refreshTokenHash, expiresAt, createdAt };
 }
 
+function toFamilyGroup(doc) {
+  if (!doc) return null;
+  const { _id, name, ownerId, members = [], invites = [], createdAt, updatedAt } = doc;
+  return {
+    id: hex(_id),
+    name,
+    ownerId: hex(ownerId),
+    members: members.map(({ userId, role, joinedAt }) => ({ userId: hex(userId), role, joinedAt })),
+    invites: invites.map(({ email, token, role, expiresAt, acceptedAt }) => ({
+      email, token, role, expiresAt, acceptedAt: acceptedAt ?? null,
+    })),
+    createdAt,
+    updatedAt: updatedAt ?? createdAt,
+  };
+}
+
+function toComplaint(doc) {
+  if (!doc) return null;
+  // lastSyncedAt is the sync job's bookkeeping, not part of the complaint.
+  const { _id, userId, messageId, statusHistory = [], ...rest } = doc;
+  delete rest.lastSyncedAt;
+  return { ...rest, id: hex(_id), userId: hex(userId), messageId: hex(messageId), statusHistory };
+}
+
+/** An open invite: not accepted and not expired at `now`. */
+const openInvite = (email, now) => ({ email, acceptedAt: null, expiresAt: { $gt: now } });
+
 function toDevice(doc) {
   if (!doc) return null;
   const { _id, userId, deviceKey, userAgent, lastSeenAt, createdAt } = doc;
@@ -40,6 +67,8 @@ export function createMongoStore(db) {
   const sessions = db.collection('sessions');
   const devices = db.collection('devices');
   const auditLogs = db.collection('audit_logs');
+  const familyGroups = db.collection('family_groups');
+  const complaints = db.collection('complaints');
   const MAX_TIME_MS = 2_000;
 
   return {
@@ -139,6 +168,162 @@ export function createMongoStore(db) {
           devices.countDocuments(filter, { maxTimeMS: MAX_TIME_MS }),
         ]);
         return { items: docs.map(toDevice), total };
+      },
+    },
+
+    // family_groups (K3-07). members[] and invites[] are embedded; every change
+    // to them is a single-document update, so no transaction is needed
+    // (docs/nosql/data-model.md §2.3).
+    familyGroups: {
+      // One group per owner: the upsert finds the owner's group or creates it.
+      // { created: false } means the owner already had one. Two simultaneous
+      // first requests are kept to one group by the unique { ownerId: 1 }
+      // index (db/init/01-collections.js, added by Kişi 4 in #138): MongoDB
+      // retries the losing upsert itself, and if a duplicate-key error still
+      // comes back the existing group is returned, so the caller answers 409.
+      async createForOwner({ id, name, ownerId, joinedAt }) {
+        let result;
+        try {
+          result = await familyGroups.findOneAndUpdate(
+            { ownerId: oid(ownerId) },
+            {
+              $setOnInsert: {
+                ...(id && { _id: oid(id) }),
+                name,
+                members: [{ userId: oid(ownerId), role: 'protected', joinedAt }],
+                invites: [],
+                createdAt: joinedAt,
+                updatedAt: joinedAt,
+              },
+            },
+            { upsert: true, returnDocument: 'after', includeResultMetadata: true, maxTimeMS: MAX_TIME_MS },
+          );
+        } catch (err) {
+          if (err?.code !== DUPLICATE_KEY) throw err;
+          const existing = await familyGroups.findOne({ ownerId: oid(ownerId) }, { maxTimeMS: MAX_TIME_MS });
+          if (!existing) throw err;
+          return { group: toFamilyGroup(existing), created: false };
+        }
+        return { group: toFamilyGroup(result.value), created: !result.lastErrorObject?.updatedExisting };
+      },
+      async findById(id) {
+        return toFamilyGroup(await familyGroups.findOne({ _id: oid(id) }, { maxTimeMS: MAX_TIME_MS }));
+      },
+      async listByMember(userId) {
+        const docs = await familyGroups
+          .find({ 'members.userId': oid(userId) }, { maxTimeMS: MAX_TIME_MS })
+          .sort({ createdAt: 1, _id: 1 })
+          .toArray();
+        return docs.map(toFamilyGroup);
+      },
+      async findByInviteToken(token) {
+        return toFamilyGroup(await familyGroups.findOne({ 'invites.token': token }, { maxTimeMS: MAX_TIME_MS }));
+      },
+      // Adds the invite unless the same e-mail already has an open one; false
+      // when it has (also when two invites race).
+      async addInvite(groupId, invite, now) {
+        const { matchedCount } = await familyGroups.updateOne(
+          { _id: oid(groupId), invites: { $not: { $elemMatch: openInvite(invite.email, now) } } },
+          { $push: { invites: { ...invite, acceptedAt: null } }, $set: { updatedAt: now } },
+          { maxTimeMS: MAX_TIME_MS },
+        );
+        return matchedCount === 1;
+      },
+      async removeInvite(groupId, token, now) {
+        await familyGroups.updateOne(
+          { _id: oid(groupId) },
+          { $pull: { invites: { token } }, $set: { updatedAt: now } },
+          { maxTimeMS: MAX_TIME_MS },
+        );
+      },
+      // Accepting is one atomic update: the filter requires the token to be
+      // open and the user not to be a member yet, the update marks the invite
+      // and pushes the member. Two accepts of the same token leave one member.
+      async acceptInvite({ token, userId, now }) {
+        const doc = await familyGroups.findOneAndUpdate(
+          {
+            invites: { $elemMatch: { token, acceptedAt: null, expiresAt: { $gt: now } } },
+            'members.userId': { $ne: oid(userId) },
+          },
+          {
+            $push: { members: { userId: oid(userId), role: 'guardian', joinedAt: now } },
+            $set: { 'invites.$[invite].acceptedAt': now, updatedAt: now },
+          },
+          { arrayFilters: [{ 'invite.token': token }], returnDocument: 'after', maxTimeMS: MAX_TIME_MS },
+        );
+        return toFamilyGroup(doc);
+      },
+      // Removes a member; the owner can never be pulled out. False when the
+      // user was not a member (any more).
+      async removeMember(groupId, userId, now) {
+        const { modifiedCount } = await familyGroups.updateOne(
+          { _id: oid(groupId), ownerId: { $ne: oid(userId) }, 'members.userId': oid(userId) },
+          { $pull: { members: { userId: oid(userId) } }, $set: { updatedAt: now } },
+          { maxTimeMS: MAX_TIME_MS },
+        );
+        return modifiedCount === 1;
+      },
+      /** Seeds a group as it is (tests and fixtures). */
+      async insert({ id, name, ownerId, members, invites = [], createdAt }) {
+        const doc = {
+          ...(id && { _id: oid(id) }),
+          name,
+          ownerId: oid(ownerId),
+          members: members.map((member) => ({ ...member, userId: oid(member.userId) })),
+          invites: invites.map((invite) => ({ acceptedAt: null, ...invite })),
+          createdAt,
+          updatedAt: createdAt,
+        };
+        const { insertedId } = await familyGroups.insertOne(doc);
+        return toFamilyGroup({ ...doc, _id: insertedId });
+      },
+    },
+
+    // complaints: the status sync of K3-08 reads open complaints and writes
+    // their status changes. Creating and listing complaints is Kişi 2's
+    // complaints module (K2-09), which adds its functions here.
+    complaints: {
+      // Complaints the institution still works on: received or in_review,
+      // with a complaintNo. Oldest change first, so that every complaint gets
+      // its turn when there are more than `limit`.
+      async listOpenForSync({ limit }) {
+        const docs = await complaints
+          .find(
+            { status: { $in: ['received', 'in_review'] }, complaintNo: { $type: 'string' } },
+            { projection: { userId: 1, complaintNo: 1, status: 1 }, maxTimeMS: MAX_TIME_MS },
+          )
+          // Least recently asked first; a complaint never asked (no
+          // lastSyncedAt) sorts before all others. Every asked complaint gets
+          // lastSyncedAt (markSynced), so a batch never sticks on the same
+          // `limit` complaints and all open ones are asked in turn.
+          .sort({ lastSyncedAt: 1, _id: 1 })
+          .limit(limit)
+          .toArray();
+        return docs.map(({ _id, userId, complaintNo, status }) => ({ id: hex(_id), userId: hex(userId), complaintNo, status }));
+      },
+      // Writes a status change only if the complaint is still in `from`, so a
+      // change made meanwhile (by the complaints module or another round) is
+      // never overwritten. True when written.
+      async applyStatusChange({ id, from, to, at, note }) {
+        const { modifiedCount } = await complaints.updateOne(
+          { _id: oid(id), status: from },
+          { $set: { status: to, updatedAt: at }, $push: { statusHistory: { status: to, at, note: note ?? null } } },
+          { maxTimeMS: MAX_TIME_MS },
+        );
+        return modifiedCount === 1;
+      },
+      /** Records that the institution was asked about this complaint (sync order). */
+      async markSynced({ id, at }) {
+        await complaints.updateOne({ _id: oid(id) }, { $set: { lastSyncedAt: at } }, { maxTimeMS: MAX_TIME_MS });
+      },
+      async findById(id) {
+        return toComplaint(await complaints.findOne({ _id: oid(id) }, { maxTimeMS: MAX_TIME_MS }));
+      },
+      /** Seeds a complaint as it is (tests and fixtures). */
+      async insert({ id, userId, messageId, ...fields }) {
+        const doc = { ...(id && { _id: oid(id) }), userId: oid(userId), messageId: oid(messageId), ...fields };
+        const { insertedId } = await complaints.insertOne(doc);
+        return toComplaint({ ...doc, _id: insertedId });
       },
     },
 

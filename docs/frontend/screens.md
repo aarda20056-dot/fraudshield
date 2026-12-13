@@ -101,7 +101,8 @@ Uygulama rolleri yalnızca JWT `role` alanındaki **`user`** ve **`admin`** değ
 | `/admin/stats` | `/login` | `/403` | Görür | **Admin: İstatistikler** (yalnız `admin` menü grubu) |
 | `/admin/feedback` | `/login` | `/403` | Görür | **Admin: Geri Bildirimler** (yalnız `admin` menü grubu) |
 | `/admin/settings` | `/login` | `/403` | Görür | **Admin: Sistem Ayarları** (yalnız `admin` menü grubu) |
-| `/403`, `404` | `404` görür | Görür | Görür | — |
+| `/403` | `/login?redirect=/403` | Görür | Görür | — |
+| `404` (`/:pathMatch(.*)*`) | Görür | Görür | Görür | — |
 
 ### Aile Üyeliği Rolü (`protected` / `guardian` — JWT Rolü Değildir!)
 

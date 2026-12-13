@@ -18,7 +18,7 @@ function assertErrorBody(res, status, code) {
 test('GET /health reports the Safe Browsing mode', async () => {
   const res = await request(app).get('/health');
   assert.equal(res.status, 200);
-  assert.deepEqual(res.body, { status: 'ok', safeBrowsingMode: 'mock' });
+  assert.deepEqual(res.body, { status: 'ok', safeBrowsingMode: 'mock', mongo: null });
 });
 
 test('mock mode: a listed host is malicious, any other URL is clean', async () => {
