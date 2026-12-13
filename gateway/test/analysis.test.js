@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import * as grpc from '@grpc/grpc-js';
+import dbModels from '@fraudshield/db-models';
 import request from 'supertest';
 import { ClassifierService, createClassifierClient } from '../src/clients/classifierClient.js';
 import { createLinkCheckClient } from '../src/clients/linkCheckClient.js';
@@ -43,7 +44,7 @@ after(() => {
   server.forceShutdown();
 });
 
-async function run({ text = url, sender, high = 70, reported = false, recipients = 1, linksDown, database, statsFail } = {}) {
+async function run({ text = url, sender, high = 70, reported = false, recipients = 1, linksDown, database, statsFail, recordStats } = {}) {
   const writes = [];
   const requests = [];
   const stats = [];
@@ -73,15 +74,33 @@ async function run({ text = url, sender, high = 70, reported = false, recipients
   const analyze = createAnalyzer({
     db, store, classifier, linkCheck, notify,
     catalog: { thresholds: async () => ({ medium: 40, high }) },
-    recordAnalysisStats: async (entry) => {
+    recordAnalysisStats: recordStats ?? (async (entry) => {
       if (statsFail) throw new Error('statistics unavailable');
       stats.push(entry);
-    },
+    }),
   });
   const response = await request(buildApp({ analyze, store })).post('/api/v1/messages/analyze')
     .set(bearer('user')).send({ text, sender, channel: 'sms' });
   return { response, body: response.body, requests, writes, stats, store };
 }
+
+test('analysis passes its computed category and risk to the real statistics recorder', async () => {
+  const updates = [];
+  const events = [];
+  const db = { collection(name) {
+    if (name === 'daily_stats') return { updateOne: async (...args) => updates.push(args) };
+    assert.equal(name, 'risk_events');
+    return { insertOne: async (doc) => events.push(doc) };
+  } };
+  const { response } = await run({ recordStats: dbModels.createStatsRecorder(db) });
+  assert.equal(response.status, 200);
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0][1].$inc['totals.count'], 1);
+  assert.equal(updates[0][1].$inc['totals.riskScoreSum'], 70);
+  assert.equal(events.length, 1);
+  assert.deepEqual(events[0].meta, { label: 'normal', riskLevel: 'high', channel: 'sms', category: 'second' });
+  assert.equal(events[0].riskScore, 70);
+});
 
 test('statistics failure preserves the recorded analysis response', async () => {
   const { response, writes, store } = await run({ statsFail: true });
