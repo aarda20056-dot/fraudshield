@@ -21,6 +21,8 @@ TurkishSMSCollection'daki Spam satırlarından (Group == 1):
 Biçim docs/labeling-guide.md §5: UTF-8 (Excel'in Türkçe karakterleri doğru göstermesi için
 BOM ile), virgülle ayrılmış, bütün hücreler tırnak içinde, sütunlar sample_id, text, label.
 
+--source ve --out services/ml-service/data/ altında olmalıdır; başka yer reddedilir.
+
 Var olan dosyaların üzerine yazmaz: içlerinde etiket olabilir. Yeniden üretmek için --force.
 
 Kullanım (depo kökünden):
@@ -33,6 +35,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -94,6 +97,18 @@ def write_labeling_csv(rows: pd.DataFrame, path: Path) -> None:
         writer.writerows([sid, text, ""] for sid, text in zip(rows["sample_id"], rows["text"]))
 
 
+DATA_DIR = SERVICE_DIR / "data"   # yalnızca bu klasör .gitignore'da
+
+
+def inside_data_dir(path: Path, base: Path = DATA_DIR) -> Path:
+    """Komut satırından gelen yolu base (data/) altıyla sınırlar; dışarıdaki bir dosya okunmaz, yazılmaz."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(path)
+    if not full.startswith(root + os.sep):
+        raise ValueError(f"{path}: {root} altında olmalı (etiketleme dosyaları yalnızca data/ klasöründe tutulur)")
+    return Path(full)
+
+
 def output_paths(out: Path) -> dict[str, Path]:
     paths = {f"calibration_{who}": out / f"calibration_{who}.csv" for who in LABELERS}
     paths.update({f"part_{who}": out / f"part_{who}.csv" for who in LABELERS})
@@ -140,7 +155,7 @@ def run(source: Path, out: Path, *, force: bool = False, check_hash: bool = True
     return manifest
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, base: Path = DATA_DIR) -> int:
     parser = argparse.ArgumentParser(description="Spam havuzunu etiketleme için bölüştür (K1-04)")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -150,14 +165,15 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     try:
-        manifest = run(args.source, args.out, force=args.force)
+        source, out = inside_data_dir(args.source, base), inside_data_dir(args.out, base)
+        manifest = run(source, out, force=args.force)
     except (FileExistsError, FileNotFoundError, ValueError) as error:
         print(f"HATA: {error}", file=sys.stderr)
         return 2
     print(
         f"Spam {manifest['spam_rows']} satır, {manifest['duplicates_excluded']} yinelenen ayrıldı, "
         f"havuz {manifest['pool']}: kalibrasyon {manifest['calibration']}, "
-        f"part_k1 {manifest['parts']['k1']}, part_k3 {manifest['parts']['k3']} → {args.out}"
+        f"part_k1 {manifest['parts']['k1']}, part_k3 {manifest['parts']['k3']} → {out}"
     )
     return 0
 

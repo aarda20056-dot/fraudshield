@@ -19,6 +19,8 @@ Kullanım (depo kökünden):
       services/ml-service/data/labeling/calibration_k3.csv \
       --disagreements services/ml-service/data/labeling/disagreements.csv
 
+Dosya yolları services/ml-service/data/ altında olmalıdır (git dışı klasör); başka yer reddedilir.
+
 Çıkış kodu: 0 boş satır yok ve kappa ≥ hedef; 1 kappa hedefin altında, hesaplanamadı ya da
 boş satır var (sonuç kesin değil); 2 dosya hatası.
 """
@@ -28,6 +30,7 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,6 +54,19 @@ class Result:
     agreement: float
     matrix: list[list[int]]      # satır k1, sütun k3, LABELS sırasıyla
     disagreements: list[str]     # etiketleri farklı olan sample_id'ler
+
+
+# Etiketleme dosyaları ham mesaj metni taşır ve yalnızca services/ml-service/data/ .gitignore'dadır.
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+
+
+def inside_data_dir(path: Path, base: Path = DATA_DIR) -> Path:
+    """Komut satırından gelen yolu base (data/) altıyla sınırlar; dışarıdaki bir dosya okunmaz, yazılmaz."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(path)
+    if not full.startswith(root + os.sep):
+        raise InputError(f"{path}: {root} altında olmalı (etiketleme dosyaları yalnızca data/ klasöründe tutulur)")
+    return Path(full)
 
 
 def read_labels(path: Path) -> dict[str, tuple[str, str]]:
@@ -141,7 +157,7 @@ def format_report(result: Result, target: float = TARGET) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, base: Path = DATA_DIR) -> int:
     parser = argparse.ArgumentParser(description="Kalibrasyon kümesinde Cohen kappa (K1-04)")
     parser.add_argument("first", type=Path, help="Kişi 1'in dosyası (calibration_k1.csv)")
     parser.add_argument("second", type=Path, help="Kişi 3'ün dosyası (calibration_k3.csv)")
@@ -152,12 +168,14 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     try:
-        first, second = read_labels(args.first), read_labels(args.second)
+        first_path, second_path = inside_data_dir(args.first, base), inside_data_dir(args.second, base)
+        out_path = inside_data_dir(args.disagreements, base) if args.disagreements else None
+        first, second = read_labels(first_path), read_labels(second_path)
         result = measure(first, second)
         print(format_report(result, args.target))
-        if args.disagreements:
-            count = write_disagreements(args.disagreements, result, first, second)
-            print(f"\n{args.disagreements}: {count} satır (final_label oturumda doldurulacak)")
+        if out_path:
+            count = write_disagreements(out_path, result, first, second)
+            print(f"\n{out_path}: {count} satır (final_label oturumda doldurulacak)")
     except InputError as error:
         print(f"HATA: {error}", file=sys.stderr)
         return 2

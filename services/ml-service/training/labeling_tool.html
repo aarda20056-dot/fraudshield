@@ -37,7 +37,7 @@
   aside ol, aside ul { padding-left: 20px; margin: 6px 0 14px; }
   aside li { margin-bottom: 6px; font-size: 13.5px; }
   table.stats { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 14px; }
-  table.stats td { padding: 3px 0; } table.stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  table.stats td, table.stats th { padding: 3px 0; } table.stats th { text-align: left; font-weight: normal; } table.stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   #drop { text-align: center; padding: 50px 20px; border: 2px dashed var(--line); border-radius: 8px; }
   .msg { padding: 10px 12px; border-radius: 6px; margin: 0 0 12px; font-size: 14px; }
   .msg.err { background: #fbe9e7; color: var(--fraud); } .msg.ok { background: #e8f4ec; color: var(--normal); }
@@ -48,7 +48,7 @@
 <body>
 <header>
   <h1>Etiketleme ekranı · K1-04</h1>
-  <label class="plain"><input type="file" id="file" accept=".csv,text/csv"> </label>
+  <label class="plain">Dosya: <input type="file" id="file" accept=".csv,text/csv"></label>
   <span id="fname" class="muted"></span>
   <span style="flex:1"></span>
   <button class="primary" id="save" disabled>CSV olarak kaydet</button>
@@ -86,11 +86,11 @@
     <div class="card">
       <h2>Durum</h2>
       <table class="stats">
-        <tr><td>normal</td><td id="c-normal">0</td></tr>
-        <tr><td>advertisement</td><td id="c-advertisement">0</td></tr>
-        <tr><td>fraud</td><td id="c-fraud">0</td></tr>
-        <tr><td>emin değilim (boş)</td><td id="c-unsure">0</td></tr>
-        <tr><td>henüz bakılmadı</td><td id="c-todo">0</td></tr>
+        <tr><th scope="row">normal</th><td id="c-normal">0</td></tr>
+        <tr><th scope="row">advertisement</th><td id="c-advertisement">0</td></tr>
+        <tr><th scope="row">fraud</th><td id="c-fraud">0</td></tr>
+        <tr><th scope="row">emin değilim (boş)</th><td id="c-unsure">0</td></tr>
+        <tr><th scope="row">henüz bakılmadı</th><td id="c-todo">0</td></tr>
       </table>
       <h2>Karar ağacı (labeling-guide.md v1 §2)</h2>
       <ol>
@@ -128,34 +128,40 @@ let dirty = false;
 
 // Tarayıcı kaydı kapalıysa (gizli pencere, kısıtlı adres) ekran yine çalışır; yalnız otomatik kayıt olmaz.
 const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  // Erişim engellenirse hata yutulur: kayıt yok sayılır, ekran yalnız bellekteki ilerlemeyle sürer.
+  get(k) { try { return localStorage.getItem(k); } catch (e) { console.warn('localStorage okunamadı', e); return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { console.warn('localStorage yazılamadı', e); return false; } },
 };
 
 // RFC 4180 CSV: tırnak içinde virgül, satır sonu ve "" kaçışı.
 function parseCsv(text) {
-  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
-  const out = []; let row = []; let field = ''; let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ',') { row.push(field); field = ''; }
-    else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i++;
-      row.push(field); field = '';
-      if (row.length > 1 || row[0] !== '') out.push(row);
-      row = [];
-    } else field += ch;
-  }
-  if (field !== '' || row.length) { row.push(field); out.push(row); }
-  return out;
+  const src = text.codePointAt(0) === 0xfeff ? text.slice(1) : text;
+  const p = { out: [], row: [], field: '', quoted: false };
+  let i = 0;
+  while (i < src.length) i = (p.quoted ? readQuoted(p, src, i) : readPlain(p, src, i)) + 1;
+  if (p.field !== '' || p.row.length) { p.row.push(p.field); p.out.push(p.row); }
+  return p.out;
+}
+// Tırnak içi: "" tek tırnak olur, tek " alanı kapatır. İkisi de işlenen son karakterin yerini döndürür.
+function readQuoted(p, src, i) {
+  if (src[i] !== '"') { p.field += src[i]; return i; }
+  if (src[i + 1] === '"') { p.field += '"'; return i + 1; }
+  p.quoted = false;
+  return i;
+}
+function readPlain(p, src, i) {
+  const ch = src[i];
+  if (ch === '"') { p.quoted = true; return i; }
+  if (ch === ',') { p.row.push(p.field); p.field = ''; return i; }
+  if (ch !== '\n' && ch !== '\r') { p.field += ch; return i; }
+  p.row.push(p.field); p.field = '';
+  if (p.row.length > 1 || p.row[0] !== '') p.out.push(p.row);
+  p.row = [];
+  return ch === '\r' && src[i + 1] === '\n' ? i + 1 : i;
 }
 
 function toCsv(items) {
-  const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const q = (v) => '"' + String(v).replaceAll('"', '""') + '"';
   const lines = [COLUMNS.map(q).join(',')].concat(items.map((r) => [r.sample_id, r.text, r.label].map(q).join(',')));
   return '﻿' + lines.join('\r\n') + '\r\n';   // BOM: Excel Türkçe karakterleri doğru gösterir
 }
@@ -213,13 +219,17 @@ function persist() {
   }));
 }
 
+function stateText(i) {
+  if (!seen[i]) return 'henüz bakılmadı';
+  return rows[i].label === UNSURE ? 'emin değilim (boş)' : rows[i].label;
+}
+
 function render() {
   const r = rows[index];
   $('pos').textContent = `${index + 1} / ${rows.length}`;
   $('sid').textContent = r.sample_id;
   $('text').textContent = r.text;      // textContent: mesajdaki HTML çalıştırılmaz
-  const state = !seen[index] ? 'henüz bakılmadı' : r.label === UNSURE ? 'emin değilim (boş)' : r.label;
-  $('state').textContent = state;
+  $('state').textContent = stateText(index);
   document.querySelectorAll('.labels button').forEach((b) => b.classList.toggle('on', seen[index] && b.dataset.l === r.label));
   const counts = { normal: 0, advertisement: 0, fraud: 0, unsure: 0, todo: 0 };
   rows.forEach((x, i) => { if (!seen[i]) counts.todo++; else if (x.label === UNSURE) counts.unsure++; else counts[x.label]++; });
@@ -236,7 +246,12 @@ function setLabel(label) {
 function move(step) { index = Math.min(rows.length - 1, Math.max(0, index + step)); persist(); render(); }
 function goTodo(report = true) {
   const i = seen.findIndex((s) => !s);
-  if (i === -1) { if (report) notice('Bakılmamış mesaj kalmadı. Boş bıraktıkların karar oturumunda konuşulacak; dosyayı kaydetmeyi unutma.'); return; }
+  if (i === -1) {
+    if (report) {
+      notice('Bakılmamış mesaj kalmadı. Boş bıraktıkların karar oturumunda konuşulacak; dosyayı kaydetmeyi unutma.');
+    }
+    return;
+  }
   index = i; render();
 }
 function goUnsure() {

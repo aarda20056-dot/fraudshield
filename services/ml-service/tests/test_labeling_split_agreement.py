@@ -44,8 +44,9 @@ def test_split_is_deterministic_and_disjoint(tmp_path):
     assert read_csv(tmp_path / "a" / "calibration_k3.csv") == cal
     ids = {name: {r[0] for r in read_csv(tmp_path / "a" / name)[1:]} for name in ("calibration_k1.csv", "part_k1.csv", "part_k3.csv")}
     assert len(ids["calibration_k1.csv"]) == 100
-    assert not (ids["calibration_k1.csv"] & ids["part_k1.csv"]) and not (ids["part_k1.csv"] & ids["part_k3.csv"])
-    assert m1["spam_rows"] == 133 and m1["duplicates_excluded"] == 3 and m1["pool"] == 130
+    assert not ids["calibration_k1.csv"] & ids["part_k1.csv"]
+    assert not ids["part_k1.csv"] & ids["part_k3.csv"]
+    assert (m1["spam_rows"], m1["duplicates_excluded"], m1["pool"]) == (133, 3, 130)
     assert m1["parts"] == {"k1": 15, "k3": 15}
     assert all(r[2] == "" for r in cal[1:])
 
@@ -84,7 +85,8 @@ def test_kappa_matrix_and_empty_labels(tmp_path):
     first = agreement.read_labels(write_labels(tmp_path / "k1.csv", a))
     second = agreement.read_labels(write_labels(tmp_path / "k3.csv", b))
     result = agreement.measure(first, second)
-    assert result.empty == ["tsc-000005"] and len(result.compared) == 4
+    assert result.empty == ["tsc-000005"]
+    assert len(result.compared) == 4
     assert result.disagreements == ["tsc-000002"]
     assert result.agreement == pytest.approx(0.75)
     assert result.matrix[2] == [0, 1, 0]  # Kişi 1 fraud dedi, Kişi 3 advertisement
@@ -103,13 +105,14 @@ def test_perfect_agreement_and_mismatched_files(tmp_path):
     first = agreement.read_labels(write_labels(tmp_path / "k1.csv", rows))
     result = agreement.measure(first, dict(first))
     assert result.kappa == pytest.approx(1.0)
-    assert agreement.main([str(tmp_path / "k1.csv"), str(tmp_path / "k1.csv")]) == 0
+    assert agreement.main([str(tmp_path / "k1.csv"), str(tmp_path / "k1.csv")], base=tmp_path) == 0
 
     other = agreement.read_labels(write_labels(tmp_path / "k3.csv", rows[:2]))
     with pytest.raises(agreement.InputError, match="aynı mesajları"):
         agreement.measure(first, other)
+    bad = write_labels(tmp_path / "bad.csv", [("tsc-000001", "x", "Fraud")])
     with pytest.raises(agreement.InputError, match="geçersiz"):
-        agreement.read_labels(write_labels(tmp_path / "bad.csv", [("tsc-000001", "x", "Fraud")]))
+        agreement.read_labels(bad)
 
 
 def test_all_empty_gives_nan_and_exit_1(tmp_path):
@@ -117,7 +120,7 @@ def test_all_empty_gives_nan_and_exit_1(tmp_path):
     path = write_labels(tmp_path / "k1.csv", rows)
     result = agreement.measure(agreement.read_labels(path), agreement.read_labels(path))
     assert math.isnan(result.kappa)
-    assert agreement.main([str(path), str(path)]) == 1
+    assert agreement.main([str(path), str(path)], base=tmp_path) == 1
 
 
 def test_empty_labels_make_result_inconclusive(tmp_path):
@@ -129,4 +132,20 @@ def test_empty_labels_make_result_inconclusive(tmp_path):
     assert result.kappa == pytest.approx(1.0)
     assert not agreement.passed(result)
     assert "kesin değil" in agreement.format_report(result)
-    assert agreement.main([str(full), str(with_empty)]) == 1
+    assert agreement.main([str(full), str(with_empty)], base=tmp_path) == 1
+
+
+def test_paths_outside_data_dir_are_refused(tmp_path, capsys):
+    """Komut satırından gelen yol data/ dışındaysa dosya okunmaz, yazılmaz (çıkış 2)."""
+    data = tmp_path / "data"
+    data.mkdir()
+    inside = write_labels(data / "k1.csv", [("tsc-000001", "x1", "fraud")])
+    outside = write_labels(tmp_path / "k3.csv", [("tsc-000001", "x1", "fraud")])
+    assert agreement.main([str(inside), str(outside)], base=data) == 2
+    assert "altında olmalı" in capsys.readouterr().err
+    assert agreement.main([str(inside), str(inside), "--disagreements", str(tmp_path / "d.csv")], base=data) == 2
+    assert not (tmp_path / "d.csv").exists()
+    assert agreement.main([str(inside), str(data / ".." / "k3.csv")], base=data) == 2
+    source = make_source(tmp_path / "src.csv")
+    assert split.main(["--source", str(source), "--out", str(data / "out")], base=data) == 2
+    assert not (data / "out").exists()
