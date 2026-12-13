@@ -50,10 +50,11 @@ Kurum ihbar servisi (Kişi 3). SOAP 1.1, document/literal wrapped; sözleşme [`
 ## Çalıştırma
 
 ```bash
+npm ci             # depo kökünde: bağımlılıklar kök package-lock.json'dan (npm workspace)
 cd services/complaint-soap
-npm ci
 npm start          # http://localhost:8001
-npm test           # 20 birim testi: gerçek HTTP ve WSDL istemcisi, bellekteki depo
+npm run lint
+npm test           # 21 birim testi: gerçek HTTP ve WSDL istemcisi, bellekteki depo
 npm run test:integration  # 5 test, gerçek MongoDB (aşağıya bakın)
 npm run try:client # iki operasyon + Fault; ham zarfları basar
 npm run advance-status -- CMP-2026-XXXXXXXX [REJECTED]
