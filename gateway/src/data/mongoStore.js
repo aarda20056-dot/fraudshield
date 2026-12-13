@@ -167,24 +167,34 @@ export function createMongoStore(db) {
     // (docs/nosql/data-model.md §2.3).
     familyGroups: {
       // One group per owner: the upsert finds the owner's group or creates it.
-      // { created: false } means the owner already had one. Without a unique
-      // index on ownerId (not in db/init yet) two simultaneous first requests
-      // could still create two groups.
+      // { created: false } means the owner already had one. Two simultaneous
+      // first requests are kept to one group by the unique { ownerId: 1 }
+      // index (db/init/01-collections.js, added by Kişi 4 in #138): MongoDB
+      // retries the losing upsert itself, and if a duplicate-key error still
+      // comes back the existing group is returned, so the caller answers 409.
       async createForOwner({ id, name, ownerId, joinedAt }) {
-        const result = await familyGroups.findOneAndUpdate(
-          { ownerId: oid(ownerId) },
-          {
-            $setOnInsert: {
-              ...(id && { _id: oid(id) }),
-              name,
-              members: [{ userId: oid(ownerId), role: 'protected', joinedAt }],
-              invites: [],
-              createdAt: joinedAt,
-              updatedAt: joinedAt,
+        let result;
+        try {
+          result = await familyGroups.findOneAndUpdate(
+            { ownerId: oid(ownerId) },
+            {
+              $setOnInsert: {
+                ...(id && { _id: oid(id) }),
+                name,
+                members: [{ userId: oid(ownerId), role: 'protected', joinedAt }],
+                invites: [],
+                createdAt: joinedAt,
+                updatedAt: joinedAt,
+              },
             },
-          },
-          { upsert: true, returnDocument: 'after', includeResultMetadata: true, maxTimeMS: MAX_TIME_MS },
-        );
+            { upsert: true, returnDocument: 'after', includeResultMetadata: true, maxTimeMS: MAX_TIME_MS },
+          );
+        } catch (err) {
+          if (err?.code !== DUPLICATE_KEY) throw err;
+          const existing = await familyGroups.findOne({ ownerId: oid(ownerId) }, { maxTimeMS: MAX_TIME_MS });
+          if (!existing) throw err;
+          return { group: toFamilyGroup(existing), created: false };
+        }
         return { group: toFamilyGroup(result.value), created: !result.lastErrorObject?.updatedExisting };
       },
       async findById(id) {
