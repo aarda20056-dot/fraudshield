@@ -28,9 +28,14 @@ Kayıt ve e-posta şüpheli mesajın metnini ve linkini taşımaz. `title` ve `b
 6 Türkçe şablon [`templates/notification-templates.json`](templates/notification-templates.json) dosyasındadır; Kişi 4'ün seed betiği (K4-05) aynı dosyayı yükler. Seed gelene kadar:
 
 ```bash
-docker compose exec notification node scripts/load-templates.js           # yalnız eksikleri ekler
-docker compose exec notification node scripts/load-templates.js --force   # dosyadakiyle değiştirir
+# Admin bağlantı dizesiyle; <parola> .env'deki MONGO_ADMIN_PASSWORD
+docker compose exec -e MONGO_URI='mongodb://admin:<parola>@mongo:27017/fraudshield?authSource=admin' \
+  notification node scripts/load-templates.js           # yalnız eksikleri ekler
+docker compose exec -e MONGO_URI='mongodb://admin:<parola>@mongo:27017/fraudshield?authSource=admin' \
+  notification node scripts/load-templates.js --force   # dosyadakiyle değiştirir
 ```
+
+Betik servisin kendi `MONGO_URI`'siyle (`notification_rw`) çalışmaz: #139 (K4-05) ile bu kullanıcı `fs_notification` rolüne geçti ve `notification_templates` üzerinde yalnız okuma yetkisi var (`notification-contract.md` §8.1). Bu yüzden bağlantı dizesi komutta admin olarak verilir. Seed (`npm run seed`) şablonları zaten yüklediği için betik çoğunlukla yalnız `--force` ile metni dosyaya geri çekmek için gerekir.
 
 Metin mongosh ile değiştirilince kod değişmeden sonraki olayda yeni metin gider:
 

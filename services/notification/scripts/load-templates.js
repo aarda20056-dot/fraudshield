@@ -2,8 +2,10 @@
 // koleksiyonuna yükler. Asıl yükleyici Kişi 4'ün seed betiğidir (K4-05) ve aynı dosyayı okur;
 // bu betik seed gelene kadar ve geliştirmede şablonları tek komutla kurmak içindir.
 //
-//   docker compose exec notification node scripts/load-templates.js            # yalnız eksikleri ekler
-//   docker compose exec notification node scripts/load-templates.js --force    # dosyadakiyle değiştirir
+//   docker compose exec -e MONGO_URI='mongodb://admin:<parola>@mongo:27017/fraudshield?authSource=admin' \
+//     notification node scripts/load-templates.js            # yalnız eksikleri ekler (--force: dosyadakiyle değiştirir)
+//
+// Admin bağlantı dizesi gerekir: notification_rw (fs_notification rolü, #139) şablonlara yazamaz.
 //
 // Varsayılan kip mongosh ile değiştirilmiş bir metnin üzerine yazmaz.
 import { readFileSync } from 'node:fs';
