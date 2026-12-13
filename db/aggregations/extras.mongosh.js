@@ -36,8 +36,9 @@ const scratch = db.getSiblingDB('fraudshield_k406');
 scratch.dropDatabase();
 const into = { db: 'fraudshield_k406', coll: 'daily_stats_rebuilt' };
 const t0 = Date.now();
-target.analysis_results.aggregate(pipelines.rebuildDailyStatsPipeline({ into })).toArray();
+const firstRun = target.analysis_results.aggregate(pipelines.rebuildDailyStatsPipeline({ into })).toArray();
 const rebuilt = scratch.daily_stats_rebuilt;
+if (firstRun.length) failures += 1; // $merge son aşamadır, istemciye belge dönmez
 print(`\n## 3) $merge · analysis_results → ${into.db}.${into.coll} (${rebuilt.countDocuments()} gün, ${Date.now() - t0} ms)`);
 printjson(rebuilt.find({}, { rebuiltAt: 0 }).sort({ _id: -1 }).limit(1).toArray());
 
@@ -58,7 +59,8 @@ print(`karşılaştırma: ${same} gün aynı · ${differing.length} gün farklı
 if (differing.length || live.size) failures += 1;
 
 // Tekrar çalıştırma: aynı sonuç (whenMatched: 'replace' ile idempotent)
-target.analysis_results.aggregate(pipelines.rebuildDailyStatsPipeline({ into })).toArray();
+const secondRun = target.analysis_results.aggregate(pipelines.rebuildDailyStatsPipeline({ into })).toArray();
+if (secondRun.length) failures += 1;
 print(`ikinci $merge sonrası gün sayısı: ${rebuilt.countDocuments()} (değişmedi)`);
 scratch.dropDatabase();
 print(`${into.db} silindi`);

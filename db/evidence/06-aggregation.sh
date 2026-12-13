@@ -22,7 +22,7 @@ MOUNT_SRC="$ROOT"
 if MOUNT_W="$(cd "$ROOT" && pwd -W 2>/dev/null)"; then MOUNT_SRC="$MOUNT_W"; fi
 
 SAMPLE_ARGS=()
-if [ -n "$SAMPLES" ]; then
+if [[ -n "$SAMPLES" ]]; then
   mkdir -p "$SAMPLES"
   SAMPLES_ABS="$(cd "$SAMPLES" && (pwd -W 2>/dev/null || pwd))"
   SAMPLE_ARGS=(-v "$SAMPLES_ABS:/samples" -e SAMPLES_DIR=/samples)
@@ -36,7 +36,7 @@ run() { # run <betik> <çıktı-dosyası> [ek docker argümanları]
     | tee "$OUT/$out"
 }
 
-run db/aggregations/stats.mongosh.js 01-stats.txt "${SAMPLE_ARGS[@]}"
+run db/aggregations/stats.mongosh.js 01-stats.txt ${SAMPLE_ARGS[@]+"${SAMPLE_ARGS[@]}"}
 run db/aggregations/cross-check.mongosh.js 02-cross-check.txt
 run db/aggregations/extras.mongosh.js 03-extras.txt
 run db/aggregations/explain.mongosh.js 04-explain.txt
