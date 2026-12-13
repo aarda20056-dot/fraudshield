@@ -44,6 +44,14 @@ function toFamilyGroup(doc) {
   };
 }
 
+function toComplaint(doc) {
+  if (!doc) return null;
+  // lastSyncedAt is the sync job's bookkeeping, not part of the complaint.
+  const { _id, userId, messageId, statusHistory = [], ...rest } = doc;
+  delete rest.lastSyncedAt;
+  return { ...rest, id: hex(_id), userId: hex(userId), messageId: hex(messageId), statusHistory };
+}
+
 /** An open invite: not accepted and not expired at `now`. */
 const openInvite = (email, now) => ({ email, acceptedAt: null, expiresAt: { $gt: now } });
 
@@ -60,6 +68,7 @@ export function createMongoStore(db) {
   const devices = db.collection('devices');
   const auditLogs = db.collection('audit_logs');
   const familyGroups = db.collection('family_groups');
+  const complaints = db.collection('complaints');
   const MAX_TIME_MS = 2_000;
 
   return {
@@ -267,6 +276,54 @@ export function createMongoStore(db) {
         };
         const { insertedId } = await familyGroups.insertOne(doc);
         return toFamilyGroup({ ...doc, _id: insertedId });
+      },
+    },
+
+    // complaints: the status sync of K3-08 reads open complaints and writes
+    // their status changes. Creating and listing complaints is Kişi 2's
+    // complaints module (K2-09), which adds its functions here.
+    complaints: {
+      // Complaints the institution still works on: received or in_review,
+      // with a complaintNo. Oldest change first, so that every complaint gets
+      // its turn when there are more than `limit`.
+      async listOpenForSync({ limit }) {
+        const docs = await complaints
+          .find(
+            { status: { $in: ['received', 'in_review'] }, complaintNo: { $type: 'string' } },
+            { projection: { userId: 1, complaintNo: 1, status: 1 }, maxTimeMS: MAX_TIME_MS },
+          )
+          // Least recently asked first; a complaint never asked (no
+          // lastSyncedAt) sorts before all others. Every asked complaint gets
+          // lastSyncedAt (markSynced), so a batch never sticks on the same
+          // `limit` complaints and all open ones are asked in turn.
+          .sort({ lastSyncedAt: 1, _id: 1 })
+          .limit(limit)
+          .toArray();
+        return docs.map(({ _id, userId, complaintNo, status }) => ({ id: hex(_id), userId: hex(userId), complaintNo, status }));
+      },
+      // Writes a status change only if the complaint is still in `from`, so a
+      // change made meanwhile (by the complaints module or another round) is
+      // never overwritten. True when written.
+      async applyStatusChange({ id, from, to, at, note }) {
+        const { modifiedCount } = await complaints.updateOne(
+          { _id: oid(id), status: from },
+          { $set: { status: to, updatedAt: at }, $push: { statusHistory: { status: to, at, note: note ?? null } } },
+          { maxTimeMS: MAX_TIME_MS },
+        );
+        return modifiedCount === 1;
+      },
+      /** Records that the institution was asked about this complaint (sync order). */
+      async markSynced({ id, at }) {
+        await complaints.updateOne({ _id: oid(id) }, { $set: { lastSyncedAt: at } }, { maxTimeMS: MAX_TIME_MS });
+      },
+      async findById(id) {
+        return toComplaint(await complaints.findOne({ _id: oid(id) }, { maxTimeMS: MAX_TIME_MS }));
+      },
+      /** Seeds a complaint as it is (tests and fixtures). */
+      async insert({ id, userId, messageId, ...fields }) {
+        const doc = { ...(id && { _id: oid(id) }), userId: oid(userId), messageId: oid(messageId), ...fields };
+        const { insertedId } = await complaints.insertOne(doc);
+        return toComplaint({ ...doc, _id: insertedId });
       },
     },
 

@@ -13,6 +13,7 @@ export function createMemoryStore() {
   let devices = new Map();
   let auditLogs = [];
   let familyGroups = new Map();
+  let complaints = new Map();
 
   const isOpenInvite = (invite, now) => invite.acceptedAt === null && invite.expiresAt > now;
   const isMember = (group, userId) => group.members.some((member) => member.userId === userId);
@@ -28,6 +29,7 @@ export function createMemoryStore() {
       devices = new Map();
       auditLogs = [];
       familyGroups = new Map();
+      complaints = new Map();
     },
 
     users: {
@@ -169,6 +171,40 @@ export function createMemoryStore() {
         };
         familyGroups.set(id, group);
         return copy(group);
+      },
+    },
+
+    complaints: {
+      async listOpenForSync({ limit }) {
+        return [...complaints.values()]
+          .filter((c) => ['received', 'in_review'].includes(c.status) && typeof c.complaintNo === 'string')
+          // Least recently asked first, never asked (no lastSyncedAt) before all (mongoStore).
+          .sort((a, b) => (a.lastSyncedAt ?? 0) - (b.lastSyncedAt ?? 0) || a.id.localeCompare(b.id))
+          .slice(0, limit)
+          .map(({ id, userId, complaintNo, status }) => ({ id, userId, complaintNo, status }));
+      },
+      async applyStatusChange({ id, from, to, at, note }) {
+        const complaint = complaints.get(id);
+        if (!complaint || complaint.status !== from) return false;
+        complaint.status = to;
+        complaint.updatedAt = at;
+        complaint.statusHistory.push({ status: to, at, note: note ?? null });
+        return true;
+      },
+      async markSynced({ id, at }) {
+        const complaint = complaints.get(id);
+        if (complaint) complaint.lastSyncedAt = at;
+      },
+      async findById(id) {
+        const complaint = complaints.get(id);
+        if (!complaint) return null;
+        const found = copy(complaint);
+        delete found.lastSyncedAt; // sync bookkeeping, as in mongoStore
+        return found;
+      },
+      async insert({ id = newId(), ...fields }) {
+        complaints.set(id, { id, ...copy(fields) });
+        return copy(complaints.get(id));
       },
     },
 
