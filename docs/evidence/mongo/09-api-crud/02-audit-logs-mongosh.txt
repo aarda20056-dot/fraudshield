@@ -1,0 +1,112 @@
+# audit_logs · bağlantı kullanıcısı: [{"user":"admin","db":"admin"}]
+
+## admin yazma işlemlerinin son 5 kaydı
+db.audit_logs.find({action: /^admin\./}, {_id: 0, ip: 0}).sort({at: -1}).limit(5)
+[
+  {
+    actorId: ObjectId('6650a0000000000000000002'),
+    actorRole: 'admin',
+    action: 'admin.settings.update',
+    resource: {
+      type: 'settings',
+      id: 'risk.highThreshold'
+    },
+    details: {
+      before: 75,
+      after: 70
+    },
+    requestId: '9811731d-03b5-40ea-9df7-356b195bcb67',
+    at: ISODate('2026-12-13T21:24:28.070Z')
+  },
+  {
+    actorId: ObjectId('6650a0000000000000000002'),
+    actorRole: 'admin',
+    action: 'admin.settings.update',
+    resource: {
+      type: 'settings',
+      id: 'risk.mediumThreshold'
+    },
+    details: {
+      before: 45,
+      after: 40
+    },
+    requestId: '9811731d-03b5-40ea-9df7-356b195bcb67',
+    at: ISODate('2026-12-13T21:24:28.069Z')
+  },
+  {
+    actorId: ObjectId('6650a0000000000000000002'),
+    actorRole: 'admin',
+    action: 'admin.settings.update',
+    resource: {
+      type: 'settings',
+      id: 'risk.highThreshold'
+    },
+    details: {
+      before: 70,
+      after: 75
+    },
+    requestId: '42e713f2-e229-4e70-8716-f51423189cdf',
+    at: ISODate('2026-12-13T21:24:28.040Z')
+  },
+  {
+    actorId: ObjectId('6650a0000000000000000002'),
+    actorRole: 'admin',
+    action: 'admin.settings.update',
+    resource: {
+      type: 'settings',
+      id: 'risk.mediumThreshold'
+    },
+    details: {
+      before: 40,
+      after: 45
+    },
+    requestId: '42e713f2-e229-4e70-8716-f51423189cdf',
+    at: ISODate('2026-12-13T21:24:28.039Z')
+  },
+  {
+    actorId: ObjectId('6650a0000000000000000002'),
+    actorRole: 'admin',
+    action: 'admin.feedback.review',
+    resource: {
+      type: 'user_feedback',
+      id: '6a3416acd20000000000019d'
+    },
+    details: {
+      status: 'approved',
+      before: {
+        status: 'pending'
+      },
+      after: {
+        status: 'approved',
+        reviewedBy: '6650a0000000000000000002',
+        reviewedAt: ISODate('2026-12-13T21:24:27.989Z')
+      }
+    },
+    requestId: '6c5891de-6250-4771-bc6c-ccc8b8067169',
+    at: ISODate('2026-12-13T21:24:27.989Z')
+  }
+]
+
+## eylem başına sayı
+[
+  {
+    _id: 'admin.feedback.review',
+    count: 493
+  },
+  {
+    _id: 'admin.settings.update',
+    count: 10
+  },
+  {
+    _id: 'auth.login.failure',
+    count: 30
+  },
+  {
+    _id: 'auth.login.success',
+    count: 786
+  },
+  {
+    _id: 'complaints.create',
+    count: 1500
+  }
+]

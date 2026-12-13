@@ -1,0 +1,78 @@
+# education ve admin uçları (K4-09): VS Code REST Client ya da JetBrains HTTP Client ile çalıştırılır.
+# Belirteç (gateway ile aynı JWT_SECRET ile):
+#   npm run token:dev -w gateway -- --role admin     (ve --role user)
+# Çıktıyı @adminToken / @userToken satırlarına yapıştırın.
+# education uçları giriş yapmış her role açıktır; admin uçları yalnız admin içindir.
+# Her başarılı admin yazma işlemi audit_logs'a kayıt düşer (REST ucu yok; admin kullanıcısıyla mongosh):
+#   db.audit_logs.find({action: /^admin\./}).sort({at: -1}).limit(5)
+
+@base = http://localhost:8080/api/v1
+@adminToken = BURAYA_ADMIN_BELIRTECI
+@userToken = BURAYA_USER_BELIRTECI
+@feedbackId = BURAYA_PENDING_GERI_BILDIRIM_ID
+
+### Eğitim içerikleri (liste, body yok)
+GET {{base}}/education-contents?page=1&limit=5
+Authorization: Bearer {{userToken}}
+
+### Kategoriye göre
+GET {{base}}/education-contents?category=credential-request
+Authorization: Bearer {{userToken}}
+
+### Tek içerik (Markdown body dahil)
+GET {{base}}/education-contents/sifre-isteyen-mesajlar
+Authorization: Bearer {{userToken}}
+
+### 404: yok ya da yayımlanmamış
+GET {{base}}/education-contents/boyle-bir-icerik-yok
+Authorization: Bearer {{userToken}}
+
+### Onay kuyruğu (en eski önce)
+GET {{base}}/admin/feedback?status=pending&page=1&limit=20
+Authorization: Bearer {{adminToken}}
+
+### Onayla (yalnız pending kayıt; ikinci kararda 409 FEEDBACK_ALREADY_REVIEWED)
+PATCH {{base}}/admin/feedback/{{feedbackId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"status": "approved"}
+
+### 403: user rolü
+PATCH {{base}}/admin/feedback/{{feedbackId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{"status": "rejected"}
+
+### Risk eşikleri
+GET {{base}}/admin/settings
+Authorization: Bearer {{adminToken}}
+
+### Eşikleri değiştir (değişen anahtar başına 1 audit_logs kaydı; gateway 60 sn içinde kullanır)
+PUT {{base}}/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"risk.mediumThreshold": 45, "risk.highThreshold": 75}
+
+### Geri al
+PUT {{base}}/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"risk.mediumThreshold": 40, "risk.highThreshold": 70}
+
+### 400: 0 < medium < high <= 100 kuralı (saklı high 70 ile karşılaştırılır)
+PUT {{base}}/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"risk.mediumThreshold": 80}
+
+### 400: bilinmeyen ya da $ ile başlayan anahtar
+PUT {{base}}/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"$set": {"risk.mediumThreshold": 1}}

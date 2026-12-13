@@ -1,0 +1,377 @@
+// education and admin modules on MongoDB (K4-09). The test database carries
+// Kişi 4's validators (test/mongo.js), so every document the gateway writes
+// (user_feedback review, settings, audit_logs) must pass them. Answers are
+// checked against the contract's response schemas. Without TEST_MONGO_URI the
+// Mongo tests are skipped; the 503 test needs no database.
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, describe, test } from 'node:test';
+import express from 'express';
+import * as OpenApiValidator from 'express-openapi-validator';
+import { ObjectId } from 'mongodb';
+import request from 'supertest';
+import { createMongoStore } from '../../src/data/mongoStore.js';
+import * as adminModule from '../../src/modules/admin/index.js';
+import { createAdminService } from '../../src/modules/admin/service.js';
+import * as educationModule from '../../src/modules/education/index.js';
+import { createEducationService } from '../../src/modules/education/service.js';
+import { ADMIN_ID, bearer, buildApp, CONTRACT_PATH, UUID_PATTERN } from '../helpers.js';
+import { openTestDatabase, TEST_MONGO_URI } from '../mongo.js';
+
+const MODULES = [
+  { name: 'education', createRouter: educationModule.createRouter },
+  { name: 'admin', createRouter: adminModule.createRouter },
+];
+
+function validatedApp(deps) {
+  const errors = [];
+  const app = express();
+  app.use(
+    OpenApiValidator.middleware({
+      apiSpec: CONTRACT_PATH,
+      validateRequests: false,
+      validateSecurity: false,
+      ignoreUndocumented: true,
+      validateResponses: {
+        onError: (err, body, req) => errors.push(`${req.method} ${req.originalUrl}: ${err.message}`),
+      },
+    }),
+  );
+  app.use(buildApp({ modules: MODULES, ...deps }));
+  return { app, errors };
+}
+
+test('without a database the education and admin endpoints answer 503', async () => {
+  const { app } = validatedApp({ education: createEducationService(undefined), admin: createAdminService(undefined) });
+  const calls = [
+    ['get', '/education-contents', 'user'],
+    ['get', '/education-contents/sifre-isteyen-mesajlar', 'user'],
+    ['get', '/admin/feedback', 'admin'],
+    ['get', '/admin/settings', 'admin'],
+  ];
+  for (const [method, path, role] of calls) {
+    const res = await request(app)[method](`/api/v1${path}`).set(bearer(role));
+    assert.equal(res.status, 503, path);
+    assert.equal(res.body.code, 'SERVICE_UNAVAILABLE');
+  }
+});
+
+const at = (iso) => new Date(iso);
+const oid = (n) => new ObjectId(`6650a00000000000000${String(n).padStart(5, '0')}`);
+const USER = oid(1);
+const MESSAGE_FRAUD = oid(51);
+const MESSAGE_AD = oid(52);
+const FEEDBACK = { pending1: oid(161), pending2: oid(162), approved: oid(163), rejected: oid(164) };
+
+function education(slug, publishedAt, extra = {}) {
+  return {
+    slug,
+    title: `Başlık ${slug}`,
+    summary: `Özet ${slug}`,
+    body: `## ${slug}\nMetin`,
+    categorySlug: extra.categorySlug ?? 'credential-request',
+    tags: ['banka'],
+    publishedAt,
+    updatedAt: publishedAt ?? at('2026-12-01T00:00:00Z'),
+  };
+}
+
+function message(_id, label) {
+  return {
+    _id,
+    userId: USER,
+    channel: 'sms',
+    sender: '+905550000123',
+    text: 'Metin',
+    analysis: { label, riskScore: label === 'fraud' ? 90 : 10, riskLevel: label === 'fraud' ? 'high' : 'low', modelVersion: 'v1.0' },
+    createdAt: at('2026-12-08T10:00:00Z'),
+  };
+}
+
+function feedback(_id, messageId, status, createdAt, extra = {}) {
+  return {
+    _id,
+    userId: USER,
+    messageId,
+    messageText: 'Bu hafta sonu tüm ürünlerde %40 indirim!',
+    isCorrect: false,
+    suggestedLabel: 'normal',
+    note: 'Reklam değil.',
+    status,
+    reviewedBy: status === 'pending' ? null : oid(3),
+    reviewedAt: status === 'pending' ? null : at('2026-12-09T11:00:00Z'),
+    usedInModelVersion: null,
+    createdAt,
+    ...extra,
+  };
+}
+
+async function seed(db) {
+  await db.collection('education_contents').insertMany([
+    education('sifre-isteyen-mesajlar', at('2026-11-25T08:00:00Z')),
+    education('kargo-ucreti', at('2026-11-28T08:00:00Z'), { categorySlug: 'fake-delivery' }),
+    education('taslak-icerik', null),
+  ]);
+  await db.collection('messages').insertMany([message(MESSAGE_FRAUD, 'fraud'), message(MESSAGE_AD, 'advertisement')]);
+  await db.collection('user_feedback').insertMany([
+    feedback(FEEDBACK.pending1, MESSAGE_AD, 'pending', at('2026-12-08T14:05:00Z')),
+    feedback(FEEDBACK.pending2, MESSAGE_FRAUD, 'pending', at('2026-12-08T15:00:00Z'), { isCorrect: true, suggestedLabel: null, note: null }),
+    // {userId, messageId} is unique: the other users' feedback on the same message.
+    feedback(FEEDBACK.approved, MESSAGE_AD, 'approved', at('2026-12-01T10:00:00Z'), { userId: oid(2) }),
+    feedback(FEEDBACK.rejected, MESSAGE_AD, 'rejected', at('2026-12-02T10:00:00Z'), { userId: oid(4) }),
+  ]);
+  await db.collection('settings').insertMany([
+    { _id: 'risk.mediumThreshold', value: 40, description: 'medium', updatedBy: null, updatedAt: at('2026-12-01T00:00:00Z') },
+    { _id: 'risk.highThreshold', value: 70, description: 'high', updatedBy: null, updatedAt: at('2026-12-01T00:00:00Z') },
+  ]);
+}
+
+describe('education and admin endpoints on MongoDB', { skip: !TEST_MONGO_URI && 'TEST_MONGO_URI is not set' }, () => {
+  let database;
+  let db;
+  let app;
+  let errors;
+
+  before(async () => {
+    database = await openTestDatabase();
+    db = database.db;
+  });
+
+  beforeEach(async () => {
+    await Promise.all(
+      ['education_contents', 'messages', 'user_feedback', 'settings', 'audit_logs'].map((name) => db.collection(name).deleteMany({})),
+    );
+    await seed(db);
+    ({ app, errors } = validatedApp({
+      store: createMongoStore(db),
+      education: createEducationService(db),
+      admin: createAdminService(db),
+    }));
+  });
+
+  after(async () => {
+    await database?.close();
+  });
+
+  async function call(method, path, { role = 'admin', body, headers = bearer(role) } = {}) {
+    errors.length = 0;
+    let req = request(app)[method](`/api/v1${path}`).set(headers);
+    if (body !== undefined) req = req.send(body);
+    const res = await req;
+    assert.deepEqual(errors, [], 'response schema violations');
+    return res;
+  }
+
+  const auditLogs = () => db.collection('audit_logs').find({}, { projection: { _id: 0 } }).sort({ at: 1, _id: 1 }).toArray();
+
+  // ------------------------------------------------------------ education
+
+  test('GET /education-contents lists published contents, newest first, without body', async () => {
+    const res = await call('get', '/education-contents', { role: 'user' });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, {
+      items: [
+        { slug: 'kargo-ucreti', title: 'Başlık kargo-ucreti', summary: 'Özet kargo-ucreti', categorySlug: 'fake-delivery', tags: ['banka'], publishedAt: '2026-11-28T08:00:00.000Z' },
+        { slug: 'sifre-isteyen-mesajlar', title: 'Başlık sifre-isteyen-mesajlar', summary: 'Özet sifre-isteyen-mesajlar', categorySlug: 'credential-request', tags: ['banka'], publishedAt: '2026-11-25T08:00:00.000Z' },
+      ],
+      page: 1,
+      limit: 20,
+      total: 2,
+    });
+  });
+
+  test('GET /education-contents filters by category and pages', async () => {
+    const one = await call('get', '/education-contents?category=credential-request', { role: 'user' });
+    assert.deepEqual(one.body.items.map((item) => item.slug), ['sifre-isteyen-mesajlar']);
+    assert.equal(one.body.total, 1);
+    const second = await call('get', '/education-contents?page=2&limit=1', { role: 'admin' });
+    assert.deepEqual([second.body.items.map((item) => item.slug), second.body.total], [['sifre-isteyen-mesajlar'], 2]);
+    assert.equal((await call('get', '/education-contents?limit=0', { role: 'user' })).status, 400);
+  });
+
+  test('GET /education-contents/:slug answers the full content, 404 for a draft or an unknown slug', async () => {
+    const res = await call('get', '/education-contents/sifre-isteyen-mesajlar', { role: 'user' });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.body, '## sifre-isteyen-mesajlar\nMetin');
+    assert.equal(res.body.updatedAt, '2026-11-25T08:00:00.000Z');
+    for (const slug of ['taslak-icerik', 'yok-boyle-bir-sey']) {
+      const missing = await call('get', `/education-contents/${slug}`, { role: 'user' });
+      assert.equal(missing.status, 404, slug);
+      assert.equal(missing.body.code, 'NOT_FOUND');
+    }
+    assert.equal((await call('get', '/education-contents', { headers: {} })).status, 401);
+  });
+
+  // ------------------------------------------------------------ admin feedback
+
+  test('GET /admin/feedback?status=pending lists the queue oldest first with the model label', async () => {
+    const res = await call('get', '/admin/feedback?status=pending');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.total, 2);
+    assert.deepEqual(res.body.items[0], {
+      id: FEEDBACK.pending1.toHexString(),
+      messageId: MESSAGE_AD.toHexString(),
+      messageText: 'Bu hafta sonu tüm ürünlerde %40 indirim!',
+      modelLabel: 'advertisement',
+      isCorrect: false,
+      suggestedLabel: 'normal',
+      note: 'Reklam değil.',
+      status: 'pending',
+      reviewedBy: null,
+      reviewedAt: null,
+      createdAt: '2026-12-08T14:05:00.000Z',
+    });
+    assert.equal(res.body.items[1].modelLabel, 'fraud');
+    const all = await call('get', '/admin/feedback?limit=2&page=2');
+    assert.deepEqual([all.body.total, all.body.items.map((item) => item.status)], [4, ['pending', 'pending']]);
+    assert.equal((await call('get', '/admin/feedback?status=unknown')).status, 400);
+  });
+
+  test('PATCH /admin/feedback/:id approves a pending feedback and leaves one audit_logs entry', async () => {
+    const id = FEEDBACK.pending1.toHexString();
+    const res = await call('patch', `/admin/feedback/${id}`, { body: { status: 'approved' } });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.status, 'approved');
+    assert.equal(res.body.reviewedBy, ADMIN_ID);
+    assert.equal(res.body.modelLabel, 'advertisement');
+
+    const stored = await db.collection('user_feedback').findOne({ _id: FEEDBACK.pending1 });
+    assert.equal(stored.status, 'approved');
+    assert.deepEqual(stored.reviewedBy, new ObjectId(ADMIN_ID));
+    assert.ok(stored.reviewedAt instanceof Date);
+    assert.equal(stored.usedInModelVersion, null, 'usedInModelVersion is left to ml_service');
+
+    const logs = await auditLogs();
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].action, 'admin.feedback.review');
+    assert.deepEqual(logs[0].actorId, new ObjectId(ADMIN_ID));
+    assert.equal(logs[0].actorRole, 'admin');
+    assert.deepEqual(logs[0].resource, { type: 'user_feedback', id });
+    assert.deepEqual(logs[0].details.before, { status: 'pending' });
+    assert.equal(logs[0].details.after.status, 'approved');
+    assert.match(logs[0].requestId, UUID_PATTERN);
+    assert.equal(logs[0].requestId, res.headers['x-request-id']);
+  });
+
+  test('ml_service can read an approved feedback and write usedInModelVersion afterwards', async () => {
+    await call('patch', `/admin/feedback/${FEEDBACK.pending2.toHexString()}`, { body: { status: 'approved' } });
+    // What the retraining job of ml-service does (Kişi 1): read approved, unused feedback, then mark it.
+    const approved = await db.collection('user_feedback').find({ status: 'approved', usedInModelVersion: null }).toArray();
+    assert.ok(approved.some((doc) => doc._id.equals(FEEDBACK.pending2)));
+    const { modifiedCount } = await db.collection('user_feedback').updateOne(
+      { _id: FEEDBACK.pending2, status: 'approved' },
+      { $set: { usedInModelVersion: 'v1.1' } },
+    );
+    assert.equal(modifiedCount, 1);
+    const listed = await call('get', '/admin/feedback?status=approved');
+    assert.ok(listed.body.items.some((item) => item.id === FEEDBACK.pending2.toHexString()));
+  });
+
+  test('PATCH /admin/feedback/:id answers 409 for a decided feedback, 404 for an unknown one, nothing written', async () => {
+    const decided = await call('patch', `/admin/feedback/${FEEDBACK.rejected.toHexString()}`, { body: { status: 'approved' } });
+    assert.equal(decided.status, 409);
+    assert.equal(decided.body.code, 'FEEDBACK_ALREADY_REVIEWED');
+    assert.deepEqual(decided.body.details, { feedbackId: FEEDBACK.rejected.toHexString(), status: 'rejected' });
+
+    const id = FEEDBACK.pending1.toHexString();
+    assert.equal((await call('patch', `/admin/feedback/${id}`, { body: { status: 'rejected' } })).status, 200);
+    const second = await call('patch', `/admin/feedback/${id}`, { body: { status: 'approved' } });
+    assert.equal(second.status, 409);
+    assert.equal((await db.collection('user_feedback').findOne({ _id: FEEDBACK.pending1 })).status, 'rejected');
+
+    const unknown = await call('patch', `/admin/feedback/${oid(999).toHexString()}`, { body: { status: 'approved' } });
+    assert.equal(unknown.status, 404);
+    assert.equal((await auditLogs()).length, 1, 'only the one successful review is audited');
+  });
+
+  test('two concurrent reviews of the same feedback: one 200, one 409', async () => {
+    const id = FEEDBACK.pending1.toHexString();
+    const [a, b] = await Promise.all([
+      call('patch', `/admin/feedback/${id}`, { body: { status: 'approved' } }),
+      call('patch', `/admin/feedback/${id}`, { body: { status: 'rejected' } }),
+    ]);
+    assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+    assert.equal((await auditLogs()).length, 1);
+  });
+
+  test('PATCH /admin/feedback/:id rejects bad bodies, $ keys and non-admin callers before the database', async () => {
+    const path = `/admin/feedback/${FEEDBACK.pending1.toHexString()}`;
+    for (const body of [{ status: 'pending' }, {}, { status: 'approved', $set: { status: 'approved' } }, { status: 'approved', usedInModelVersion: 'v9' }]) {
+      const res = await call('patch', path, { body });
+      assert.equal(res.status, 400, JSON.stringify(body));
+      assert.equal(res.body.code, 'VALIDATION_ERROR');
+    }
+    assert.equal((await call('patch', '/admin/feedback/not-an-id', { body: { status: 'approved' } })).status, 400);
+    assert.equal((await call('patch', path, { headers: {}, body: { status: 'approved' } })).status, 401);
+    assert.equal((await call('patch', path, { role: 'user', body: { status: 'approved' } })).status, 403);
+    assert.equal((await db.collection('user_feedback').findOne({ _id: FEEDBACK.pending1 })).status, 'pending');
+    assert.equal((await auditLogs()).length, 0);
+  });
+
+  // ------------------------------------------------------------ admin settings
+
+  test('GET /admin/settings answers the two thresholds from the settings collection', async () => {
+    const res = await call('get', '/admin/settings');
+    assert.deepEqual([res.status, res.body], [200, { 'risk.mediumThreshold': 40, 'risk.highThreshold': 70 }]);
+    assert.equal((await call('get', '/admin/settings', { role: 'user' })).status, 403);
+  });
+
+  test('PUT /admin/settings writes the changed keys and one audit_logs entry per changed key', async () => {
+    const res = await call('put', '/admin/settings', { body: { 'risk.mediumThreshold': 45, 'risk.highThreshold': 75 } });
+    assert.deepEqual([res.status, res.body], [200, { 'risk.mediumThreshold': 45, 'risk.highThreshold': 75 }]);
+    const stored = await db.collection('settings').find().sort({ _id: 1 }).toArray();
+    assert.deepEqual(stored.map(({ _id, value }) => [_id, value]), [['risk.highThreshold', 75], ['risk.mediumThreshold', 45]]);
+    for (const doc of stored) assert.deepEqual(doc.updatedBy, new ObjectId(ADMIN_ID));
+
+    const logs = await auditLogs();
+    assert.deepEqual(
+      logs.map(({ action, resource, details }) => [action, resource.id, details]),
+      [
+        ['admin.settings.update', 'risk.mediumThreshold', { before: 40, after: 45 }],
+        ['admin.settings.update', 'risk.highThreshold', { before: 70, after: 75 }],
+      ],
+    );
+
+    // One key only, and an unchanged value: one entry, for the changed key.
+    await call('put', '/admin/settings', { body: { 'risk.mediumThreshold': 45, 'risk.highThreshold': 80 } });
+    assert.equal((await auditLogs()).length, 3);
+    assert.deepEqual((await call('get', '/admin/settings')).body, { 'risk.mediumThreshold': 45, 'risk.highThreshold': 80 });
+  });
+
+  test('PUT /admin/settings checks 0 < medium < high <= 100 against the stored value, unknown keys are 400', async () => {
+    const cases = [
+      { 'risk.mediumThreshold': 70 }, // equal to the stored high (70)
+      { 'risk.highThreshold': 40 }, // equal to the stored medium (40)
+      { 'risk.mediumThreshold': 80, 'risk.highThreshold': 60 },
+      { 'risk.mediumThreshold': 0 },
+      { 'risk.highThreshold': 101 },
+      { 'risk.mediumThreshold': 45.5 },
+      { 'risk.lowThreshold': 10 },
+      { $set: { 'risk.mediumThreshold': 1 } },
+    ];
+    for (const body of cases) {
+      const res = await call('put', '/admin/settings', { body });
+      assert.equal(res.status, 400, JSON.stringify(body));
+      assert.equal(res.body.code, 'VALIDATION_ERROR');
+    }
+    assert.deepEqual((await call('get', '/admin/settings')).body, { 'risk.mediumThreshold': 40, 'risk.highThreshold': 70 });
+    assert.equal((await auditLogs()).length, 0);
+    assert.equal((await call('put', '/admin/settings', { headers: {}, body: { 'risk.mediumThreshold': 45 } })).status, 401);
+    assert.equal((await call('put', '/admin/settings', { role: 'user', body: { 'risk.mediumThreshold': 45 } })).status, 403);
+  });
+
+  test('PUT /admin/settings reaches the risk level of the classifier catalog within 60 s', async () => {
+    const { createClassifierCatalog, computeRiskLevel } = await import('../../src/lib/classifierCatalog.js');
+    let clock = 0;
+    const catalog = createClassifierCatalog({ db, logger: { warn() {} }, now: () => clock });
+    try {
+      assert.equal(computeRiskLevel(72, await catalog.thresholds()), 'high');
+      await call('put', '/admin/settings', { body: { 'risk.highThreshold': 75 } });
+      clock = 59_000;
+      assert.equal(computeRiskLevel(72, await catalog.thresholds()), 'high', 'still cached');
+      clock = 60_001;
+      assert.equal(computeRiskLevel(72, await catalog.thresholds()), 'medium', 'new threshold after 60 s');
+    } finally {
+      catalog.close();
+    }
+  });
+});
