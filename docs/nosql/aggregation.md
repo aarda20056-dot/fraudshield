@@ -94,7 +94,7 @@ Seed'deki zararlı alan adlarının bir kısmı yalnız Safe Browsing kararıyla
 | `$sort` / `$limit` | x | x | x | x | | x | x | |
 | `$count` | | | | | x | x | | |
 
-Kullanılan ifade operatörleri: `$dateTrunc`, `$dateToString`, `$round`, `$cond`, `$divide`, `$ifNull`, `$first`, `$last`, `$map`, `$let`, `$indexOfArray`, `$arrayElemAt`, `$concat`, `$substrCP`, `$strLenCP`, `$regexFind`, `$getField`, `$toLower`, `$size`, `$switch`, `$arrayToObject`, `$sortArray`, `$filter`, `$concatArrays`, `$toInt`.
+Kullanılan ifade operatörleri: `$dateTrunc`, `$dateToString`, `$round`, `$cond`, `$divide`, `$ifNull`, `$first`, `$last`, `$map`, `$let`, `$indexOfArray`, `$arrayElemAt`, `$concat`, `$substrCP`, `$strLenCP`, `$regexFind`, `$getField`, `$toLower`, `$size`, `$arrayToObject`, `$sortArray`, `$filter`, `$concatArrays`, `$toInt`.
 
 ## 6. Çalıştırma
 
