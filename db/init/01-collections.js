@@ -190,7 +190,7 @@ const SCHEMAS = {
   user_feedback: doc({
     userId: OID, messageId: OID, messageText: STR, isCorrect: BOOL, suggestedLabel: nullable(en(LABEL)), note: nullable(STR),
     status: en(FEEDBACK_STATUS), reviewedBy: nullable(OID), reviewedAt: nullable(DATE), usedInModelVersion: nullable(STR),
-    createdAt: DATE,
+    createdAt: DATE, updatedAt: DATE,
   }, ['userId', 'messageId', 'messageText', 'isCorrect', 'status', 'createdAt']),
 
   training_samples: doc({
