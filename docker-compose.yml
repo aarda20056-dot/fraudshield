@@ -53,6 +53,7 @@ services:
       # No depends_on for link-check: when it is down the analysis goes on with
       # verdict "unknown" (docs/api-conventions.md §6).
       LINK_CHECK_URL: http://link-check:3001
+      ML_SERVICE_ADDRESS: ${ML_SERVICE_ADDRESS:-ml-service:50051}
       COMPLAINT_SOAP_URL: ${COMPLAINT_SOAP_URL:-http://complaint-soap:8001}
     depends_on:
       mongo:
