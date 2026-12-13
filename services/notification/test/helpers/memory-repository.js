@@ -46,10 +46,10 @@ export function createMemoryRepository({ users = [], groups = [], templates = TE
     },
     async insertNotificationOnce(doc) {
       const existing = state.notifications.find((n) => n.dedupeKey === doc.dedupeKey);
-      if (existing) return { id: existing.id, inserted: false };
+      if (existing) return { id: existing.id, inserted: false, status: existing.status };
       const id = newId();
       state.notifications.push({ ...clone(doc), id });
-      return { id, inserted: true };
+      return { id, inserted: true, status: doc.status };
     },
     async findNotification(id) {
       return clone(state.notifications.find((n) => n.id === id) ?? null);

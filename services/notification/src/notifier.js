@@ -108,9 +108,11 @@ export function createNotifier({ repository, delivery, logger, config, now = () 
       let delivered = false;
       for (const channel of recipient.channels) {
         const doc = channelRecord({ event, recipient, channel, shared, at, template: await template(channel), log });
-        if (doc.status !== 'failed') delivered = true;
-        const { id, inserted } = await repository.insertNotificationOnce(doc);
+        const { id, inserted, status } = await repository.insertNotificationOnce(doc);
         notificationIds.push(id);
+        // Sayım saklanan kaydın durumuna göre yapılır: aynı olay tekrar geldiğinde dedupe eski
+        // kaydı korur (ör. şablon eksikken yazılmış `failed`), yeni üretilen belge değil o geçerlidir.
+        if (status !== 'failed') delivered = true;
         if (inserted && doc.status === 'queued') toSend.push(id);
         if (!inserted) log.info({ channel, notificationId: id }, 'aynı olay daha önce işlenmiş, kayıt yeniden yazılmadı');
       }

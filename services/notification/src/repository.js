@@ -83,8 +83,9 @@ export function createRepository(db) {
     },
 
     /**
-     * Aynı dedupeKey ile kayıt yoksa yazar, varsa dokunmaz.
-     * @returns {Promise<{id: string, inserted: boolean}>}
+     * Aynı dedupeKey ile kayıt yoksa yazar, varsa dokunmaz. `status` saklanan kaydın durumudur
+     * (yeni yazıldıysa doc.status, zaten varsa eski kaydınki).
+     * @returns {Promise<{id: string, inserted: boolean, status: string}>}
      */
     async insertNotificationOnce(doc) {
       const { userId, ...rest } = doc;
@@ -100,9 +101,9 @@ export function createRepository(db) {
         if (err?.code !== 11000) throw err;
         result = {};
       }
-      if (result.upsertedId) return { id: result.upsertedId.toHexString(), inserted: true };
-      const existing = await notifications.findOne({ dedupeKey: equals(doc.dedupeKey) }, { projection: { _id: 1 } });
-      return { id: existing._id.toHexString(), inserted: false };
+      if (result.upsertedId) return { id: result.upsertedId.toHexString(), inserted: true, status: doc.status };
+      const existing = await notifications.findOne({ dedupeKey: equals(doc.dedupeKey) }, { projection: { _id: 1, status: 1 } });
+      return { id: existing._id.toHexString(), inserted: false, status: existing.status };
     },
 
     async findNotification(id) {
