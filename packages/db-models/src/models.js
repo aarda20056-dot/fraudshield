@@ -223,6 +223,7 @@ const complaintSchema = schema({
   status: { type: String, enum: E.COMPLAINT_STATUSES, required: true, default: 'pending' },
   statusHistory: { type: [S.StatusEntry], validate: atLeastOne },
   rawSoapEnvelope: { type: S.SoapEnvelope, default: null },
+  lastSyncedAt: { type: Date }, // durum eşitleme işinin kayıt tutması (#120); API yanıtında dönmez
 }, 'complaints', { timestamps: BOTH });
 
 // complaint-soap bu modeli KULLANMAZ (#95, decisions.md §13.7): kurum dış sistemdir ve kendi veri
