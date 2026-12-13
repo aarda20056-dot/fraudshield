@@ -46,7 +46,9 @@ function toFamilyGroup(doc) {
 
 function toComplaint(doc) {
   if (!doc) return null;
+  // lastSyncedAt is the sync job's bookkeeping, not part of the complaint.
   const { _id, userId, messageId, statusHistory = [], ...rest } = doc;
+  delete rest.lastSyncedAt;
   return { ...rest, id: hex(_id), userId: hex(userId), messageId: hex(messageId), statusHistory };
 }
 
@@ -278,9 +280,13 @@ export function createMongoStore(db) {
         const docs = await complaints
           .find(
             { status: { $in: ['received', 'in_review'] }, complaintNo: { $type: 'string' } },
-            { projection: { userId: 1, complaintNo: 1, status: 1, updatedAt: 1 }, maxTimeMS: MAX_TIME_MS },
+            { projection: { userId: 1, complaintNo: 1, status: 1 }, maxTimeMS: MAX_TIME_MS },
           )
-          .sort({ updatedAt: 1, _id: 1 })
+          // Least recently asked first; a complaint never asked (no
+          // lastSyncedAt) sorts before all others. Every asked complaint gets
+          // lastSyncedAt (markSynced), so a batch never sticks on the same
+          // `limit` complaints and all open ones are asked in turn.
+          .sort({ lastSyncedAt: 1, _id: 1 })
           .limit(limit)
           .toArray();
         return docs.map(({ _id, userId, complaintNo, status }) => ({ id: hex(_id), userId: hex(userId), complaintNo, status }));
@@ -295,6 +301,10 @@ export function createMongoStore(db) {
           { maxTimeMS: MAX_TIME_MS },
         );
         return modifiedCount === 1;
+      },
+      /** Records that the institution was asked about this complaint (sync order). */
+      async markSynced({ id, at }) {
+        await complaints.updateOne({ _id: oid(id) }, { $set: { lastSyncedAt: at } }, { maxTimeMS: MAX_TIME_MS });
       },
       async findById(id) {
         return toComplaint(await complaints.findOne({ _id: oid(id) }, { maxTimeMS: MAX_TIME_MS }));

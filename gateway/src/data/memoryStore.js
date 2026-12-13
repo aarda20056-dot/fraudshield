@@ -178,7 +178,8 @@ export function createMemoryStore() {
       async listOpenForSync({ limit }) {
         return [...complaints.values()]
           .filter((c) => ['received', 'in_review'].includes(c.status) && typeof c.complaintNo === 'string')
-          .sort((a, b) => a.updatedAt - b.updatedAt || a.id.localeCompare(b.id))
+          // Least recently asked first, never asked (no lastSyncedAt) before all (mongoStore).
+          .sort((a, b) => (a.lastSyncedAt ?? 0) - (b.lastSyncedAt ?? 0) || a.id.localeCompare(b.id))
           .slice(0, limit)
           .map(({ id, userId, complaintNo, status }) => ({ id, userId, complaintNo, status }));
       },
@@ -190,9 +191,16 @@ export function createMemoryStore() {
         complaint.statusHistory.push({ status: to, at, note: note ?? null });
         return true;
       },
+      async markSynced({ id, at }) {
+        const complaint = complaints.get(id);
+        if (complaint) complaint.lastSyncedAt = at;
+      },
       async findById(id) {
         const complaint = complaints.get(id);
-        return complaint ? copy(complaint) : null;
+        if (!complaint) return null;
+        const found = copy(complaint);
+        delete found.lastSyncedAt; // sync bookkeeping, as in mongoStore
+        return found;
       },
       async insert({ id = newId(), ...fields }) {
         complaints.set(id, { id, ...copy(fields) });
