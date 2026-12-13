@@ -103,7 +103,8 @@ test('geçersiz eventType 400 ve ortak hata gövdesi döner', async () => {
 });
 
 test('eksik userId, eksik payload alanı ve bilinmeyen alan 400 döner', async () => {
-  const { userId: _userId, ...withoutUser } = highRisk;
+  const withoutUser = { ...highRisk };
+  delete withoutUser.userId;
   assert.equal((await post(withoutUser)).status, 400);
   assert.equal((await post({ ...highRisk, payload: { messageId: highRisk.payload.messageId } })).status, 400);
   assert.equal((await post({ ...highRisk, extra: true })).status, 400);
