@@ -1,0 +1,120 @@
+{
+  "weeks": 8,
+  "weekStarts": [
+    "2026-10-19",
+    "2026-10-26",
+    "2026-11-02",
+    "2026-11-09",
+    "2026-11-16",
+    "2026-11-23",
+    "2026-11-30",
+    "2026-12-07"
+  ],
+  "series": [
+    {
+      "slug": "credential-request",
+      "name": "Şifre / kimlik isteme",
+      "parentSlug": "bank-phishing",
+      "counts": [
+        81,
+        88,
+        82,
+        72,
+        92,
+        86,
+        76,
+        70
+      ]
+    },
+    {
+      "slug": "institution-impersonation",
+      "name": "Kurum taklidi",
+      "parentSlug": "public-institution",
+      "counts": [
+        62,
+        83,
+        60,
+        74,
+        71,
+        70,
+        72,
+        51
+      ]
+    },
+    {
+      "slug": "money-transfer",
+      "name": "Para transferi isteme",
+      "parentSlug": "payment-scam",
+      "counts": [
+        54,
+        60,
+        65,
+        56,
+        55,
+        67,
+        58,
+        46
+      ]
+    },
+    {
+      "slug": "prize-reward",
+      "name": "Ödül / hediye vaadi",
+      "parentSlug": "fake-prize",
+      "counts": [
+        38,
+        48,
+        36,
+        39,
+        48,
+        43,
+        52,
+        52
+      ]
+    },
+    {
+      "slug": "suspicious-link",
+      "name": "Şüpheli bağlantı",
+      "parentSlug": "link-phishing",
+      "counts": [
+        22,
+        21,
+        21,
+        17,
+        20,
+        19,
+        17,
+        16
+      ]
+    },
+    {
+      "slug": "other",
+      "name": "Diğer",
+      "parentSlug": null,
+      "counts": [
+        19,
+        11,
+        14,
+        13,
+        24,
+        21,
+        28,
+        18
+      ]
+    },
+    {
+      "slug": "urgency",
+      "name": "Aciliyet baskısı",
+      "parentSlug": "pressure-tactics",
+      "counts": [
+        6,
+        2,
+        2,
+        3,
+        8,
+        10,
+        3,
+        3
+      ]
+    }
+  ]
+}
