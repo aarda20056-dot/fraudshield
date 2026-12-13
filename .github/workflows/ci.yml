@@ -168,7 +168,7 @@ jobs:
       - name: Seed the test role
         run: |
           docker compose exec -T mongo sh -c '
-            mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" \
+            mongosh --quiet --username="$MONGO_INITDB_ROOT_USERNAME" --password="$MONGO_INITDB_ROOT_PASSWORD" \
               --authenticationDatabase admin fraudshield --file /dev/stdin
           ' < tests/e2e/seed-auth.mongosh.js
       - name: Run end-to-end tests
