@@ -24,6 +24,7 @@ RUN npm ci --workspace gateway --omit=dev --ignore-scripts --no-audit --no-fund 
 
 COPY gateway/src gateway/src
 COPY contracts/openapi/gateway.yaml contracts/openapi/gateway.yaml
+COPY contracts/proto/classifier.proto contracts/proto/classifier.proto
 
 # The official image ships an unprivileged "node" user (uid 1000).
 USER node
