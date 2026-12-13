@@ -30,7 +30,15 @@ export function getMockScenario(request) {
   return ''
 }
 
-export async function maybeApplyScenario(request, { allowEmptyList = false } = {}) {
+export async function maybeApplyScenario(
+  request,
+  {
+    allowEmptyList = false,
+    unavailable502Code = 'COMPLAINT_SERVICE_UNAVAILABLE',
+    unavailable502Message = 'Kurum ihbar servisine şu an ulaşılamıyor.',
+    unavailable502Details = { complaintId: null },
+  } = {}
+) {
   const scenario = getMockScenario(request)
   if (!scenario) return null
 
@@ -44,12 +52,7 @@ export async function maybeApplyScenario(request, { allowEmptyList = false } = {
     })
   }
   if (scenario === '502') {
-    return errorJson(
-      502,
-      'COMPLAINT_SERVICE_UNAVAILABLE',
-      'Kurum ihbar servisine şu an ulaşılamıyor.',
-      { complaintId: null }
-    )
+    return errorJson(502, unavailable502Code, unavailable502Message, unavailable502Details)
   }
   if (scenario === '503') {
     return errorJson(
