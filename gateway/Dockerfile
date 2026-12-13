@@ -19,10 +19,13 @@ WORKDIR /app
 # Only the gateway workspace is installed, from the root lockfile.
 COPY package.json package-lock.json ./
 COPY gateway/package.json gateway/
+COPY packages/db-models/package.json packages/db-models/
 RUN npm ci --workspace gateway --omit=dev --ignore-scripts --no-audit --no-fund \
     && npm cache clean --force
 
 COPY gateway/src gateway/src
+COPY packages/db-models/index.js packages/db-models/enums.js packages/db-models/
+COPY packages/db-models/src packages/db-models/src
 COPY contracts/openapi/gateway.yaml contracts/openapi/gateway.yaml
 COPY contracts/proto/classifier.proto contracts/proto/classifier.proto
 

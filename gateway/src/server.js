@@ -1,6 +1,7 @@
 // Process entry point: wires the real dependencies and listens.
 // Tests never import this file; they build the app with createApp().
 import { MongoClient } from 'mongodb';
+import dbModels from '@fraudshield/db-models';
 import { createClassifierClient } from './clients/classifierClient.js';
 import { createLinkCheckClient } from './clients/linkCheckClient.js';
 import { createRiskNotifier } from './clients/notificationClient.js';
@@ -70,6 +71,7 @@ function main() {
   const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
   const analyze = createAnalyzer({
     classifier, catalog, db: mongo?.client.db(), store,
+    recordAnalysisStats: mongo ? dbModels.createStatsRecorder(mongo.client.db()) : undefined,
     linkCheck: createLinkCheckClient({ baseUrl: config.linkCheckUrl, logger }),
     notify: createRiskNotifier(config.notificationUrl),
   });

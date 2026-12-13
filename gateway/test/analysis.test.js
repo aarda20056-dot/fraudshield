@@ -43,7 +43,7 @@ after(() => {
   server.forceShutdown();
 });
 
-async function run({ text = url, sender, high = 70, reported = false, recipients = 1, linksDown, database } = {}) {
+async function run({ text = url, sender, high = 70, reported = false, recipients = 1, linksDown, database, statsFail } = {}) {
   const writes = [];
   const requests = [];
   const stats = [];
@@ -73,12 +73,22 @@ async function run({ text = url, sender, high = 70, reported = false, recipients
   const analyze = createAnalyzer({
     db, store, classifier, linkCheck, notify,
     catalog: { thresholds: async () => ({ medium: 40, high }) },
-    recordAnalysisStats: async (entry) => stats.push(entry),
+    recordAnalysisStats: async (entry) => {
+      if (statsFail) throw new Error('statistics unavailable');
+      stats.push(entry);
+    },
   });
   const response = await request(buildApp({ analyze, store })).post('/api/v1/messages/analyze')
     .set(bearer('user')).send({ text, sender, channel: 'sms' });
   return { response, body: response.body, requests, writes, stats, store };
 }
+
+test('statistics failure preserves the recorded analysis response', async () => {
+  const { response, writes, store } = await run({ statsFail: true });
+  assert.equal(response.status, 200);
+  assert.equal(writes.length, 3);
+  assert.equal((await store.auditLogs.list()).length, 1);
+});
 
 test('high risk records ordered steps and forwards only the notification payload', async () => {
   const { body, requests, response, writes, stats, store } = await run({ sender: '+905551112233' });

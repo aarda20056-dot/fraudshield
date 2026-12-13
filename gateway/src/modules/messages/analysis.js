@@ -101,7 +101,11 @@ export function createAnalyzer({ classifier, catalog, linkCheck, notify, db, sto
         throw error;
       }
       if (recordAnalysisStats) {
-        await recordAnalysisStats({ label, riskScore, riskLevel, channel, category: categoryFor(triggers), at: createdAt });
+        try {
+          await recordAnalysisStats({ label, riskScore, riskLevel, channel, category: categoryFor(triggers), at: createdAt });
+        } catch (error) {
+          req.log.error({ err: error, messageId: id }, 'analysis statistics could not be recorded');
+        }
       } else {
         req.log.warn('recordAnalysisStats unavailable');
       }

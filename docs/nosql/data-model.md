@@ -149,7 +149,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 ### 2.6 messages (polimorfik, üç örnek)
 
 - **Amaç:** Kullanıcının analiz ettirdiği mesaj. Geçmiş ekranı bu koleksiyondan okur.
-- **Ana alanlar (ortak):** `userId` → users, `channel` (`sms | whatsapp | email`), `sender`, `text`, `analysis {label, riskScore, riskLevel, modelVersion}`, `links[] {url, verdict, source}`, `createdAt`.
+- **Ana alanlar (ortak):** `userId` → users, `channel` (`sms | whatsapp | email`), `sender` (gönderensiz mesajda `null`; o zaman kanala özel alan yazılmaz, #110), `text`, `analysis {label, riskScore, riskLevel, modelVersion}`, `links[] {url, verdict, source}`, `createdAt`.
 - **Kanala özel alanlar** (`sender` değerinden türetilir, K4-04'te Mongoose discriminator'ı `channel` olur):
   - sms: `senderKind` (`phone | alphanumeric`) ve `countryCode` (yalnız `phone` ise)
   - whatsapp: `countryCode`
@@ -322,8 +322,9 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 ### 2.12 blacklisted_domains
 
 - **Amaç:** Bilinen kötü alan adları. link-check akışının ilk adımıdır.
-- **Ana alanlar:** `domain` (benzersiz), `source` (`seed | safe_browsing`), `isActive`, `note`, `addedAt`.
-- **Karar:** Arama tablosu. `{domain, isActive}` indeksi kapsayan (covered) sorguya izin verir (K4-10).
+- **Ana alanlar:** `domain`, `source` (`seed | safe_browsing`), `isActive`, `note`, `addedAt`; yalnız `safe_browsing` kayıtlarında `urlHash` (eşleşen URL'nin SHA-256'sı, 64 hex) ve `expiresAt` (Google yanıtındaki `cacheDuration` sonu).
+- **Karar:** Arama tablosu. `{domain, source}` benzersizdir: aynı alan adı hem seed'de hem Safe Browsing'den gelmiş olabilir, link-check bu ikiliye upsert yapar (#105). `{domain, isActive}` indeksi kapsayan (covered) sorguya izin verir (K4-10). `{expiresAt}` TTL indeksi süresi biten `safe_browsing` kayıtlarını siler; seed kayıtlarında `expiresAt` yoktur, silinmez.
+- **Google kuralı (#105):** Safe Browsing kaynaklı kayıt alan adının tamamını değil yalnız eşleşen URL'yi (`urlHash`) ve yalnız `expiresAt`'e kadar kapsar. link-check sorgusu: `{domain, isActive: true, $or: [{source: 'seed'}, {source: 'safe_browsing', urlHash, expiresAt: {$gt: now}}]}`.
 - **Yazan:** seed ve link-check (Safe Browsing `malicious` derse ekler). **Okuyan:** link-check, stats (malicious-domains `$lookup`).
 
 ```json
@@ -333,6 +334,8 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   "source": "safe_browsing",
   "isActive": true,
   "note": "Safe Browsing SOCIAL_ENGINEERING",
+  "urlHash": "3b1f0c2d9a8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a",
+  "expiresAt": { "$date": "2026-12-09T09:20:00Z" },
   "addedAt": { "$date": "2026-12-09T09:15:00Z" }
 }
 ```
