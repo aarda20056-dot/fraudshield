@@ -11,6 +11,11 @@
 //     round stops and is only logged: a complaint is never set to failed
 //     here. The next round tries again.
 //   - A failed notification does not stop the sync; it is logged.
+//   - Order: a round takes the `batchSize` open complaints asked least
+//     recently (lastSyncedAt, never asked first) and stamps each one it asks,
+//     so with more open complaints than one batch every one is asked in turn.
+//   - statusHistory[].at of a synced row is the institution's updatedAt
+//     (docs/soap-examples.md §6), not the gateway's clock.
 import { randomUUID } from 'node:crypto';
 import { ComplaintFaultError } from '../clients/complaintSoapClient.js';
 
@@ -27,7 +32,7 @@ export const STATUS_FROM_INSTITUTION = Object.freeze({
 
 /**
  * @param {object} deps
- * @param {object} deps.store               src/data store (complaints.listOpenForSync, applyStatusChange)
+ * @param {object} deps.store               src/data store (complaints.listOpenForSync, applyStatusChange, markSynced)
  * @param {object} deps.complaintSoapClient src/clients/complaintSoapClient.js
  * @param {object} deps.notificationClient  src/clients/notificationServiceClient.js
  * @param {import('pino').Logger} deps.logger
@@ -64,6 +69,14 @@ export function createComplaintStatusSync({
     }
   }
 
+  /** The institution's updatedAt when it is a valid date, else the gateway's clock. */
+  function institutionTime(answer, log, complaint) {
+    const at = answer.updatedAt instanceof Date ? answer.updatedAt : new Date(answer.updatedAt);
+    if (!Number.isNaN(at.getTime())) return at;
+    log.warn({ complaintId: complaint.id, updatedAt: String(answer.updatedAt) }, 'complaint status sync: invalid institution updatedAt, using now');
+    return now();
+  }
+
   /** Syncs one complaint and counts the outcome in `summary`. Throws when the institution is unreachable. */
   async function syncOne(complaint, requestId, summary, log) {
     let answer;
@@ -71,6 +84,7 @@ export function createComplaintStatusSync({
       answer = await complaintSoapClient.getComplaintStatus(complaint.complaintNo, { requestId });
     } catch (err) {
       if (!(err instanceof ComplaintFaultError)) throw err;
+      await store.complaints.markSynced({ id: complaint.id, at: now() });
       // The institution does not know the number, or refused it: this
       // complaint is skipped, the others go on.
       log.error({ complaintId: complaint.id, complaintNo: complaint.complaintNo, faultCode: err.faultCode }, 'complaint status sync: fault');
@@ -78,6 +92,7 @@ export function createComplaintStatusSync({
       return;
     }
 
+    await store.complaints.markSynced({ id: complaint.id, at: now() });
     const status = STATUS_FROM_INSTITUTION[answer.status];
     if (!status) {
       log.error({ complaintId: complaint.id, institutionStatus: answer.status }, 'complaint status sync: unknown status');
@@ -90,7 +105,7 @@ export function createComplaintStatusSync({
       id: complaint.id,
       from: complaint.status,
       to: status,
-      at: now(),
+      at: institutionTime(answer, log, complaint),
       note: `GetComplaintStatus: ${answer.status}`,
     });
     if (!changed) return; // changed meanwhile by someone else; the next round sees it
