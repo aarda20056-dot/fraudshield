@@ -46,18 +46,36 @@ async function lookup(urls, config, fetchImpl) {
   } catch { return new Map(); }
 }
 
-async function storedVerdict(item, db, mode, now) {
-  const blocked = await db?.collection('blacklisted_domains').findOne({
+async function readStored(db, collection, filter, log) {
+  try {
+    return await db?.collection(collection).findOne(filter);
+  } catch {
+    log?.warn({ collection }, 'link-check database read failed');
+    return null;
+  }
+}
+
+async function storedVerdict(item, db, mode, now, log) {
+  const blocked = await readStored(db, 'blacklisted_domains', {
     domain: item.domain, isActive: true,
     $or: [{ source: 'seed' }, { source: 'safe_browsing', expiresAt: { $gt: now }, urlHash: item.urlHash }],
-  });
+  }, log);
   if (blocked) return { verdict: 'malicious', source: 'blacklist' };
   if (mode === 'mock') return mockVerdict(item.url);
-  const hit = await db?.collection('link_checks').findOne({ urlHash: item.urlHash, expiresAt: { $gt: now } });
+  const hit = await readStored(db, 'link_checks', { urlHash: item.urlHash, expiresAt: { $gt: now } }, log);
   return hit && { verdict: hit.verdict, source: 'cache' };
 }
 
-async function saveAnswers(db, items, answers, now) {
+async function writeStored(db, collection, operations, log) {
+  if (!operations.length) return;
+  try {
+    await db.collection(collection).bulkWrite(operations);
+  } catch {
+    log?.warn({ collection }, 'link-check database write failed');
+  }
+}
+
+async function saveAnswers(db, items, answers, now, log) {
   if (!db) return;
   const cache = [];
   const blacklist = [];
@@ -80,21 +98,21 @@ async function saveAnswers(db, items, answers, now) {
       } });
     }
   }
-  if (cache.length) await db.collection('link_checks').bulkWrite(cache);
-  if (blacklist.length) await db.collection('blacklisted_domains').bulkWrite(blacklist);
+  await writeStored(db, 'link_checks', cache, log);
+  await writeStored(db, 'blacklisted_domains', blacklist, log);
 }
 
-export async function checkUrls(rawUrls, { config, db, fetchImpl = fetch }) {
+export async function checkUrls(rawUrls, { config, db, fetchImpl = fetch, log }) {
   const items = rawUrls.map(normalize);
   const unique = [...new Map(items.filter(Boolean).map((item) => [item.url, item])).values()];
   const now = new Date();
   const results = new Map(await Promise.all(unique.map(async (item) =>
-    [item.url, await storedVerdict(item, db, config.safeBrowsingMode, now)]
+    [item.url, await storedVerdict(item, db, config.safeBrowsingMode, now, log)]
   )));
   const misses = unique.filter((item) => !results.get(item.url));
   if (misses.length) {
     const answers = await lookup(misses.map((item) => item.url), config, fetchImpl);
-    await saveAnswers(db, misses, answers, now);
+    await saveAnswers(db, misses, answers, now, log);
     for (const [url, answer] of answers) results.set(url, { verdict: answer.verdict, source: 'safe_browsing' });
   }
   return rawUrls.map((url, i) => ({ ...(results.get(items[i]?.url) ?? unknown), url }));

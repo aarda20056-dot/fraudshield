@@ -85,7 +85,7 @@ export function createApp({ config, logger, db, fetchImpl }) {
       });
     }
     const started = performance.now();
-    const results = await checkUrls(parsed.data.urls, { config, db, fetchImpl });
+    const results = await checkUrls(parsed.data.urls, { config, db, fetchImpl, log: req.log });
     for (const result of results) {
       // The host is enough to follow a decision; full URLs can carry personal data.
       req.log.info(

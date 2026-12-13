@@ -52,3 +52,23 @@ for (const [name, response] of [
     assert.equal(result.verdict, 'unknown');
   });
 }
+
+test('database read and write failures preserve the live verdict and try both writes', async () => {
+  const writes = [];
+  const warnings = [];
+  const db = { collection(name) {
+    return {
+      async findOne() { throw new Error('read failed'); },
+      async bulkWrite() { writes.push(name); throw new Error('write failed'); },
+    };
+  } };
+  const fetchImpl = async () => Response.json({ matches: [{ threat: { url: bad }, cacheDuration: '120s' }] });
+  const results = await checkUrls([clean, bad, bad], { config, db, fetchImpl, log: { warn: (fields) => warnings.push(fields) } });
+  assert.deepEqual(results, [
+    { url: clean, verdict: 'clean', source: 'safe_browsing' },
+    { url: bad, verdict: 'malicious', source: 'safe_browsing' },
+    { url: bad, verdict: 'malicious', source: 'safe_browsing' },
+  ]);
+  assert.deepEqual(writes, ['link_checks', 'blacklisted_domains']);
+  assert.equal(warnings.length, 6);
+});
