@@ -32,6 +32,23 @@ PYTHON=services/ml-service/.venv/Scripts/python sh services/ml-service/scripts/g
 
 Yalnızca servisin çalışma bağımlılıkları için `requirements-dev.txt` yerine `requirements.txt` kurulur. Stub'ları içe aktaran kod `gen/` klasörünü PYTHONPATH'te bulmalıdır: `PYTHONPATH=services/ml-service/gen`.
 
+### Bağımlılık kilitleri
+
+Docker imajı ve CI işi paketleri sürüm adıyla değil, hash'li kilit dosyasından kurar (`--require-hashes`, `--only-binary :all:`): PyPI'de aynı sürüm adıyla değişmiş bir dosya kurulmaz, kurulum sırasında paketlerin setup betiği çalışmaz.
+
+| Kilit | Kaynak | Kullanan |
+|---|---|---|
+| `requirements.lock` | `requirements.txt` | `Dockerfile` |
+| `requirements-ci.lock` | `requirements-ci.txt` (çalışma bağımlılıkları + pytest) | `.github/workflows/ci.yml` → ml-service |
+
+`requirements.txt` ya da `requirements-ci.txt` değişince kilitler yeniden üretilir ([uv](https://docs.astral.sh/uv/) ile; imaj ve CI Linux, Python 3.11):
+
+```bash
+cd services/ml-service
+uv pip compile requirements.txt --generate-hashes --python-version 3.11 --python-platform x86_64-manylinux_2_28 --no-header -o requirements.lock
+uv pip compile requirements-ci.txt --generate-hashes --python-version 3.11 --python-platform x86_64-manylinux_2_28 --no-header -o requirements-ci.lock
+```
+
 ## Servisi çalıştırma (K1-03)
 
 `MODEL_BACKEND=stub` iken servis kural tabanlı sınıflandırıcıyla (`model_version: stub-0.1`) ve [`patterns/scam_patterns.json`](patterns/scam_patterns.json) kalıp listesiyle çalışır. `MODEL_BACKEND=real` K1-08'de gelir; bilinmeyen bir değerde servis açılmaz.
