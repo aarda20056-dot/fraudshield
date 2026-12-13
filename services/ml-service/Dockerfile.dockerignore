@@ -1,0 +1,11 @@
+# ml-service imajının derleme bağlamı (K1-03). Bağlam depo kökü olduğu için BuildKit
+# kökteki .dockerignore yerine bu dosyayı kullanır. İzin listesi: her şey dışarıda,
+# yalnızca imajın ihtiyaç duyduğu dosyalar içeride. .env, .git ve ham veri hiç girmez.
+*
+!contracts/proto/
+!services/ml-service/requirements.txt
+!services/ml-service/scripts/gen_proto.sh
+!services/ml-service/app/
+!services/ml-service/patterns/
+**/__pycache__
+**/*.pyc
