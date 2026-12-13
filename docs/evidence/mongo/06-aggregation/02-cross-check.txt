@@ -16,14 +16,14 @@ sağlama çıktısı:
   "weeks": 8,
   "total": 15730,
   "byLabel": {
-    "normal": 9455,
+    "fraud": 2345,
     "advertisement": 3930,
-    "fraud": 2345
+    "normal": 9455
   },
   "byChannel": {
+    "sms": 10990,
     "email": 1532,
-    "whatsapp": 3208,
-    "sms": 10990
+    "whatsapp": 3208
   },
   "byRiskLevel": {
     "low": 13251,

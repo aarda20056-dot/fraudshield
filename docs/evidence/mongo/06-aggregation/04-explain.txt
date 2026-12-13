@@ -6,9 +6,9 @@ summary               daily_stats  plan: PROJECTION_DEFAULT ← FETCH ← IXSCAN
 weekly-by-category    risk_events  plan: CLUSTERED_IXSCAN
                       nReturned=527 keysExamined=0 docsExamined=1183 süre=7 ms  $function/$accumulator: yok
 top-reported-numbers  complaints   plan: PROJECTION_SIMPLE ← COLLSCAN
-                      nReturned=470 keysExamined=0 docsExamined=1500 süre=4 ms  $function/$accumulator: yok
+                      nReturned=470 keysExamined=0 docsExamined=1500 süre=3 ms  $function/$accumulator: yok
 malicious-domains     messages     plan: PROJECTION_SIMPLE ← COLLSCAN
-                      nReturned=1041 keysExamined=0 docsExamined=50000 süre=29 ms  $function/$accumulator: yok
+                      nReturned=1041 keysExamined=0 docsExamined=50000 süre=27 ms  $function/$accumulator: yok
 
 ## Aşama kullanım tablosu (x = kullanıldı; $facet/$lookup alt pipeline'ları dahil)
 aşama             summary               weekly-by-category    top-reported-numbers  malicious-domains     sağlama               kategori ağacı        hareketli ort.        yeniden hesap         

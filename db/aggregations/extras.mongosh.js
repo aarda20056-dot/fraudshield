@@ -55,7 +55,8 @@ for (const doc of rebuilt.find({}, { totals: 1 }).toArray()) {
   if (live.get(doc._id) === strip(doc.totals)) same += 1; else differing.push(doc._id);
   live.delete(doc._id);
 }
-print(`karşılaştırma: ${same} gün aynı · ${differing.length} gün farklı${differing.length ? ` (${differing.slice(0, 5).join(', ')})` : ''} · yalnız canlıda olan ${live.size} gün`);
+const examples = differing.length ? ` (${differing.slice(0, 5).join(', ')})` : '';
+print(`karşılaştırma: ${same} gün aynı · ${differing.length} gün farklı${examples} · yalnız canlıda olan ${live.size} gün`);
 if (differing.length || live.size) failures += 1;
 
 // Tekrar çalıştırma: aynı sonuç (whenMatched: 'replace' ile idempotent)

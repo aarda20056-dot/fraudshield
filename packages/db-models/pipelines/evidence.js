@@ -22,7 +22,7 @@ function crossCheckPipeline({ weeks, now, mediumThreshold, highThreshold }) {
   }
   const p = normalizeParams({ weeks });
   const w = weekWindow(p.weeks, now);
-  const level = { [0]: 'low', [mediumThreshold]: 'medium', [highThreshold]: 'high' };
+  const BOUNDS = [0, mediumThreshold, highThreshold];
   return [
     { $match: { createdAt: { $gte: w.start, $lt: w.end } } },
     {
@@ -45,10 +45,11 @@ function crossCheckPipeline({ weeks, now, mediumThreshold, highThreshold }) {
           },
           {
             $project: {
+              // Kova alt sınırı → bant adı (0 → low, medium → medium, high → high); aralık dışı kova adını korur.
               _id: {
-                $switch: {
-                  branches: Object.entries(level).map(([bound, name]) => ({ case: { $eq: ['$_id', Number(bound)] }, then: name })),
-                  default: '$_id',
+                $let: {
+                  vars: { i: { $indexOfArray: [{ $literal: BOUNDS }, '$_id'] } },
+                  in: { $cond: [{ $gte: ['$$i', 0] }, { $arrayElemAt: [{ $literal: ['low', 'medium', 'high'] }, '$$i'] }, '$_id'] },
                 },
               },
               n: 1,

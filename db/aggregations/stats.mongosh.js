@@ -5,8 +5,8 @@
 // Ön koşul: tam seed (K4-05). Boş sonuç dönen pipeline varsa betik hata koduyla biter.
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const { pipelines, nowFromEnv, intEnv, toJson } = require(`${process.env.REPO_DIR || '/repo'}/db/aggregations/common.js`);
 
 const target = db.getSiblingDB('fraudshield');
@@ -22,7 +22,9 @@ for (const [name, { path: url, collection, build }] of Object.entries(pipelines.
   const result = target.getCollection(collection).aggregate(pipeline).toArray();
   const ms = Date.now() - t0;
   const body = result[0];
-  const size = body.items ? body.items.length : body.series ? body.series.length : body.total;
+  let size = body.total;
+  if (body.items) size = body.items.length;
+  else if (body.series) size = body.series.length;
   if (result.length !== 1 || !size) empty += 1;
   print(`\n## ${url}  ←  ${collection}  (${pipeline.length} üst aşama, ${ms} ms, ${result.length} belge)`);
   print(toJson(body));

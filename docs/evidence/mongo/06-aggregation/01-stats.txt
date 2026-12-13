@@ -1,6 +1,6 @@
 # K4-06 stats pipeline'ları · NOW=2026-12-13T15:00:00.000Z · pencere 2026-10-19 … 2026-12-14 (hariç), Europe/Istanbul
 
-## /stats/summary  ←  daily_stats  (5 üst aşama, 6 ms, 1 belge)
+## /stats/summary  ←  daily_stats  (5 üst aşama, 8 ms, 1 belge)
 {
   "weeks": 8,
   "total": 15730,
@@ -515,7 +515,7 @@
 }
 → /samples/stats-top-reported-numbers.json
 
-## /stats/malicious-domains  ←  messages  (3 üst aşama, 33 ms, 1 belge)
+## /stats/malicious-domains  ←  messages  (3 üst aşama, 32 ms, 1 belge)
 {
   "weeks": 8,
   "limit": 10,

@@ -78,7 +78,7 @@ yaprak toplamı 13 · alt ağaçlardaki kalıp toplamı 24 · etkin kalıp 24
 2026-12-12  count= 266  fraud= 36  avg7= 300.9  fraudRate7=0.147  (7 gün)
 2026-12-13  count=  26  fraud=  4  avg7= 257.4  fraudRate7=0.142  (7 gün)
 
-## 3) $merge · analysis_results → fraudshield_k406.daily_stats_rebuilt (180 gün, 2606 ms)
+## 3) $merge · analysis_results → fraudshield_k406.daily_stats_rebuilt (180 gün, 2865 ms)
 [
   {
     _id: '2026-12-13',
