@@ -15,12 +15,18 @@
     "test": "node --test \"test/*.test.js\"",
     "try:client": "node scripts/try-client.js",
     "test:integration": "node --test \"test/*.integration.test.js\"",
-    "advance-status": "node scripts/advance-status.js"
+    "advance-status": "node scripts/advance-status.js",
+    "lint": "eslint ."
   },
   "dependencies": {
     "express": "5.3.0",
     "mongodb": "7.10.0",
     "pino": "10.4.0",
     "soap": "1.14.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0"
   }
 }
