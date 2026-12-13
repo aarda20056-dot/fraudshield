@@ -24,7 +24,7 @@ Uygulama rolleri yalnızca JWT içindeki `user` ve `admin` değerleridir. Aile i
 | Admin İstatistik Panosu | `/admin/stats` | `/login` | `/403` | Görür | — | `GET /stats/summary`, `GET /stats/weekly-by-category`, `GET /stats/top-reported-numbers`, `GET /stats/malicious-domains` | `stats:read` |
 | Admin Geri Bildirim Onayı | `/admin/feedback` | `/login` | `/403` | Görür | — | `GET /admin/feedback`, `PATCH /admin/feedback/{id}` | `admin:read-feedback`, `admin:review-feedback` |
 | Admin Sistem Ayarları | `/admin/settings` | `/login` | `/403` | Görür | — | `GET /admin/settings`, `PUT /admin/settings` | `admin:read-settings`, `admin:update-settings` |
-| Yetkisiz Erişim | `/403` | Görür | Görür | Görür | — | — | — |
+| Yetkisiz Erişim | `/403` | `/login?redirect=/403` | Görür | Görür | — | — | — |
 | Sayfa Bulunamadı | `/:pathMatch(.*)*` | Görür | Görür | Görür | — | — | — |
 
 ## 2. Ön Yüz Altyapı Çağrıları (Ekran Bağımsız)

@@ -6,6 +6,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   // live: Google Safe Browsing (K2-07). mock: a fixed local list, no call to Google.
   SAFE_BROWSING_MODE: z.enum(['live', 'mock']).default('mock'),
+  SAFE_BROWSING_API_KEY: z.string().optional(),
+  MONGO_URI: z.string().optional(),
+  LINK_CACHE_TTL_MINUTES: z.coerce.number().int().positive().default(30),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
 });
 
@@ -25,6 +28,9 @@ export function loadConfig(env = process.env) {
     nodeEnv: NODE_ENV,
     port: PORT,
     safeBrowsingMode: SAFE_BROWSING_MODE,
+    apiKey: result.data.SAFE_BROWSING_API_KEY,
+    mongoUri: result.data.MONGO_URI,
+    cacheMinutes: result.data.LINK_CACHE_TTL_MINUTES,
     logLevel: LOG_LEVEL ?? (NODE_ENV === 'test' ? 'silent' : 'info'),
   });
 }

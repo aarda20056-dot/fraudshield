@@ -34,14 +34,14 @@ test('the server listens and answers /health in mock mode', async () => {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
-    assert.deepEqual(body, { status: 'ok', safeBrowsingMode: 'mock' });
+    assert.deepEqual(body, { status: 'ok', safeBrowsingMode: 'mock', mongo: null });
   } finally {
     child.kill();
   }
 });
 
-test('the server refuses to start in live mode until K2-07', async () => {
-  const child = start({ PORT: String(await freePort()), SAFE_BROWSING_MODE: 'live' });
+test('the server rejects an unsupported lookup mode', async () => {
+  const child = start({ PORT: String(await freePort()), SAFE_BROWSING_MODE: 'invalid' });
   const [code] = await once(child, 'exit');
   assert.equal(code, 1);
 });

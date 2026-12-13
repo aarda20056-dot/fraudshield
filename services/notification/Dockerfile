@@ -1,20 +1,28 @@
-# notification imajı. Derleme bağlamı depo köküdür (K3-06'da packages/db-models eklenecek):
-#   docker build -f services/notification/Dockerfile .
-FROM node:24-alpine
+# notification image. Build context: the repository root (see docker-compose.yml),
+# because the dependencies come from the root lockfile.
+#
+#   docker compose build notification
+#
+# Common pattern of the Node services (gateway/Dockerfile, README "Ortak Node
+# Dockerfile kalıbı"): node:24-bookworm-slim, only this workspace's production
+# dependencies from the root lockfile, the unprivileged "node" user; the
+# healthcheck (GET /health) is declared in docker-compose.yml.
+FROM node:24-bookworm-slim
 
-ENV NODE_ENV=production
-WORKDIR /app/services/notification
+ENV NODE_ENV=production \
+    PORT=3002
 
-COPY services/notification/package.json services/notification/package-lock.json ./
-# --ignore-scripts: bağımlılıkların kurulum betikleri çalışmaz (hiçbiri betiğe ihtiyaç duymuyor).
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+WORKDIR /app
 
-COPY services/notification/src ./src
+COPY package.json package-lock.json ./
+COPY services/notification/package.json services/notification/
+RUN npm ci --workspace services/notification --omit=dev --ignore-scripts --no-audit --no-fund \
+    && npm cache clean --force
+
+COPY services/notification/src services/notification/src
 
 USER node
+WORKDIR /app/services/notification
+
 EXPOSE 3002
-
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=5 \
-  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3002) + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
-
 CMD ["node", "src/server.js"]
