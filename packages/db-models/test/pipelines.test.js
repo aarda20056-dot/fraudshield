@@ -187,7 +187,7 @@ test('MongoDB ile pipeline sonuçları', { skip: !URI && 'TEST_MONGO_URI verilme
       }],
     });
     const two = await run('top-reported-numbers', { weeks: 2, limit: 5 });
-    assert.deepEqual(two.items[1], { maskedNumber: '+90 5** *** ** 77', total: 1, weeks: [{ weekStart: '2026-12-07', count: 1 }], reportCount: null, firstReportedAt: null });
+    assert.deepEqual(two.items[1], { maskedNumber: '+90 5** *** ** 77', total: 1, weeks: [{ weekStart: '2026-12-07', count: 1 }] }, 'reported_numbers kaydı yoksa reportCount/firstReportedAt yazılmaz (sözleşmede null değil)');
   });
 
   await t.test('malicious-domains: alan adı çıkarma ve kara liste kaynağı', async () => {

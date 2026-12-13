@@ -177,8 +177,9 @@ function topReportedNumbersPipeline({ weeks, limit, now } = {}) {
               maskedNumber: maskNumber('$_id'),
               total: '$total',
               weeks: '$weeks',
-              reportCount: first('$rn.reportCount'),
-              firstReportedAt: first('$rn.firstReportedAt'),
+              // Sözleşmede ikisi de isteğe bağlı ama null olamaz: reported_numbers kaydı yoksa alan hiç yazılmaz.
+              reportCount: first('$rn.reportCount', '$$REMOVE'),
+              firstReportedAt: first('$rn.firstReportedAt', '$$REMOVE'),
             },
           },
         ],
