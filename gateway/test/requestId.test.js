@@ -4,6 +4,7 @@ import { Router } from 'express';
 import request from 'supertest';
 import { createMemoryStore } from '../src/data/memoryStore.js';
 import { seedStore } from './fixtures.js';
+import { loggablePath } from '../src/middleware/requestId.js';
 import { bearer, buildApp, createMemoryLogger, UUID_PATTERN } from './helpers.js';
 
 const probe = {
@@ -79,4 +80,16 @@ test('req.id equals the header and every log line of the request carries request
   const text = JSON.stringify(lines.filter((line) => line.msg !== 'request failed'));
   assert.ok(!text.includes('Bearer abc'), 'the Authorization header is not logged');
   assert.ok(!text.includes('secret=1'), 'the query string is not logged');
+});
+
+test('the family invite token in the path is masked in the access log', async () => {
+  const { logger, lines } = createMemoryLogger();
+  const app = buildApp({ logger });
+  const token = 'c'.repeat(64);
+
+  const res = await request(app).post(`/api/v1/family-invites/${token}/accept`).set(bearer('user'));
+  assert.equal(res.status, 404);
+  assert.ok(lines.some((line) => line.req?.url === '/api/v1/family-invites/***/accept'), 'access log line');
+  assert.ok(!JSON.stringify(lines).includes(token), 'the token is not logged');
+  assert.equal(loggablePath('/api/v1/family-groups/mine?x=1'), '/api/v1/family-groups/mine');
 });

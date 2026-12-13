@@ -24,9 +24,10 @@ Deneme e-postasının alıcısı sabittir (`deneme.alici@fraudshield.local`), ko
 ## Çalıştırma
 
 ```bash
+npm ci                          # depo kökünde: bağımlılıklar kök package-lock.json'dan (npm workspace)
 cd services/notification
-npm ci
 SMTP_HOST=localhost npm start   # Mailpit ana makinede 1025'i dinliyorsa; yoksa e-posta hatası yalnızca loglanır
+npm run lint
 npm test                        # 10 test: gerçek HTTP, sahte e-posta taşıyıcısı
 ```
 
@@ -58,7 +59,7 @@ curl -s -X POST http://localhost:3002/internal/notifications \
 # 400 {"code":"VALIDATION_ERROR", ...}
 ```
 
-Compose içinden: `docker compose exec notification wget -qO- http://localhost:3002/health`.
+Compose içinden: `docker compose exec notification node -e "fetch('http://127.0.0.1:3002/health').then((r) => r.text()).then(console.log)"`.
 
 ## Loglar
 
