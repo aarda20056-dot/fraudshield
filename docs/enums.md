@@ -2,7 +2,7 @@
 
 Bütün sabit değerlerin tek tablosu. Kaynak [`decisions.md`](decisions.md) §2-§7 ve §13; çelişkide decisions.md geçerlidir. Değer eklemek ya da değiştirmek decisions.md'deki değişiklik kuralına tabidir (PR + etkilenen kişilerin onayı + kanalda duyuru).
 
-Kodda tek kaynak: Python tarafında `contracts/proto/classifier.proto` (Kişi 1); Node tarafında `packages/db-models/enums.js` (Kişi 4'ün ortak model kartında yazılacak — `packages/db-models/` şu an boştur). Yazıldığında bu tablo ile aynı değerleri taşıyacaktır.
+Kodda tek kaynak: Python tarafında `contracts/proto/classifier.proto` (Kişi 1); Node tarafında `packages/db-models/enums.js` (Kişi 4, K4-04, #138); `db/init/01-collections.js` de enum'ları bu dosyadan alır. Bu tablo ile o dosyalar aynı değerleri taşır.
 
 > **Durum: ORT-02 inceleme düzeltmeleri işlendi (`contracts-v1` etiketi Kişi 1–4 onayı sonrası güncellenecektir).** Dört sözleşme dosyasıyla (`contracts/proto/classifier.proto`, `contracts/openapi/gateway.yaml`, `contracts/wsdl/complaint.wsdl`, `db/init/01-collections.js` / `docs/nosql/data-model.md`) satır satır karşılaştırılmıştır. Bundan sonra değişiklik yalnızca `docs/decisions.md` başındaki kurala göre (PR + etkilenen kişilerin onayı + kanalda duyuru) yapılır.
 
