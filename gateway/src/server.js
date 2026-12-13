@@ -1,6 +1,8 @@
 // Process entry point: wires the real dependencies and listens.
 // Tests never import this file; they build the app with createApp().
 import { MongoClient } from 'mongodb';
+import { createClassifierClient } from './clients/classifierClient.js';
+import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
 import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
 import { createNotificationClient } from './clients/notificationServiceClient.js';
@@ -62,13 +64,17 @@ function main() {
     );
   }
 
+  const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
+  const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
   const notificationClient = createNotificationClient({ baseUrl: config.notificationUrl });
   // The SOAP client builds itself on its first call, so a complaint-soap that
   // starts later than the gateway is picked up without a restart.
   const complaintSoapClient = config.complaintSoapUrl
     ? createComplaintSoapClient({ endpoint: endpointFor(config.complaintSoapUrl) })
     : null;
-  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, notificationClient, complaintSoapClient });
+  const app = createApp({
+    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, notificationClient, complaintSoapClient,
+  });
 
   // The status sync writes complaints, so it runs only on MongoDB.
   const statusSync =
@@ -99,6 +105,8 @@ function main() {
     logger.info({ signal }, 'shutting down');
     statusSync?.stop();
     server.close(() => {
+      classifier.close();
+      catalog.close();
       Promise.resolve(mongo?.client.close())
         .catch(() => {})
         .finally(() => process.exit(0));

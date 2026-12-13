@@ -2,3 +2,6 @@
 gen/*
 !gen/.gitkeep
 # data/ ve models/ kök .gitignore içinde.
+# Test kapsamı çıktıları
+.coverage
+htmlcov/

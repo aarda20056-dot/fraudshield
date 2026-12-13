@@ -73,6 +73,8 @@ export function createApp({
   config,
   rolesRepository,
   mongoStatus = () => null,
+  classifier,
+  catalog,
   store = createMemoryStore(),
   logger = createLogger({ level: config.logLevel }),
   notificationClient = createNotificationClient({ baseUrl: config.notificationUrl }),
@@ -98,7 +100,7 @@ export function createApp({
   });
   app.use([API_PREFIX, '/health'], corsMiddleware);
 
-  app.get('/health', createHealthHandler({ config, mongoStatus }));
+  app.get('/health', createHealthHandler({ config, mongoStatus, classifier }));
 
   // Swagger UI serves the contract file itself; nothing is copied into the gateway.
   // `serve` answers the UI's own assets and passes everything else on; the
@@ -123,6 +125,8 @@ export function createApp({
       parsePagination,
       notificationClient,
       complaintSoapClient,
+      classifier,
+      catalog,
       config,
       store,
     },

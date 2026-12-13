@@ -25,6 +25,7 @@ RUN npm ci --workspace gateway --omit=dev --ignore-scripts --no-audit --no-fund 
 
 COPY gateway/src gateway/src
 COPY contracts/openapi/gateway.yaml contracts/openapi/gateway.yaml
+COPY contracts/proto/classifier.proto contracts/proto/classifier.proto
 # The SOAP client of complaint-soap is generated from this file (K3-08).
 COPY contracts/wsdl/complaint.wsdl contracts/wsdl/complaint.wsdl
 
