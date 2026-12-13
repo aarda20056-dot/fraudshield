@@ -28,6 +28,7 @@ Aşama 2'de mongosh ile gösterilen CRUD işlemleri (K4-05) burada gateway'in RE
   - Update: feedback onayı, 409, 403, settings ×2, 400 ×2.
   - Create: `audit_logs`, 5 kayıt.
 - [`02-audit-logs-mongosh.txt`](../evidence/mongo/09-api-crud/02-audit-logs-mongosh.txt): `audit_logs` `admin` kullanıcısıyla mongosh'tan okunuyor.
+- [`03-compass-audit-logs.png`](../evidence/mongo/09-api-crud/03-compass-audit-logs.png): aynı kayıtlar Compass'ta, `admin` kullanıcısıyla (filtre `action` ∈ {`admin.feedback.review`, `admin.settings.update`}, en yeni önce). Görünen kayıt izin son adımı: `risk.highThreshold` 75 → 70, `requestId` izdeki `X-Request-Id` ile aynı.
 - İstekler elle denenecekse: [`gateway/http/education-admin.http`](../../gateway/http/education-admin.http).
 
 ## Analiz yazma izi (ORT-04, entegrasyon günü)
