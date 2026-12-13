@@ -97,7 +97,7 @@ for (const target of TARGETS) {
     }
 
     /** The institution side, as services/complaint-soap/scripts/advance-status.js moves it. */
-    const advance = (complaintNo, from, to) => service.repository.setStatus(complaintNo, from, to, new Date());
+    const advance = (complaintNo, from, to, at = new Date()) => service.repository.setStatus(complaintNo, from, to, at);
 
     test('a status moved on the institution side is synced: status, statusHistory and a notification with the round id', async () => {
       const complaint = await fileComplaint();
@@ -205,6 +205,54 @@ for (const target of TARGETS) {
       assert.equal(first.changed, 1);
       assert.deepEqual(second, { skipped: true });
       assert.equal((await store.complaints.findById(complaint.id)).statusHistory.length, 3);
+    });
+
+    test('statusHistory[].at is the institution updatedAt (soap-examples §6), one per change', async () => {
+      const complaint = await fileComplaint();
+      const job = sync();
+      const inReviewAt = new Date('2026-12-12T10:15:00.000Z');
+      const resolvedAt = new Date('2026-12-12T14:40:00.000Z');
+      await advance(complaint.complaintNo, 'RECEIVED', 'IN_REVIEW', inReviewAt);
+      await job.runOnce();
+      await advance(complaint.complaintNo, 'IN_REVIEW', 'RESOLVED', resolvedAt);
+      await job.runOnce();
+
+      const rows = (await store.complaints.findById(complaint.id)).statusHistory.slice(-2);
+      assert.deepEqual(
+        rows.map((row) => ({ status: row.status, at: new Date(row.at).toISOString() })),
+        [
+          { status: 'in_review', at: inReviewAt.toISOString() },
+          { status: 'resolved', at: resolvedAt.toISOString() },
+        ],
+      );
+    });
+
+    test('more open complaints than one batch: every one is asked in turn, the never-asked ones first', async () => {
+      const total = 105;
+      const filed = [];
+      for (let i = 0; i < total; i += 1) filed.push(await fileComplaint());
+      const asked = [];
+      const recordingClient = {
+        getComplaintStatus(complaintNo, options) {
+          asked.push(complaintNo);
+          return soapClient.getComplaintStatus(complaintNo, options);
+        },
+      };
+      const job = createComplaintStatusSync({ store, complaintSoapClient: recordingClient, notificationClient: notifications, logger });
+
+      assert.equal((await job.runOnce()).checked, 100);
+      const firstRound = new Set(asked);
+      const missed = filed.map((c) => c.complaintNo).filter((no) => !firstRound.has(no));
+      assert.equal(missed.length, total - 100);
+
+      asked.length = 0;
+      assert.equal((await job.runOnce()).checked, 100);
+      assert.deepEqual(new Set(asked.slice(0, missed.length)), new Set(missed), 'the complaints left out of round 1 come first');
+      // A status change on a complaint asked in round 1 is still picked up.
+      const late = filed.find((c) => firstRound.has(c.complaintNo) && !asked.includes(c.complaintNo));
+      await advance(late.complaintNo, 'RECEIVED', 'IN_REVIEW');
+      await job.runOnce();
+      assert.equal((await store.complaints.findById(late.id)).status, 'in_review');
     });
 
     test('a change made meanwhile is not overwritten', async () => {
