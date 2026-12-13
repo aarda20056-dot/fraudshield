@@ -10,6 +10,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   const authStore = useAuthStore()
 
   const items = ref([])
+  const bellItems = ref([])
   const page = ref(1)
   const limit = ref(20)
   const total = ref(0)
@@ -21,7 +22,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   let pollTimer = null
   let listeningVisibility = false
 
-  const unreadCount = computed(() => items.value.filter((item) => item.readAt === null).length)
+  const unreadCount = computed(() => bellItems.value.filter((item) => item.readAt === null).length)
 
   async function fetchList(nextPage = page.value, { silent = false } = {}) {
     if (!silent) {
@@ -37,6 +38,9 @@ export const useNotificationsStore = defineStore('notifications', () => {
       page.value = res.page ?? nextPage
       limit.value = res.limit ?? limit.value
       total.value = res.total ?? items.value.length
+      if (page.value === 1) {
+        bellItems.value = items.value
+      }
     } catch (err) {
       error.value = normalizeApiError(err)
     } finally {
@@ -46,14 +50,36 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
   }
 
+  async function pollBell() {
+    try {
+      const res = await notificationService.list({
+        page: 1,
+        limit: limit.value,
+      })
+      bellItems.value = res.items || []
+      if (page.value === 1 && items.value.length > 0) {
+        items.value = res.items || []
+        total.value = res.total ?? items.value.length
+      }
+    } catch {
+      // Background bell poll failure is silent so active screen stays responsive
+    }
+  }
+
+  function applyReadTimestamp(list, id, readAt) {
+    const target = list.find((item) => item.id === id)
+    if (target) {
+      target.readAt = readAt
+    }
+  }
+
   async function markRead(id) {
     markingId.value = id
     try {
       const updated = await notificationService.markRead(id)
-      const target = items.value.find((item) => item.id === id)
-      if (target) {
-        target.readAt = updated?.readAt || new Date().toISOString()
-      }
+      const readAt = updated?.readAt || new Date().toISOString()
+      applyReadTimestamp(items.value, id, readAt)
+      applyReadTimestamp(bellItems.value, id, readAt)
       return updated
     } catch (err) {
       throw normalizeApiError(err)
@@ -67,12 +93,14 @@ export const useNotificationsStore = defineStore('notifications', () => {
     try {
       const res = await notificationService.markAllRead()
       const now = new Date().toISOString()
-      for (const item of items.value) {
-        if (item.readAt === null) {
-          item.readAt = now
+      for (const list of [items.value, bellItems.value]) {
+        for (const item of list) {
+          if (item.readAt === null) {
+            item.readAt = now
+          }
         }
       }
-      await fetchList(page.value, { silent: true })
+      await Promise.all([fetchList(page.value, { silent: true }), pollBell()])
       return res
     } catch (err) {
       throw normalizeApiError(err)
@@ -84,7 +112,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   function pollOnce() {
     if (!authStore.isAuthenticated) return
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
-    void fetchList(page.value, { silent: true })
+    void pollBell()
   }
 
   function handleVisibilityChange() {
@@ -123,6 +151,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   function reset() {
     stopPolling()
     items.value = []
+    bellItems.value = []
     page.value = 1
     total.value = 0
     error.value = null

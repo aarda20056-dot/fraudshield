@@ -1,0 +1,35 @@
+{
+  "_id": {
+    "$oid": "6b1dc16e93b031f38803bfa7"
+  },
+  "userId": {
+    "$oid": "6b1dc16e93b031f38803bfa5"
+  },
+  "channel": "sms",
+  "sender": "+905550000123",
+  "text": "Hesabınız askıya alındı",
+  "analysis": {
+    "label": "fraud",
+    "riskScore": 92,
+    "riskLevel": "high",
+    "modelVersion": "v1.0"
+  },
+  "links": [
+    {
+      "url": "http://guvenli-giris.example/dogrula",
+      "verdict": "malicious",
+      "source": "safe_browsing"
+    },
+    {
+      "url": "https://hizli-teslimat.test/ode",
+      "verdict": "unknown",
+      "source": null
+    }
+  ],
+  "senderKind": "phone",
+  "countryCode": "TR",
+  "createdAt": {
+    "$date": "2026-12-12T21:49:34.383Z"
+  },
+  "__v": 0
+}

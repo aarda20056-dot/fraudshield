@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useEducationStore } from '@/stores/education.js'
 import RiskIndicator from '@/components/RiskIndicator.vue'
 import HighlightedText from '@/components/HighlightedText.vue'
 import LinkResultList from '@/components/LinkResultList.vue'
@@ -18,12 +19,28 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['report', 'new-analysis'])
+const educationStore = useEducationStore()
 
 const feedbackDialogOpen = ref(false)
 const suggestedLabel = ref('normal')
 const feedbackNote = ref('')
 
 const labelText = computed(() => tr.labels[props.result.label] || props.result.label)
+
+const learnRoute = computed(() => {
+  const triggers = props.result?.triggers || []
+  for (const trigger of triggers) {
+    const slug = educationStore.findSlugByCategory(trigger?.category)
+    if (slug) return `/education/${slug}`
+  }
+  return '/education'
+})
+
+onMounted(() => {
+  if (educationStore.items.length === 0) {
+    void educationStore.fetchList()
+  }
+})
 
 const labelOptions = [
   { title: tr.labels.normal, value: 'normal' },
@@ -62,7 +79,8 @@ async function sendWrongFeedback() {
         variant="outlined"
         color="primary"
         prepend-icon="mdi-book-open-variant"
-        to="/education"
+        :to="learnRoute"
+        data-testid="learn-scam-link"
       >
         {{ tr.buttons.learnScamType }}
       </v-btn>

@@ -111,7 +111,8 @@ function pushQuery(nextPage) {
   if (riskLevel.value) query.riskLevel = riskLevel.value
   if (fromDate.value) query.from = fromDate.value
   if (toDate.value) query.to = toDate.value
-  if (searchQ.value.trim()) query.q = searchQ.value.trim()
+  const trimmedQ = (searchQ.value ?? '').trim()
+  if (trimmedQ) query.q = trimmedQ
   router.replace({ path: '/history', query })
 }
 

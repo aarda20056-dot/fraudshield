@@ -13,14 +13,14 @@ export const MOCK_MALICIOUS_HOSTS = Object.freeze([
 
 const MALICIOUS = new Set(MOCK_MALICIOUS_HOSTS);
 
-/** Host name of a URL; an address without a scheme is read as http://. */
-export function hostOf(rawUrl) {
+/** Parse an address for comparison only. No connection is made to this URL. */
+export function parseAddress(rawUrl) {
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl) ? rawUrl : `http://${rawUrl}`;
-  try {
-    return new URL(withScheme).hostname.toLowerCase().replace(/\.$/, '');
-  } catch {
-    return null;
-  }
+  return URL.parse(withScheme);
+}
+
+export function hostOf(rawUrl) {
+  return parseAddress(rawUrl)?.hostname.toLowerCase().replace(/\.$/, '') ?? null;
 }
 
 /**

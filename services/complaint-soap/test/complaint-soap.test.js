@@ -115,7 +115,9 @@ test('CreateComplaint geçerli ihbarı kaydeder, CMP numarası ve RECEIVED döne
 });
 
 test('CreateComplaint eksik alanda INVALID_REQUEST (soap:Client) döner ve kayıt açmaz', async () => {
-  const { messageText: _omit, category: _omit2, ...partial } = validComplaint;
+  const partial = { ...validComplaint };
+  delete partial.messageText;
+  delete partial.category;
   await assert.rejects(srv.client.CreateComplaintAsync(partial), (err) => {
     const f = faultOf(err);
     assert.equal(f.code, 'INVALID_REQUEST');
