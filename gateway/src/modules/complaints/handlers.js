@@ -1,20 +1,16 @@
-// Phase 1 handlers of the complaints module: no database and no SOAP call.
-// Each handler answers with a success status and example body of the contract
-// (mocks/<operationId>.json). The ownership check, the complaints record, the
-// CreateComplaint call and its 409/502/504 outcomes replace these bodies in
-// phase 2 without changing the routes.
+// Contract fixtures are the fallback while the production dependencies are being wired.
 import createComplaintMock from './mocks/createComplaint.json' with { type: 'json' };
 import getComplaintMock from './mocks/getComplaint.json' with { type: 'json' };
 import listComplaintsMock from './mocks/listComplaints.json' with { type: 'json' };
 
 /** Handlers keyed by operationId. */
-export function createHandlers({ paginate, parsePagination, complaintReader }) {
+export function createHandlers({ paginate, parsePagination, complaintReader, complaintWriter }) {
   return {
-    // The contract documents two success responses: 201 for a new complaint
-    // and 200 for a retried one. Without a database the two cannot be told
-    // apart, so the mock always answers as a new complaint, with the 201
-    // example; phase 2 picks the status per case.
-    createComplaint(req, res) {
+    async createComplaint(req, res) {
+      if (complaintWriter) {
+        const { status, body } = await complaintWriter(req);
+        return res.status(status).json(body);
+      }
       res.status(201).json(createComplaintMock);
     },
 

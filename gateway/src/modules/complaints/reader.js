@@ -1,7 +1,7 @@
 import { ObjectId } from 'mongodb';
 import { notFound, serviceUnavailable } from '../../lib/errors.js';
 
-function present(doc, includeEnvelope = false) {
+export function presentComplaint(doc, includeEnvelope = false) {
   const result = {
     id: doc._id.toHexString(), messageId: doc.messageId.toHexString(),
     complaintNo: doc.complaintNo ?? null, reportedNumber: doc.reportedNumber,
@@ -30,12 +30,12 @@ export function createComplaintReader(db) {
           .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
         collection.countDocuments(filter),
       ]);
-      return { items: docs.map((doc) => present(doc)), page, limit, total };
+      return { items: docs.map((doc) => presentComplaint(doc)), page, limit, total };
     },
     async get(userId, complaintId) {
       const doc = await complaints().findOne({ _id: new ObjectId(complaintId), userId: new ObjectId(userId) });
       if (!doc) throw notFound();
-      return present(doc, true);
+      return presentComplaint(doc, true);
     },
   };
 }

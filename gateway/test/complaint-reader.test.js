@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { ObjectId } from 'mongodb';
 import request from 'supertest';
 import { createComplaintReader } from '../src/modules/complaints/reader.js';
+import { createComplaintWriter } from '../src/modules/complaints/writer.js';
 import { bearer, buildApp, USER_ID } from './helpers.js';
 import { openTestDatabase, TEST_MONGO_URI } from './mongo.js';
 
@@ -37,6 +38,47 @@ test('complaints reads respect ownership and omit SOAP envelopes from lists', { 
     assert.equal(detail.status, 200);
     assert.equal(detail.body.rawSoapEnvelope.request, '<request/>');
     assert.equal((await request(app).get(`/api/v1/complaints/${second}`).set(bearer('user'))).status, 404);
+  } finally {
+    await close();
+  }
+});
+
+test('SOAP failure followed by competing retries keeps one complaint and report count', { skip: !TEST_MONGO_URI }, async () => {
+  const { db, close } = await openTestDatabase();
+  const userId = new ObjectId(USER_ID);
+  const text = 'Deneme mesajı';
+  const sender = '+905551234567';
+  try {
+    const { insertedId: messageId } = await db.collection('messages').insertOne({
+      userId, text, sender, channel: 'sms', createdAt: new Date(),
+    });
+    const calls = [];
+    const soap = { async createComplaint(payload, context) {
+      calls.push({ payload, context });
+      if (calls.length === 1) throw new Error('Service unavailable');
+      return { complaintNo: 'CMP-2026-AB12CD34', receivedAt: new Date(), rawSoapEnvelope: { request: '<request/>', response: '<response/>' } };
+    } };
+    const auditEntries = [];
+    const store = { auditLogs: { insert: (entry) => auditEntries.push(entry) } };
+    const app = buildApp({ complaintReader: createComplaintReader(db), complaintWriter: createComplaintWriter(db, soap, store) });
+    const submit = () => request(app).post('/api/v1/complaints').set(bearer('user')).send({ messageId: messageId.toHexString() });
+    const first = await submit();
+    assert.equal(first.status, 502);
+    assert.equal(first.body.code, 'COMPLAINT_SERVICE_UNAVAILABLE');
+    const retries = await Promise.all([submit(), submit()]);
+    assert.deepEqual(retries.map(({ status }) => status).sort(), [200, 409]);
+    const successful = retries.find(({ status }) => status === 200);
+    assert.equal(successful.body.id, first.body.details.complaintId);
+    assert.equal(successful.body.complaintNo, 'CMP-2026-AB12CD34');
+    assert.equal(calls.length, 2);
+    assert.deepEqual(calls[0].payload, calls[1].payload);
+    assert.deepEqual(calls[1].payload, { clientReferenceNo: messageId.toHexString(), reportedNumber: sender, category: 'other', messageText: text, reporterId: USER_ID });
+    assert.equal(calls[1].context.requestId, successful.headers['x-request-id']);
+    const saved = await db.collection('complaints').findOne({ messageId, userId });
+    assert.deepEqual(saved.statusHistory.map(({ status }) => status), ['pending', 'failed', 'pending', 'received']);
+    assert.equal(saved.rawSoapEnvelope.response, '<response/>');
+    assert.equal((await db.collection('reported_numbers').findOne({ number: sender })).reportCount, 1);
+    assert.equal(auditEntries.length, 1);
   } finally {
     await close();
   }
