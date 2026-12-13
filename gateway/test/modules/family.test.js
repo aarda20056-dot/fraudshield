@@ -143,6 +143,44 @@ describe('family module against the contract', () => {
   });
 });
 
+// ------------------------------------- createForOwner on a duplicate key
+
+describe('mongoStore.familyGroups.createForOwner', () => {
+  const OWNER = '6650a0000000000000000001';
+  const existing = {
+    _id: { toHexString: () => '6650a00000000000000000aa' },
+    name: 'Demir Ailesi',
+    ownerId: { toHexString: () => OWNER },
+    members: [],
+    invites: [],
+    createdAt: new Date('2026-12-01T10:00:00Z'),
+  };
+  function storeWhoseUpsertFails(error, found = existing) {
+    const collection = {
+      findOneAndUpdate: async () => {
+        throw error;
+      },
+      findOne: async () => found,
+    };
+    return createMongoStore({ collection: () => collection });
+  }
+
+  test('a duplicate-key error (11000) becomes { created: false } with the existing group, so the handler answers 409', async () => {
+    const store = storeWhoseUpsertFails(Object.assign(new Error('E11000 duplicate key'), { code: 11000 }));
+    const { group, created } = await store.familyGroups.createForOwner({ name: 'Başka', ownerId: OWNER, joinedAt: new Date() });
+    assert.equal(created, false);
+    assert.equal(group.id, '6650a00000000000000000aa');
+    assert.equal(group.ownerId, OWNER);
+  });
+
+  test('other errors, and a duplicate key with no group to find, are passed on', async () => {
+    const other = Object.assign(new Error('timeout'), { code: 50 });
+    await assert.rejects(storeWhoseUpsertFails(other).familyGroups.createForOwner({ name: 'A', ownerId: OWNER, joinedAt: new Date() }), other);
+    const dup = Object.assign(new Error('E11000 duplicate key'), { code: 11000 });
+    await assert.rejects(storeWhoseUpsertFails(dup, null).familyGroups.createForOwner({ name: 'A', ownerId: OWNER, joinedAt: new Date() }), dup);
+  });
+});
+
 // -------------------------------------------------------------- 2. the flow
 
 const TARGETS = [
@@ -157,6 +195,11 @@ const TARGETS = [
     skip: TEST_MONGO_URI ? false : 'TEST_MONGO_URI is not set',
     async open() {
       const database = await openTestDatabase();
+      // One group per owner: the unique index Kişi 4 adds to db/init in #138
+      // (same keys and options, default name ownerId_1). Created here as well
+      // so that the test does not wait for #138; once it is in db/init this
+      // call finds the same index and does nothing.
+      await database.db.collection('family_groups').createIndex({ ownerId: 1 }, { unique: true });
       const store = Object.assign(createMongoStore(database.db), { reset: database.clear });
       return { store, close: database.close };
     },
@@ -235,6 +278,18 @@ for (const target of TARGETS) {
       await invite(res.body.id, MEHMET.email);
       await accept(lastToken(), MEHMET);
       assert.equal((await createGroup(MEHMET, 'Yılmaz Ailesi')).status, 201);
+    });
+
+    test('POST /family-groups: five simultaneous first requests make one group; the others are 409', async () => {
+      const answers = await Promise.all(Array.from({ length: 5 }, (_, i) => createGroup(AYSE, `Demir Ailesi ${i}`)));
+      assert.deepEqual(answers.map((res) => res.status).sort(), [201, 409, 409, 409, 409]);
+      const created = answers.find((res) => res.status === 201);
+      for (const res of answers.filter((r) => r.status === 409)) {
+        assertErrorBody(res, 409, 'FAMILY_GROUP_ALREADY_EXISTS');
+        assert.deepEqual(res.body.details, { groupId: created.body.id });
+      }
+      const groups = await store.familyGroups.listByMember(AYSE.id);
+      assert.deepEqual(groups.map((group) => group.id), [created.body.id]);
     });
 
     test('POST /family-groups/{id}/invites: 7-day single-use token, FAMILY_INVITE with the request id, no token in the answer', async () => {
