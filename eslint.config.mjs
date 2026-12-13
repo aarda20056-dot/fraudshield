@@ -1,4 +1,5 @@
-// Shared ESLint config of the Node workspaces (gateway, services/link-check).
+// Shared ESLint config of the Node workspaces (gateway, services/link-check,
+// services/notification, services/complaint-soap).
 // ESLint looks for the nearest config upwards from each linted file, so
 // "npm run lint -w <workspace>" lands here; a folder with its own config
 // (frontend/) keeps using that one.
@@ -25,7 +26,12 @@ export default [
   },
   {
     // Command-line entry points report to the terminal.
-    files: ['gateway/scripts/**/*.js', 'gateway/src/server.js', '.github/scripts/**/*.mjs'],
+    files: [
+      'gateway/scripts/**/*.js',
+      'gateway/src/server.js',
+      'services/complaint-soap/scripts/**/*.js',
+      '.github/scripts/**/*.mjs',
+    ],
     rules: { 'no-console': 'off' },
   },
   {

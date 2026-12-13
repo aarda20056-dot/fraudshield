@@ -1,6 +1,7 @@
 // Application wiring: /health, Swagger UI, CORS, security headers and the
 // module registry.
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { Router } from 'express';
 import request from 'supertest';
@@ -9,6 +10,32 @@ import { createHealthHandler } from '../src/routes/health.js';
 import { bearer, buildApp, buildConfig, loadContract } from './helpers.js';
 
 const FRONTEND = 'http://localhost:5173';
+
+test('GET /health maps the SOAP service HTTP status and connection failure', async () => {
+  let status = 200;
+  let receivedId;
+  const soap = createServer((req, res) => {
+    receivedId = req.headers['x-request-id'];
+    res.writeHead(req.url === '/health' ? status : 404).end();
+  });
+  await new Promise((resolve) => soap.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + soap.address().port;
+  const app = buildApp({ env: { COMPLAINT_SOAP_URL: url } });
+  try {
+    for (const [code, state, overall] of [[200, 'up', 'ok'], [503, 'down', 'degraded']]) {
+      status = code;
+      const res = await request(app).get('/health');
+      assert.equal(res.body.services.complaintSoap, state);
+      assert.equal(res.body.status, overall);
+      assert.equal(receivedId, res.headers['x-request-id']);
+    }
+  } finally {
+    await new Promise((resolve) => soap.close(resolve));
+  }
+  const offline = await request(app).get('/health');
+  assert.equal(offline.body.services.complaintSoap, 'down');
+  assert.equal(offline.body.status, 'degraded');
+});
 
 test('GET /health is public and has the Health shape', async () => {
   const res = await request(buildApp()).get('/health');
