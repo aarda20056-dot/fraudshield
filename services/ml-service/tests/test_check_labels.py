@@ -140,3 +140,23 @@ def test_paths_must_be_csv_files_under_working_directory(tmp_path, capsys, monke
     assert ".csv uzantılı" in capsys.readouterr().err
     assert check_labels.main(["sample", "part.csv", "--size", "1", "--out", "../out.csv"]) == 2
     assert not (tmp_path / "out.csv").exists()
+
+
+def test_warns_when_file_is_outside_gitignored_data_dir(tmp_path, capsys, monkeypatch):
+    data = tmp_path / "data"
+    data.mkdir()
+    inside = write(data, labeled(2))
+    outside = write(tmp_path, labeled(2), name="root.csv")
+    assert check_labels.warn_outside_data_dir(inside, data) is False
+    assert capsys.readouterr().err == ""
+    assert check_labels.warn_outside_data_dir(outside, data) is True
+    assert "services/ml-service/data/ altında değil" in capsys.readouterr().err
+
+
+def test_main_warns_for_csv_outside_data_dir_but_still_checks(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    path = write(tmp_path, labeled(3))
+    assert check_labels.main(["check", str(path)]) == 0
+    captured = capsys.readouterr()
+    assert "UYARI" in captured.err and "commit" in captured.err
+    assert "Sonuç: hata yok" in captured.out

@@ -41,6 +41,8 @@ COLUMNS = ["sample_id", "text", "label"]
 LABELS = ("normal", "advertisement", "fraud")
 SAMPLE_ID = re.compile(r"^tsc-\d{6}$")
 MAX_LISTED = 20
+# Etiketleme dosyalarının durması gereken, .gitignore'daki klasör.
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
 class UsageError(Exception):
@@ -234,6 +236,19 @@ def csv_path(value: str) -> Path:
     return Path(resolved)
 
 
+def warn_outside_data_dir(path: Path, data_dir: Path = DATA_DIR) -> bool:
+    """Dosya git'in görmezden geldiği data klasöründe değilse stderr'e uyarı basar."""
+    base = os.path.realpath(data_dir)
+    if os.path.realpath(path).startswith(base + os.sep):
+        return False
+    print(
+        f"UYARI: {path} services/ml-service/data/ altında değil; bu klasör dışındaki CSV'ler "
+        "git'te izlenir ve ham mesaj metni yanlışlıkla commit'e girebilir.",
+        file=sys.stderr,
+    )
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Etiketleme dosyası denetimi (docs/labeling-guide.md §5)")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -262,6 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "check":
             path = csv_path(args.file)
+            warn_outside_data_dir(path)
             report = check(path, expected_rows=args.expected_rows, allow_empty=args.allow_empty)
             print_report(path, report)
             return 1 if report.errors else 0
@@ -269,11 +285,17 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "sample":
             seed = args.seed if args.seed is not None else secrets.randbelow(2**31)
             out = csv_path(args.out)
-            picked = sample(csv_path(args.file), size=args.size, seed=seed, out=out)
+            source = csv_path(args.file)
+            for path in (source, out):
+                warn_outside_data_dir(path)
+            picked = sample(source, size=args.size, seed=seed, out=out)
             print(f"{out}: {len(picked)} satır yazıldı (seed {seed}). label sütunu boş; ilk etiketlere bakmadan doldurun.")
             return 0
 
-        mismatches, errors, compared = compare(csv_path(args.first), csv_path(args.second))
+        first, second = csv_path(args.first), csv_path(args.second)
+        for path in (first, second):
+            warn_outside_data_dir(path)
+        mismatches, errors, compared = compare(first, second)
         print_errors(errors)
         if compared:
             agreed = compared - len(mismatches)
