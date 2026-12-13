@@ -3,6 +3,7 @@
 // (module pattern: docs/api-conventions.md §12). Since K2-05 the handlers
 // work on the store (src/data), not on mocks.
 import { Router } from 'express';
+import { createListDevicesHandler } from './devices.js';
 import { createHandlers } from './handlers.js';
 import { loginBody, refreshTokenBody, registerBody, updateProfileBody } from './schemas.js';
 
@@ -38,7 +39,7 @@ export function createRouter(deps) {
     '/users/me/devices',
     authenticate,
     requirePermission('auth:list-devices'),
-    handlers.listMyDevices,
+    createListDevicesHandler(deps),
   );
 
   return router;

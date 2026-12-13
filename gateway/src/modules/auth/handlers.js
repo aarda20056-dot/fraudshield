@@ -47,12 +47,8 @@ export const toUserResponse = ({ id, email, fullName, role, preferences, created
   id, email, fullName, role, preferences, createdAt, lastLoginAt: lastLoginAt ?? null,
 });
 
-const toDeviceResponse = ({ id, userAgent, lastSeenAt, createdAt }) => ({
-  id, userAgent: userAgent ?? null, lastSeenAt, createdAt,
-});
-
 /** Handlers keyed by operationId. */
-export function createHandlers({ store, config, parsePagination, now = () => new Date() }) {
+export function createHandlers({ store, config, now = () => new Date() }) {
   const refreshTtlMs = config.refreshTokenTtlDays * DAY_MS;
 
   async function issueTokens(user, deviceId, at) {
@@ -162,12 +158,6 @@ export function createHandlers({ store, config, parsePagination, now = () => new
       const user = await store.users.updateFullName(req.user.id, req.validated.body.fullName.trim(), now());
       if (!user) throw unauthorized();
       res.status(200).json(toUserResponse(user));
-    },
-
-    async listMyDevices(req, res) {
-      const { page, limit } = parsePagination(req.query);
-      const { items, total } = await store.devices.listByUser(req.user.id, { page, limit });
-      res.status(200).json({ items: items.map(toDeviceResponse), page, limit, total });
     },
   };
 }
