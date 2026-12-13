@@ -15,13 +15,13 @@ udf.js yüklendi: fraudshieldUdf, fraudshield.userSummary(email), fraudshield.we
   TAMAM  50000 belgede uyumsuz: 0
   elle doğrulama için 10 örnek (sınır değerleri dahil):
   TAMAM  riskScore=  0 → low (saklanan low)
-  TAMAM  riskScore=  4 → low (saklanan low)
+  TAMAM  riskScore=  3 → low (saklanan low)
   TAMAM  riskScore=  9 → low (saklanan low)
-  TAMAM  riskScore= 16 → low (saklanan low)
-  TAMAM  riskScore= 25 → low (saklanan low)
-  TAMAM  riskScore= 35 → low (saklanan low)
+  TAMAM  riskScore= 11 → low (saklanan low)
+  TAMAM  riskScore= 21 → low (saklanan low)
   TAMAM  riskScore= 39 → low (saklanan low)
   TAMAM  riskScore= 40 → medium (saklanan medium)
+  TAMAM  riskScore= 41 → medium (saklanan medium)
   TAMAM  riskScore= 70 → high (saklanan high)
   TAMAM  riskScore=100 → high (saklanan high)
 

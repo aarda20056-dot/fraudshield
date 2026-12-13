@@ -97,15 +97,18 @@ const builtin = d.analysis_results.aggregate([
   { $unwind: '$triggers' },
   { $group: { _id: { c: '$triggers.category', t: '$triggers.term' }, n: { $sum: 1 } } },
 ]).toArray();
-const expected = {};
+// Terim, $accumulator'ün kendi normalleştirmesiyle (accumulate → finalize) bulunur. Sayaç Map'tir:
+// 'constructor' gibi terimler düz nesnede prototipten değer okurdu (#146).
+const expected = new Map();
 for (const r of builtin) {
-  const key = U.topTermsAccumulate({ counts: {} }, r._id.t);
-  const term = Object.keys(key.counts)[0];
-  expected[r._id.c] = expected[r._id.c] || {};
-  expected[r._id.c][term] = (expected[r._id.c][term] || 0) + r.n;
+  const [first] = U.topTermsFinalize(U.topTermsAccumulate(U.topTermsInit(), r._id.t));
+  if (!first) continue;
+  const byTerm = expected.get(r._id.c) || new Map();
+  byTerm.set(first.term, (byTerm.get(first.term) || 0) + r.n);
+  expected.set(r._id.c, byTerm);
 }
 let termMismatch = 0;
-for (const c of terms) for (const x of c.top) if (expected[c.category][x.term] !== x.count) termMismatch += 1;
+for (const c of terms) for (const x of c.top) if (expected.get(c.category).get(x.term) !== x.count) termMismatch += 1;
 check(terms.length > 0 && termMismatch === 0, `${terms.length} kategori; $accumulator sayıları yerleşik $group sayımıyla aynı (uyumsuz: ${termMismatch})`);
 check(terms.every((c) => c.top.length <= 10 && c.top.every((x, i) => i === 0 || c.top[i - 1].count >= x.count)), 'her kategoride en çok 10 terim, sayıya göre azalan');
 

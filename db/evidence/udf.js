@@ -34,26 +34,37 @@ var fraudshieldUdf = (function build() {
   // Sunucunun JS motoru toLocaleLowerCase('tr') yerel ayarını uygulamıyor (07-udf/01-udf-demo.txt:
   // 'İSTANBUL IŞIK' → 'i̇stanbul işik'). Bu yüzden İ → i ve I → ı açıkça eşlenir, sonra toLowerCase().
 
+  // Sayaç anahtarları 't:' önekiyle tutulur: düz nesnede 'constructor' gibi terimler prototipten gelen
+  // değeri okur, '__proto__' ise hiç anahtar olmaz (#146 incelemesi). Önekli anahtar her zaman kendi
+  // özelliğidir ve durum BSON'a yazılıp okununca (accumulate ile merge arasında) da aynı kalır.
+  // Object.create(null) bu yüzden yetmez: BSON'dan dönen nesnenin prototipi yine Object.prototype'tır.
+
   function topTermsInit() {
     return { counts: {} };
   }
 
   function topTermsAccumulate(state, term) {
-    if (typeof term !== 'string' || term.length === 0) return state;
-    var key = term.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().trim();
-    state.counts[key] = (state.counts[key] || 0) + 1;
+    if (typeof term !== 'string') return state;
+    var word = term.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().trim();
+    if (word.length === 0) return state;
+    var key = 't:' + word;
+    var has = Object.prototype.hasOwnProperty.call(state.counts, key);
+    state.counts[key] = (has ? state.counts[key] : 0) + 1;
     return state;
   }
 
   function topTermsMerge(a, b) {
     var keys = Object.keys(b.counts);
-    for (var i = 0; i < keys.length; i++) a.counts[keys[i]] = (a.counts[keys[i]] || 0) + b.counts[keys[i]];
+    for (var i = 0; i < keys.length; i++) {
+      var has = Object.prototype.hasOwnProperty.call(a.counts, keys[i]);
+      a.counts[keys[i]] = (has ? a.counts[keys[i]] : 0) + b.counts[keys[i]];
+    }
     return a;
   }
 
   function topTermsFinalize(state) {
     return Object.keys(state.counts)
-      .map(function toPair(term) { return { term: term, count: state.counts[term] }; })
+      .map(function toPair(key) { return { term: key.slice(2), count: state.counts[key] }; })
       .sort(function byCount(x, y) { return y.count - x.count || (x.term < y.term ? -1 : 1); })
       .slice(0, 10);
   }
