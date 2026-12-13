@@ -2,8 +2,10 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<!-- Ağ erişimi yok: sayfa hiçbir yere istek atamaz, mesajlar bilgisayardan çıkmaz. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<!-- Ağ erişimi yok: sayfa hiçbir yere istek atamaz, mesajlar bilgisayardan çıkmaz.
+     Yalnızca bu dosyadaki betik ve stil blokları çalışır (hash'leri; LF ve CRLF hâli). Biri değişirse
+     tests/test_labeling_tool_csp.py yeni hash'leri yazar. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-diZyRLB6A2km2dAm3V80EeOl53ykTmVDxQYM06hWjJo=' 'sha256-XL+HjkTWMnYr6h6eLiPaO2SGCb41KCkQcF/8JeNlhyc='; style-src 'sha256-6LlG8W6VSuu+8CRZM+zXQXUaB81ULg3uNMI12TeXOyw=' 'sha256-DxrTsEpoal4LkhLrVZ0NFCeg2ZggHgIf9d1my0KQtrE='; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiketleme ekranı (K1-04)</title>
 <style>
@@ -43,6 +45,7 @@
   .msg.err { background: #fbe9e7; color: var(--fraud); } .msg.ok { background: #e8f4ec; color: var(--normal); }
   .hidden { display: none !important; }
   kbd { font: 12px ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: #fafbfc; }
+  .grow { flex: 1; } .small { font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -50,7 +53,7 @@
   <h1>Etiketleme ekranı · K1-04</h1>
   <label class="plain">Dosya: <input type="file" id="file" accept=".csv,text/csv"></label>
   <span id="fname" class="muted"></span>
-  <span style="flex:1"></span>
+  <span class="grow"></span>
   <button class="primary" id="save" disabled>CSV olarak kaydet</button>
 </header>
 
@@ -106,7 +109,7 @@
         <li>Lisanslı kurum (İddaa, Milli Piyango) kendi kanalıyla → reklam; "bonus, free, anında çekim" üyelik linki → fraud (S1, S9).</li>
         <li><strong>Emin değilsen boş bırak (0)</strong>, tahminle doldurma; boşlar birlikte karara bağlanır (§5).</li>
       </ul>
-      <p class="muted" style="font-size:12.5px">Kısayollar: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> etiketler ve sonrakine geçer, <kbd>0</kbd> boş bırakır,
+      <p class="muted small">Kısayollar: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> etiketler ve sonrakine geçer, <kbd>0</kbd> boş bırakır,
         <kbd>←</kbd> <kbd>→</kbd> gezinir, <kbd>Ctrl</kbd>+<kbd>S</kbd> kaydeder.</p>
     </div>
   </aside>
@@ -167,7 +170,7 @@ function toCsv(items) {
 }
 
 function notice(text, kind) {
-  $('notice').innerHTML = '';
+  $('notice').replaceChildren();
   if (!text) return;
   const div = document.createElement('div');
   div.className = 'msg ' + (kind || 'ok');
