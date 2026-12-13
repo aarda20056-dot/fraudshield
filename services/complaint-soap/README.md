@@ -44,7 +44,7 @@ Kurum ihbar servisi (Kişi 3). SOAP 1.1, document/literal wrapped; sözleşme [`
 - Bütün Fault'lar `src/fault.js` içindeki tek yardımcıdan geçer. Beklenmeyen her hata (MongoDB kesintisi dahil) `INTERNAL_ERROR` (`soap:Server`) olur; iç ayrıntı yanıtta yer almaz, yalnızca loga yazılır.
 
 **Veri katmanı**
-- Koleksiyona erişen tek dosya `src/repository.js`. Kişi 4'ün `packages/db-models` paketi gelince yalnızca bu dosya o modelle değişir.
+- Koleksiyona erişen tek dosya `src/repository.js`; resmî `mongodb` sürücüsünü kullanır. Kurum dış bir sistem olarak ele alındığı için servis `packages/db-models` paketine bağlanmaz (`docs/decisions.md` §13.7, #95). Belgenin kuralı Kişi 4'ün doğrulayıcısıdır (`db/init/01-collections.js`); servis yazmadan önce aynı kuralları kendisi denetler.
 - Açılışta `complaintNo_1` ve `clientReferenceNo_1` benzersiz indeksleri `createIndexes` ile istenir. Kişi 4'ün init betiği çalışmış bir veritabanında bu bir şey değiştirmez; çalışmamış bir geliştirme ortamında tekrar kontrolünün dayandığı benzersizliği sağlar.
 
 ## Çalıştırma
