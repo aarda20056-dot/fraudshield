@@ -155,6 +155,27 @@ export const useSettingsStore = defineStore('settings', () => {
     applyLargeTextClass(val)
   }
 
+  function reset() {
+    profileLoading.value = false
+    profileSaving.value = false
+    profileError.value = null
+    preferences.value = {
+      email: true,
+      inApp: true,
+      shareMessageText: false,
+    }
+    preferencesLoaded.value = false
+    preferencesLoading.value = false
+    preferencesSaving.value = false
+    preferencesError.value = null
+    preferencesSaveError.value = null
+    devices.value = []
+    devicesPage.value = 1
+    devicesTotal.value = 0
+    devicesLoading.value = false
+    devicesError.value = null
+  }
+
   return {
     profileLoading,
     profileSaving,
@@ -178,5 +199,6 @@ export const useSettingsStore = defineStore('settings', () => {
     savePreferences,
     fetchDevices,
     setLargeText,
+    reset,
   }
 })

@@ -94,6 +94,19 @@ export const useAdminStore = defineStore('admin', () => {
     }
   }
 
+  function reset() {
+    feedbackItems.value = []
+    feedbackPage.value = 1
+    feedbackTotal.value = 0
+    feedbackLoading.value = false
+    feedbackError.value = null
+    reviewingId.value = ''
+    settings.value = { ...DEFAULT_THRESHOLDS }
+    settingsLoading.value = false
+    settingsSaving.value = false
+    settingsError.value = null
+  }
+
   return {
     feedbackItems,
     feedbackPage,
@@ -110,5 +123,6 @@ export const useAdminStore = defineStore('admin', () => {
     reviewFeedback,
     fetchSettings,
     updateSettings,
+    reset,
   }
 })

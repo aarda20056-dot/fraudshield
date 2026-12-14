@@ -58,6 +58,18 @@ export const useComplaintsStore = defineStore('complaints', () => {
     }
   }
 
+  function reset() {
+    items.value = []
+    page.value = 1
+    total.value = 0
+    loading.value = false
+    error.value = null
+    current.value = null
+    detailLoading.value = false
+    detailError.value = null
+    submitting.value = false
+  }
+
   return {
     items,
     page,
@@ -72,5 +84,6 @@ export const useComplaintsStore = defineStore('complaints', () => {
     fetchList,
     fetchById,
     createOrRetry,
+    reset,
   }
 })

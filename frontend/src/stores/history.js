@@ -103,6 +103,31 @@ export const useHistoryStore = defineStore('history', () => {
     }
   }
 
+  function reset() {
+    if (activeController) {
+      activeController.abort()
+      activeController = null
+    }
+    items.value = []
+    page.value = 1
+    total.value = 0
+    filters.value = {
+      label: '',
+      riskLevel: '',
+      from: '',
+      to: '',
+      q: '',
+    }
+    loading.value = false
+    error.value = null
+    current.value = null
+    detailLoading.value = false
+    detailError.value = null
+    feedbackLoading.value = false
+    feedbackSubmitted.value = false
+    feedbackError.value = null
+  }
+
   return {
     items,
     page,
@@ -120,5 +145,6 @@ export const useHistoryStore = defineStore('history', () => {
     fetchList,
     fetchDetail,
     submitDetailFeedback,
+    reset,
   }
 })

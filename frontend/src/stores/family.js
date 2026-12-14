@@ -123,8 +123,11 @@ export const useFamilyStore = defineStore('family', () => {
     alerts.value = []
     alertsPage.value = 1
     alertsTotal.value = 0
+    loading.value = false
     error.value = null
+    alertsLoading.value = false
     alertsError.value = null
+    actionLoading.value = false
   }
 
   return {
