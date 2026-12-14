@@ -1,7 +1,10 @@
 // Process entry point: wires the real dependencies and listens.
 // Tests never import this file; they build the app with createApp().
 import { MongoClient } from 'mongodb';
+import dbModels from '@fraudshield/db-models';
 import { createClassifierClient } from './clients/classifierClient.js';
+import { createLinkCheckClient } from './clients/linkCheckClient.js';
+import { createAnalyzer } from './modules/messages/analysis.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
 import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
@@ -67,20 +70,32 @@ function main() {
   const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
   const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
   const notificationClient = createNotificationClient({ baseUrl: config.notificationUrl });
-  // The SOAP client builds itself on its first call, so a complaint-soap that
-  // starts later than the gateway is picked up without a restart.
   const complaintSoapClient = config.complaintSoapUrl
     ? createComplaintSoapClient({ endpoint: endpointFor(config.complaintSoapUrl) })
     : null;
-  const app = createApp({
-    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, notificationClient, complaintSoapClient,
+  const analyze = createAnalyzer({
+    classifier, catalog, db: mongo?.client.db(), store,
+    recordAnalysisStats: mongo ? dbModels.createStatsRecorder(mongo.client.db()) : undefined,
+    linkCheck: createLinkCheckClient({ baseUrl: config.linkCheckUrl, logger }),
+    notify: async (userId, payload, req) => {
+      try {
+        const { recipientCount } = await notificationClient.send(
+          { eventType: 'HIGH_RISK_DETECTED', userId, payload },
+          { requestId: req.id },
+        );
+        return recipientCount > 0;
+      } catch {
+        req.log.warn('risk notification unavailable');
+        return false;
+      }
+    },
   });
-
-  // The status sync writes complaints, so it runs only on MongoDB.
-  const statusSync =
-    complaintSoapClient && mongo
-      ? createComplaintStatusSync({ store, complaintSoapClient, notificationClient, logger })
-      : null;
+  const app = createApp({
+    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, analyze, notificationClient, complaintSoapClient,
+  });
+  const statusSync = complaintSoapClient && mongo
+    ? createComplaintStatusSync({ store, complaintSoapClient, notificationClient, logger })
+    : null;
   if (statusSync) statusSync.start();
   else logger.warn('complaint status sync is off: it needs COMPLAINT_SOAP_URL and MONGO_URI');
   // Express 5 calls the listen callback for a failed listen too, with the
