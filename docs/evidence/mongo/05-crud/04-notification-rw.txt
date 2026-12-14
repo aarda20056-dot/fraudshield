@@ -1,0 +1,11 @@
+# K4-05 / #117: notification_rw (fs_notification) yetki denemesi
+# db/init/00-users.js admin olarak yeniden çalıştırıldıktan sonra notification_rw ile bağlanıldı (2026-12-12).
+izin var   users.find
+izin var   family_groups.find
+izin var   notification_templates.find
+izin var   notifications.createIndexes
+izin var   notifications.updateOne upsert
+izin var   notifications.findOneAndUpdate
+izin yok   notification_templates.updateOne (olmamalı) - Unauthorized
+izin yok   users.updateOne (olmamalı) - Unauthorized
+izin yok   messages.find (olmamalı) - Unauthorized

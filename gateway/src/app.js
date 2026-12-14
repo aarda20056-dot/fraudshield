@@ -3,6 +3,8 @@ import express from 'express';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import { notFound } from './lib/errors.js';
+import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
+import { createNotificationClient } from './clients/notificationServiceClient.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createLogger } from './lib/logger.js';
 import { loadOpenapiDocument } from './lib/openapi.js';
@@ -63,6 +65,8 @@ function docsAssetGuard(req, res, next) {
  * @param {Function} [options.mongoStatus]  () => 'up' | 'down' | null (may be async)
  * @param {object} [options.store]          data store (src/data); in memory by default
  * @param {object} [options.logger]         pino logger
+ * @param {object} [options.notificationClient] { send(event, {requestId}) }; HTTP to NOTIFICATION_URL by default
+ * @param {object|null} [options.complaintSoapClient] SOAP client of complaint-soap; built from COMPLAINT_SOAP_URL by default, null without it
  * @param {Array}  [options.modules]        module list; defaults to the registry
  */
 export function createApp({
@@ -70,12 +74,17 @@ export function createApp({
   rolesRepository,
   mongoStatus = () => null,
   classifier,
+  catalog,
   analyze,
   history,
   complaintReader,
   complaintWriter,
   store = createMemoryStore(),
   logger = createLogger({ level: config.logLevel }),
+  notificationClient = createNotificationClient({ baseUrl: config.notificationUrl }),
+  complaintSoapClient = config.complaintSoapUrl
+    ? createComplaintSoapClient({ endpoint: endpointFor(config.complaintSoapUrl) })
+    : null,
   modules = registeredModules,
 }) {
   const app = express();
@@ -122,6 +131,11 @@ export function createApp({
       history,
       complaintReader,
       complaintWriter,
+      notificationClient,
+      complaintSoapClient,
+      classifier,
+      catalog,
+
       config,
       store,
     },

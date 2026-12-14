@@ -52,8 +52,18 @@ export const demoDevices = [
   },
 ]
 
+let mockTokenSeq = 1
+
 export function makeMockAccessToken(user) {
   const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))
-  const payload = btoa(JSON.stringify({ sub: user.id, role: user.role, email: user.email }))
+  const payload = btoa(
+    JSON.stringify({
+      sub: user.id,
+      role: user.role,
+      email: user.email,
+      iat: Math.floor(Date.now() / 1000),
+      jti: `mock-${mockTokenSeq++}`,
+    })
+  )
   return `${header}.${payload}.mock-signature`
 }

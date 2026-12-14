@@ -29,6 +29,7 @@ export const useAuthStore = defineStore('auth', () => {
   const refreshToken = ref(localStorage.getItem(REFRESH_KEY) || '')
   const user = ref(null)
   const initialized = ref(false)
+  const hydrateError = ref(null)
   let hydratePromise = null
 
   const isAuthenticated = computed(() => Boolean(accessToken.value && user.value))
@@ -52,6 +53,7 @@ export const useAuthStore = defineStore('auth', () => {
   function clearSession() {
     setTokens('', '')
     user.value = null
+    hydrateError.value = null
   }
 
   async function fetchMe() {
@@ -69,24 +71,45 @@ export const useAuthStore = defineStore('auth', () => {
     return res.accessToken
   }
 
+  async function recoverFromUnauthorized() {
+    if (!refreshToken.value) {
+      clearSession()
+      return
+    }
+    try {
+      await refresh()
+      await fetchMe()
+    } catch (refreshErr) {
+      if (refreshErr?.response?.status === 401 || refreshErr?.message === 'NO_REFRESH_TOKEN') {
+        clearSession()
+      } else {
+        hydrateError.value = normalizeApiError(refreshErr)
+      }
+    }
+  }
+
   async function hydrate() {
     if (initialized.value) return
     if (hydratePromise) return hydratePromise
 
+    hydrateError.value = null
     hydratePromise = (async () => {
       if (accessToken.value) {
         try {
           await fetchMe()
-        } catch {
-          if (refreshToken.value) {
-            try {
-              await refresh()
-              await fetchMe()
-            } catch {
+        } catch (err) {
+          const status = err?.response?.status
+          const url = err?.config?.url || ''
+          if (status === 401) {
+            if (err?.config?._retry || url.includes('/auth/refresh')) {
               clearSession()
+            } else {
+              await recoverFromUnauthorized()
             }
-          } else {
+          } else if (err?.message === 'NO_REFRESH_TOKEN') {
             clearSession()
+          } else {
+            hydrateError.value = normalizeApiError(err)
           }
         }
       }
@@ -98,6 +121,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function login({ email, password }) {
+    hydrateError.value = null
     try {
       const deviceId = localStorage.getItem('fs_device_id') || `web-${createRandomSuffix()}`
       localStorage.setItem('fs_device_id', deviceId)
@@ -145,6 +169,7 @@ export const useAuthStore = defineStore('auth', () => {
     refreshToken,
     user,
     initialized,
+    hydrateError,
     isAuthenticated,
     isAdmin,
     setTokens,

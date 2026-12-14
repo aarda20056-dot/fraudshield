@@ -8,6 +8,7 @@
 #   /app/node_modules                           production dependencies (hoisted)
 #   /app/gateway                                the service
 #   /app/contracts/openapi/gateway.yaml         served by Swagger UI at /api/v1/docs
+#   /app/contracts/wsdl/complaint.wsdl          the SOAP client's contract (K3-08)
 FROM node:24-bookworm-slim
 
 ENV NODE_ENV=production \
@@ -28,6 +29,8 @@ COPY packages/db-models/index.js packages/db-models/enums.js packages/db-models/
 COPY packages/db-models/src packages/db-models/src
 COPY contracts/openapi/gateway.yaml contracts/openapi/gateway.yaml
 COPY contracts/proto/classifier.proto contracts/proto/classifier.proto
+# The SOAP client of complaint-soap is generated from this file (K3-08).
+COPY contracts/wsdl/complaint.wsdl contracts/wsdl/complaint.wsdl
 
 # The official image ships an unprivileged "node" user (uid 1000).
 USER node
