@@ -47,19 +47,31 @@ async function allowed(db, collection, action) {
 const expected = (user, collection, action) =>
   (ROLE_PRIVILEGES[USER_ROLES[user]][collection] ?? []).includes(action);
 
-test('MongoDB rolleri (03-roles.js)', { skip: !URI && 'TEST_MONGO_URI verilmedi' }, async (t) => {
+test('MongoDB rolleri (03-roles.js)', { skip: !URI && 'TEST_MONGO_URI verilmedi', timeout: 120_000 }, async (t) => {
   const { MongoClient } = mongoose.mongo;
   const root = new MongoClient(URI, { appName: 'db-models-authz-test' });
   await root.connect();
   const admin = root.db(DB_NAME);
+  const clients = {};
+  const dbs = {};
+  // Kurulum yarıda hata verse de bağlantılar kapansın ve geçici kullanıcı, rol ve veritabanı silinsin.
+  t.after(async () => {
+    await Promise.all(Object.values(clients).map((c) => c.close()));
+    // dropDatabase kullanıcıları ve rolleri silmez; önce onlar.
+    await admin.command({ dropAllUsersFromDatabase: 1 }).catch(() => {});
+    await admin.command({ dropAllRolesFromDatabase: 1 }).catch(() => {});
+    await admin.dropDatabase().catch(() => {});
+    await root.close();
+  });
+
   await applyInitScript(admin);
   await admin.createCollection(MASKED_USERS_VIEW.name, {
     viewOn: MASKED_USERS_VIEW.viewOn, pipeline: MASKED_USERS_VIEW.pipeline,
   });
-  for (const role of buildRoles(DB_NAME)) await admin.command({ createRole: role.role, ...role });
+  for (const r of buildRoles(DB_NAME)) {
+    await admin.command({ createRole: r.role, privileges: r.privileges, roles: r.roles });
+  }
 
-  const clients = {};
-  const dbs = {};
   for (const [user, role] of Object.entries(USER_ROLES)) {
     const pwd = crypto.randomBytes(18).toString('base64url');
     await admin.command({ createUser: user, pwd, roles: [{ role, db: DB_NAME }] });
@@ -72,15 +84,6 @@ test('MongoDB rolleri (03-roles.js)', { skip: !URI && 'TEST_MONGO_URI verilmedi'
     await clients[user].connect();
     dbs[user] = clients[user].db(DB_NAME);
   }
-
-  t.after(async () => {
-    await Promise.all(Object.values(clients).map((c) => c.close()));
-    // dropDatabase kullanıcıları ve rolleri silmez; önce onlar.
-    await admin.command({ dropAllUsersFromDatabase: 1 });
-    await admin.command({ dropAllRolesFromDatabase: 1 });
-    await admin.dropDatabase();
-    await root.close();
-  });
 
   await t.test('her kullanıcının tek rolü var, yerleşik readWrite/read yok', async () => {
     const { users } = await admin.command({ usersInfo: 1 });

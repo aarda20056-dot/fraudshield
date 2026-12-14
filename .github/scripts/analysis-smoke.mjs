@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { MongoClient, ObjectId } from 'mongodb';
 import { signAccessToken } from './src/lib/tokens.js';
 
-const mongo = new MongoClient(process.env.MONGO_URI);
+// Test hazırlığı (roles) ve doğrulama (audit_logs) admin bağlantısıyla yapılır: gateway_rw roles'a
+// yazamaz ve audit_logs'u okuyamaz (K4-11, docs/nosql/authz.md). Gateway'in kendisi yine dar yetkiyle çalışır.
+const mongo = new MongoClient(process.env.SMOKE_MONGO_URI ?? process.env.MONGO_URI);
 const userId = new ObjectId();
 const url = 'https://guvenli-giris.example/dogrula';
 
