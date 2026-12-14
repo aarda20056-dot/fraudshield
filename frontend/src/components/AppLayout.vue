@@ -10,6 +10,7 @@ import { useFamilyStore } from '@/stores/family.js'
 import { useNotificationsStore } from '@/stores/notifications.js'
 import { useSettingsStore } from '@/stores/settings.js'
 import { useAdminStore } from '@/stores/admin.js'
+import { useStatsStore } from '@/stores/stats.js'
 import ModeIndicator from './ModeIndicator.vue'
 import NotificationBell from './NotificationBell.vue'
 import tr from '@/locales/tr.js'
@@ -23,6 +24,7 @@ const familyStore = useFamilyStore()
 const notificationsStore = useNotificationsStore()
 const settingsStore = useSettingsStore()
 const adminStore = useAdminStore()
+const statsStore = useStatsStore()
 const { mdAndUp } = useDisplay()
 
 const drawerOpen = ref(false)
@@ -61,6 +63,7 @@ async function handleLogout() {
     notificationsStore.reset()
     settingsStore.reset()
     adminStore.reset()
+    statsStore.reset()
     await authStore.logout()
     await router.push('/login')
   } finally {

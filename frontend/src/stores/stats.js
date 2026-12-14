@@ -2,6 +2,7 @@ import { reactive, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { statsService } from '@/services/statsService.js'
 import { normalizeApiError } from '@/services/errorMessages.js'
+import { createRequestGuard } from './requestGuard.js'
 
 function createBucket() {
   return reactive({
@@ -11,19 +12,32 @@ function createBucket() {
   })
 }
 
-async function runBucket(bucket, fetcher) {
+function resetBucket(bucket) {
+  bucket.data = null
+  bucket.loading = false
+  bucket.error = null
+}
+
+async function runBucket(guard, bucket, fetcher) {
+  const gen = guard.capture()
   bucket.loading = true
   bucket.error = null
   try {
-    bucket.data = await fetcher()
+    const res = await fetcher()
+    if (!guard.isCurrent(gen)) return
+    bucket.data = res
   } catch (err) {
+    if (!guard.isCurrent(gen)) return
     bucket.error = normalizeApiError(err)
   } finally {
-    bucket.loading = false
+    if (guard.isCurrent(gen)) {
+      bucket.loading = false
+    }
   }
 }
 
 export const useStatsStore = defineStore('stats', () => {
+  const guard = createRequestGuard()
   const weeks = ref(8)
   const limit = ref(10)
 
@@ -33,23 +47,23 @@ export const useStatsStore = defineStore('stats', () => {
   const maliciousDomains = createBucket()
 
   function fetchSummary() {
-    return runBucket(summary, () => statsService.getSummary({ weeks: weeks.value }))
+    return runBucket(guard, summary, () => statsService.getSummary({ weeks: weeks.value }))
   }
 
   function fetchWeeklyByCategory() {
-    return runBucket(weeklyByCategory, () =>
+    return runBucket(guard, weeklyByCategory, () =>
       statsService.getWeeklyByCategory({ weeks: weeks.value })
     )
   }
 
   function fetchTopReportedNumbers() {
-    return runBucket(topReportedNumbers, () =>
+    return runBucket(guard, topReportedNumbers, () =>
       statsService.getTopReportedNumbers({ weeks: weeks.value, limit: limit.value })
     )
   }
 
   function fetchMaliciousDomains() {
-    return runBucket(maliciousDomains, () =>
+    return runBucket(guard, maliciousDomains, () =>
       statsService.getMaliciousDomains({ weeks: weeks.value, limit: limit.value })
     )
   }
@@ -61,6 +75,16 @@ export const useStatsStore = defineStore('stats', () => {
       fetchTopReportedNumbers(),
       fetchMaliciousDomains(),
     ])
+  }
+
+  function reset() {
+    guard.invalidate()
+    weeks.value = 8
+    limit.value = 10
+    resetBucket(summary)
+    resetBucket(weeklyByCategory)
+    resetBucket(topReportedNumbers)
+    resetBucket(maliciousDomains)
   }
 
   return {
@@ -75,5 +99,6 @@ export const useStatsStore = defineStore('stats', () => {
     fetchTopReportedNumbers,
     fetchMaliciousDomains,
     fetchAll,
+    reset,
   }
 })

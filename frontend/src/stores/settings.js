@@ -4,6 +4,7 @@ import { useAuthStore } from './auth.js'
 import { authService } from '@/services/authService.js'
 import { notificationService } from '@/services/notificationService.js'
 import { normalizeApiError } from '@/services/errorMessages.js'
+import { createRequestGuard } from './requestGuard.js'
 
 const LARGE_TEXT_KEY = 'fs_large_text'
 
@@ -15,6 +16,7 @@ export function applyLargeTextClass(enabled) {
 
 export const useSettingsStore = defineStore('settings', () => {
   const authStore = useAuthStore()
+  const guard = createRequestGuard()
 
   const profileLoading = ref(false)
   const profileSaving = ref(false)
@@ -43,40 +45,52 @@ export const useSettingsStore = defineStore('settings', () => {
   )
 
   async function fetchProfile() {
+    const gen = guard.capture()
     profileLoading.value = true
     profileError.value = null
     try {
       const me = await authService.getMe()
+      if (!guard.isCurrent(gen)) return null
       authStore.user = me
       return me
     } catch (err) {
+      if (!guard.isCurrent(gen)) return null
       profileError.value = normalizeApiError(err)
       return null
     } finally {
-      profileLoading.value = false
+      if (guard.isCurrent(gen)) {
+        profileLoading.value = false
+      }
     }
   }
 
   async function saveProfile(fullName) {
+    const gen = guard.capture()
     profileSaving.value = true
     profileError.value = null
     try {
       const updated = await authService.updateMe({ fullName: fullName.trim() })
+      if (!guard.isCurrent(gen)) return null
       authStore.user = updated
       return updated
     } catch (err) {
+      if (!guard.isCurrent(gen)) return null
       profileError.value = normalizeApiError(err)
       throw profileError.value
     } finally {
-      profileSaving.value = false
+      if (guard.isCurrent(gen)) {
+        profileSaving.value = false
+      }
     }
   }
 
   async function fetchPreferences() {
+    const gen = guard.capture()
     preferencesLoading.value = true
     preferencesError.value = null
     try {
       const res = await notificationService.getPreferences()
+      if (!guard.isCurrent(gen)) return null
       preferences.value = {
         email: Boolean(res?.email),
         inApp: Boolean(res?.inApp),
@@ -86,14 +100,18 @@ export const useSettingsStore = defineStore('settings', () => {
       preferencesSaveError.value = null
       return preferences.value
     } catch (err) {
+      if (!guard.isCurrent(gen)) return null
       preferencesError.value = normalizeApiError(err)
       return null
     } finally {
-      preferencesLoading.value = false
+      if (guard.isCurrent(gen)) {
+        preferencesLoading.value = false
+      }
     }
   }
 
   async function savePreferences(nextPrefs) {
+    const gen = guard.capture()
     if (!preferencesLoaded.value) {
       throw new Error('PREFERENCES_NOT_LOADED')
     }
@@ -106,6 +124,7 @@ export const useSettingsStore = defineStore('settings', () => {
     }
     try {
       const updated = await notificationService.updatePreferences(payload)
+      if (!guard.isCurrent(gen)) return null
       preferences.value = {
         email: Boolean(updated?.email ?? payload.email),
         inApp: Boolean(updated?.inApp ?? payload.inApp),
@@ -120,14 +139,18 @@ export const useSettingsStore = defineStore('settings', () => {
       }
       return preferences.value
     } catch (err) {
+      if (!guard.isCurrent(gen)) return null
       preferencesSaveError.value = normalizeApiError(err)
       throw preferencesSaveError.value
     } finally {
-      preferencesSaving.value = false
+      if (guard.isCurrent(gen)) {
+        preferencesSaving.value = false
+      }
     }
   }
 
   async function fetchDevices(nextPage = devicesPage.value) {
+    const gen = guard.capture()
     devicesLoading.value = true
     devicesError.value = null
     try {
@@ -135,14 +158,18 @@ export const useSettingsStore = defineStore('settings', () => {
         page: nextPage,
         limit: devicesLimit.value,
       })
+      if (!guard.isCurrent(gen)) return
       devices.value = res.items || []
       devicesPage.value = res.page ?? nextPage
       devicesLimit.value = res.limit ?? devicesLimit.value
       devicesTotal.value = res.total ?? devices.value.length
     } catch (err) {
+      if (!guard.isCurrent(gen)) return
       devicesError.value = normalizeApiError(err)
     } finally {
-      devicesLoading.value = false
+      if (guard.isCurrent(gen)) {
+        devicesLoading.value = false
+      }
     }
   }
 
@@ -156,6 +183,7 @@ export const useSettingsStore = defineStore('settings', () => {
   }
 
   function reset() {
+    guard.invalidate()
     profileLoading.value = false
     profileSaving.value = false
     profileError.value = null
