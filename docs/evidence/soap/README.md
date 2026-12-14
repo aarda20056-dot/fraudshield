@@ -27,6 +27,9 @@ Betik her koşuda yeni bir `clientReferenceNo` ile iki ihbar açar, servisleri d
 | `11-soapui-testrunner.txt` | SoapUI 5.10.1 `testrunner`: 5 test durumu, 9 adım, 39 doğrulama, 0 hata |
 | `12-soapui-suite.png` | SoapUI arayüzünde *ComplaintService (K3-10)* takımının koşusu: 5 test durumu FINISHED (yeşil) |
 | `13-soapui-steps/` | `testrunner -a` dışa aktarımı: her adımın istek ve yanıt zarfı, başlıklar (SOAPAction, HTTP 500 Fault dahil), süre ve doğrulama durumu; 5 test durumu, 9 adım |
+| `14-soapui-create.png` | SoapUI: *1 Geçerli CreateComplaint* adımı; istek, yanıt (`complaintNo` `CMP-2026-…`, `status` `RECEIVED`) ve 7 doğrulama yeşil |
+| `15-soapui-fault.png` | SoapUI: *5 Bilinmeyen complaintNo* adımı; `soap:Fault`, `faultcode` `soap:Client`, `ComplaintFault.code` `COMPLAINT_NOT_FOUND`, 5 doğrulama yeşil |
+| `16-soapui-get-status.png` | SoapUI: *4 Geçerli GetComplaintStatus* adımı; `status` ve `updatedAt`, 6 doğrulama yeşil |
 
 ## Bulgular (2026-12-14 koşusu)
 
@@ -37,5 +40,4 @@ Betik her koşuda yeni bir `clientReferenceNo` ile iki ihbar açar, servisleri d
 
 ## Bu klasörde henüz olmayanlar
 
-- **Adım adım SoapUI arayüz ekran görüntüleri** (tek tek istek/yanıt pencereleri): isteğe bağlı. Aynı içerik SoapUI'nin kendi dışa aktarımıyla `13-soapui-steps/` altında duruyor; ayrı pencere görüntüsü istenirse `14-*.png` adıyla eklenebilir.
 - **Gateway ile complaint-soap loglarının aynı `requestId` ile eşleşmesi** ve gateway tarafındaki `complaints.statusHistory[]` değişimi: gateway'in gerçek ihbar akışı (PR #137) birleşince alınacak. complaint-soap tarafı `X-Request-Id`'yi zaten logluyor (`08`).
