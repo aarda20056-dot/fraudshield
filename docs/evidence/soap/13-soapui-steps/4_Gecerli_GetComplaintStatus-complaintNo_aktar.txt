@@ -1,0 +1,12 @@
+Status: OK
+Time Taken: 3
+Size: 0
+Timestamp: Mon Dec 14 23:50:09 TRT 2026
+TestStep: complaintNo aktar
+
+----------------- Messages ------------------------------
+Performed transfer [complaintNo]
+----------------------------------------------------
+complaintNo transferred [[CMP-2026-LZTQAS9A]] from [CreateComplaint - kurulum.Response] to [#TestCase#.complaintNo]
+------------ source path -------------
+declare namespace c='urn:fraudshield:complaint:v1'; //c:complaintNo

@@ -25,6 +25,8 @@ Betik her koşuda yeni bir `clientReferenceNo` ile iki ihbar açar, servisleri d
 | `09-health.txt` | Gateway kök `GET /health`, complaint-soap ve notification `GET /health` |
 | `10-no-fake-path.txt` | SOAP yolundaki dosyalarda `mock`/`stub`/`fake`/`sahte` taraması |
 | `11-soapui-testrunner.txt` | SoapUI 5.10.1 `testrunner`: 5 test durumu, 9 adım, 39 doğrulama, 0 hata |
+| `12-soapui-suite.png` | SoapUI arayüzünde *ComplaintService (K3-10)* takımının koşusu: 5 test durumu FINISHED (yeşil) |
+| `13-soapui-steps/` | `testrunner -a` dışa aktarımı: her adımın istek ve yanıt zarfı, başlıklar (SOAPAction, HTTP 500 Fault dahil), süre ve doğrulama durumu; 5 test durumu, 9 adım |
 
 ## Bulgular (2026-12-14 koşusu)
 
@@ -35,5 +37,5 @@ Betik her koşuda yeni bir `clientReferenceNo` ile iki ihbar açar, servisleri d
 
 ## Bu klasörde henüz olmayanlar
 
-- **SoapUI ekran görüntüleri** (istek, yanıt, Fault): SoapUI arayüzünde elle alınacak. Öneri: `12-soapui-create.png`, `13-soapui-get-status.png`, `14-soapui-fault.png` (projeyi *File → Import Project* ile açıp *ComplaintService (K3-10)* takımını koşun).
+- **Adım adım SoapUI arayüz ekran görüntüleri** (tek tek istek/yanıt pencereleri): isteğe bağlı. Aynı içerik SoapUI'nin kendi dışa aktarımıyla `13-soapui-steps/` altında duruyor; ayrı pencere görüntüsü istenirse `14-*.png` adıyla eklenebilir.
 - **Gateway ile complaint-soap loglarının aynı `requestId` ile eşleşmesi** ve gateway tarafındaki `complaints.statusHistory[]` değişimi: gateway'in gerçek ihbar akışı (PR #137) birleşince alınacak. complaint-soap tarafı `X-Request-Id`'yi zaten logluyor (`08`).
