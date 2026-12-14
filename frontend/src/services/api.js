@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1'
+const apiBaseUrl = import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8080/api/v1'
 
 export const api = axios.create({
   baseURL: apiBaseUrl,
@@ -35,6 +35,11 @@ api.interceptors.request.use((config) => {
 
 let activeRefreshPromise = null
 
+function isDefinitiveAuthError(err) {
+  const errStatus = err?.response?.status
+  return errStatus === 401 || err?.message === 'NO_REFRESH_TOKEN'
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -51,6 +56,18 @@ api.interceptors.response.use(
       typeof tokenAccessors.refreshTokens === 'function'
     ) {
       originalRequest._retry = true
+      const sentHeader =
+        originalRequest.headers?.Authorization || originalRequest.headers?.authorization || ''
+      const sentToken =
+        typeof sentHeader === 'string' && sentHeader.startsWith('Bearer ')
+          ? sentHeader.slice(7)
+          : ''
+      const currentToken = tokenAccessors.getAccessToken?.() || ''
+      if (currentToken && sentToken && currentToken !== sentToken) {
+        originalRequest.headers.Authorization = `Bearer ${currentToken}`
+        return api(originalRequest)
+      }
+
       try {
         if (!activeRefreshPromise) {
           activeRefreshPromise = tokenAccessors.refreshTokens().finally(() => {
@@ -63,7 +80,9 @@ api.interceptors.response.use(
           return api(originalRequest)
         }
       } catch (refreshError) {
-        tokenAccessors.onAuthFailure?.()
+        if (isDefinitiveAuthError(refreshError)) {
+          tokenAccessors.onAuthFailure?.()
+        }
         throw refreshError
       }
       tokenAccessors.onAuthFailure?.()

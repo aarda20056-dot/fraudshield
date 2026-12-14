@@ -4,6 +4,9 @@ import { MongoClient } from 'mongodb';
 import { createClassifierClient } from './clients/classifierClient.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
+import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
+import { createNotificationClient } from './clients/notificationServiceClient.js';
+import { createComplaintStatusSync } from './jobs/complaintStatusSync.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createMongoStore } from './data/mongoStore.js';
 import { getConfig } from './config/index.js';
@@ -63,7 +66,23 @@ function main() {
 
   const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
   const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
-  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, catalog });
+  const notificationClient = createNotificationClient({ baseUrl: config.notificationUrl });
+  // The SOAP client builds itself on its first call, so a complaint-soap that
+  // starts later than the gateway is picked up without a restart.
+  const complaintSoapClient = config.complaintSoapUrl
+    ? createComplaintSoapClient({ endpoint: endpointFor(config.complaintSoapUrl) })
+    : null;
+  const app = createApp({
+    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, notificationClient, complaintSoapClient,
+  });
+
+  // The status sync writes complaints, so it runs only on MongoDB.
+  const statusSync =
+    complaintSoapClient && mongo
+      ? createComplaintStatusSync({ store, complaintSoapClient, notificationClient, logger })
+      : null;
+  if (statusSync) statusSync.start();
+  else logger.warn('complaint status sync is off: it needs COMPLAINT_SOAP_URL and MONGO_URI');
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.
@@ -84,6 +103,7 @@ function main() {
     if (closing) return;
     closing = true;
     logger.info({ signal }, 'shutting down');
+    statusSync?.stop();
     server.close(() => {
       classifier.close();
       catalog.close();

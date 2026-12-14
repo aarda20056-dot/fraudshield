@@ -6,7 +6,7 @@ const OBJECT_ID = /^[0-9a-f]{24}$/;
 // geri izleme doğrusal kalır (ReDoS yok).
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
-const isObjectId = (v) => typeof v === 'string' && OBJECT_ID.test(v);
+export const isObjectId = (v) => typeof v === 'string' && OBJECT_ID.test(v);
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
 
 const objectId = { test: isObjectId, message: '24 karakterlik onaltılık kimlik olmalı' };
@@ -77,5 +77,20 @@ export function validateNotificationRequest(body) {
     // Mesaj metni ya da link gibi fazladan alanlar kayda sızmasın diye reddedilir.
     if (!(key in fields)) issues.push({ path: `payload.${key}`, message: 'bilinmeyen alan' });
   }
+  return issues;
+}
+
+/**
+ * Okundu uçlarının gövdesi: yalnızca {userId} (sözleşme §5).
+ * @returns {{path: string, message: string}[]}
+ */
+export function validateUserIdBody(body) {
+  if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+    return [{ path: '', message: 'gövde bir JSON nesnesi olmalı' }];
+  }
+  const issues = Object.keys(body)
+    .filter((key) => key !== 'userId')
+    .map((key) => ({ path: key, message: 'bilinmeyen alan' }));
+  if (!isObjectId(body.userId)) issues.push({ path: 'userId', message: objectId.message });
   return issues;
 }

@@ -1,0 +1,22 @@
+{
+  "name": "@fraudshield/seed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FraudShield seed betiği, tutarlılık denetimi ve testleri (K4-05)",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "seed": "node seed.js",
+    "check": "node check.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "@faker-js/faker": "10.6.0",
+    "@fraudshield/db-models": "0.1.0",
+    "bcryptjs": "3.0.3",
+    "mongodb": "7.10.0"
+  }
+}

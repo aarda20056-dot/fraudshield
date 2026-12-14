@@ -30,6 +30,7 @@ export default [
       'gateway/scripts/**/*.js',
       'gateway/src/server.js',
       'services/complaint-soap/scripts/**/*.js',
+      'services/notification/scripts/**/*.js',
       '.github/scripts/**/*.mjs',
     ],
     rules: { 'no-console': 'off' },
