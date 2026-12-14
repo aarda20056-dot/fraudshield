@@ -11,10 +11,16 @@
 //   - When the notification service does not accept the event, the invite is
 //     pulled again and the request ends with 502: no half invite remains.
 //
-// GET /family-alerts is the read side of K3-09 and still answers its mock.
+//
+// GET /family-alerts (K3-09) is the guardian's read side: the high-risk
+// messages of the protected members of the groups the requester guards, each
+// from the moment the requester joined that group (decisions.md §13.7). The
+// source is the messages collection, not notifications, so the guardian's
+// notification preferences play no part. The message text is added only when
+// the protected member's users.preferences.shareMessageText is true; it is
+// given to a guardian nowhere else.
 import { randomBytes } from 'node:crypto';
 import { AppError, notFound } from '../../lib/errors.js';
-import listFamilyAlertsMock from './mocks/listFamilyAlerts.json' with { type: 'json' };
 
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const UNKNOWN_MEMBER_NAME = 'Bilinmeyen kullanıcı';
@@ -56,7 +62,7 @@ const isOpen = (invite, now) => invite.acceptedAt === null && invite.expiresAt >
 const toInviteResponse = ({ email, role, expiresAt }) => ({ email, role, expiresAt: expiresAt.toISOString() });
 
 /** Handlers keyed by operationId. */
-export function createHandlers({ store, notificationClient, paginate, parsePagination, now = () => new Date() }) {
+export function createHandlers({ store, notificationClient, parsePagination, now = () => new Date() }) {
   // FamilyMember needs the member's name; a group has a handful of members.
   async function namesOf(groups) {
     const ids = [...new Set(groups.flatMap((group) => group.members.map((member) => member.userId)))];
@@ -199,9 +205,50 @@ export function createHandlers({ store, notificationClient, paginate, parsePagin
       res.status(204).end();
     },
 
-    listFamilyAlerts(req, res) {
-      const { items, total } = listFamilyAlertsMock;
-      res.status(200).json(paginate(items, { ...parsePagination(req.query), total }));
+    async listFamilyAlerts(req, res) {
+      const { page, limit } = parsePagination(req.query);
+      const me = req.user.id;
+
+      // protected member -> the earliest moment I joined a group as their guardian.
+      const since = new Map();
+      for (const group of await store.familyGroups.listByMember(me)) {
+        const mine = group.members.find((member) => member.userId === me);
+        if (mine?.role !== 'guardian') continue;
+        for (const member of group.members) {
+          if (member.role !== 'protected' || member.userId === me) continue;
+          const known = since.get(member.userId);
+          if (!known || mine.joinedAt < known) since.set(member.userId, mine.joinedAt);
+        }
+      }
+      if (since.size === 0) {
+        res.status(200).json({ items: [], page, limit, total: 0 });
+        return;
+      }
+
+      const windows = [...since].map(([userId, joinedAt]) => ({ userId, since: joinedAt }));
+      const { items, total } = await store.messages.listHighRisk(windows, { page, limit });
+
+      const ids = [...new Set(items.map((message) => message.userId))];
+      const users = new Map();
+      await Promise.all(ids.map(async (id) => users.set(id, await store.users.findById(id))));
+
+      res.status(200).json({
+        items: items.map((message) => {
+          const owner = users.get(message.userId);
+          return {
+            messageId: message.id,
+            protectedUser: { userId: message.userId, fullName: owner?.fullName ?? UNKNOWN_MEMBER_NAME },
+            riskScore: message.analysis.riskScore,
+            riskLevel: message.analysis.riskLevel,
+            label: message.analysis.label,
+            messageText: owner?.preferences?.shareMessageText === true ? message.text : null,
+            createdAt: message.createdAt.toISOString(),
+          };
+        }),
+        page,
+        limit,
+        total,
+      });
     },
   };
 }

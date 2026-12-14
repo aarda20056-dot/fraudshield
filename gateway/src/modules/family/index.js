@@ -1,8 +1,8 @@
 // family module: family groups, invites, membership and guardian alerts.
 // Follows the module pattern (docs/api-conventions.md): routes here, handlers
 // in handlers.js, request schemas in schemas.js. Every operation is x-role: user.
-// Since K3-07 the group, invite and membership operations work on the store;
-// only GET /family-alerts (K3-09) still answers mocks/listFamilyAlerts.json.
+// Since K3-07 the group, invite and membership operations work on the store,
+// and since K3-09 GET /family-alerts as well (messages of protected members).
 import { Router } from 'express';
 import { createHandlers } from './handlers.js';
 import { createGroupBody, groupIdParams, inviteBody, inviteTokenParams, memberParams } from './schemas.js';
