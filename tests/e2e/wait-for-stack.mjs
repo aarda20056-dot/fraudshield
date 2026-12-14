@@ -2,14 +2,12 @@
 // Uçtan uca koşudan önce yığının hazır olmasını bekler.
 //
 //   node tests/e2e/wait-for-stack.mjs          açık yığını bekler (compose'a dokunmaz)
-//   node tests/e2e/wait-for-stack.mjs --up     önce depo kökünde `docker compose up -d --wait` çalıştırır
+//   npm run e2e:up                             önce depo kökünde `docker compose up -d --wait`, sonra bu betik
 //
 // Hazır: gateway GET /health 200 dönüyor ve services.mongo "up". Diğer
 // servislerin durumu yazdırılır; eksik servise bağlı senaryolar kendileri atlanır.
 // Süre: E2E_WAIT_TIMEOUT_MS (varsayılan 180000).
 /* eslint-disable no-console */
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { GATEWAY_URL } from './lib/config.mjs';
 import { health } from './lib/http.mjs';
 import { mailpitVersion } from './lib/mailpit.mjs';
@@ -21,13 +19,6 @@ import { pollUntil } from './lib/poll.mjs';
 const clean = (value) => String(value).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 500);
 
 const timeoutMs = Number.parseInt(process.env.E2E_WAIT_TIMEOUT_MS ?? '', 10) || 180_000;
-
-if (process.argv.includes('--up')) {
-  const root = fileURLToPath(new URL('../../', import.meta.url));
-  console.log('docker compose up -d --wait (depo kökü, .env gerekir)');
-  const result = spawnSync('docker', ['compose', 'up', '-d', '--wait'], { cwd: root, stdio: 'inherit' });
-  if (result.status !== 0) process.exit(result.status ?? 1);
-}
 
 console.log(`Gateway bekleniyor: ${new URL('/health', GATEWAY_URL)}`);
 try {

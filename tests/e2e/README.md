@@ -12,7 +12,7 @@ npm run test:e2e    # açık yığının /health'ini bekler, sonra tests/e2e/*.t
 E2E_DESTRUCTIVE=1 npm run test:e2e   # servis durduran senaryo 6 dahil (PowerShell: $env:E2E_DESTRUCTIVE='1'; npm run test:e2e)
 ```
 
-- `wait-for-stack.mjs`: gateway `GET /health` 200 dönüp `services.mongo = "up"` olana dek yoklar (varsayılan en çok 180 sn), sonra `modes`, `services` ve Mailpit sürümünü yazar. `--up` verilirse önce `docker compose up -d --wait` çalıştırır; verilmezse compose'a dokunmaz.
+- `wait-for-stack.mjs`: gateway `GET /health` 200 dönüp `services.mongo = "up"` olana dek yoklar (varsayılan en çok 180 sn), sonra `modes`, `services` ve Mailpit sürümünü yazar. Compose'a dokunmaz; yığını da açmak için `npm run e2e:up` (`docker compose up -d --wait` + bu betik).
 - Dosyalar `--test-concurrency=1` ile sırayla koşar: senaryo 6 servis durdurur, diğerleri o sırada koşmamalı.
 - Her koşuda kullanıcılar `e2e-<etiket>-<uuid>@example.com` adresiyle ve rastgele parolayla yeniden açılır; dosyalarda gizli değer yoktur. Koşu veritabanını temizlemez (kayıtlar benzersiz olduğu için yeniden koşu etkilenmez).
 - Zamana bağlı adımlar sabit bekleme yerine süre sınırlı yoklama kullanır (`lib/poll.mjs`). Olumsuz e-posta denetimi (senaryo 5) pozitif kontrolle yapılır: aynı olayın e-postası açık ikinci guardian'a ulaştıktan sonra kapalı olanın kutusuna bakılır.
