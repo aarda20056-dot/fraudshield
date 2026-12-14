@@ -30,4 +30,13 @@ const [body] = await db.collection(collection).aggregate(build(params)).toArray(
 res.json(body);                                       // pipeline'ın tek belgesi = yanıt gövdesi
 ```
 
-K4-10'da dört grafiğin ekran görüntüsü, uç yanıtı ve mongosh çıktısının birebir eşleştiği bu tabloya göre kanıtlanır.
+## Eşleşme kanıtı (K4-10, #46)
+
+Dört grafiğin ekran görüntüsü, uç yanıtı ve mongosh çıktısının birebir eşleştiği bu tabloya göre kanıtlanır. Betik: `db/evidence/10-stats-mapping.sh` (ön koşul: #147 main'de, yığın `VITE_USE_MOCKS=false` ile açık, tam seed).
+
+```bash
+npm i --no-save playwright@1 && npx playwright install chromium   # bir kez
+bash db/evidence/10-stats-mapping.sh docs/evidence/mongo/10-stats-mapping
+```
+
+Betik her uç için üç şeyi karşılaştırır: ön yüzün ağdan aldığı yanıt, admin belirteciyle çağrılan uç yanıtı (`weeks=8&limit=10` ve parametresiz) ve `stats.mongosh.js` çıktısı. Her bileşenin grafik ve "Tablo olarak göster" görünümünü ekran görüntüsü olarak kaydeder, sonucu `docs/evidence/mongo/10-stats-mapping/README.md` tablosuna yazar; fark varsa 1 koduyla biter.
