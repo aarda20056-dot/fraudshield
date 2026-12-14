@@ -168,5 +168,5 @@ const result = {
 const backend = ['stub', 'real'].includes(before?.modes?.modelBackend) ? before.modes.modelBackend : 'unknown';
 const modeSuffix = ['grpc-classify', 'rest-analyze'].includes(target) ? `-${backend}` : '';
 writeOut(`results/latency-${target}${modeSuffix}.json`, `${JSON.stringify(result, null, 2)}\n`);
-// Log satırına yalnız doğrulanmış hedef adı ve sayısal özet girer; gateway'den gelen kip adı süzülmüş değerdir.
-console.log(`${TARGETS[TARGETS.indexOf(target)]} ${JSON.stringify(result.stats)} modelBackend=${backend}`);
+// Konsola yalnız ölçülen süreler yazılır; hedef ve kip adı sonuç dosyasında.
+console.log('Ölçüm tamamlandı (ms):', result.stats);
