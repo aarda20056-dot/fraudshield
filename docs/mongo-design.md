@@ -87,6 +87,8 @@ Ekip yorumu (§13.2); raporda bu başlıkla, her satırı bir mongosh sorgusuyla
 
 Diğer stratejiler: `explain('executionStats')` ile önce/sonra, `hideIndex`, projeksiyon ve `.lean()`, `$match`'i öne alma, daily_stats ile ön hesaplama, `$indexStats`.
 
+Kurulan indeksler ve ölçümleri (K4-10): [`nosql/performance.md`](nosql/performance.md). Bu tablo tasarım listesidir; bugün onu kullanan sorgu olmayanlar (`audit_logs {actorId, at}`, `reported_numbers {reportCount}`, `risk_events {'meta.category', ts}`, `scam_*` ikincil indeksleri, `analysis_results {createdAt}`) kurulmadı. `notifications` için `{userId, createdAt}` yerine `{userId, channel, createdAt}` kuruldu (#154).
+
 ## 7. Veritabanı kullanıcıları — NoSQL 9 (7 kullanıcı; altısı aynı adlı özel rolle)
 
 | Kullanıcı | Servis | Yetkiler |

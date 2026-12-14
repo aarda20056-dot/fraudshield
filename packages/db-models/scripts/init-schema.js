@@ -1,4 +1,5 @@
-// db/init/01-collections.js'teki tanımları mongosh olmadan okur (K4-04).
+// db/init/01-collections.js'teki tanımları mongosh olmadan okur (K4-04); 02-indexes.js'in performans
+// indeksleri de eklenir (K4-10), böylece testler üretimdeki indekslerle (benzersiz messageId, tek aktif model) koşar.
 //
 // Init betiği mongosh'ta çalışınca şemaları uygular; Node'dan require edilince (`db` yokken) yalnız
 // SCHEMAS, TIMESERIES, INDEXES ve SERVICE_INDEXES'i dışa verir. Böylece:
@@ -10,6 +11,7 @@
 const path = require('node:path');
 
 const INIT_SCRIPT = path.resolve(__dirname, '../../../db/init/01-collections.js');
+const INDEX_SCRIPT = path.resolve(__dirname, '../../../db/init/02-indexes.js');
 
 /**
  * @returns {{validators: Record<string, object>, collections: Array<{name: string, options: object}>,
@@ -17,6 +19,7 @@ const INIT_SCRIPT = path.resolve(__dirname, '../../../db/init/01-collections.js'
  */
 function readInitScript() {
   const { SCHEMAS, TIMESERIES, INDEXES, SERVICE_INDEXES } = require(INIT_SCRIPT);
+  const { PERFORMANCE_INDEXES } = require(INDEX_SCRIPT);
   const validators = Object.fromEntries(Object.entries(SCHEMAS).map(([name, v]) => [name, v.$jsonSchema]));
   const collections = [
     ...Object.entries(SCHEMAS).map(([name, validator]) => ({
@@ -24,7 +27,7 @@ function readInitScript() {
     })),
     ...Object.entries(TIMESERIES).map(([name, timeseries]) => ({ name, options: { timeseries } })),
   ];
-  const indexes = [INDEXES, SERVICE_INDEXES].flatMap((group) => Object.entries(group)
+  const indexes = [INDEXES, SERVICE_INDEXES, PERFORMANCE_INDEXES].flatMap((group) => Object.entries(group)
     .flatMap(([collection, list]) => list.map(([keys, options]) => ({ collection, keys, options }))));
   return { validators, collections, indexes };
 }
@@ -39,4 +42,4 @@ async function applyInitScript(db) {
   await Promise.all(indexes.map(({ collection, keys, options }) => db.collection(collection).createIndex(keys, options)));
 }
 
-module.exports = { readInitScript, applyInitScript, INIT_SCRIPT };
+module.exports = { readInitScript, applyInitScript, INIT_SCRIPT, INDEX_SCRIPT };
