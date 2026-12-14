@@ -1,0 +1,25 @@
+// YALNIZCA ÖLÇÜM AMAÇLI GEÇİCİ SÖZLEŞME (K3-11).
+// ComplaintService'in sözleşmesi WSDL'dir (contracts/wsdl/complaint.wsdl); bu dosya
+// bir sözleşme değildir, hiçbir servis kullanmaz. Aynı ihbar verisinin Protobuf ile
+// kaç bayt tuttuğunu ölçmek için WSDL'deki alanların birebir karşılığıdır:
+// tüm alanlar WSDL'deki gibi metin (string) tutulur, enum ya da Timestamp kullanılmaz.
+
+syntax = "proto3";
+
+package fraudshield.measure.v1;
+
+// WSDL CreateComplaint öğesinin karşılığı.
+message ComplaintRecord {
+  string client_reference_no = 1;
+  string reported_number = 2;
+  string message_text = 3;
+  string category = 4;
+  string reporter_id = 5;
+}
+
+// WSDL CreateComplaintResponse öğesinin karşılığı.
+message ComplaintReceipt {
+  string complaint_no = 1;
+  string status = 2;
+  string received_at = 3;
+}
