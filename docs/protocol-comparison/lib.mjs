@@ -28,7 +28,7 @@ export function summarize(samples) {
     p50Ms: round(rank(50)),
     p95Ms: round(rank(95)),
     minMs: round(s[0]),
-    maxMs: round(s[s.length - 1]),
+    maxMs: round(s.at(-1)),
   };
 }
 
