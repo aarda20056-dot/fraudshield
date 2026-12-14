@@ -1,0 +1,587 @@
+# K4-06 stats pipeline'ları · NOW=2026-12-13T15:00:00.000Z · pencere 2026-10-19 … 2026-12-14 (hariç), Europe/Istanbul
+
+## /stats/summary  ←  daily_stats  (5 üst aşama, 8 ms, 1 belge)
+{
+  "weeks": 8,
+  "total": 15730,
+  "byLabel": {
+    "normal": 9455,
+    "advertisement": 3930,
+    "fraud": 2345
+  },
+  "byRiskLevel": {
+    "low": 13251,
+    "medium": 136,
+    "high": 2343
+  },
+  "fraudRate": 0.149,
+  "activeModelVersion": null
+}
+→ /samples/stats-summary.json
+
+## /stats/weekly-by-category  ←  risk_events  (3 üst aşama, 11 ms, 1 belge)
+{
+  "weeks": 8,
+  "weekStarts": [
+    "2026-10-19",
+    "2026-10-26",
+    "2026-11-02",
+    "2026-11-09",
+    "2026-11-16",
+    "2026-11-23",
+    "2026-11-30",
+    "2026-12-07"
+  ],
+  "series": [
+    {
+      "slug": "credential-request",
+      "name": "Şifre / kimlik isteme",
+      "parentSlug": "bank-phishing",
+      "counts": [
+        81,
+        88,
+        82,
+        72,
+        92,
+        86,
+        76,
+        70
+      ]
+    },
+    {
+      "slug": "institution-impersonation",
+      "name": "Kurum taklidi",
+      "parentSlug": "public-institution",
+      "counts": [
+        62,
+        83,
+        60,
+        74,
+        71,
+        70,
+        72,
+        51
+      ]
+    },
+    {
+      "slug": "money-transfer",
+      "name": "Para transferi isteme",
+      "parentSlug": "payment-scam",
+      "counts": [
+        54,
+        60,
+        65,
+        56,
+        55,
+        67,
+        58,
+        46
+      ]
+    },
+    {
+      "slug": "prize-reward",
+      "name": "Ödül / hediye vaadi",
+      "parentSlug": "fake-prize",
+      "counts": [
+        38,
+        48,
+        36,
+        39,
+        48,
+        43,
+        52,
+        52
+      ]
+    },
+    {
+      "slug": "suspicious-link",
+      "name": "Şüpheli bağlantı",
+      "parentSlug": "link-phishing",
+      "counts": [
+        22,
+        21,
+        21,
+        17,
+        20,
+        19,
+        17,
+        16
+      ]
+    },
+    {
+      "slug": "other",
+      "name": "Diğer",
+      "parentSlug": null,
+      "counts": [
+        19,
+        11,
+        14,
+        13,
+        24,
+        21,
+        28,
+        18
+      ]
+    },
+    {
+      "slug": "urgency",
+      "name": "Aciliyet baskısı",
+      "parentSlug": "pressure-tactics",
+      "counts": [
+        6,
+        2,
+        2,
+        3,
+        8,
+        10,
+        3,
+        3
+      ]
+    }
+  ]
+}
+→ /samples/stats-weekly-by-category.json
+
+## /stats/top-reported-numbers  ←  complaints  (3 üst aşama, 7 ms, 1 belge)
+{
+  "weeks": 8,
+  "limit": 10,
+  "items": [
+    {
+      "maskedNumber": "+90 5** *** ** 07",
+      "total": 24,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 5
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 6
+        }
+      ],
+      "reportCount": 68,
+      "firstReportedAt": "2026-06-26T21:02:06.070Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 49",
+      "total": 23,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 5
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 6
+        }
+      ],
+      "reportCount": 67,
+      "firstReportedAt": "2026-06-18T02:19:06.214Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 21",
+      "total": 22,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 5
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 6
+        }
+      ],
+      "reportCount": 60,
+      "firstReportedAt": "2026-06-25T10:12:19.062Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 42",
+      "total": 20,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 3
+        }
+      ],
+      "reportCount": 62,
+      "firstReportedAt": "2026-06-18T17:04:38.517Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 35",
+      "total": 18,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 3
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 3
+        }
+      ],
+      "reportCount": 46,
+      "firstReportedAt": "2026-06-29T08:29:28.153Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 14",
+      "total": 17,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 5
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 3
+        }
+      ],
+      "reportCount": 59,
+      "firstReportedAt": "2026-06-23T08:35:54.111Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 63",
+      "total": 15,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 3
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 3
+        }
+      ],
+      "reportCount": 56,
+      "firstReportedAt": "2026-06-20T22:02:07.176Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 56",
+      "total": 14,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 4
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 3
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 3
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 1
+        }
+      ],
+      "reportCount": 51,
+      "firstReportedAt": "2026-06-18T19:00:41.500Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 00",
+      "total": 13,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-23",
+          "count": 2
+        },
+        {
+          "weekStart": "2026-11-30",
+          "count": 5
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 1
+        }
+      ],
+      "reportCount": 58,
+      "firstReportedAt": "2026-06-18T03:19:13.071Z"
+    },
+    {
+      "maskedNumber": "+90 5** *** ** 28",
+      "total": 13,
+      "weeks": [
+        {
+          "weekStart": "2026-10-19",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-10-26",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-02",
+          "count": 5
+        },
+        {
+          "weekStart": "2026-11-09",
+          "count": 1
+        },
+        {
+          "weekStart": "2026-11-16",
+          "count": 3
+        },
+        {
+          "weekStart": "2026-12-07",
+          "count": 2
+        }
+      ],
+      "reportCount": 60,
+      "firstReportedAt": "2026-06-19T15:58:11.145Z"
+    }
+  ]
+}
+→ /samples/stats-top-reported-numbers.json
+
+## /stats/malicious-domains  ←  messages  (3 üst aşama, 32 ms, 1 belge)
+{
+  "weeks": 8,
+  "limit": 10,
+  "items": [
+    {
+      "domain": "giris-yap.test",
+      "count": 50,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "bonus-hediye.test",
+      "count": 44,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "odeme-onay.test",
+      "count": 44,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "musteri-destek.test",
+      "count": 41,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "paket-bekliyor.test",
+      "count": 41,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "guvenli-giris.example",
+      "count": 40,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "hediye-cekiniz.test",
+      "count": 37,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "hizli-teslimat.test",
+      "count": 34,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "sifre-yenile.example",
+      "count": 33,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "vergi-iade.example",
+      "count": 32,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    }
+  ]
+}
+→ /samples/stats-malicious-domains.json
+
+SONUÇ: 4/4 pipeline boş olmayan sonuç döndürdü

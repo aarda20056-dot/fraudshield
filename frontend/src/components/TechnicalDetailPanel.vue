@@ -116,6 +116,37 @@ async function copyText(key, value) {
             <div><strong>Oluşturulma:</strong> {{ formatDate(complaint.createdAt) }}</div>
           </div>
 
+          <div v-if="complaint.statusHistory?.length" class="mb-4">
+            <h4 class="text-subtitle-2 font-weight-bold mb-2">
+              Durum Geçmişi Zaman Damgaları (statusHistory)
+            </h4>
+            <v-table density="compact" class="border rounded">
+              <thead>
+                <tr>
+                  <th scope="col">Durum</th>
+                  <th scope="col">Zaman</th>
+                  <th scope="col">ISO Zaman Damgası</th>
+                  <th scope="col">Not</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(entry, idx) in complaint.statusHistory"
+                  :key="`${entry.status}-${entry.at}-${idx}`"
+                >
+                  <td>
+                    <code>{{ tr.complaintStatuses[entry.status] || entry.status }}</code>
+                  </td>
+                  <td>{{ formatDate(entry.at) }}</td>
+                  <td>
+                    <code>{{ entry.at }}</code>
+                  </td>
+                  <td>{{ entry.note || '—' }}</td>
+                </tr>
+              </tbody>
+            </v-table>
+          </div>
+
           <div class="mb-4">
             <div class="d-flex align-center justify-space-between mb-1">
               <h4 class="text-subtitle-2 font-weight-bold">Ham SOAP İstek Zarfı (request)</h4>

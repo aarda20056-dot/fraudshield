@@ -79,8 +79,8 @@ Veri etiketleme projede tek iştir: kılavuz, bölüştürme ve kappa hesabı bu
 
 **Yapılacaklar**
 
-- [ ] `training/split_for_labeling.py`: spam havuzunu `random_state=42` ile karıştır; havuzun içinden `calibration_100.csv` ayır, kalanı iki eşit parçaya böl (`part_k1.csv`, `part_k3.csv`; her biri ≈1.200); her satıra kalıcı `sample_id` ver
-- [ ] Etiketleme dosyalarını hazırla (sütunlar sample_id, text, label; `label` için açılır liste: normal, advertisement, fraud); teslim klasörü `services/ml-service/data/labeling/`, kalibrasyon dosyaları kişiye göre ayrı (`calibration_k1.csv`, `calibration_k3.csv`); veri seti lisansı (doğrulanacak) izin verene kadar bu klasör git'e girmez, dosyalar ekip içi paylaşımla aktarılır; kalibrasyon ve ana tur için iki ara tarih koy
+- [ ] `training/split_for_labeling.py`: spam havuzunu `random_state=42` ile karıştır; havuzun içinden 100 kalibrasyon mesajı ayır (her etiketleyiciye ayrı dosya: `calibration_k1.csv`, `calibration_k3.csv`), kalanı iki eşit parçaya böl (`part_k1.csv`, `part_k3.csv`; her biri ≈1.200); her satıra kalıcı `sample_id` ver
+- [ ] Etiketleme dosyalarını hazırla (sütunlar sample_id, text, label; `label` için açılır liste yerine `training/labeling_tool.html` etiketleme ekranı: normal, advertisement, fraud ve boş; Kişi 3 kabul etti, #135); teslim klasörü `services/ml-service/data/labeling/`, kalibrasyon dosyaları kişiye göre ayrı (`calibration_k1.csv`, `calibration_k3.csv`); veri seti lisansı (doğrulanacak) izin verene kadar bu klasör git'e girmez, dosyalar ekip içi paylaşımla aktarılır; kalibrasyon ve ana tur için iki ara tarih koy
 - [ ] Kalibrasyon turu: 100 ortak mesajı Kişi 3 ile birbirinizden bağımsız, `docs/labeling-guide.md` v1'e göre etiketleyin
 - [ ] `training/agreement.py`: iki etiketleyici arasında Cohen kappa ve 3x3 uyuşmazlık matrisini hesapla; hedef ≥ 0,70
 - [ ] Uyuşmayan kalibrasyon mesajlarını Kişi 3 ile 30 dakikalık oturumda konuş, nihai etiketi birlikte belirle; en çok karışan durumlar için kılavuza kural ekleyip v2 yap; kappa < 0,70 ise uyuşmayanları yeniden etiketleyip tekrar ölç

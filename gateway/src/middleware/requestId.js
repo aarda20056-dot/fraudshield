@@ -17,6 +17,16 @@ export function requestId() {
   };
 }
 
+// Path segments that are credentials: the single-use family invite token
+// (POST /api/v1/family-invites/{token}/accept). A refused attempt leaves the
+// token valid, so it must not reach the log.
+const SECRET_PATH_SEGMENTS = [/(\/family-invites\/)[^/]+/];
+
+/** The path to log: no query string, secret segments masked. */
+export function loggablePath(url) {
+  return SECRET_PATH_SEGMENTS.reduce((path, pattern) => path.replace(pattern, '$1***'), url?.split('?')[0]);
+}
+
 /**
  * HTTP logger bound to the request id: `req.log` and the access-log line
  * both carry `requestId`. Mount it right after requestId().
@@ -33,8 +43,9 @@ export function httpLogger(logger) {
       return 'info';
     },
     serializers: {
-      // Method, path and status are enough; query strings and headers stay out of the log.
-      req: (req) => ({ method: req.method, url: req.url?.split('?')[0] }),
+      // Method, path and status are enough; query strings, headers and secret
+      // path segments stay out of the log.
+      req: (req) => ({ method: req.method, url: loggablePath(req.url) }),
       res: (res) => ({ statusCode: res.statusCode }),
     },
   });

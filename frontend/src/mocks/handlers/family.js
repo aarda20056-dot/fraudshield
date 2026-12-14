@@ -3,6 +3,26 @@ import { mockState, getCurrentMockUser, nextObjectId } from '../state.js'
 import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 
 let groupSeq = 600
+let familyNotifSeq = 800
+
+function pushFamilyNotification({ userId, title, body, payload }) {
+  mockState.notifications.unshift({
+    id: nextObjectId(familyNotifSeq++),
+    userId,
+    eventType: 'FAMILY_INVITE',
+    title,
+    body,
+    payload,
+    readAt: null,
+    createdAt: new Date().toISOString(),
+  })
+}
+
+const NOTIFICATION_502 = {
+  unavailable502Code: 'NOTIFICATION_SERVICE_UNAVAILABLE',
+  unavailable502Message: 'Bildirim servisine şu an ulaşılamıyor.',
+  unavailable502Details: null,
+}
 
 function toFamilyGroupView(group, currentUser) {
   const myMember = group.members.find((m) => m.userId === currentUser.id)
@@ -15,7 +35,7 @@ function toFamilyGroupView(group, currentUser) {
     members: group.members,
     pendingInvites: isOwner
       ? group.invites
-          .filter((inv) => !inv.acceptedAt)
+          .filter((inv) => !inv.acceptedAt && new Date(inv.expiresAt) > new Date())
           .map(({ email, role, expiresAt }) => ({ email, role, expiresAt }))
       : [],
     createdAt: group.createdAt,
@@ -69,12 +89,12 @@ export const familyHandlers = [
   }),
 
   http.post('*/api/v1/family-groups/:id/invites', async ({ request, params }) => {
-    const scenarioRes = await maybeApplyScenario(request)
+    const scenarioRes = await maybeApplyScenario(request, NOTIFICATION_502)
     if (scenarioRes) return scenarioRes
 
     const user = getCurrentMockUser(request)
     const group = mockState.familyGroups.find((g) => g.id === params.id)
-    if (!group) {
+    if (!group || !group.members.some((m) => m.userId === user.id)) {
       return errorJson(404, 'NOT_FOUND', 'Aile grubu bulunamadı.')
     }
     if (group.ownerId !== user.id) {
@@ -105,13 +125,23 @@ export const familyHandlers = [
     }
 
     const expiresAt = new Date(Date.now() + 7 * 86400 * 1000).toISOString()
+    const token = `mock-invite-${Date.now()}`
     group.invites.push({
       email,
-      token: `mock-invite-${Date.now()}`,
+      token,
       role: 'guardian',
       expiresAt,
       acceptedAt: null,
     })
+
+    if (invitedUser && invitedUser.preferences?.notifications?.inApp !== false) {
+      pushFamilyNotification({
+        userId: invitedUser.id,
+        title: `${user.fullName} sizi aile grubuna davet etti`,
+        body: `${group.name} aile grubuna koruyucu olarak davet edildiniz.`,
+        payload: { groupId: group.id, email, token },
+      })
+    }
 
     return HttpResponse.json({ email, role: 'guardian', expiresAt }, { status: 201 })
   }),
@@ -166,14 +196,14 @@ export const familyHandlers = [
 
     const user = getCurrentMockUser(request)
     const group = mockState.familyGroups.find((g) => g.id === params.id)
-    if (!group) {
+    if (!group || !group.members.some((m) => m.userId === user.id)) {
       return errorJson(404, 'NOT_FOUND', 'Aile grubu bulunamadı.')
-    }
-    if (params.userId === group.ownerId) {
-      return errorJson(409, 'FAMILY_OWNER_CANNOT_LEAVE', 'Grubu kuran kişi gruptan çıkamaz.')
     }
     if (group.ownerId !== user.id && params.userId !== user.id) {
       return errorJson(403, 'FORBIDDEN', 'Bu üyeyi çıkarmaya yetkiniz yok.')
+    }
+    if (params.userId === group.ownerId) {
+      return errorJson(409, 'FAMILY_OWNER_CANNOT_LEAVE', 'Grubu kuran kişi gruptan çıkamaz.')
     }
 
     const idx = group.members.findIndex((m) => m.userId === params.userId)
@@ -189,24 +219,35 @@ export const familyHandlers = [
     if (scenarioRes) return scenarioRes
 
     const user = getCurrentMockUser(request)
-    const isGuardian = mockState.familyGroups.some((g) =>
-      g.members.some((m) => m.userId === user.id && m.role === 'guardian')
-    )
-    if (!isGuardian) {
+    const protectedUserIds = new Set()
+    for (const group of mockState.familyGroups) {
+      const isGuardianInGroup = group.members.some(
+        (m) => m.userId === user.id && m.role === 'guardian'
+      )
+      if (!isGuardianInGroup) continue
+      for (const m of group.members) {
+        if (m.role === 'protected') {
+          protectedUserIds.add(m.userId)
+        }
+      }
+    }
+    if (protectedUserIds.size === 0) {
       return HttpResponse.json({ items: [], page: 1, limit: 20, total: 0 })
     }
 
     const url = new URL(request.url)
-    const hydrated = mockState.familyAlerts.map((alert) => {
-      const protectedOwner = mockState.users.find((u) => u.id === alert.protectedUser.userId)
-      const originalMsg = mockState.messages.find((m) => m.id === alert.messageId)
-      return {
-        ...alert,
-        messageText: protectedOwner?.preferences?.shareMessageText
-          ? originalMsg?.text || null
-          : null,
-      }
-    })
+    const hydrated = mockState.familyAlerts
+      .filter((alert) => protectedUserIds.has(alert.protectedUser.userId))
+      .map((alert) => {
+        const protectedOwner = mockState.users.find((u) => u.id === alert.protectedUser.userId)
+        const originalMsg = mockState.messages.find((m) => m.id === alert.messageId)
+        return {
+          ...alert,
+          messageText: protectedOwner?.preferences?.shareMessageText
+            ? originalMsg?.text || null
+            : null,
+        }
+      })
     return HttpResponse.json(paginate(hydrated, url))
   }),
 ]

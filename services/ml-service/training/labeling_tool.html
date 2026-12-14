@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<!-- Ağ erişimi yok: sayfa hiçbir yere istek atamaz, mesajlar bilgisayardan çıkmaz.
+     Yalnızca bu dosyadaki betik ve stil blokları çalışır (hash'leri; LF ve CRLF hâli). Biri değişirse
+     tests/test_labeling_tool_csp.py yeni hash'leri yazar. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-diZyRLB6A2km2dAm3V80EeOl53ykTmVDxQYM06hWjJo=' 'sha256-XL+HjkTWMnYr6h6eLiPaO2SGCb41KCkQcF/8JeNlhyc='; style-src 'sha256-6LlG8W6VSuu+8CRZM+zXQXUaB81ULg3uNMI12TeXOyw=' 'sha256-DxrTsEpoal4LkhLrVZ0NFCeg2ZggHgIf9d1my0KQtrE='; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiketleme ekranı (K1-04)</title>
+<style>
+  :root { --bg: #f6f7f9; --card: #fff; --ink: #1d232b; --muted: #5b6573; --line: #d9dee5;
+          --normal: #2f7d4f; --ad: #2c63b5; --fraud: #b3261e; --unsure: #8a6d1d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  .muted { color: var(--muted); }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 6px 0 2px; }
+  .bar > div { height: 100%; background: var(--ad); width: 0; }
+  #meta { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); }
+  #text { font-size: 19px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 150px; margin: 14px 0 18px; }
+  #state { font-weight: 600; font-size: 13px; }
+  .labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .labels button { padding: 14px 8px; font-size: 15px; border-radius: 8px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+  .labels button kbd { display: block; font-size: 12px; color: var(--muted); }
+  .labels button.on[data-l="normal"] { border-color: var(--normal); background: #e8f4ec; }
+  .labels button.on[data-l="advertisement"] { border-color: var(--ad); background: #e7eefa; }
+  .labels button.on[data-l="fraud"] { border-color: var(--fraud); background: #fbe9e7; }
+  .labels button.on[data-l=""] { border-color: var(--unsure); background: #fbf3dc; }
+  .nav { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  button.plain { padding: 7px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+  button.primary { padding: 7px 14px; border: 1px solid var(--ad); background: var(--ad); color: #fff; border-radius: 6px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  aside h2 { font-size: 14px; margin: 0 0 8px; }
+  aside ol, aside ul { padding-left: 20px; margin: 6px 0 14px; }
+  aside li { margin-bottom: 6px; font-size: 13.5px; }
+  table.stats { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 14px; }
+  table.stats td, table.stats th { padding: 3px 0; } table.stats th { text-align: left; font-weight: normal; } table.stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  #drop { text-align: center; padding: 50px 20px; border: 2px dashed var(--line); border-radius: 8px; }
+  .msg { padding: 10px 12px; border-radius: 6px; margin: 0 0 12px; font-size: 14px; }
+  .msg.err { background: #fbe9e7; color: var(--fraud); } .msg.ok { background: #e8f4ec; color: var(--normal); }
+  .hidden { display: none !important; }
+  kbd { font: 12px ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: #fafbfc; }
+  .grow { flex: 1; } .small { font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Etiketleme ekranı · K1-04</h1>
+  <label class="plain">Dosya: <input type="file" id="file" accept=".csv,text/csv"></label>
+  <span id="fname" class="muted"></span>
+  <span class="grow"></span>
+  <button class="primary" id="save" disabled>CSV olarak kaydet</button>
+</header>
+
+<main>
+  <section>
+    <div id="notice"></div>
+    <div id="drop" class="card">
+      <p><strong>Etiketleme dosyanı seç</strong> (<code>calibration_k1.csv</code>, <code>part_k1.csv</code> gibi).</p>
+      <p class="muted">Dosya yalnızca bu tarayıcıda açılır; hiçbir yere gönderilmez. İlerleme tarayıcıya otomatik kaydedilir,
+        ama asıl kayıt <em>CSV olarak kaydet</em> ile indirdiğin dosyadır.</p>
+    </div>
+
+    <div id="work" class="card hidden">
+      <div id="meta"><span id="pos"></span><span id="sid"></span><span id="state"></span></div>
+      <div class="bar"><div id="prog"></div></div>
+      <div id="text"></div>
+      <div class="labels">
+        <button data-l="normal">normal<kbd>1</kbd></button>
+        <button data-l="advertisement">advertisement<kbd>2</kbd></button>
+        <button data-l="fraud">fraud<kbd>3</kbd></button>
+        <button data-l="">emin değilim (boş)<kbd>0</kbd></button>
+      </div>
+      <div class="nav">
+        <button class="plain" id="prev">← Önceki</button>
+        <button class="plain" id="next">Sonraki →</button>
+        <button class="plain" id="todo">Bakılmamış ilk mesaja git <kbd>N</kbd></button>
+        <button class="plain" id="unsureNext">Sonraki "emin değilim" <kbd>U</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2>Durum</h2>
+      <table class="stats">
+        <tr><th scope="row">normal</th><td id="c-normal">0</td></tr>
+        <tr><th scope="row">advertisement</th><td id="c-advertisement">0</td></tr>
+        <tr><th scope="row">fraud</th><td id="c-fraud">0</td></tr>
+        <tr><th scope="row">emin değilim (boş)</th><td id="c-unsure">0</td></tr>
+        <tr><th scope="row">henüz bakılmadı</th><td id="c-todo">0</td></tr>
+      </table>
+      <h2>Karar ağacı (labeling-guide.md v1 §2)</h2>
+      <ol>
+        <li>Kurum taklidi, aldatma; şifre, kod, para ya da kişisel bilgi talebi; yasa dışı bahis/kumar tanıtımı var mı? → <strong>fraud</strong></li>
+        <li>Gerçek bir işletmenin ticari tanıtımı mı? → <strong>advertisement</strong></li>
+        <li>Hiçbiri → <strong>normal</strong></li>
+      </ol>
+      <h2>Akılda tut</h2>
+      <ul>
+        <li>Büyük harf, link ya da telefon numarası tek başına karar vermez; mesajın <em>ne istediğine</em> ve <em>kimin adına</em> konuştuğuna bak.</li>
+        <li>Banka adı açık ve kendi kanalına yönlendiriyor, bilgi istemiyorsa reklam; banka adı yok ya da normal numara/link ile bilgi istiyorsa fraud (S2, S6).</li>
+        <li>Katılmadığın çekilişten "kazandınız, arayın" → fraud (S3).</li>
+        <li>Lisanslı kurum (İddaa, Milli Piyango) kendi kanalıyla → reklam; "bonus, free, anında çekim" üyelik linki → fraud (S1, S9).</li>
+        <li><strong>Emin değilsen boş bırak (0)</strong>, tahminle doldurma; boşlar birlikte karara bağlanır (§5).</li>
+      </ul>
+      <p class="muted small">Kısayollar: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> etiketler ve sonrakine geçer, <kbd>0</kbd> boş bırakır,
+        <kbd>←</kbd> <kbd>→</kbd> gezinir, <kbd>Ctrl</kbd>+<kbd>S</kbd> kaydeder.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+'use strict';
+const COLUMNS = ['sample_id', 'text', 'label'];
+const LABELS = ['normal', 'advertisement', 'fraud'];
+const UNSURE = '';           // §5: emin olunamayan satırda label boş
+const $ = (id) => document.getElementById(id);
+
+let rows = [];               // {sample_id, text, label}
+let seen = [];               // bu satıra karar verildi mi (etiket ya da "emin değilim")
+let index = 0;
+let fileName = '';
+let storageKey = '';
+let dirty = false;
+
+// Tarayıcı kaydı kapalıysa (gizli pencere, kısıtlı adres) ekran yine çalışır; yalnız otomatik kayıt olmaz.
+const store = {
+  // Erişim engellenirse hata yutulur: kayıt yok sayılır, ekran yalnız bellekteki ilerlemeyle sürer.
+  get(k) { try { return localStorage.getItem(k); } catch (e) { console.warn('localStorage okunamadı', e); return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { console.warn('localStorage yazılamadı', e); return false; } },
+};
+
+// RFC 4180 CSV: tırnak içinde virgül, satır sonu ve "" kaçışı.
+function parseCsv(text) {
+  const src = text.codePointAt(0) === 0xfeff ? text.slice(1) : text;
+  const p = { out: [], row: [], field: '', quoted: false };
+  let i = 0;
+  while (i < src.length) i = (p.quoted ? readQuoted(p, src, i) : readPlain(p, src, i)) + 1;
+  if (p.field !== '' || p.row.length) { p.row.push(p.field); p.out.push(p.row); }
+  return p.out;
+}
+// Tırnak içi: "" tek tırnak olur, tek " alanı kapatır. İkisi de işlenen son karakterin yerini döndürür.
+function readQuoted(p, src, i) {
+  if (src[i] !== '"') { p.field += src[i]; return i; }
+  if (src[i + 1] === '"') { p.field += '"'; return i + 1; }
+  p.quoted = false;
+  return i;
+}
+function readPlain(p, src, i) {
+  const ch = src[i];
+  if (ch === '"') { p.quoted = true; return i; }
+  if (ch === ',') { p.row.push(p.field); p.field = ''; return i; }
+  if (ch !== '\n' && ch !== '\r') { p.field += ch; return i; }
+  p.row.push(p.field); p.field = '';
+  if (p.row.length > 1 || p.row[0] !== '') p.out.push(p.row);
+  p.row = [];
+  return ch === '\r' && src[i + 1] === '\n' ? i + 1 : i;
+}
+
+function toCsv(items) {
+  const q = (v) => '"' + String(v).replaceAll('"', '""') + '"';
+  const lines = [COLUMNS.map(q).join(',')].concat(items.map((r) => [r.sample_id, r.text, r.label].map(q).join(',')));
+  return '﻿' + lines.join('\r\n') + '\r\n';   // BOM: Excel Türkçe karakterleri doğru gösterir
+}
+
+function notice(text, kind) {
+  $('notice').replaceChildren();
+  if (!text) return;
+  const div = document.createElement('div');
+  div.className = 'msg ' + (kind || 'ok');
+  div.textContent = text;
+  $('notice').appendChild(div);
+}
+
+function load(name, text) {
+  let table;
+  try { table = parseCsv(text); } catch (e) { return notice('Dosya okunamadı: ' + e.message, 'err'); }
+  const header = (table.shift() || []).map((h) => h.trim());
+  if (header.join(',') !== COLUMNS.join(',')) {
+    const hint = header.length === 1 && header[0].includes(';') ? ' Ayırıcı noktalı virgül görünüyor; dosya virgülle ayrılmış olmalı.' : '';
+    return notice(`Başlık ${JSON.stringify(header)}, beklenen ${JSON.stringify(COLUMNS)}.${hint}`, 'err');
+  }
+  if (!table.length) return notice('Dosyada başlıktan başka satır yok.', 'err');
+  const bad = table.findIndex((r) => r.length !== 3 || !/^tsc-\d{6}$/.test(r[0].trim()));
+  if (bad !== -1) return notice(`Satır ${bad + 2}: 3 sütun ve tsc-000000 biçiminde sample_id olmalı.`, 'err');
+  const invalid = table.find((r) => r[2].trim() && !LABELS.includes(r[2].trim()));
+  if (invalid) return notice(`${invalid[0]}: label "${invalid[2]}" geçersiz (yalnızca ${LABELS.join(', ')} ya da boş).`, 'err');
+
+  rows = table.map((r) => ({ sample_id: r[0].trim(), text: r[1], label: r[2].trim() }));
+  seen = rows.map((r) => r.label !== '');
+  fileName = name;
+  storageKey = 'fs-k1-04:' + name + ':' + rows.length + ':' + rows[0].sample_id;
+  index = 0;
+
+  const saved = store.get(storageKey);
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      if (s.ids === rows.map((r) => r.sample_id).join('|') && confirm('Bu dosya için tarayıcıda kayıtlı ilerleme var. Kaldığın yerden devam edilsin mi?')) {
+        s.labels.forEach((l, i) => { rows[i].label = l; }); seen = s.seen; index = s.index || 0;
+      }
+    } catch (e) { /* bozuk kayıt: yok say */ }
+  }
+  dirty = false;
+  $('fname').textContent = name + ' · ' + rows.length + ' mesaj';
+  $('drop').classList.add('hidden'); $('work').classList.remove('hidden'); $('save').disabled = false;
+  notice('');
+  if (index === 0) goTodo(false);
+  render();
+}
+
+function persist() {
+  dirty = true;
+  store.set(storageKey, JSON.stringify({
+    ids: rows.map((r) => r.sample_id).join('|'), labels: rows.map((r) => r.label), seen, index,
+  }));
+}
+
+function stateText(i) {
+  if (!seen[i]) return 'henüz bakılmadı';
+  return rows[i].label === UNSURE ? 'emin değilim (boş)' : rows[i].label;
+}
+
+function render() {
+  const r = rows[index];
+  $('pos').textContent = `${index + 1} / ${rows.length}`;
+  $('sid').textContent = r.sample_id;
+  $('text').textContent = r.text;      // textContent: mesajdaki HTML çalıştırılmaz
+  $('state').textContent = stateText(index);
+  document.querySelectorAll('.labels button').forEach((b) => b.classList.toggle('on', seen[index] && b.dataset.l === r.label));
+  const counts = { normal: 0, advertisement: 0, fraud: 0, unsure: 0, todo: 0 };
+  rows.forEach((x, i) => { if (!seen[i]) counts.todo++; else if (x.label === UNSURE) counts.unsure++; else counts[x.label]++; });
+  Object.entries(counts).forEach(([k, v]) => { $('c-' + k).textContent = v; });
+  $('prog').style.width = (100 * (rows.length - counts.todo) / rows.length) + '%';
+  $('prev').disabled = index === 0; $('next').disabled = index === rows.length - 1;
+}
+
+function setLabel(label) {
+  rows[index].label = label; seen[index] = true; persist();
+  if (index < rows.length - 1) index++;
+  render();
+}
+function move(step) { index = Math.min(rows.length - 1, Math.max(0, index + step)); persist(); render(); }
+function goTodo(report = true) {
+  const i = seen.findIndex((s) => !s);
+  if (i === -1) {
+    if (report) {
+      notice('Bakılmamış mesaj kalmadı. Boş bıraktıkların karar oturumunda konuşulacak; dosyayı kaydetmeyi unutma.');
+    }
+    return;
+  }
+  index = i; render();
+}
+function goUnsure() {
+  for (let k = 1; k <= rows.length; k++) {
+    const i = (index + k) % rows.length;
+    if (seen[i] && rows[i].label === UNSURE) { index = i; render(); return; }
+  }
+  notice('"Emin değilim" olarak işaretlenmiş mesaj yok.');
+}
+
+function save() {
+  const blob = new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  dirty = false;
+  notice(`${fileName} indirildi. İndirilenler klasöründen services/ml-service/data/labeling/ altına taşı (eskisinin yerine). Bu klasör git'e girmez.`);
+}
+
+$('file').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  if (dirty && !confirm('Kaydedilmemiş değişiklikler var (tarayıcıda duruyor). Yine de başka dosya açılsın mı?')) return;
+  const reader = new FileReader();
+  reader.onload = () => load(f.name, reader.result);
+  reader.onerror = () => notice('Dosya okunamadı.', 'err');
+  reader.readAsText(f, 'utf-8');
+});
+// Tıklamadan sonra odak düğmede kalmasın: yoksa sonraki mesajda Space/Enter aynı etiketi sessizce verir.
+document.querySelectorAll('.labels button').forEach((b) => b.addEventListener('click', () => { b.blur(); setLabel(b.dataset.l); }));
+document.querySelectorAll('.nav button, #save').forEach((b) => b.addEventListener('click', () => b.blur()));
+$('prev').addEventListener('click', () => move(-1));
+$('next').addEventListener('click', () => move(1));
+$('todo').addEventListener('click', () => goTodo());
+$('unsureNext').addEventListener('click', goUnsure);
+$('save').addEventListener('click', save);
+document.addEventListener('keydown', (e) => {
+  if (!rows.length || e.target.tagName === 'INPUT') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const map = { '1': 'normal', '2': 'advertisement', '3': 'fraud', '0': UNSURE };
+  if (e.key in map) setLabel(map[e.key]);
+  else if (e.key === 'ArrowLeft') move(-1);
+  else if (e.key === 'ArrowRight') move(1);
+  else if (e.key.toLowerCase() === 'n') goTodo();
+  else if (e.key.toLowerCase() === 'u') goUnsure();
+  else return;
+  e.preventDefault();
+});
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// Testler için (node): parseCsv ve toCsv dışarıdan çağrılabilsin.
+if (typeof window !== 'undefined') window.__labeling = { parseCsv, toCsv };
+</script>
+</body>
+</html>
