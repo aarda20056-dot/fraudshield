@@ -25,6 +25,7 @@ E2E_DESTRUCTIVE=1 npm run test:e2e   # servis durduran senaryo 6 dahil (PowerShe
 | `E2E_MAILPIT_URL` | `http://127.0.0.1:8025` | Mailpit HTTP arayüzü |
 | `E2E_COMPOSE_PROJECT` | `fraudshield` | Konteynerler `com.docker.compose.project` etiketiyle bulunur; `.env` ya da çalışma klasörü gerekmez |
 | `E2E_DESTRUCTIVE` | boş | `1` iken senaryo 6 servis durdurur/başlatır |
+| `E2E_ALLOW_MISSING` | boş | Virgüllü liste: `messages`, `complaints`, `notifications`, `family-alerts`, `mailpit`, `docker`. Listedeki bağımlılık hazır değilse senaryo başarısız olmak yerine atlanır (bilinmeyen ad hata verir) |
 | `E2E_BLACKLISTED_DOMAIN` | `guvenli-giris.example` | Seed'deki `blacklisted_domains` ve link-check'in mock listesinde var |
 | `E2E_NOTIFY_TIMEOUT_MS` | 20000 | Bildirim ve e-posta yoklaması |
 | `E2E_COMPLAINT_SYNC_TIMEOUT_MS` | 90000 | Durum eşitleme (60 sn'de bir) yoklaması, kartta en çok 90 sn |
@@ -43,18 +44,32 @@ Compose'taki imaj `axllent/mailpit:v1.34.1`; `docker inspect` ve `GET /api/v1/in
 
 Mailpit sürümü değişirse bu üç uç yeniden denetlenmeli (Mailpit'in API'si v1 altında sürümlenir).
 
-## Bağımlılık denetimi ve atlama
+## Bağımlılık denetimi: koş, atla ya da başarısız ol
 
-Her senaryo başta bağımlılığını denetler; eksikse **nedeniyle atlanır** (skip), başarısız olmaz. Gateway'de bir modülün sahte olduğu (`gateway/src/modules/index.js` → `servesMocks`) HTTP'den görünmez; davranıştan anlaşılır (`lib/dependencies.mjs`):
+Her senaryo başta bağımlılığını yoklar (`lib/dependencies.mjs`); yoklamanın sonucu üç sınıftan birine girer (`lib/classify.mjs`):
 
-| Modül | Sahte olduğunun işareti |
-|---|---|
-| messages (`POST /messages/analyze`) | `mocks/analyzeMessage.json` her istekte aynı `id`'yi ve geçmiş bir `createdAt`'i döndürür; gerçek analiz her istekte yeni kayıt açar |
-| complaints (`POST /complaints`) | Var olmayan `messageId` için de 201 döner; gerçek modül 404 `NOT_FOUND` |
-| notifications | Yeni açılmış kullanıcıya dolu liste döner ve `PUT /users/me/notification-preferences` saklanmaz |
-| family (`GET /family-alerts`) | Guardian olmayan kullanıcıya dolu liste döner |
+| Sonuç | Ne zaman | Senaryo |
+|---|---|---|
+| **ready** | Bağımlılık gerçek | Koşar |
+| **mock** | Sahte modül davranışı **kanıtlandı**: yanıt `mocks/<operationId>.json` dosyasındaki sabit kimlikleri taşıyor | Nedeniyle atlanır (ör. "K2-09 (#137) bekleniyor") |
+| **error** | Diğer her şey: beklenmeyen HTTP durumu (500, 502, 503...), 401, 403, bağlantı hatası/zaman aşımı, tutarsız gövde | **Başarısız olur**, ileti nedeni ve `E2E_ALLOW_MISSING=<ad>` ipucunu verir; ad `E2E_ALLOW_MISSING` listesindeyse atlanır |
 
-Ayrıca Mailpit'e ulaşılamıyorsa aile akışı, `docker` CLI ya da compose konteyneri yoksa elle ilerletme ve servis durdurma adımları atlanır. Böylece takım #141'in yalnız `mongo` ve `gateway` açan CI işinde de kırmızıya düşmez.
+Böylece gerçek modül bağlandıktan sonra çıkan bir hata (ör. analizde 503) "eksik özellik" gibi atlanıp yeşil görünmez. Servis durduran senaryo 6 ayrıca yalnız `E2E_DESTRUCTIVE=1` iken koşar, aksi halde atlanır.
+
+Gateway'de bir modülün sahte olduğu (`gateway/src/modules/index.js` → `servesMocks`) HTTP'den görünmez; şu imzalardan anlaşılır (`MOCK_SIGNATURES`):
+
+| Bağımlılık adı | Yoklama | Sahte imzası | Gerçek (ready) |
+|---|---|---|---|
+| `messages` | İki `POST /messages/analyze` | İkisi de `id 6650a…0051`, `createdAt 2026-12-09T09:15:00Z` | İki 200, iki ayrı `id` |
+| `complaints` | Var olmayan `messageId` ile `POST /complaints` | 201, `id 6650a…0121`, `CMP-2026-7K2Q9XHB` | 404 `NOT_FOUND` |
+| `notifications` | Yeni kullanıcıyla `GET /notifications`, tercih PUT/GET gidiş-dönüşü | Listede `6650a…0141` ve `6650a…0143` | Boş liste ve tercih saklanıyor |
+| `family-alerts` | Guardian olmayanla `GET /family-alerts` | Öğede `messageId 6650a…0051` | Boş liste |
+| `mailpit` | `GET /api/v1/info` | – | Sürüm döner |
+| `docker` | `docker version`, compose konteyneri | – | Konteyner bulunur |
+
+Sınıflandırmanın birim testleri yığın gerektirmez (sahte yanıt ve sahte `fetch` ile): `npm run test:e2e:unit` (`tests/e2e/lib/*.test.mjs`; `test:e2e`'nin `tests/e2e/*.test.mjs` desenine girmez).
+
+Yalnız `mongo` ve `gateway` açan bir ortamda (ör. #141'in CI işi) bilerek eksik bırakılanlar belirtilmeli, yoksa takım başarısız olur: `E2E_ALLOW_MISSING=mailpit,docker`.
 
 ## Senaryolar ve neye bağlı oldukları
 
@@ -73,21 +88,22 @@ Senaryo 6 durdurduğu servisi `finally` içinde yeniden başlatır ve gateway `/
 
 ## Son koşu
 
-2026-12-14, açık yığın (gateway main imajı: messages, complaints ve notifications sahte; family, auth, notification servisi, complaint-soap, ml-service gerçek; `MODEL_BACKEND=stub`), arka arkaya iki koşu, ikisi aynı:
+2026-12-15, açık paylaşılan yığın. #110 main'e birleşti ama yığındaki gateway imajı daha eski (yeniden derlenmedi): analiz ucu hâlâ sahte imzayla yanıt veriyor. complaints ve notifications da sahte; family, auth, notification servisi, complaint-soap ve ml-service gerçek; `MODEL_BACKEND=stub`. Sonuç (2026-12-14'teki iki koşuyla aynı):
 
 ```
-tests 11 · pass 2 · fail 0 · skipped 9
+npm run test:e2e        tests 11 · pass 2 · fail 0 · skipped 9
 ✔ senaryo 2 / grup kur → davet → Mailpit'ten token → kabul → guardian
-﹣ senaryo 1                       # K2-08 (#110) bekleniyor
-﹣ senaryo 2 / analiz, e-posta, in_app (3 alt test)   # K2-08 (#110) bekleniyor
-﹣ senaryo 3                       # K3-09 (#154) bekleniyor: GET /family-alerts sahte
-﹣ senaryo 4                       # K2-08 (#110) bekleniyor
-﹣ senaryo 5                       # K3-09 (#154) bekleniyor: GET /notifications ve tercih uçları sahte
-﹣ senaryo 6a, 6b                  # E2E_DESTRUCTIVE=1 ile koşar
+﹣ senaryo 1, 2 (analiz/e-posta/in_app), 4    # K2-08 (#110) bekleniyor: sahte imza (eski imaj)
+﹣ senaryo 3                                   # K3-09 (#154) bekleniyor: GET /family-alerts sahte
+﹣ senaryo 5                                   # K3-09 (#154) bekleniyor: GET /notifications sahte
+﹣ senaryo 6a, 6b                              # E2E_DESTRUCTIVE=1 ile koşar
+npm run test:e2e:unit   tests 47 · pass 47 · fail 0
 ```
+
+Gateway imajı main'den yeniden derlenince senaryo 1, 2 ve 4'ün analiz adımları koşmaya başlar; ihbar kısmı #137'yi bekler.
 
 ## CI
 
-CI'ya bağlanması Kişi 2'nin #141'i ("Gateway uçtan uca CI işi") birleştikten sonradır: o iş `node --test "tests/e2e/*.test.mjs"` koşuyor ve yalnız `mongo` ile `gateway`'i açıyor; buradaki senaryolar orada Mailpit ve bağımlılık denetimleriyle atlanır. Tam koşu için işin compose adımına `notification`, `mailpit`, `complaint-soap` ve `ml-service` eklenmeli, tam seed (`npm run seed`, `roles` ve `blacklisted_domains` için) çalıştırılmalı ve komut `npm run test:e2e` olmalı.
+CI'ya bağlanması Kişi 2'nin #141'i ("Gateway uçtan uca CI işi") birleştikten sonradır: o iş `node --test "tests/e2e/*.test.mjs"` koşuyor ve yalnız `mongo` ile `gateway`'i açıyor; orada Mailpit ve docker olmadığı için `E2E_ALLOW_MISSING=mailpit,docker` verilmeli (yoksa senaryolar bilerek başarısız olur). Tam koşu için işin compose adımına `notification`, `mailpit`, `complaint-soap` ve `ml-service` eklenmeli, tam seed (`npm run seed`, `roles` ve `blacklisted_domains` için) çalıştırılmalı ve komut `npm run test:e2e` olmalı.
 
 Bu dal K3-09'un #154'ü (`k3/K3-09-notifications-api`) üzerine kuruldu; #154 birleşince main'e göre güncellenmeli.
