@@ -15,7 +15,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${1:-${TMPDIR:-/tmp}/fraudshield-evidence/05-crud}"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 mkdir -p "$OUT"
-set -a; . "$ROOT/.env"; set +a
+. "$ROOT/db/evidence/lib/load-env.sh"; load_env "$ROOT/.env" || exit 1
 
 if [ "${SKIP_SEED:-0}" != "1" ]; then
   (cd "$ROOT" && node db/seed/seed.js --reset) | tee "$OUT/01-seed.txt"
