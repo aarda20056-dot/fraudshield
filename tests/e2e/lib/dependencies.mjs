@@ -1,98 +1,101 @@
-// Senaryoların bağımlılık denetimleri. Her denetim eksikse atlama nedenini
-// (string), varsa null döndürür; senaryo bu nedenle t.skip() yapar, başarısız olmaz.
+// Senaryoların bağımlılık denetimleri. Her denetim null (koş) ya da skip
+// nedeni (string) döndürür; beklenmeyen hata durumunda FIRLATIR ve test
+// başarısız olur. Sınıflandırma kuralları ve sahte yanıt imzaları classify.mjs'te.
 //
-// Sahte (mock) modül tanıma: gateway/src/modules/index.js'te `servesMocks`
-// true olan modüller mocks/<operationId>.json gövdesini ne gönderilirse
-// gönderilsin aynen döndürür. Bu bayrak HTTP'den görünmediği için davranıştan
-// anlaşılır:
-//   - messages: analyzeMessage.json her istekte aynı id'yi ve geçmiş bir
-//     createdAt'i (2026-12-09) döndürür; gerçek analiz her istekte yeni kayıt açar.
-//   - complaints: createComplaint.json var olmayan messageId için de 201 döner;
-//     gerçek modül 404 NOT_FOUND döndürür.
-//   - notifications: listNotifications.json yeni açılmış kullanıcıya da dolu
-//     liste döndürür ve PUT tercihleri saklamaz.
-//   - family-alerts: listFamilyAlerts.json guardian olmayana da dolu liste döndürür.
-import { randomBytes } from 'node:crypto';
+//   skip: sahte modül davranışı kanıtlandı (mocks imzası), E2E_DESTRUCTIVE
+//         verilmedi, ya da eksik bağımlılık E2E_ALLOW_MISSING ile açıkça seçildi
+//   fail: beklenmeyen HTTP durumu, 401/403, bağlantı hatası, tutarsız gövde
 import { execFile } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { promisify } from 'node:util';
+import {
+  classifyAnalyze, classifyComplaints, classifyFamilyAlerts, classifyNotifications,
+  decide, error, parseAllowMissing, ready,
+} from './classify.mjs';
 import { DESTRUCTIVE } from './config.mjs';
 import { api } from './http.mjs';
 import { mailpitVersion } from './mailpit.mjs';
 
 const run = promisify(execFile);
 
-export const WAITING = Object.freeze({
-  analyze: 'K2-08 (#110) bekleniyor: POST /messages/analyze sahte (mocks) yanıt veriyor',
-  complaints: 'K2-09 (#137) bekleniyor: POST /complaints sahte (mocks) yanıt veriyor',
-  notifications: 'K3-09 (#154) bekleniyor: GET /notifications ve tercih uçları sahte (mocks) yanıt veriyor',
-  familyAlerts: 'K3-09 (#154) bekleniyor: GET /family-alerts sahte (mocks) yanıt veriyor',
-  mailpit: 'Mailpit HTTP API\'sine ulaşılamıyor (E2E_MAILPIT_URL)',
-  docker: 'docker CLI ya da compose konteyneri bulunamadı (E2E_COMPOSE_PROJECT)',
-  destructive: 'servis durduran adım: E2E_DESTRUCTIVE=1 ile koşar',
-});
+/** E2E_ALLOW_MISSING: açıkça eksik sayılabilecek bağımlılıklar (README). */
+export const ALLOW_MISSING = parseAllowMissing(process.env.E2E_ALLOW_MISSING);
 
-const isRecent = (iso) => Math.abs(Date.now() - Date.parse(iso)) < 10 * 60 * 1000;
+export const DESTRUCTIVE_SKIP = 'servis durduran adım: E2E_DESTRUCTIVE=1 ile koşar';
 
-/** Bir kez analiz ettirir; gerçekse sonucu da döndürür (çağıran yeniden kullanabilir). */
-export async function analyzeDependency(user) {
-  const first = await api('POST', '/messages/analyze', {
-    token: user.token,
-    body: { text: 'Merhaba, akşam yemeğe geliyor musun?', channel: 'sms', sender: null },
-  });
-  if (first.status !== 200) return `${WAITING.analyze} (HTTP ${first.status})`;
-  const second = await api('POST', '/messages/analyze', {
-    token: user.token,
-    body: { text: 'Toplantı yarın saat onda.', channel: 'sms', sender: null },
-  });
-  const mocked = first.body.id === second.body?.id || !isRecent(first.body.createdAt);
-  return mocked ? WAITING.analyze : null;
-}
-
-export async function complaintsDependency(user) {
-  const unknownMessageId = randomBytes(12).toString('hex');
-  const response = await api('POST', '/complaints', { token: user.token, body: { messageId: unknownMessageId } });
-  return response.status === 404 ? null : `${WAITING.complaints} (bilinmeyen messageId için HTTP ${response.status})`;
-}
-
-/** Yeni açılmış (hiç olayı olmayan) kullanıcıyla çağrılmalıdır; tercihlerini değiştirip geri alır. */
-export async function notificationsDependency(freshUser) {
-  const list = await api('GET', '/notifications', { token: freshUser.token });
-  if (list.status !== 200 || list.body.total !== 0) return WAITING.notifications;
-  const probe = { email: false, inApp: true, shareMessageText: true };
-  const put = await api('PUT', '/users/me/notification-preferences', { token: freshUser.token, body: probe });
-  const get = await api('GET', '/users/me/notification-preferences', { token: freshUser.token });
-  const stored = put.status === 200 && get.status === 200 && JSON.stringify(get.body) === JSON.stringify(probe);
-  await api('PUT', '/users/me/notification-preferences', {
-    token: freshUser.token,
-    body: { email: true, inApp: true, shareMessageText: false },
-  });
-  return stored ? null : WAITING.notifications;
-}
-
-/** Hiçbir grupta guardian olmayan kullanıcıyla çağrılmalıdır. */
-export async function familyAlertsDependency(outsider) {
-  const response = await api('GET', '/family-alerts', { token: outsider.token });
-  return response.status === 200 && response.body.total === 0 ? null : WAITING.familyAlerts;
-}
-
-export async function mailpitDependency() {
-  return (await mailpitVersion()) ? null : WAITING.mailpit;
-}
-
-export function destructiveDependency() {
-  return DESTRUCTIVE ? null : WAITING.destructive;
-}
-
-export async function dockerDependency(containerId) {
+/** Yoklama sırasında fırlayan ağ hatasını (bağlantı reddi, zaman aşımı) error sonucuna çevirir. */
+async function probe(what, body) {
   try {
-    await run('docker', ['version', '--format', '{{.Client.Version}}']);
-    return (await containerId()) ? null : WAITING.docker;
-  } catch {
-    return WAITING.docker;
+    return await body();
+  } catch (cause) {
+    return error(`${what}: istek tamamlanamadı (${cause?.cause?.code ?? cause?.name ?? 'hata'}: ${cause?.message})`);
   }
 }
 
-/** İlk eksik bağımlılığın nedenini döndürür (sırayla denetler). */
+const analyze = (user, text) => api('POST', '/messages/analyze', {
+  token: user.token,
+  body: { text, channel: 'sms', sender: null },
+});
+
+export async function analyzeDependency(user, { allowMissing = ALLOW_MISSING } = {}) {
+  const outcome = await probe('POST /messages/analyze', async () => {
+    const first = await analyze(user, 'Merhaba, akşam yemeğe geliyor musun?');
+    if (first.status !== 200) return classifyAnalyze(first);
+    return classifyAnalyze(first, await analyze(user, 'Toplantı yarın saat onda.'));
+  });
+  return decide('messages', outcome, allowMissing);
+}
+
+export async function complaintsDependency(user, { allowMissing = ALLOW_MISSING } = {}) {
+  const outcome = await probe('POST /complaints', async () => classifyComplaints(
+    await api('POST', '/complaints', { token: user.token, body: { messageId: randomBytes(12).toString('hex') } }),
+  ));
+  return decide('complaints', outcome, allowMissing);
+}
+
+const PROBE_PREFERENCES = Object.freeze({ email: false, inApp: true, shareMessageText: true });
+const DEFAULT_PREFERENCES = Object.freeze({ email: true, inApp: true, shareMessageText: false });
+
+/** Yeni açılmış (hiç olayı olmayan) kullanıcıyla çağrılmalıdır; tercihlerini değiştirip geri alır. */
+export async function notificationsDependency(freshUser, { allowMissing = ALLOW_MISSING } = {}) {
+  const outcome = await probe('GET /notifications', async () => {
+    const list = await api('GET', '/notifications', { token: freshUser.token });
+    const listOnly = classifyNotifications({ list });
+    if (listOnly.status === 'mock' || list.status !== 200 || list.body?.total !== 0) return listOnly;
+    const put = await api('PUT', '/users/me/notification-preferences', { token: freshUser.token, body: PROBE_PREFERENCES });
+    const get = await api('GET', '/users/me/notification-preferences', { token: freshUser.token });
+    await api('PUT', '/users/me/notification-preferences', { token: freshUser.token, body: DEFAULT_PREFERENCES });
+    return classifyNotifications({ list, put, get, probe: PROBE_PREFERENCES });
+  });
+  return decide('notifications', outcome, allowMissing);
+}
+
+/** Hiçbir grupta guardian olmayan kullanıcıyla çağrılmalıdır. */
+export async function familyAlertsDependency(outsider, { allowMissing = ALLOW_MISSING } = {}) {
+  const outcome = await probe('GET /family-alerts', async () => classifyFamilyAlerts(
+    await api('GET', '/family-alerts', { token: outsider.token }),
+  ));
+  return decide('family-alerts', outcome, allowMissing);
+}
+
+export async function mailpitDependency({ allowMissing = ALLOW_MISSING, version = mailpitVersion } = {}) {
+  const outcome = (await version()) ? ready() : error('Mailpit HTTP API\'sine ulaşılamıyor (E2E_MAILPIT_URL)');
+  return decide('mailpit', outcome, allowMissing);
+}
+
+export function destructiveDependency() {
+  return DESTRUCTIVE ? null : DESTRUCTIVE_SKIP;
+}
+
+export async function dockerDependency(containerId, { allowMissing = ALLOW_MISSING } = {}) {
+  const outcome = await probe('docker', async () => {
+    await run('docker', ['version', '--format', '{{.Client.Version}}']);
+    return (await containerId()) ? ready() : error('compose konteyneri bulunamadı (E2E_COMPOSE_PROJECT)');
+  });
+  return decide('docker', outcome, allowMissing);
+}
+
+/** İlk eksik bağımlılığın skip nedenini döndürür (sırayla denetler; hata fırlatır). */
 export async function firstMissing(...checks) {
   for (const check of checks) {
     const reason = await check();
