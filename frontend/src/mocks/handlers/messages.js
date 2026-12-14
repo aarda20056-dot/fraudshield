@@ -99,9 +99,13 @@ function analyzeTextMock(text, sender, channel) {
 
   let label = 'normal'
   let riskScore = 8
-  if (triggers.some((t) => t.weight >= 0.6) || hasMaliciousLink) {
+  const hasHighTrigger = triggers.some((t) => t.weight >= 0.85)
+  if (hasMaliciousLink || hasHighTrigger || triggers.length >= 2) {
     label = 'fraud'
-    riskScore = Math.min(98, 58 + triggers.length * 14)
+    riskScore = Math.min(98, 68 + triggers.length * 10)
+  } else if (triggers.length === 1) {
+    label = 'fraud'
+    riskScore = 54
   } else if (adMatch) {
     label = 'advertisement'
     riskScore = 28
