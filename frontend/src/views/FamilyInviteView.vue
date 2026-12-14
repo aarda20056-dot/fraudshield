@@ -1,17 +1,22 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth.js'
 import { useFamilyStore } from '@/stores/family.js'
+import { useNotificationsStore } from '@/stores/notifications.js'
 import PageHeader from '@/components/PageHeader.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import tr from '@/locales/tr.js'
 
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
 const familyStore = useFamilyStore()
+const notificationsStore = useNotificationsStore()
 
 const error = ref(null)
 const acceptedGroup = ref(null)
+const switchingAccount = ref(false)
 
 const token = computed(() => String(route.params.token || '').trim())
 
@@ -23,10 +28,18 @@ const errorMessage = computed(() => {
   return error.value.message
 })
 
-const loginSwitchLocation = computed(() => ({
-  path: '/login',
-  query: { redirect: route.fullPath },
-}))
+async function handleSwitchAccount() {
+  switchingAccount.value = true
+  const redirectPath = route.fullPath
+  try {
+    notificationsStore.reset()
+    familyStore.reset()
+    await authStore.logout()
+    await router.push({ path: '/login', query: { redirect: redirectPath } })
+  } finally {
+    switchingAccount.value = false
+  }
+}
 
 async function handleAccept() {
   error.value = null
@@ -93,10 +106,12 @@ async function handleAccept() {
         </v-btn>
         <v-btn
           v-else-if="error.code === 'FAMILY_INVITE_EMAIL_MISMATCH'"
-          :to="loginSwitchLocation"
           color="primary"
           variant="tonal"
           class="tap-target"
+          :loading="switchingAccount"
+          data-testid="invite-switch-account-btn"
+          @click="handleSwitchAccount"
         >
           Doğru Hesapla Giriş Yap
         </v-btn>

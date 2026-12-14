@@ -5,9 +5,10 @@ import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 let groupSeq = 600
 let familyNotifSeq = 800
 
-function pushFamilyNotification({ title, body, payload }) {
+function pushFamilyNotification({ userId, title, body, payload }) {
   mockState.notifications.unshift({
     id: nextObjectId(familyNotifSeq++),
+    userId,
     eventType: 'FAMILY_INVITE',
     title,
     body,
@@ -124,19 +125,23 @@ export const familyHandlers = [
     }
 
     const expiresAt = new Date(Date.now() + 7 * 86400 * 1000).toISOString()
+    const token = `mock-invite-${Date.now()}`
     group.invites.push({
       email,
-      token: `mock-invite-${Date.now()}`,
+      token,
       role: 'guardian',
       expiresAt,
       acceptedAt: null,
     })
 
-    pushFamilyNotification({
-      title: 'Aile grubu daveti gönderildi',
-      body: `${email} adresine koruyucu daveti iletildi.`,
-      payload: { groupId: group.id, email },
-    })
+    if (invitedUser && invitedUser.preferences?.notifications?.inApp !== false) {
+      pushFamilyNotification({
+        userId: invitedUser.id,
+        title: `${user.fullName} sizi aile grubuna davet etti`,
+        body: `${group.name} aile grubuna koruyucu olarak davet edildiniz.`,
+        payload: { groupId: group.id, email, token },
+      })
+    }
 
     return HttpResponse.json({ email, role: 'guardian', expiresAt }, { status: 201 })
   }),
@@ -174,11 +179,6 @@ export const familyHandlers = [
           joinedAt: now,
         })
       }
-      pushFamilyNotification({
-        title: 'Aile grubu daveti kabul edildi',
-        body: `${user.fullName}, ${group.name} grubuna koruyucu olarak katıldı.`,
-        payload: { groupId: group.id, userId: user.id },
-      })
       return HttpResponse.json({
         groupId: group.id,
         groupName: group.name,
@@ -219,24 +219,35 @@ export const familyHandlers = [
     if (scenarioRes) return scenarioRes
 
     const user = getCurrentMockUser(request)
-    const isGuardian = mockState.familyGroups.some((g) =>
-      g.members.some((m) => m.userId === user.id && m.role === 'guardian')
-    )
-    if (!isGuardian) {
+    const protectedUserIds = new Set()
+    for (const group of mockState.familyGroups) {
+      const isGuardianInGroup = group.members.some(
+        (m) => m.userId === user.id && m.role === 'guardian'
+      )
+      if (!isGuardianInGroup) continue
+      for (const m of group.members) {
+        if (m.role === 'protected') {
+          protectedUserIds.add(m.userId)
+        }
+      }
+    }
+    if (protectedUserIds.size === 0) {
       return HttpResponse.json({ items: [], page: 1, limit: 20, total: 0 })
     }
 
     const url = new URL(request.url)
-    const hydrated = mockState.familyAlerts.map((alert) => {
-      const protectedOwner = mockState.users.find((u) => u.id === alert.protectedUser.userId)
-      const originalMsg = mockState.messages.find((m) => m.id === alert.messageId)
-      return {
-        ...alert,
-        messageText: protectedOwner?.preferences?.shareMessageText
-          ? originalMsg?.text || null
-          : null,
-      }
-    })
+    const hydrated = mockState.familyAlerts
+      .filter((alert) => protectedUserIds.has(alert.protectedUser.userId))
+      .map((alert) => {
+        const protectedOwner = mockState.users.find((u) => u.id === alert.protectedUser.userId)
+        const originalMsg = mockState.messages.find((m) => m.id === alert.messageId)
+        return {
+          ...alert,
+          messageText: protectedOwner?.preferences?.shareMessageText
+            ? originalMsg?.text || null
+            : null,
+        }
+      })
     return HttpResponse.json(paginate(hydrated, url))
   }),
 ]
