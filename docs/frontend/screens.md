@@ -12,7 +12,7 @@ Taban REST yolu `/api/v1` (ör. `http://localhost:8080/api/v1`) olup kökteki `G
 |---|---|---|---|---|---|
 | 1 | Giriş | `/login` | `LoginView.vue` | Anonim (giriş yapmışsa `/analyze`) | `POST /auth/login` |
 | 2 | Kayıt | `/register` | `RegisterView.vue` | Anonim (giriş yapmışsa `/analyze`) | `POST /auth/register` |
-| 3 | Mesaj Kontrol (Ana Ekran) | `/analyze` | `AnalyzeView.vue` | `user`, `admin` | `POST /messages/analyze`, `POST /messages/:id/feedback`, `GET /education-contents` |
+| 3 | Mesaj Kontrol (Ana Ekran) | `/analyze` | `AnalyzeView.vue` | `user`, `admin` | `POST /messages/analyze`, `POST /messages/:id/feedback`, `POST /complaints`, `GET /education-contents` |
 | 4 | Mesaj Geçmişi | `/history` | `HistoryView.vue` | `user`, `admin` | `GET /messages` |
 | 5 | Analiz Detayı | `/history/:id` | `HistoryDetailView.vue` | `user`, `admin` | `GET /messages/:id`, `POST /messages/:id/feedback`, `POST /complaints`, `GET /education-contents` |
 | 6 | Aile Grubu & Uyarılar | `/family` | `FamilyView.vue` | `user`, `admin` | `GET /family-groups/mine`, `POST /family-groups`, `POST /family-groups/:id/invites`, `DELETE /family-groups/:id/members/:userId`, `GET /family-alerts` |
@@ -101,7 +101,8 @@ Uygulama rolleri yalnızca JWT `role` alanındaki **`user`** ve **`admin`** değ
 | `/admin/stats` | `/login` | `/403` | Görür | **Admin: İstatistikler** (yalnız `admin` menü grubu) |
 | `/admin/feedback` | `/login` | `/403` | Görür | **Admin: Geri Bildirimler** (yalnız `admin` menü grubu) |
 | `/admin/settings` | `/login` | `/403` | Görür | **Admin: Sistem Ayarları** (yalnız `admin` menü grubu) |
-| `/403`, `404` | `404` görür | Görür | Görür | — |
+| `/403` | `/login?redirect=/403` | Görür | Görür | — |
+| `404` (`/:pathMatch(.*)*`) | Görür | Görür | Görür | — |
 
 ### Aile Üyeliği Rolü (`protected` / `guardian` — JWT Rolü Değildir!)
 

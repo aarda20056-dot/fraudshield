@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { mockState, getCurrentMockUser, nextObjectId } from '../state.js'
 import { makeMockAccessToken } from '../fixtures/users.js'
-import { errorJson, maybeApplyScenario } from './scenarios.js'
+import { errorJson, maybeApplyScenario, recordRefreshedAccessToken } from './scenarios.js'
 
 let authSeq = 20
 
@@ -68,8 +68,10 @@ export const authHandlers = [
     }
 
     const user = getCurrentMockUser(request)
+    const accessToken = makeMockAccessToken(user)
+    recordRefreshedAccessToken(accessToken)
     return HttpResponse.json({
-      accessToken: makeMockAccessToken(user),
+      accessToken,
       refreshToken: `mock-refresh-${user.id}-${Date.now()}`,
       tokenType: 'Bearer',
       expiresIn: 900,

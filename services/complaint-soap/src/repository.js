@@ -1,5 +1,5 @@
-// institution_complaints koleksiyonuna erişen tek yer. Kişi 4'ün packages/db-models paketi
-// gelince yalnızca bu dosya o modelle değişir; servis bu arayüzü kullanmaya devam eder.
+// institution_complaints koleksiyonuna erişen tek yer (resmî mongodb sürücüsü). Kurum dış bir
+// sistem olarak ele alınır; servis packages/db-models paketini kullanmaz (decisions.md §13.7, #95).
 //
 // Belge (docs/nosql/samples/collections/institution_complaints.json):
 //   { complaintNo, clientReferenceNo, reportedNumber, messageText, category, reporterId,

@@ -83,7 +83,7 @@ docker compose ps                    # ikisi de "healthy" olmalı
 - [`docs/enums.md`](docs/enums.md): bütün enum değerlerinin tek tablosu
 - [`docs/api-conventions.md`](docs/api-conventions.md): REST kuralları, hata kodları, izin tablosu ve `/health` (sözleşme: [`contracts/openapi/gateway.yaml`](contracts/openapi/gateway.yaml))
 - [`docs/mongo-design.md`](docs/mongo-design.md): MongoDB tasarım özeti (24 koleksiyon)
-- [`docs/soa-layers.md`](docs/soa-layers.md): 6 katmanlı SOA tasarımı (taslak) ve "mimariye uygun API" örnek akışı
+- [`docs/soa-layers.md`](docs/soa-layers.md): 6 katmanlı SOA tasarımı, bileşen ↔ katman ve izlenebilirlik tabloları, diyagramlar (`docs/diagrams/`) ve "mimariye uygun API" örnek akışı
 - [`docs/plan/`](docs/plan/): kişi bazlı görev kartları
 - [`docs/instructor-answers.md`](docs/instructor-answers.md): hocanın cevapları ve açık sorular
 - Trello: https://trello.com/b/8bDoitUd
