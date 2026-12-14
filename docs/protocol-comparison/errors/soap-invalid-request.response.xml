@@ -1,0 +1,2 @@
+<!-- HTTP 500 text/xml; charset=utf-8 -->
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><soap:Fault><faultcode>soap:Client</faultcode><faultstring>İhbar doğrulanamadı: messageText: zorunlu.</faultstring><detail><ComplaintFault xmlns="urn:fraudshield:complaint:v1"><code>INVALID_REQUEST</code><message>İhbar doğrulanamadı: messageText: zorunlu.</message></ComplaintFault></detail></soap:Fault></soap:Body></soap:Envelope>
