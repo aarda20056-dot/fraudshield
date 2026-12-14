@@ -70,6 +70,22 @@ function makeHealthResponse(overrides = {}) {
   }
 }
 
+function readModeAriaLabel(wrapper) {
+  return wrapper.find('[data-testid="mode-indicator"]').attributes('aria-label')
+}
+
+async function submitThresholdForm(wrapper, mediumVal, highVal) {
+  await wrapper.find('[data-testid="input-medium-threshold"] input').setValue(mediumVal)
+  await wrapper.find('[data-testid="input-high-threshold"] input').setValue(highVal)
+  await wrapper.find('form').trigger('submit')
+}
+
+function findOverlayButton(labelSubstring) {
+  return Array.from(document.body.querySelectorAll('.v-overlay-container button')).find((btn) =>
+    btn.textContent.includes(labelSubstring)
+  )
+}
+
 beforeAll(() => {
   api.defaults.adapter = 'fetch'
   axios.defaults.adapter = 'fetch'
@@ -131,58 +147,27 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
     const healthStore = useHealthStore()
 
     await vi.waitFor(() => {
-      expect(wrapper.find('[data-testid="mode-indicator"]').attributes('aria-label')).toContain(
-        tr.modes.states.live
-      )
+      expect(readModeAriaLabel(wrapper)).toContain(tr.modes.states.live)
     })
 
-    server.use(
-      http.get('*/health', () =>
-        HttpResponse.json(
-          makeHealthResponse({ modes: { modelBackend: 'stub', safeBrowsingMode: 'live' } })
-        )
-      )
-    )
-    await healthStore.fetchHealth()
-    await nextTick()
-    expect(wrapper.find('[data-testid="mode-indicator"]').attributes('aria-label')).toContain(
-      tr.modes.warnings.mockMode
-    )
-
-    server.use(
-      http.get('*/health', () =>
-        HttpResponse.json(
-          makeHealthResponse({ modes: { modelBackend: 'real', safeBrowsingMode: 'mock' } })
-        )
-      )
-    )
-    await healthStore.fetchHealth()
-    await nextTick()
-    expect(wrapper.find('[data-testid="mode-indicator"]').attributes('aria-label')).toContain(
-      tr.modes.warnings.mockMode
-    )
-
-    server.use(
-      http.get('*/health', () =>
-        HttpResponse.json(
-          makeHealthResponse({ modes: { modelBackend: 'real', safeBrowsingMode: null } })
-        )
-      )
-    )
-    await healthStore.fetchHealth()
-    await nextTick()
-    expect(wrapper.find('[data-testid="mode-indicator"]').attributes('aria-label')).toContain(
-      tr.modes.states.partialUnknown
-    )
+    const modeScenarios = [
+      [{ modelBackend: 'stub', safeBrowsingMode: 'live' }, tr.modes.warnings.mockMode],
+      [{ modelBackend: 'real', safeBrowsingMode: 'mock' }, tr.modes.warnings.mockMode],
+      [{ modelBackend: 'real', safeBrowsingMode: null }, tr.modes.states.partialUnknown],
+    ]
+    for (const [modes, expectedLabel] of modeScenarios) {
+      server.use(http.get('*/health', () => HttpResponse.json(makeHealthResponse({ modes }))))
+      await healthStore.fetchHealth()
+      await nextTick()
+      expect(readModeAriaLabel(wrapper)).toContain(expectedLabel)
+    }
 
     server.use(http.get('*/health', () => HttpResponse.error()))
     await healthStore.fetchHealth()
     await nextTick()
     expect(healthStore.unreachable).toBe(true)
     expect(healthStore.modes.modelBackend).toBe('unknown')
-    expect(wrapper.find('[data-testid="mode-indicator"]').attributes('aria-label')).toContain(
-      tr.modes.warnings.gatewayUnreachable
-    )
+    expect(readModeAriaLabel(wrapper)).toContain(tr.modes.warnings.gatewayUnreachable)
 
     healthStore.stopPolling()
     wrapper.unmount()
@@ -192,9 +177,7 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
     server.use(http.get('*/health', () => HttpResponse.json(makeHealthResponse())))
     const mockEnvWrapper = mountTracked(ModeIndicator)
     await vi.waitFor(() => {
-      expect(
-        mockEnvWrapper.find('[data-testid="mode-indicator"]').attributes('aria-label')
-      ).toContain(tr.modes.warnings.mockMode)
+      expect(readModeAriaLabel(mockEnvWrapper)).toContain(tr.modes.warnings.mockMode)
     })
   })
 
@@ -221,18 +204,14 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
       expect(wrapper.find('[data-testid="pref-email-switch"] input').exists()).toBe(true)
     })
 
-    expect(wrapper.find('[data-testid="settings-profile-card"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-prefs-card"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-share-card"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-devices-card"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="settings-appearance-card"]').exists()).toBe(true)
+    for (const cardId of ['profile', 'prefs', 'share', 'devices', 'appearance']) {
+      expect(wrapper.find(`[data-testid="settings-${cardId}-card"]`).exists()).toBe(true)
+    }
 
     await wrapper.find('[data-testid="pref-share-switch"] input').setValue(true)
     await nextTick()
 
-    const cancelBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
-      b.textContent.includes(tr.buttons.cancel)
-    )
+    const cancelBtn = findOverlayButton(tr.buttons.cancel)
     expect(cancelBtn).toBeTruthy()
     cancelBtn.click()
     await flushPromises()
@@ -252,9 +231,7 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
 
     await wrapper.find('[data-testid="pref-share-switch"] input').setValue(true)
     await nextTick()
-    const confirmShareBtn = Array.from(
-      document.body.querySelectorAll('.v-overlay-container button')
-    ).find((b) => b.textContent.includes('Paylaşımı aç'))
+    const confirmShareBtn = findOverlayButton('Paylaşımı aç')
     expect(confirmShareBtn).toBeTruthy()
     confirmShareBtn.click()
 
@@ -309,28 +286,19 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
       expect(wrapper.find('[data-testid="input-medium-threshold"] input').exists()).toBe(true)
     })
 
-    await wrapper.find('[data-testid="input-medium-threshold"] input').setValue('80')
-    await wrapper.find('[data-testid="input-high-threshold"] input').setValue('70')
-    await wrapper.find('form').trigger('submit')
-    await nextTick()
-    expect(wrapper.text()).toContain('0 < Orta Risk < Yüksek Risk ≤ 100')
-    expect(adminPutCalls).toBe(0)
-    expect(mockState.adminSettings['risk.mediumThreshold']).toBe(40)
-    expect(mockState.adminSettings['risk.highThreshold']).toBe(70)
+    for (const [invalidMed, invalidHigh] of [
+      ['80', '70'],
+      ['70', '70'],
+    ]) {
+      await submitThresholdForm(wrapper, invalidMed, invalidHigh)
+      await nextTick()
+      expect(wrapper.text()).toContain('0 < Orta Risk < Yüksek Risk ≤ 100')
+      expect(adminPutCalls).toBe(0)
+      expect(mockState.adminSettings['risk.mediumThreshold']).toBe(40)
+      expect(mockState.adminSettings['risk.highThreshold']).toBe(70)
+    }
 
-    await wrapper.find('[data-testid="input-medium-threshold"] input').setValue('70')
-    await wrapper.find('[data-testid="input-high-threshold"] input').setValue('70')
-    await wrapper.find('form').trigger('submit')
-    await nextTick()
-    expect(wrapper.text()).toContain('0 < Orta Risk < Yüksek Risk ≤ 100')
-    expect(adminPutCalls).toBe(0)
-    expect(mockState.adminSettings['risk.mediumThreshold']).toBe(40)
-    expect(mockState.adminSettings['risk.highThreshold']).toBe(70)
-
-    await wrapper.find('[data-testid="input-medium-threshold"] input').setValue('45')
-    await wrapper.find('[data-testid="input-high-threshold"] input').setValue('75')
-    await wrapper.find('form').trigger('submit')
-
+    await submitThresholdForm(wrapper, '45', '75')
     await vi.waitFor(() => {
       expect(adminPutCalls).toBe(1)
       expect(wrapper.text()).toContain('Sistem risk eşikleri kaydedildi (45 / 75)')
@@ -351,9 +319,7 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
     await wrapper.find('[data-testid="feedback-approve-btn"]').trigger('click')
     await nextTick()
 
-    const overlayConfirmBtn = Array.from(
-      document.body.querySelectorAll('.v-overlay-container button')
-    ).find((b) => b.textContent.includes('Onayla'))
+    const overlayConfirmBtn = findOverlayButton('Onayla')
     expect(overlayConfirmBtn).toBeTruthy()
     overlayConfirmBtn.click()
 
