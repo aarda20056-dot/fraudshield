@@ -15,6 +15,11 @@ import { health } from './lib/http.mjs';
 import { mailpitVersion } from './lib/mailpit.mjs';
 import { pollUntil } from './lib/poll.mjs';
 
+// Gateway ve Mailpit'ten gelen değerler log satırına girmeden önce satır sonu ve
+// denetim karakterlerinden arındırılır (log enjeksiyonu).
+// eslint-disable-next-line no-control-regex
+const clean = (value) => String(value).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 500);
+
 const timeoutMs = Number.parseInt(process.env.E2E_WAIT_TIMEOUT_MS ?? '', 10) || 180_000;
 
 if (process.argv.includes('--up')) {
@@ -33,9 +38,9 @@ try {
     },
     { timeoutMs, intervalMs: 1_000, what: 'gateway GET /health hazır' },
   );
-  console.log(`Gateway hazır: status=${body.status} modes=${JSON.stringify(body.modes)} services=${JSON.stringify(body.services)}`);
-  console.log(`Mailpit: ${(await mailpitVersion()) ?? 'ulaşılamıyor'}`);
+  console.log(clean(`Gateway hazır: status=${body.status} modes=${JSON.stringify(body.modes)} services=${JSON.stringify(body.services)}`));
+  console.log(clean(`Mailpit: ${(await mailpitVersion()) ?? 'ulaşılamıyor'}`));
 } catch (error) {
-  console.error(error.message);
+  console.error(clean(error.message));
   process.exit(1);
 }
