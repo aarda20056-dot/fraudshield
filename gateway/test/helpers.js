@@ -77,6 +77,15 @@ export function acceptingNotificationClient({ fail = false } = {}) {
       events.push({ event: structuredClone(event), requestId });
       return { notificationIds: ['6650a0000000000000000141'], recipientCount: 1 };
     },
+    // Read marks (K3-09): the record is someone's in_app notification, read now.
+    async markRead(id) {
+      if (fail) throw new Error('notification service: unreachable');
+      return { id, readAt: '2026-12-09T09:40:00.000Z' };
+    },
+    async markAllRead() {
+      if (fail) throw new Error('notification service: unreachable');
+      return { updatedCount: 0 };
+    },
   };
 }
 

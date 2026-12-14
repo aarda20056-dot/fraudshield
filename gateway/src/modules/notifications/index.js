@@ -7,6 +7,9 @@ import { Router } from 'express';
 import { createHandlers } from './handlers.js';
 import { notificationIdParams, notificationPreferencesBody } from './schemas.js';
 
+/** The handlers answer from the store and the notification service, not from mocks/ (K3-09). */
+export const servesMocks = false;
+
 export function createRouter(deps) {
   const { authenticate, requirePermission, validate } = deps;
   const handlers = createHandlers(deps);
