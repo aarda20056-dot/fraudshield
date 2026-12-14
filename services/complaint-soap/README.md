@@ -168,7 +168,7 @@ Yanıt süresi sınırı proje özelliği `responseSlaMs` (varsayılan 2000 ms);
 
 Komut satırından (servis açıkken, depo kökünde):
 
-```bash
+```text
 & "C:\Program Files\SmartBear\SoapUI-5.10.1\bin\testrunner.bat" -r services\complaint-soap\soapui\complaint-soapui-project.xml   # Windows PowerShell (cmd'de baştaki & olmadan)
 <SoapUI>/bin/testrunner.sh -r services/complaint-soap/soapui/complaint-soapui-project.xml                                        # Linux/macOS
 ```
