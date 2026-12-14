@@ -6,8 +6,56 @@ import { createMemoryStore } from '../src/data/memoryStore.js';
 import { createMongoStore } from '../src/data/mongoStore.js';
 import { createComplaintReader } from '../src/modules/complaints/reader.js';
 import { createComplaintWriter } from '../src/modules/complaints/writer.js';
+import { createComplaintSoapClient } from '../src/clients/complaintSoapClient.js';
+import { startComplaintSoap } from './helpers/complaintSoapServer.js';
 import { bearer, buildApp, USER_ID } from './helpers.js';
 import { openTestDatabase, TEST_MONGO_URI } from './mongo.js';
+
+test('real SOAP service: unavailable submission retries with the same reference', async (t) => {
+  const service = await startComplaintSoap();
+  let listening = true;
+  t.after(async () => { if (listening) await service.stop(); });
+  const messageId = new ObjectId();
+  const userId = new ObjectId(USER_ID);
+  const message = { _id: messageId, userId, sender: '+905551234567', text: 'Deneme mesajı' };
+  let reports = 0;
+  const db = { collection(name) {
+    if (name === 'messages') return { findOne: async (filter) =>
+      filter._id.equals(messageId) && filter.userId.equals(userId) ? message : null };
+    if (name === 'analysis_results') return { findOne: async () => ({ triggers: [] }) };
+    if (name === 'reported_numbers') return { updateOne: async () => { reports += 1; } };
+    throw new Error(`Unexpected collection: ${name}`);
+  } };
+  const store = createMemoryStore();
+  const soap = createComplaintSoapClient({ endpoint: service.endpoint });
+  const app = buildApp({ complaintReader: createComplaintReader(store), complaintWriter: createComplaintWriter(db, soap, store) });
+  const submit = () => request(app).post('/api/v1/complaints').set(bearer('user')).send({ messageId: messageId.toHexString() });
+
+  await service.stop();
+  listening = false;
+  const first = await submit();
+  assert.equal(first.status, 502);
+  assert.equal(first.body.code, 'COMPLAINT_SERVICE_UNAVAILABLE');
+  const failed = await store.complaints.get(USER_ID, first.body.details.complaintId);
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.clientReferenceNo, messageId.toHexString());
+  assert.equal(reports, 0);
+
+  await service.start();
+  listening = true;
+  const retry = await submit();
+  assert.equal(retry.status, 200);
+  assert.equal(retry.body.id, failed.id);
+  assert.match(retry.body.complaintNo, /^CMP-\d{4}-[A-Z0-9]{8}$/);
+  const received = await store.complaints.get(USER_ID, failed.id);
+  assert.equal(received.clientReferenceNo, failed.clientReferenceNo);
+  assert.equal(received.status, 'received');
+  assert.match(received.rawSoapEnvelope.request, /CreateComplaint/);
+  assert.match(received.rawSoapEnvelope.response, /CreateComplaintResponse/);
+  assert.equal(reports, 1);
+  assert.equal((await submit()).status, 409);
+  assert.equal(reports, 1);
+});
 
 test('in-memory complaint reads use the records written through the store', async () => {
   const store = createMemoryStore();
