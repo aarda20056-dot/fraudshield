@@ -609,7 +609,7 @@ Metrik değerleri örnektir. Gerçek değerleri Kişi 1'in eğitimi üretir.
 
 - **Amaç:** Çalışırken değiştirilebilen ayarlar. Şimdilik iki anahtar vardır.
 - **Ana alanlar:** `_id` (anahtar: `risk.mediumThreshold`, `risk.highThreshold`), `value`, `description`, `updatedBy`, `updatedAt`.
-- **Karar:** **Anahtar-değer.** Anahtar doğrudan `_id` alanındadır, bu yüzden okuma ve upsert ek indeks istemez. Gateway değerleri 60 saniye önbellekte tutar. PUT kuralı: 0 < mediumThreshold < highThreshold ≤ 100 (K4-09).
+- **Karar:** **Anahtar-değer.** Anahtar doğrudan `_id` alanındadır, bu yüzden okuma ve upsert ek indeks istemez. Gateway değerleri 60 saniye önbellekte tutar. PUT kuralı: 0 < mediumThreshold < highThreshold ≤ 100 (K4-09). MongoDB tek sunucu olduğu için çok belgeli işlem (transaction) yoktur; eşzamanlı iki PUT'un ikisi de eski değere göre geçerli sayılıp kuralı bozmasın diye güncellemeler `risk.thresholdsLock` belgesindeki kısa süreli kilitle (`value {owner, until}`, 5 sn) sıraya alınır. Bu belge ayar değildir; GET /admin/settings ve gateway önbelleği yalnız iki eşiği okur.
 - **Yazan:** admin settings ucu (ilk değerler seed'den). **Okuyan:** gateway (risk eşikleri; malicious link tabanı `risk.highThreshold`).
 
 ```json

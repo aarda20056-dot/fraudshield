@@ -11,7 +11,7 @@ import { ObjectId } from 'mongodb';
 import request from 'supertest';
 import { createMongoStore } from '../../src/data/mongoStore.js';
 import * as adminModule from '../../src/modules/admin/index.js';
-import { createAdminService } from '../../src/modules/admin/service.js';
+import { createAdminService, THRESHOLDS_LOCK } from '../../src/modules/admin/service.js';
 import * as educationModule from '../../src/modules/education/index.js';
 import { createEducationService } from '../../src/modules/education/service.js';
 import { ADMIN_ID, bearer, buildApp, CONTRACT_PATH, UUID_PATTERN } from '../helpers.js';
@@ -124,6 +124,52 @@ async function seed(db) {
     { _id: 'risk.highThreshold', value: 70, description: 'high', updatedBy: null, updatedAt: at('2026-12-01T00:00:00Z') },
   ]);
 }
+
+// Settings races (K4-09, #150): the first request stops for a while right
+// after reading the pair, and the second one starts meanwhile. Without
+// serialization both are checked against the same old values.
+const pause = (ms) => new Promise((resolve) => {
+  setTimeout(resolve, ms);
+});
+
+/** A db whose first read of the two thresholds waits `ms` after reading. */
+function slowFirstRead(db, ms) {
+  let first = true;
+  return {
+    collection(name) {
+      const target = db.collection(name);
+      if (name !== 'settings') return target;
+      return new Proxy(target, {
+        get(collection, prop) {
+          if (prop === 'find') {
+            return (...args) => {
+              const cursor = collection.find(...args);
+              if (!first) return cursor;
+              first = false;
+              return {
+                async toArray() {
+                  const rows = await cursor.toArray();
+                  await pause(ms);
+                  return rows;
+                },
+              };
+            };
+          }
+          const value = collection[prop];
+          return typeof value === 'function' ? value.bind(collection) : value;
+        },
+      });
+    },
+  };
+}
+
+const settled = async (promise) => {
+  try {
+    return { ok: true, value: await promise };
+  } catch (err) {
+    return { ok: false, status: err.status, code: err.code };
+  }
+};
 
 describe('education and admin endpoints on MongoDB', { skip: !TEST_MONGO_URI && 'TEST_MONGO_URI is not set' }, () => {
   let database;
@@ -318,7 +364,7 @@ describe('education and admin endpoints on MongoDB', { skip: !TEST_MONGO_URI && 
   test('PUT /admin/settings writes the changed keys and one audit_logs entry per changed key', async () => {
     const res = await call('put', '/admin/settings', { body: { 'risk.mediumThreshold': 45, 'risk.highThreshold': 75 } });
     assert.deepEqual([res.status, res.body], [200, { 'risk.mediumThreshold': 45, 'risk.highThreshold': 75 }]);
-    const stored = await db.collection('settings').find().sort({ _id: 1 }).toArray();
+    const stored = await db.collection('settings').find({ _id: { $ne: THRESHOLDS_LOCK } }).sort({ _id: 1 }).toArray();
     assert.deepEqual(stored.map(({ _id, value }) => [_id, value]), [['risk.highThreshold', 75], ['risk.mediumThreshold', 45]]);
     for (const doc of stored) assert.deepEqual(doc.updatedBy, new ObjectId(ADMIN_ID));
 
@@ -373,5 +419,81 @@ describe('education and admin endpoints on MongoDB', { skip: !TEST_MONGO_URI && 
     } finally {
       catalog.close();
     }
+  });
+
+  async function resetSettings() {
+    await db.collection('settings').deleteMany({});
+    await db.collection('settings').insertMany([
+      { _id: 'risk.mediumThreshold', value: 40, updatedBy: null, updatedAt: at('2026-12-01T00:00:00Z') },
+      { _id: 'risk.highThreshold', value: 70, updatedBy: null, updatedAt: at('2026-12-01T00:00:00Z') },
+    ]);
+  }
+
+  async function storedPair() {
+    const rows = await db.collection('settings').find({}, { projection: { value: 1 } }).toArray();
+    const values = Object.fromEntries(rows.map(({ _id, value }) => [_id, value]));
+    return [values['risk.mediumThreshold'], values['risk.highThreshold']];
+  }
+
+  /** Starts `first` (slow after its read), then `second` a little later. */
+  async function race(first, second) {
+    const one = settled(createAdminService(slowFirstRead(db, 150)).updateSettings(first, { actorId: ADMIN_ID }));
+    await pause(30);
+    const two = settled(createAdminService(db).updateSettings(second, { actorId: ADMIN_ID }));
+    return Promise.all([one, two]);
+  }
+
+  test('PUT /admin/settings: medium 65 and high 50 at the same time never store 65 >= 50 (#150)', async () => {
+    await resetSettings();
+    const [a, b] = await race({ 'risk.mediumThreshold': 65 }, { 'risk.highThreshold': 50 });
+    assert.ok(a.ok, 'the first request is stored');
+    assert.deepEqual([b.ok, b.status, b.code], [false, 400, 'VALIDATION_ERROR'], 'the second one is checked against 65');
+    assert.deepEqual(await storedPair(), [65, 70]);
+
+    // Same race, the other way round.
+    await resetSettings();
+    const [c, d] = await race({ 'risk.highThreshold': 50 }, { 'risk.mediumThreshold': 65 });
+    assert.ok(c.ok);
+    assert.deepEqual([d.ok, d.status], [false, 400]);
+    assert.deepEqual(await storedPair(), [40, 50]);
+  });
+
+  test('PUT /admin/settings: a two-key change and a concurrent one never leave half of it (#150)', async () => {
+    await resetSettings();
+    const [both, single] = await race({ 'risk.mediumThreshold': 68, 'risk.highThreshold': 90 }, { 'risk.highThreshold': 66 });
+    assert.ok(both.ok);
+    assert.deepEqual([single.ok, single.status], [false, 400], '66 is checked against the stored medium 68');
+    assert.deepEqual(await storedPair(), [68, 90]);
+
+    await resetSettings();
+    const [first, second] = await race({ 'risk.highThreshold': 66 }, { 'risk.mediumThreshold': 68, 'risk.highThreshold': 90 });
+    assert.ok(first.ok && second.ok, 'valid one after the other');
+    assert.deepEqual(await storedPair(), [68, 90]);
+  });
+
+  test('PUT /admin/settings: a lease left by a dead gateway runs out, and is released after each request', async () => {
+    await resetSettings();
+    const held = new Date('2026-12-14T10:00:05Z');
+    await db.collection('settings').insertOne({
+      _id: THRESHOLDS_LOCK, value: { owner: 'dead', until: held }, updatedBy: null, updatedAt: at('2026-12-14T10:00:00Z'),
+    });
+    const later = createAdminService(db, { now: () => new Date('2026-12-14T10:00:06Z') });
+    const { settings } = await later.updateSettings({ 'risk.mediumThreshold': 45 }, { actorId: ADMIN_ID });
+    assert.deepEqual(settings, { 'risk.mediumThreshold': 45, 'risk.highThreshold': 70 });
+    const lock = await db.collection('settings').findOne({ _id: THRESHOLDS_LOCK });
+    assert.equal(lock.value.until.getTime(), 0, 'released');
+    // GET answers the two thresholds only, not the lease document.
+    assert.deepEqual((await call('get', '/admin/settings')).body, { 'risk.mediumThreshold': 45, 'risk.highThreshold': 70 });
+  });
+
+  test('PUT /admin/settings: a failed request leaves no audit_logs entry', async () => {
+    await resetSettings();
+    const appWith = (database) => validatedApp({ store: createMongoStore(db), admin: createAdminService(database) }).app;
+    const one = request(appWith(slowFirstRead(db, 150))).put('/api/v1/admin/settings').set(bearer('admin')).send({ 'risk.mediumThreshold': 65 }).then((res) => res); // sent now
+    await pause(30);
+    const two = request(appWith(db)).put('/api/v1/admin/settings').set(bearer('admin')).send({ 'risk.highThreshold': 50 }).then((res) => res);
+    const [a, b] = await Promise.all([one, two]);
+    assert.deepEqual([a.status, b.status], [200, 400]);
+    assert.equal((await auditLogs()).length, 1, 'one entry, for the stored change');
   });
 });

@@ -10,11 +10,22 @@
 //  - settings: key-value documents (_id = key). The gateway's classifier
 //    catalog reads them with a 60 s cache (src/lib/classifierCatalog.js), so
 //    a new threshold reaches riskLevel within a minute.
+import { randomUUID } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { AppError, notFound, serviceUnavailable, validationError } from '../../lib/errors.js';
 import { HIGH_THRESHOLD, MEDIUM_THRESHOLD } from './schemas.js';
 
 const MAX_TIME_MS = 2_000;
+const DUPLICATE_KEY = 11000;
+// Serializes PUT /admin/settings (see updateSettings). A settings document, so
+// no new collection; GET /admin/settings and the catalog read only the two keys.
+export const THRESHOLDS_LOCK = 'risk.thresholdsLock';
+const LOCK_LEASE_MS = 5_000;
+const LOCK_RETRY_MS = 25;
+const LOCK_ATTEMPTS = 120; // about 3 s of waiting, then 503
+const sleep = (ms) => new Promise((resolve) => {
+  setTimeout(resolve, ms);
+});
 export const SETTING_KEYS = Object.freeze([MEDIUM_THRESHOLD, HIGH_THRESHOLD]);
 export const SETTING_DEFAULTS = Object.freeze({ [MEDIUM_THRESHOLD]: 40, [HIGH_THRESHOLD]: 70 });
 
@@ -73,6 +84,52 @@ export function createAdminService(db, { now = () => new Date() } = {}) {
     return Object.fromEntries(SETTING_KEYS.map((key) => [key, values.get(key) ?? SETTING_DEFAULTS[key]]));
   }
 
+  async function writeSetting(key, value, { updatedBy, at }) {
+    await collection('settings').updateOne(
+      { _id: key },
+      { $set: { value, updatedBy, updatedAt: at } },
+      { upsert: true, maxTimeMS: MAX_TIME_MS },
+    );
+  }
+
+  /** Takes the thresholds lease; returns its owner id. 503 if it stays taken. */
+  async function acquireThresholdsLock(updatedBy) {
+    const owner = randomUUID();
+    for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt += 1) {
+      const at = now();
+      try {
+        await collection('settings').updateOne(
+          { _id: THRESHOLDS_LOCK, 'value.until': { $lte: at } },
+          { $set: { value: { owner, until: new Date(at.getTime() + LOCK_LEASE_MS) }, updatedBy, updatedAt: at } },
+          { upsert: true, maxTimeMS: MAX_TIME_MS },
+        );
+        return owner;
+      } catch (err) {
+        if (err?.code !== DUPLICATE_KEY) throw err;
+      }
+      await sleep(LOCK_RETRY_MS);
+    }
+    throw serviceUnavailable();
+  }
+
+  async function releaseThresholdsLock(owner) {
+    await collection('settings')
+      .updateOne(
+        { _id: THRESHOLDS_LOCK, 'value.owner': owner },
+        { $set: { 'value.until': new Date(0) } },
+        { maxTimeMS: MAX_TIME_MS },
+      )
+      .catch(() => {}); // the lease runs out on its own
+  }
+
+  const ordered = (settings) => settings[MEDIUM_THRESHOLD] < settings[HIGH_THRESHOLD];
+  const orderError = (patch) => {
+    const key = patch[HIGH_THRESHOLD] === undefined ? MEDIUM_THRESHOLD : HIGH_THRESHOLD;
+    return validationError([
+      { path: key, message: `${MEDIUM_THRESHOLD} değeri ${HIGH_THRESHOLD} değerinden küçük olmalı` },
+    ]);
+  };
+
   return {
     /** The review queue, oldest first: { items, page, limit, total }. */
     async listFeedback({ status, page, limit }) {
@@ -123,33 +180,58 @@ export function createAdminService(db, { now = () => new Date() } = {}) {
     getSettings: readSettings,
 
     /**
-     * Writes the given thresholds. The rule 0 < medium < high <= 100 is
-     * checked on the values after the change, so a single key is checked
-     * against the stored other one. Returns { settings, changes } where
-     * changes lists [{ key, before, after }] for the keys whose value changed.
+     * Writes the given thresholds. The rule 0 < medium < high <= 100 holds for
+     * the stored pair also with concurrent admins. MongoDB here is a single
+     * server, so there is no multi-document transaction; instead the updates
+     * are serialized by a lease on one settings document (THRESHOLDS_LOCK):
+     *  - a request takes the lease with one conditional upsert (free or
+     *    expired); a held lease makes the upsert hit the unique _id (11000),
+     *    and the request waits a little and tries again;
+     *  - holding it, the request reads the pair, checks the rule on the
+     *    values after the change and writes, so the check always sees the
+     *    other admin's finished change (A: medium 65, B: high 50 at the same
+     *    time: the second one gets 400);
+     *  - with two keys the order keeps the pair valid in between for the
+     *    readers that take no lease (classifier catalog): high first when it
+     *    grows, medium first when high shrinks;
+     *  - the lease ends in `finally`, and on its own after LOCK_LEASE_MS if
+     *    the gateway dies while holding it.
+     * Returns { settings, changes } where changes lists
+     * [{ key, before, after }] for the keys whose value changed.
      */
     async updateSettings(patch, { actorId }) {
-      const before = await readSettings();
-      const after = { ...before, ...patch };
-      if (!(after[MEDIUM_THRESHOLD] < after[HIGH_THRESHOLD])) {
-        const key = patch[HIGH_THRESHOLD] === undefined ? MEDIUM_THRESHOLD : HIGH_THRESHOLD;
-        throw validationError([
-          { path: key, message: `${MEDIUM_THRESHOLD} değeri ${HIGH_THRESHOLD} değerinden küçük olmalı` },
-        ]);
-      }
-      const changes = SETTING_KEYS.filter((key) => patch[key] !== undefined && patch[key] !== before[key]).map(
-        (key) => ({ key, before: before[key], after: after[key] }),
-      );
-      const at = now();
       const updatedBy = new ObjectId(actorId);
-      for (const { key, after: value } of changes) {
-        await collection('settings').updateOne(
-          { _id: key },
-          { $set: { value, updatedBy, updatedAt: at } },
-          { upsert: true, maxTimeMS: MAX_TIME_MS },
+      const owner = await acquireThresholdsLock(updatedBy);
+      try {
+        const before = await readSettings();
+        const after = { ...before, ...patch };
+        if (!ordered(after)) throw orderError(patch);
+        const changes = SETTING_KEYS.filter((key) => patch[key] !== undefined && patch[key] !== before[key]).map(
+          (key) => ({ key, before: before[key], after: after[key] }),
         );
+        const order = after[HIGH_THRESHOLD] >= before[HIGH_THRESHOLD]
+          ? [HIGH_THRESHOLD, MEDIUM_THRESHOLD]
+          : [MEDIUM_THRESHOLD, HIGH_THRESHOLD];
+        const at = now();
+        const written = [];
+        try {
+          for (const key of order) {
+            const change = changes.find((c) => c.key === key);
+            if (!change) continue;
+            await writeSetting(key, change.after, { updatedBy, at });
+            written.push(change);
+          }
+        } catch (err) {
+          // A failed second write: put the first one back, so no half change stays.
+          for (const change of written.reverse()) {
+            await writeSetting(change.key, change.before, { updatedBy, at }).catch(() => {});
+          }
+          throw err;
+        }
+        return { settings: after, changes };
+      } finally {
+        await releaseThresholdsLock(owner);
       }
-      return { settings: after, changes };
     },
   };
 }
