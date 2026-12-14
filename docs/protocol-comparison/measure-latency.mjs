@@ -164,6 +164,8 @@ const result = {
   samplesMs: samples.map((s) => Math.round(s * 100) / 100),
 };
 // Kipe bağlı hedeflerin sonucu kip adıyla ayrı dosyaya yazılır (ör. latency-grpc-classify-stub.json).
-const modeSuffix = ['grpc-classify', 'rest-analyze'].includes(target) ? `-${before?.modes?.modelBackend ?? 'unknown'}` : '';
+// Kip adı gateway yanıtından gelir; dosya adına yalnız bilinen değerler girer.
+const backend = ['stub', 'real'].includes(before?.modes?.modelBackend) ? before.modes.modelBackend : 'unknown';
+const modeSuffix = ['grpc-classify', 'rest-analyze'].includes(target) ? `-${backend}` : '';
 writeOut(`results/latency-${target}${modeSuffix}.json`, `${JSON.stringify(result, null, 2)}\n`);
 console.log(target, result.stats, before?.modes ?? '(gateway /health okunamadı)');

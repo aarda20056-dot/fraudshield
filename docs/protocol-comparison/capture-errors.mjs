@@ -58,7 +58,7 @@ try {
   });
   const text = await res.text();
   writeOut('errors/soap-invalid-request.request.xml', envelope);
-  writeOut('errors/soap-invalid-request.response.xml', `<!-- HTTP ${res.status} ${res.headers.get('content-type')} -->\n${text}\n`);
+  writeOut('errors/soap-invalid-request.response.xml', `${text}\n<!-- HTTP ${res.status} ${res.headers.get('content-type')} -->\n`);
   summary.soap = { status: res.status, code: /<code>([^<]+)<\/code>/.exec(text)?.[1] ?? null };
 } catch (err) {
   summary.soap = { unreachable: err.message };

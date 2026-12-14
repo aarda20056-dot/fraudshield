@@ -1,10 +1,10 @@
 // K3-11 ölçüm betiklerinin ortak yardımcıları: istatistik, makine bilgisi, dosya yazımı,
 // geçici test kullanıcısıyla REST girişi.
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
@@ -32,9 +32,10 @@ export function summarize(samples) {
   };
 }
 
-function tryExec(cmd) {
+// Kabuk kullanılmaz: komut ve argümanlar ayrı verilir.
+function tryExec(file, args) {
   try {
-    return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }
@@ -50,12 +51,14 @@ export function machineInfo() {
     logicalCores: cpus.length,
     totalMemGiB: round(os.totalmem() / 1024 ** 3, 1),
     node: process.version,
-    docker: tryExec('docker version --format "{{.Server.Version}}"'),
+    docker: tryExec('docker', ['version', '--format', '{{.Server.Version}}']),
   };
 }
 
+// Çıktı yalnız bu klasörün altına yazılır; dışarı çıkan yol reddedilir.
 export function writeOut(relPath, content) {
-  const full = join(HERE, relPath);
+  const full = resolve(HERE, relPath);
+  if (!full.startsWith(HERE + sep)) throw new Error(`çıktı yolu ${HERE} dışında: ${relPath}`);
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, content);
   return full;
