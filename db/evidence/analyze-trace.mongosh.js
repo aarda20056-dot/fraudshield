@@ -9,7 +9,7 @@
 //                daily_stats.totals.count ve o günün risk_events sayısının tam 1 arttığı da denetlenir.
 //   MODE=before  yalnız o anki sayaçları tek satır JSON olarak yazar (POST'tan önce çalıştırılır).
 //
-// Entegrasyon günü akışı (gerçek ml-service ile):
+// Hepsini sırayla yapan betik: bash db/evidence/09-analyze-trace.sh. Elle akış:
 //   1) BEFORE=$(MODE=before mongosh … --file analyze-trace.mongosh.js)
 //   2) POST /api/v1/messages/analyze  → yanıttaki messageId
 //   3) MESSAGE_ID=<id> BEFORE_JSON="$BEFORE" mongosh … --file analyze-trace.mongosh.js
@@ -87,11 +87,12 @@ print('\n## 5) risk_events (recordAnalysisStats, time-series)');
 const window = 5 * 1000;
 const event = target.risk_events.findOne({
   ts: { $gte: new Date(message.createdAt.getTime() - window), $lte: new Date(message.createdAt.getTime() + window) },
-  'meta.label': message.analysis.label, 'meta.channel': message.channel, riskScore: message.analysis.riskScore,
+  'meta.label': message.analysis.label, 'meta.channel': message.channel, 'meta.riskLevel': message.analysis.riskLevel,
+  riskScore: message.analysis.riskScore,
 });
-print(`db.risk_events.findOne({ts: ±5 sn, 'meta.label': '${message.analysis.label}', 'meta.channel': '${message.channel}', riskScore: ${message.analysis.riskScore}})`);
+print(`db.risk_events.findOne({ts: ±5 sn, 'meta.label': '${message.analysis.label}', 'meta.channel': '${message.channel}', 'meta.riskLevel': '${message.analysis.riskLevel}', riskScore: ${message.analysis.riskScore}})`);
 print(JSON.stringify(event && { ts: event.ts, meta: event.meta, riskScore: event.riskScore }));
-check(Boolean(event) && event.meta.riskLevel === message.analysis.riskLevel, 'mesajla aynı anda, aynı etiket/kanal/puan/bantta bir olay var');
+check(Boolean(event), 'mesajla aynı anda, aynı etiket/kanal/puan/bantta bir olay var');
 
 if (process.env.BEFORE_JSON) {
   print('\n## 6) önce / sonra sayaçlar');

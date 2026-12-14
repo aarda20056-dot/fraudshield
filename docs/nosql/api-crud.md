@@ -31,14 +31,19 @@ Aşama 2'de mongosh ile gösterilen CRUD işlemleri (K4-05) burada gateway'in RE
 - [`03-compass-audit-logs.png`](../evidence/mongo/09-api-crud/03-compass-audit-logs.png): aynı kayıtlar Compass'ta, `admin` kullanıcısıyla (filtre `action` ∈ {`admin.feedback.review`, `admin.settings.update`}, en yeni önce). Görünen kayıt izin son adımı: `risk.highThreshold` 75 → 70, `requestId` izdeki `X-Request-Id` ile aynı.
 - İstekler elle denenecekse: [`gateway/http/education-admin.http`](../../gateway/http/education-admin.http).
 
-## Analiz yazma izi (ORT-04, entegrasyon günü)
+## Analiz yazma izi (ORT-04)
 
-`db/evidence/analyze-trace.mongosh.js`, tek bir `POST /messages/analyze` çağrısından sonra 4 koleksiyonu denetler:
+`bash db/evidence/09-analyze-trace.sh` gateway'i yerelde başlatır, gerçek bir `POST /messages/analyze` çağrısı yapar ve `db/evidence/analyze-trace.mongosh.js` ile 4 koleksiyonu denetler:
 
 - `messages`, `analysis_results` (aynı label/puan/bant);
 - `daily_stats` (gün belgesi, `$inc`);
 - `risk_events` (aynı anda, aynı etiket/kanal/puan/bantta bir olay).
 
-`MODE=before` ile POST'tan önce sayaçlar alınırsa betik iki sayacın tam 1 arttığını da denetler. Eşik değişikliğinin yansıması için sıra şöyledir: PUT `/admin/settings`, 60 sn bekle, yeni bir POST yap, betiği çalıştır.
+POST'tan önce `MODE=before` ile sayaçlar alınır; betik iki sayacın tam 1 arttığını da denetler. Ardından eşikler 40/70'ten 60/80'e çekilir ve 2 sn arayla aynı mesaj (puan 55) yeniden analiz edilir: bant `medium`'dan `low`'a, gateway'in 60 sn'lik eşik önbelleği yüzünden en geç 60 sn içinde geçer. Sonda eşikler 40/70'e döner (betik yarıda kesilirse de).
 
-Bugün analiz akışının persist adımı main'de değil (#110). Betik şimdilik seed'deki son mesajda denendi ve 4 koleksiyonda beklenen kayıtları buldu. Gerçek çağrıyla koşusu entegrasyon gününde yapılacak.
+**Sınıflandırıcı.** Gerçek ml-service yerine [`db/evidence/fake-classifier.mjs`](../../db/evidence/fake-classifier.mjs) kullanılır: aynı gRPC sözleşmesi (`contracts/proto/classifier.proto`), her istekte sabit yanıt (fraud, 55, `URG-002`). Kanıtlanan şey gateway'in veritabanına yazdıklarıdır, modelin doğruluğu değil. Gerçek modelle çalıştırmak için: `ML_SERVICE_ADDRESS=localhost:50051 bash db/evidence/09-analyze-trace.sh`.
+
+Kanıt [`../evidence/mongo/09-analyze-trace/`](../evidence/mongo/09-analyze-trace/):
+
+- [`01-analyze-trace.txt`](../evidence/mongo/09-analyze-trace/01-analyze-trace.txt): tek POST, 4 koleksiyonda beklenen kayıt, `daily_stats.totals.count` ve o günün `risk_events` sayısı tam +1.
+- [`02-threshold-change.txt`](../evidence/mongo/09-analyze-trace/02-threshold-change.txt): eşik değişikliği PUT'tan 59,1 sn sonraki istekte `riskLevel`'e yansıdı; son mesajın izi yeni eşiklerle hesaplandığını gösteriyor.

@@ -1,0 +1,41 @@
+# K4-09 / ORT-04: tek POST /messages/analyze yazma izi
+# tarih: 2026-12-14T22:17:17Z
+# sınıflandırıcı: db/evidence/fake-classifier.mjs (fraud, 55)
+
+## POST http://127.0.0.1:18081/api/v1/messages/analyze (kullanıcı token'ı)
+{"id":"6b206aef5cec3f9be79ed885","label":"fraud","riskScore":55,"riskLevel":"medium","modelVersion":"k4-09-fake-classifier","steps":["classify","reported_number","persist"]}
+
+# analyze izi · mesaj 6b206aef5cec3f9be79ed885 · 2026-12-14T22:17:19.753Z · İstanbul günü 2026-12-15
+
+## 1) messages
+db.messages.findOne({_id: ObjectId('6b206aef5cec3f9be79ed885')}, {analysis: 1, channel: 1})
+{"channel":"sms","analysis":{"label":"fraud","modelVersion":"k4-09-fake-classifier","riskScore":55,"riskLevel":"medium"}}
+  TAMAM  mesajda analysis {label, riskScore, riskLevel, modelVersion} var
+
+## 2) analysis_results
+db.analysis_results.findOne({messageId: ObjectId('6b206aef5cec3f9be79ed885')})
+{"label":"fraud","riskScore":55,"riskLevel":"medium","modelVersion":"k4-09-fake-classifier","triggers":1}
+  TAMAM  mesaja bağlı tek analiz sonucu var
+  TAMAM  label, riskScore ve riskLevel mesajdaki kopyayla aynı
+
+## 3) risk_level ↔ settings eşikleri
+db.settings.find() → medium 40, high 70; riskScore 55 → medium
+  TAMAM  riskLevel (medium) şu anki eşiklerle aynı (eşik değişikliğinden sonraki 60 sn içinde eski eşik görülebilir)
+
+## 4) daily_stats (recordAnalysisStats, $inc)
+db.daily_stats.findOne({_id: '2026-12-15'}, {totals: 1})
+{"count":73,"riskScoreSum":3542,"label":{"normal":5,"advertisement":7,"fraud":61},"riskLevel":{"low":17,"medium":55,"high":1},"channel":{"sms":69,"whatsapp":0,"email":4}}
+  TAMAM  gün belgesi var ve fraud sayacı ≥ 1
+
+## 5) risk_events (recordAnalysisStats, time-series)
+db.risk_events.findOne({ts: ±5 sn, 'meta.label': 'fraud', 'meta.channel': 'sms', 'meta.riskLevel': 'medium', riskScore: 55})
+{"ts":"2026-12-14T22:17:19.753Z","meta":{"category":"urgency","channel":"sms","label":"fraud","riskLevel":"medium"},"riskScore":55}
+  TAMAM  mesajla aynı anda, aynı etiket/kanal/puan/bantta bir olay var
+
+## 6) önce / sonra sayaçlar
+önce {"day":"2026-12-15","dailyCount":72,"riskEvents":72}
+sonra {"day":"2026-12-15","dailyCount":73,"riskEvents":73}
+  TAMAM  daily_stats.totals.count tam 1 arttı
+  TAMAM  o günün risk_events sayısı tam 1 arttı
+
+SONUÇ: 4 koleksiyonda (messages, analysis_results, daily_stats, risk_events) beklenen kayıt var
