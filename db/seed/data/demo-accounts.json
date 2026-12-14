@@ -1,0 +1,9 @@
+{
+  "_note": "Yalnız yerel demo veritabanı için bilinen giriş bilgileri (db/seed/README.md). Gerçek bir hesaba ait değildir.",
+  "accounts": [
+    { "key": "protected", "email": "demo.korunan@example.com", "fullName": "Ayşe Demo", "role": "user", "secret": "Demo1234!" },
+    { "key": "guardian", "email": "demo.yakin@example.com", "fullName": "Mehmet Demo", "role": "user", "secret": "Demo1234!" },
+    { "key": "admin", "email": "demo.admin@example.com", "fullName": "Admin Demo", "role": "admin", "secret": "Demo1234!" }
+  ],
+  "fakerUserSecret": "Seed1234!"
+}

@@ -29,7 +29,7 @@ jobs:
         # Add: a Node workspace with "test" (and optionally "lint") scripts in
         # its package.json. complaint-soap's "npm test" also runs its MongoDB
         # integration tests here, because TEST_MONGO_URI is set (#92).
-        workspace: [gateway, services/link-check, services/notification, services/complaint-soap]
+        workspace: [gateway, services/link-check, services/notification, services/complaint-soap, packages/db-models]
     services:
       # For tests that need a database; they read TEST_MONGO_URI. Auth is on,
       # as in docker-compose.yml.
@@ -99,7 +99,9 @@ jobs:
         run: node .github/scripts/ci-env.mjs
       # Add: your service to this list once its image builds and reports healthy.
       - name: Build and start
-        run: docker compose up -d --build --wait --wait-timeout 180 mongo mailpit gateway link-check notification complaint-soap
+        run: docker compose up -d --build --wait --wait-timeout 180 mongo mailpit gateway ml-service link-check notification complaint-soap
+      - name: Analyze a message through the Compose stack
+        run: docker compose exec -T gateway node --input-type=module - < .github/scripts/analysis-smoke.mjs
       - name: Smoke test
         run: |
           curl -fsS http://127.0.0.1:8080/health
@@ -172,6 +174,8 @@ jobs:
         run: npm run lint
       - name: Check mocks vs gateway.yaml
         run: npm run check:mocks
+      - name: Test
+        run: npm run test
       - name: Build
         run: npm run build
 

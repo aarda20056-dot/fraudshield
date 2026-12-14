@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
+import exampleAnalysis from '../src/modules/messages/mocks/analyzeMessage.json' with { type: 'json' };
 import { createMemoryStore } from '../src/data/memoryStore.js';
 import { loadConfig } from '../src/config/index.js';
 import { createLogger } from '../src/lib/logger.js';
@@ -64,6 +65,23 @@ export function createMemoryLogger(level = 'info') {
 }
 
 /**
+ * A stand-in for the notification service that accepts every event with 202
+ * and keeps them in `events` ([{ event, requestId }]). `fail: true` makes
+ * every send throw, as the real client does when the service is down.
+ */
+export function acceptingNotificationClient({ fail = false } = {}) {
+  const events = [];
+  return {
+    events,
+    async send(event, { requestId } = {}) {
+      if (fail) throw new Error('notification service: unreachable');
+      events.push({ event: structuredClone(event), requestId });
+      return { notificationIds: ['6650a0000000000000000141'], recipientCount: 1 };
+    },
+  };
+}
+
+/**
  * Builds the gateway app the way server.js does, with fakes instead of
  * MongoDB: the roles come from the documented permission table unless
  * `roles` ({ roleName: [permission] }) is given, and the data lives in an
@@ -76,6 +94,8 @@ export function buildApp({ env, roles = readPermissionTable(), ...overrides } = 
     rolesRepository: createStaticRolesRepository(roles),
     mongoStatus: () => 'up',
     store: createMemoryStore(),
+    analyze: async () => exampleAnalysis,
+    notificationClient: acceptingNotificationClient(),
     ...overrides,
   });
 }

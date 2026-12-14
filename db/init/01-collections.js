@@ -166,6 +166,7 @@ const SCHEMAS = {
     statusHistory: arr(obj({ status: en(COMPLAINT_STATUS), at: DATE, note: nullable(STR) }, ['status', 'at']), { minItems: 1 }),
     rawSoapEnvelope: nullable(obj({ request: nullable(STR), response: nullable(STR) })),
     createdAt: DATE, updatedAt: DATE,
+    lastSyncedAt: DATE, // durum eşitleme işinin kurumu en son sorduğu an (#120); hiç sorulmadıysa alan yok
   }, ['userId', 'messageId', 'category', 'clientReferenceNo', 'status', 'statusHistory', 'createdAt']),
 
   institution_complaints: doc({
@@ -190,7 +191,7 @@ const SCHEMAS = {
   user_feedback: doc({
     userId: OID, messageId: OID, messageText: STR, isCorrect: BOOL, suggestedLabel: nullable(en(LABEL)), note: nullable(STR),
     status: en(FEEDBACK_STATUS), reviewedBy: nullable(OID), reviewedAt: nullable(DATE), usedInModelVersion: nullable(STR),
-    createdAt: DATE,
+    createdAt: DATE, updatedAt: DATE,
   }, ['userId', 'messageId', 'messageText', 'isCorrect', 'status', 'createdAt']),
 
   training_samples: doc({
@@ -261,6 +262,10 @@ const SERVICE_INDEXES = {
   // notification_templates (#117 load-templates, K4-05 seed): {eventType, channel} upsert anahtarı, 3 olay × 2 kanal.
   notification_templates: [[{ eventType: 1, channel: 1 }, { unique: true }]],
   // ownerId benzersiz: grup kurma ownerId üzerinde upsert; eşzamanlı iki ilk istek iki grup açamaz.
+  // complaints (#120) durum eşitleme turu: {status: {$in: [received, in_review]}} süzüp
+  // {lastSyncedAt: 1, _id: 1} sıralar. Sıralama alanları indekste olunca her status değeri için sıralı
+  // tarama birleştirilir (SORT_MERGE); bellekte SORT aşaması olmaz. _id, sıralamadaki eşitlik bozucudur.
+  complaints: [[{ status: 1, lastSyncedAt: 1, _id: 1 }, {}]],
   family_groups: [[{ 'members.userId': 1 }, {}], [{ 'invites.token': 1 }, {}], [{ ownerId: 1 }, { unique: true }]],
 };
 

@@ -9,6 +9,7 @@
 #   /app/gateway                                the service
 #   /app/packages/db-models/pipelines           Kişi 4's stats pipelines (K4-08), a workspace dependency
 #   /app/contracts/openapi/gateway.yaml         served by Swagger UI at /api/v1/docs
+#   /app/contracts/wsdl/complaint.wsdl          the SOAP client's contract (K3-08)
 FROM node:24-bookworm-slim
 
 ENV NODE_ENV=production \
@@ -25,11 +26,14 @@ RUN npm ci --workspace gateway --omit=dev --ignore-scripts --no-audit --no-fund 
     && npm cache clean --force
 
 COPY gateway/src gateway/src
-# The stats module imports only @fraudshield/db-models/pipelines (plain
-# pipeline builders, no mongoose), so only that folder is copied.
+COPY packages/db-models/index.js packages/db-models/enums.js packages/db-models/
+COPY packages/db-models/src packages/db-models/src
+# The stats module (K4-08) imports @fraudshield/db-models/pipelines.
 COPY packages/db-models/pipelines packages/db-models/pipelines
 COPY contracts/openapi/gateway.yaml contracts/openapi/gateway.yaml
 COPY contracts/proto/classifier.proto contracts/proto/classifier.proto
+# The SOAP client of complaint-soap is generated from this file (K3-08).
+COPY contracts/wsdl/complaint.wsdl contracts/wsdl/complaint.wsdl
 
 # The official image ships an unprivileged "node" user (uid 1000).
 USER node

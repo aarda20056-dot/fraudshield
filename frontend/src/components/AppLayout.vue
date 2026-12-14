@@ -3,13 +3,28 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.js'
+import { useAnalysisStore } from '@/stores/analysis.js'
+import { useHistoryStore } from '@/stores/history.js'
+import { useComplaintsStore } from '@/stores/complaints.js'
+import { useFamilyStore } from '@/stores/family.js'
 import { useNotificationsStore } from '@/stores/notifications.js'
+import { useSettingsStore } from '@/stores/settings.js'
+import { useAdminStore } from '@/stores/admin.js'
+import { useStatsStore } from '@/stores/stats.js'
+import ModeIndicator from './ModeIndicator.vue'
 import NotificationBell from './NotificationBell.vue'
 import tr from '@/locales/tr.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const analysisStore = useAnalysisStore()
+const historyStore = useHistoryStore()
+const complaintsStore = useComplaintsStore()
+const familyStore = useFamilyStore()
 const notificationsStore = useNotificationsStore()
+const settingsStore = useSettingsStore()
+const adminStore = useAdminStore()
+const statsStore = useStatsStore()
 const { mdAndUp } = useDisplay()
 
 const drawerOpen = ref(false)
@@ -41,7 +56,14 @@ const mobilePrimaryItems = computed(() => [
 async function handleLogout() {
   loggingOut.value = true
   try {
+    analysisStore.reset()
+    historyStore.reset()
+    complaintsStore.reset()
+    familyStore.reset()
     notificationsStore.reset()
+    settingsStore.reset()
+    adminStore.reset()
+    statsStore.reset()
     await authStore.logout()
     await router.push('/login')
   } finally {
@@ -65,6 +87,8 @@ async function handleLogout() {
 
       <slot name="topbar" />
 
+      <ModeIndicator class="mr-2" />
+
       <NotificationBell v-if="authStore.isAuthenticated" class="mr-1" />
 
       <div v-if="authStore.isAuthenticated" class="d-flex align-center ga-2 mr-2">
@@ -74,11 +98,14 @@ async function handleLogout() {
         <v-btn
           variant="outlined"
           color="white"
-          prepend-icon="mdi-logout"
+          :icon="!mdAndUp"
+          :aria-label="tr.nav.logout"
+          class="tap-target"
           :loading="loggingOut"
           @click="handleLogout"
         >
-          {{ tr.nav.logout }}
+          <v-icon icon="mdi-logout" :start="mdAndUp" aria-hidden="true" />
+          <span v-if="mdAndUp">{{ tr.nav.logout }}</span>
         </v-btn>
       </div>
     </v-app-bar>
@@ -130,11 +157,25 @@ async function handleLogout() {
     </v-main>
 
     <v-bottom-navigation v-if="!mdAndUp && authStore.isAuthenticated" grow height="64">
-      <v-btn v-for="item in mobilePrimaryItems" :key="item.to" :to="item.to" min-height="48">
+      <v-btn
+        v-for="item in mobilePrimaryItems"
+        :key="item.to"
+        :to="item.to"
+        min-height="48"
+        min-width="0"
+        class="px-1"
+        style="font-size: 0.72rem"
+      >
         <v-icon :icon="item.icon" />
         <span>{{ item.title }}</span>
       </v-btn>
-      <v-btn min-height="48" @click="drawerOpen = true">
+      <v-btn
+        min-height="48"
+        min-width="0"
+        class="px-1"
+        style="font-size: 0.72rem"
+        @click="drawerOpen = true"
+      >
         <v-icon icon="mdi-menu" />
         <span>Diğer</span>
       </v-btn>

@@ -30,11 +30,48 @@ const hashOf = (password) => bcrypt.hashSync(password, 4);
 const USER_HASH = hashOf(CONTRACT_USER.password);
 const ADMIN_HASH = hashOf(CONTRACT_ADMIN.password);
 
+// The family records the contract test calls the family operations against
+// (K3-07). The path values are the ones the contract test derives from the
+// contract: the ObjectId example for {id} and {userId}, and 16 'a's for the
+// invite token, which has no example. The contract user owns the group and
+// the guardian is someone else; a second group, owned by the admin, holds an
+// open invite for the contract user's e-mail.
+export const CONTRACT_FAMILY = Object.freeze({
+  groupId: '6650a0000000000000000051',
+  guardianId: '6650a0000000000000000051',
+  otherGroupId: '6650a0000000000000000052',
+  inviteToken: 'a'.repeat(16),
+});
+export const CONTRACT_GUARDIAN = Object.freeze({ id: CONTRACT_FAMILY.guardianId, email: 'zeynep.demo@example.com', fullName: 'Zeynep Demo' });
+
+async function seedFamily(store, created) {
+  await store.users.insert({ ...CONTRACT_GUARDIAN, passwordHash: USER_HASH, role: 'user', preferences: PREFERENCES, createdAt: created });
+  await store.familyGroups.insert({
+    id: CONTRACT_FAMILY.groupId,
+    name: 'Demir Ailesi',
+    ownerId: USER_ID,
+    members: [
+      { userId: USER_ID, role: 'protected', joinedAt: at('2026-12-01T18:00:00Z') },
+      { userId: CONTRACT_FAMILY.guardianId, role: 'guardian', joinedAt: at('2026-12-01T18:20:00Z') },
+    ],
+    createdAt: at('2026-12-01T18:00:00Z'),
+  });
+  await store.familyGroups.insert({
+    id: CONTRACT_FAMILY.otherGroupId,
+    name: 'Yılmaz Ailesi',
+    ownerId: ADMIN_ID,
+    members: [{ userId: ADMIN_ID, role: 'protected', joinedAt: at('2026-12-02T10:00:00Z') }],
+    invites: [{ email: CONTRACT_USER.email, token: CONTRACT_FAMILY.inviteToken, role: 'guardian', expiresAt: at('2099-01-01T00:00:00Z') }],
+    createdAt: at('2026-12-02T10:00:00Z'),
+  });
+}
+
 /**
  * Empties the store and seeds it. `withUser: false` leaves the contract user
- * out, so that registering the example e-mail succeeds.
+ * out, so that registering the example e-mail succeeds; `withFamily: true`
+ * adds the family groups above (needs the contract user).
  */
-export async function seedStore(store, { withUser = true } = {}) {
+export async function seedStore(store, { withUser = true, withFamily = false } = {}) {
   await store.reset();
   const created = at('2026-11-20T10:00:00Z');
   if (withUser) {
@@ -50,4 +87,5 @@ export async function seedStore(store, { withUser = true } = {}) {
     });
   }
   await store.users.insert({ ...CONTRACT_ADMIN, passwordHash: ADMIN_HASH, role: 'admin', preferences: PREFERENCES, createdAt: created });
+  if (withUser && withFamily) await seedFamily(store, created);
 }

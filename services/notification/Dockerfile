@@ -20,6 +20,9 @@ RUN npm ci --workspace services/notification --omit=dev --ignore-scripts --no-au
     && npm cache clean --force
 
 COPY services/notification/src services/notification/src
+# Şablonlar ve yükleme betiği: docker compose exec notification node scripts/load-templates.js
+COPY services/notification/templates services/notification/templates
+COPY services/notification/scripts services/notification/scripts
 
 USER node
 WORKDIR /app/services/notification

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { authService } from '@/services/authService.js'
 import { configureApiAuth } from '@/services/api.js'
 import { normalizeApiError } from '@/services/errorMessages.js'
+import { createRequestGuard } from './requestGuard.js'
 
 const ACCESS_KEY = 'fs_access_token'
 const REFRESH_KEY = 'fs_refresh_token'
@@ -29,7 +30,9 @@ export const useAuthStore = defineStore('auth', () => {
   const refreshToken = ref(localStorage.getItem(REFRESH_KEY) || '')
   const user = ref(null)
   const initialized = ref(false)
+  const hydrateError = ref(null)
   let hydratePromise = null
+  const sessionGuard = createRequestGuard()
 
   const isAuthenticated = computed(() => Boolean(accessToken.value && user.value))
   const isAdmin = computed(() => user.value?.role === 'admin')
@@ -50,47 +53,83 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function clearSession() {
+    sessionGuard.invalidate()
+    hydratePromise = null
     setTokens('', '')
     user.value = null
+    hydrateError.value = null
   }
 
   async function fetchMe() {
+    const gen = sessionGuard.capture()
     const me = await authService.getMe()
+    if (!sessionGuard.isCurrent(gen)) return null
     user.value = me
     return me
   }
 
   async function refresh() {
+    const gen = sessionGuard.capture()
     if (!refreshToken.value) {
       throw new Error('NO_REFRESH_TOKEN')
     }
     const res = await authService.refresh(refreshToken.value)
+    if (!sessionGuard.isCurrent(gen)) return null
     setTokens(res.accessToken, res.refreshToken || refreshToken.value)
     return res.accessToken
+  }
+
+  async function recoverFromUnauthorized(gen) {
+    if (!refreshToken.value) {
+      if (sessionGuard.isCurrent(gen)) {
+        clearSession()
+      }
+      return
+    }
+    try {
+      const nextToken = await refresh()
+      if (!sessionGuard.isCurrent(gen) || !nextToken) return
+      await fetchMe()
+    } catch (refreshErr) {
+      if (!sessionGuard.isCurrent(gen)) return
+      if (refreshErr?.response?.status === 401 || refreshErr?.message === 'NO_REFRESH_TOKEN') {
+        clearSession()
+      } else {
+        hydrateError.value = normalizeApiError(refreshErr)
+      }
+    }
   }
 
   async function hydrate() {
     if (initialized.value) return
     if (hydratePromise) return hydratePromise
 
+    const gen = sessionGuard.capture()
+    hydrateError.value = null
     hydratePromise = (async () => {
       if (accessToken.value) {
         try {
           await fetchMe()
-        } catch {
-          if (refreshToken.value) {
-            try {
-              await refresh()
-              await fetchMe()
-            } catch {
+        } catch (err) {
+          if (!sessionGuard.isCurrent(gen)) return
+          const status = err?.response?.status
+          const url = err?.config?.url || ''
+          if (status === 401) {
+            if (err?.config?._retry || url.includes('/auth/refresh')) {
               clearSession()
+            } else {
+              await recoverFromUnauthorized(gen)
             }
-          } else {
+          } else if (err?.message === 'NO_REFRESH_TOKEN') {
             clearSession()
+          } else {
+            hydrateError.value = normalizeApiError(err)
           }
         }
       }
-      initialized.value = true
+      if (sessionGuard.isCurrent(gen)) {
+        initialized.value = true
+      }
       hydratePromise = null
     })()
 
@@ -98,11 +137,15 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function login({ email, password }) {
+    sessionGuard.invalidate()
+    const gen = sessionGuard.capture()
+    hydrateError.value = null
     try {
       const deviceId = localStorage.getItem('fs_device_id') || `web-${createRandomSuffix()}`
       localStorage.setItem('fs_device_id', deviceId)
 
       const res = await authService.login({ email, password, deviceId })
+      if (!sessionGuard.isCurrent(gen)) return null
       setTokens(res.accessToken, res.refreshToken)
       user.value = res.user
       initialized.value = true
@@ -145,6 +188,7 @@ export const useAuthStore = defineStore('auth', () => {
     refreshToken,
     user,
     initialized,
+    hydrateError,
     isAuthenticated,
     isAdmin,
     setTokens,

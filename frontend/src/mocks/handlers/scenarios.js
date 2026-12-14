@@ -21,6 +21,12 @@ export function errorJson(status, code, message, details = null) {
   )
 }
 
+let lastRefreshedToken = ''
+
+export function recordRefreshedAccessToken(token) {
+  lastRefreshedToken = token || ''
+}
+
 export function getMockScenario(request) {
   const headerScenario = request.headers.get('x-mock-scenario')
   if (headerScenario) return headerScenario.trim().toLowerCase()
@@ -30,7 +36,15 @@ export function getMockScenario(request) {
   return ''
 }
 
-export async function maybeApplyScenario(request, { allowEmptyList = false } = {}) {
+export async function maybeApplyScenario(
+  request,
+  {
+    allowEmptyList = false,
+    unavailable502Code = 'COMPLAINT_SERVICE_UNAVAILABLE',
+    unavailable502Message = 'Kurum ihbar servisine şu an ulaşılamıyor.',
+    unavailable502Details = { complaintId: null },
+  } = {}
+) {
   const scenario = getMockScenario(request)
   if (!scenario) return null
 
@@ -44,12 +58,7 @@ export async function maybeApplyScenario(request, { allowEmptyList = false } = {
     })
   }
   if (scenario === '502') {
-    return errorJson(
-      502,
-      'COMPLAINT_SERVICE_UNAVAILABLE',
-      'Kurum ihbar servisine şu an ulaşılamıyor.',
-      { complaintId: null }
-    )
+    return errorJson(502, unavailable502Code, unavailable502Message, unavailable502Details)
   }
   if (scenario === '503') {
     return errorJson(
@@ -62,6 +71,17 @@ export async function maybeApplyScenario(request, { allowEmptyList = false } = {
     return errorJson(504, 'ML_TIMEOUT', 'Servis zaman aşımına uğradı. Lütfen tekrar deneyin.')
   }
   if (scenario === 'token_expired') {
+    const authHeader = request.headers.get('authorization') || ''
+    if (lastRefreshedToken && authHeader === `Bearer ${lastRefreshedToken}`) {
+      return null
+    }
+    if (
+      !request.headers.get('x-mock-scenario') &&
+      typeof window !== 'undefined' &&
+      window.localStorage
+    ) {
+      window.localStorage.removeItem('x-mock-scenario')
+    }
     return errorJson(401, 'TOKEN_EXPIRED', 'Erişim belirtecinin süresi dolmuş.')
   }
   if (allowEmptyList && scenario === 'empty') {

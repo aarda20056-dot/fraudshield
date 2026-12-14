@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useEducationStore } from '@/stores/education.js'
 import RiskIndicator from '@/components/RiskIndicator.vue'
 import HighlightedText from '@/components/HighlightedText.vue'
 import LinkResultList from '@/components/LinkResultList.vue'
@@ -18,12 +19,28 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['report', 'new-analysis'])
+const educationStore = useEducationStore()
 
 const feedbackDialogOpen = ref(false)
 const suggestedLabel = ref('normal')
 const feedbackNote = ref('')
 
 const labelText = computed(() => tr.labels[props.result.label] || props.result.label)
+
+const learnRoute = computed(() => {
+  const triggers = props.result?.triggers || []
+  for (const trigger of triggers) {
+    const slug = educationStore.findSlugByCategory(trigger?.category)
+    if (slug) return `/education/${slug}`
+  }
+  return '/education'
+})
+
+onMounted(() => {
+  if (educationStore.items.length === 0) {
+    void educationStore.fetchList()
+  }
+})
 
 const labelOptions = [
   { title: tr.labels.normal, value: 'normal' },
@@ -32,7 +49,11 @@ const labelOptions = [
 ]
 
 async function sendCorrectFeedback() {
-  await props.onSubmitFeedback(props.result.id, { isCorrect: true })
+  try {
+    await props.onSubmitFeedback(props.result.id, { isCorrect: true })
+  } catch {
+    // Hata mesajı üst bileşen tarafından feedbackError prop'u ile gösterilir.
+  }
 }
 
 function openWrongDialog() {
@@ -42,12 +63,16 @@ function openWrongDialog() {
 }
 
 async function sendWrongFeedback() {
-  await props.onSubmitFeedback(props.result.id, {
-    isCorrect: false,
-    suggestedLabel: suggestedLabel.value,
-    ...(feedbackNote.value.trim() ? { note: feedbackNote.value.trim() } : {}),
-  })
-  feedbackDialogOpen.value = false
+  try {
+    await props.onSubmitFeedback(props.result.id, {
+      isCorrect: false,
+      suggestedLabel: suggestedLabel.value,
+      ...(feedbackNote.value.trim() ? { note: feedbackNote.value.trim() } : {}),
+    })
+    feedbackDialogOpen.value = false
+  } catch {
+    // Hata diyaloğun içinde görünür kalsın diye pencereyi açık bırak.
+  }
 }
 </script>
 
@@ -62,7 +87,8 @@ async function sendWrongFeedback() {
         variant="outlined"
         color="primary"
         prepend-icon="mdi-book-open-variant"
-        to="/education"
+        :to="learnRoute"
+        data-testid="learn-scam-link"
       >
         {{ tr.buttons.learnScamType }}
       </v-btn>
@@ -107,7 +133,7 @@ async function sendWrongFeedback() {
     </div>
 
     <ErrorBox
-      v-if="feedbackError"
+      v-if="feedbackError && !feedbackDialogOpen"
       :message="feedbackError.message"
       :request-id="feedbackError.requestId || ''"
       :show-retry="false"
@@ -172,6 +198,13 @@ async function sendWrongFeedback() {
       <v-card class="pa-3">
         <v-card-title class="text-h6 font-weight-bold">Sonucu Düzelt</v-card-title>
         <v-card-text>
+          <ErrorBox
+            v-if="feedbackError"
+            :message="feedbackError.message"
+            :request-id="feedbackError.requestId || ''"
+            :show-retry="false"
+            class="mb-4"
+          />
           <div class="mb-4">
             <label for="fb-label" class="d-block font-weight-bold mb-2"> Sizce bu mesaj ne? </label>
             <v-select

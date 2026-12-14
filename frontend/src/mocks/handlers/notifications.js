@@ -1,21 +1,79 @@
 import { http, HttpResponse } from 'msw'
-import { mockState, getCurrentMockUser } from '../state.js'
-import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
+import { mockState, getCurrentMockUser, nextObjectId } from '../state.js'
+import { errorJson, getMockScenario, maybeApplyScenario, paginate } from './scenarios.js'
+
+let notifPollSeq = 1000
+
+const NOTIFICATION_502 = {
+  unavailable502Code: 'NOTIFICATION_SERVICE_UNAVAILABLE',
+  unavailable502Message: 'Bildirim servisine şu an ulaşılamıyor.',
+  unavailable502Details: null,
+}
+
+function isNotificationOwnedByUser(item, user) {
+  if (item.userId === user.id) return true
+  return (
+    item.userId === null &&
+    item.eventType === 'FAMILY_INVITE' &&
+    item.payload?.email?.toLowerCase() === user.email?.toLowerCase()
+  )
+}
+
+function toPublicNotification(item) {
+  return {
+    id: item.id,
+    eventType: item.eventType,
+    title: item.title,
+    body: item.body,
+    payload: item.payload,
+    readAt: item.readAt,
+    createdAt: item.createdAt,
+  }
+}
 
 export const notificationHandlers = [
   http.get('*/api/v1/notifications', async ({ request }) => {
     const scenarioRes = await maybeApplyScenario(request, { allowEmptyList: true })
     if (scenarioRes) return scenarioRes
 
+    const user = getCurrentMockUser(request)
+
+    if (getMockScenario(request) === 'new_notification') {
+      const id = nextObjectId(notifPollSeq++)
+      mockState.notifications.unshift({
+        id,
+        userId: user.id,
+        eventType: 'HIGH_RISK_DETECTED',
+        title: 'Yeni yüksek riskli mesaj uyarısı',
+        body: 'Yoklama testi için yeni bildirim üretildi.',
+        payload: { messageId: id, riskScore: 86, riskLevel: 'high', label: 'fraud' },
+        readAt: null,
+        createdAt: new Date().toISOString(),
+      })
+      if (
+        !request.headers.get('x-mock-scenario') &&
+        typeof window !== 'undefined' &&
+        window.localStorage
+      ) {
+        window.localStorage.removeItem('x-mock-scenario')
+      }
+    }
+
     const url = new URL(request.url)
-    return HttpResponse.json(paginate(mockState.notifications, url))
+    const userItems = mockState.notifications
+      .filter((n) => isNotificationOwnedByUser(n, user))
+      .map(toPublicNotification)
+    return HttpResponse.json(paginate(userItems, url))
   }),
 
   http.patch('*/api/v1/notifications/:id/read', async ({ request, params }) => {
-    const scenarioRes = await maybeApplyScenario(request)
+    const scenarioRes = await maybeApplyScenario(request, NOTIFICATION_502)
     if (scenarioRes) return scenarioRes
 
-    const item = mockState.notifications.find((n) => n.id === params.id)
+    const user = getCurrentMockUser(request)
+    const item = mockState.notifications.find(
+      (n) => n.id === params.id && isNotificationOwnedByUser(n, user)
+    )
     if (!item) {
       return errorJson(404, 'NOT_FOUND', 'Bildirim bulunamadı.')
     }
@@ -26,13 +84,14 @@ export const notificationHandlers = [
   }),
 
   http.post('*/api/v1/notifications/read-all', async ({ request }) => {
-    const scenarioRes = await maybeApplyScenario(request)
+    const scenarioRes = await maybeApplyScenario(request, NOTIFICATION_502)
     if (scenarioRes) return scenarioRes
 
+    const user = getCurrentMockUser(request)
     const now = new Date().toISOString()
     let updatedCount = 0
     for (const item of mockState.notifications) {
-      if (!item.readAt) {
+      if (isNotificationOwnedByUser(item, user) && !item.readAt) {
         item.readAt = now
         updatedCount++
       }

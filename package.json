@@ -12,12 +12,15 @@
     "services/link-check",
     "services/notification",
     "services/complaint-soap",
-    "packages/db-models"
+    "packages/db-models",
+    "db/seed"
   ],
   "scripts": {
     "lint:openapi": "redocly lint contracts/openapi/gateway.yaml --format=stylish",
     "test:contracts": "node --test \"tests/contracts/*.test.mjs\"",
-    "check:contracts": "npm run lint:openapi && npm run test:contracts"
+    "check:contracts": "npm run lint:openapi && npm run test:contracts",
+    "seed": "node db/seed/seed.js",
+    "seed:check": "node db/seed/check.js"
   },
   "devDependencies": {
     "@redocly/cli": "2.90.0",

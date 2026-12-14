@@ -1,10 +1,16 @@
 // Process entry point: wires the real dependencies and listens.
 // Tests never import this file; they build the app with createApp().
 import { MongoClient } from 'mongodb';
+import dbModels from '@fraudshield/db-models';
 import { createClassifierClient } from './clients/classifierClient.js';
+import { createLinkCheckClient } from './clients/linkCheckClient.js';
+import { createAnalyzer } from './modules/messages/analysis.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
 import { createStatsService } from './modules/stats/service.js';
+import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
+import { createNotificationClient } from './clients/notificationServiceClient.js';
+import { createComplaintStatusSync } from './jobs/complaintStatusSync.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createMongoStore } from './data/mongoStore.js';
 import { getConfig } from './config/index.js';
@@ -64,9 +70,37 @@ function main() {
 
   const catalog = createClassifierCatalog({ db: mongo?.client.db(), logger });
   const classifier = createClassifierClient({ address: config.mlServiceAddress, catalog, logger });
+  const notificationClient = createNotificationClient({ baseUrl: config.notificationUrl });
+  const complaintSoapClient = config.complaintSoapUrl
+    ? createComplaintSoapClient({ endpoint: endpointFor(config.complaintSoapUrl) })
+    : null;
+  const analyze = createAnalyzer({
+    classifier, catalog, db: mongo?.client.db(), store,
+    recordAnalysisStats: mongo ? dbModels.createStatsRecorder(mongo.client.db()) : undefined,
+    linkCheck: createLinkCheckClient({ baseUrl: config.linkCheckUrl, logger }),
+    notify: async (userId, payload, req) => {
+      try {
+        const { recipientCount } = await notificationClient.send(
+          { eventType: 'HIGH_RISK_DETECTED', userId, payload },
+          { requestId: req.id },
+        );
+        return recipientCount > 0;
+      } catch {
+        req.log.warn('risk notification unavailable');
+        return false;
+      }
+    },
+  });
   // Without MONGO_URI the stats endpoints answer 503, never a mock body.
   const stats = createStatsService(mongo?.client.db());
-  const app = createApp({ config, rolesRepository, mongoStatus, store, logger, classifier, catalog, stats });
+  const app = createApp({
+    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, analyze, stats, notificationClient, complaintSoapClient,
+  });
+  const statusSync = complaintSoapClient && mongo
+    ? createComplaintStatusSync({ store, complaintSoapClient, notificationClient, logger })
+    : null;
+  if (statusSync) statusSync.start();
+  else logger.warn('complaint status sync is off: it needs COMPLAINT_SOAP_URL and MONGO_URI');
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.
@@ -87,6 +121,7 @@ function main() {
     if (closing) return;
     closing = true;
     logger.info({ signal }, 'shutting down');
+    statusSync?.stop();
     server.close(() => {
       classifier.close();
       catalog.close();
