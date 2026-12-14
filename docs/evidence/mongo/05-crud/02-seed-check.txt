@@ -1,0 +1,86 @@
+# 1) Yetim referans (0 olmalı)
+OK   messages.userId → users._id                                            0
+OK   analysis_results.messageId → messages._id                              0
+OK   analysis_results.userId → users._id                                    0
+OK   analysis_results.matchedPatternIds → scam_patterns._id                 0
+OK   devices.userId → users._id                                             0
+OK   sessions.userId → users._id                                            0
+OK   sessions.deviceId → devices._id                                        0
+OK   family_groups.ownerId → users._id                                      0
+OK   family_groups.members.userId → users._id                               0
+OK   complaints.userId → users._id                                          0
+OK   complaints.messageId → messages._id                                    0
+OK   complaints.reportedNumber → reported_numbers.number                    0
+OK   complaints.complaintNo → institution_complaints.complaintNo            0
+OK   institution_complaints.complaintNo → complaints.complaintNo            0
+OK   reported_numbers.number → complaints.reportedNumber                    0
+OK   notifications.userId → users._id                                       0
+OK   user_feedback.userId → users._id                                       0
+OK   user_feedback.messageId → messages._id                                 0
+OK   user_feedback.reviewedBy → users._id                                   0
+OK   audit_logs.actorId → users._id                                         0
+OK   scam_categories.parentId → scam_categories._id                         0
+OK   users.role → roles.name                                                0
+OK   notifications.payload.messageId (HIGH_RISK_DETECTED) → messages._id    0
+OK   notifications.payload.groupId (FAMILY_INVITE) → family_groups._id      0
+OK   notifications.payload.complaintId (COMPLAINT_STATUS_CHANGED) → complaints._id 0
+OK   analysis_results ile messages.analysis/userId farklı                   0
+OK   analysis_results kaydı olmayan mesaj                                   0
+OK   reported_numbers.reportCount ≠ complaints sayısı                       0
+
+# 2) daily_stats = analysis_results (gün sınırı Europe/Istanbul)
+OK   daily_stats günleri (180) içinde analysis_results ile uyuşmayan        0
+OK   hourly toplamı totals.count ile uyuşmayan gün                          0
+OK   risk_events (50000) - analysis_results (50000)                         0
+
+# 3) riskLevel bandı (settings eşikleri)
+OK   analysis_results bandı dışında (eşikler 40/70)                         0
+OK   messages.analysis bandı dışında                                        0
+OK   risk_events bandı dışında                                              0
+OK   malicious linkli olup riskScore < high                                 0
+
+# 4) Kategori değerleri scam_categories.slug içinde ('other' dahil)
+OK   scam_categories içinde 'other' yok                                     0
+OK   scam_patterns.categorySlug (6 farklı değer) ağaçta olmayan             0
+OK   risk_events.meta.category (7 farklı değer) ağaçta olmayan              0
+OK   complaints.category (6 farklı değer) ağaçta olmayan                    0
+OK   institution_complaints.category (6 farklı değer) ağaçta olmayan        0
+OK   education_contents.categorySlug (9 farklı değer) ağaçta olmayan        0
+OK   analysis_results.triggers.category (6 farklı değer) ağaçta olmayan     0
+
+# 5) notifications.payload mesaj metni taşımıyor
+OK   izin verilen anahtarların dışında alan taşıyan payload                 0
+OK   title/body içinde 'http' geçen bildirim (şablon dışı link)             0
+
+# 6) Tek kaynakla eşitlik
+OK   scam_patterns (24) ile kalıp dosyası (24) farkı                        0
+OK   roles ile api-conventions §4 farkı                                     0
+
+# 7) Belge sayıları
+analysis_results            50000
+audit_logs                   2809
+blacklisted_domains            15
+complaints                   1500
+daily_stats                   180
+devices                       393
+education_contents             10
+family_groups                  60
+institution_complaints       1428
+link_checks                   431
+messages                    50000
+model_versions                  0  (seed dokunmaz, yalnız Kişi 1)
+notification_templates          6
+notifications                7377
+reported_numbers              283
+risk_events                 50000
+roles                           2
+scam_categories                27
+scam_patterns                  24
+sessions                       65
+settings                        2
+training_samples                0  (seed dokunmaz, yalnız Kişi 1)
+user_feedback                1000
+users                         200
+OK   boş seed koleksiyonu (22 koleksiyondan)                                0
+
+SONUÇ: 0 yetim, 0 uyumsuzluk

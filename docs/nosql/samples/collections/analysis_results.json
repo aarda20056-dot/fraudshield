@@ -28,7 +28,7 @@
       {
         "term": "Acil",
         "category": "urgency",
-        "weight": 0.6,
+        "weight": 0.3,
         "patternCode": "URG-001"
       }
     ],

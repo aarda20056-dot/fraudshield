@@ -1,0 +1,42 @@
+# K4-06 sağlama · NOW=2026-12-13T15:00:00.000Z · eşikler medium=40, high=70
+
+## weeks=1
+  AYNI  total        summary=1802  sağlama=1802
+  AYNI  byLabel      summary={"normal":1127,"advertisement":419,"fraud":256}  sağlama={"normal":1127,"advertisement":419,"fraud":256}
+  AYNI  byRiskLevel  summary={"low":1523,"medium":24,"high":255}  sağlama={"low":1523,"medium":24,"high":255}
+  AYNI  byChannel*   summary={"sms":1247,"whatsapp":383,"email":172}  sağlama={"sms":1247,"whatsapp":383,"email":172}
+
+## weeks=8
+  AYNI  total        summary=15730  sağlama=15730
+  AYNI  byLabel      summary={"normal":9455,"advertisement":3930,"fraud":2345}  sağlama={"normal":9455,"advertisement":3930,"fraud":2345}
+  AYNI  byRiskLevel  summary={"low":13251,"medium":136,"high":2343}  sağlama={"low":13251,"medium":136,"high":2343}
+  AYNI  byChannel*   summary={"sms":10990,"whatsapp":3208,"email":1532}  sağlama={"sms":10990,"whatsapp":3208,"email":1532}
+sağlama çıktısı:
+{
+  "weeks": 8,
+  "total": 15730,
+  "byLabel": {
+    "fraud": 2345,
+    "advertisement": 3930,
+    "normal": 9455
+  },
+  "byChannel": {
+    "sms": 10990,
+    "email": 1532,
+    "whatsapp": 3208
+  },
+  "byRiskLevel": {
+    "low": 13251,
+    "medium": 136,
+    "high": 2343
+  }
+}
+
+## weeks=26
+  AYNI  total        summary=50000  sağlama=50000
+  AYNI  byLabel      summary={"normal":30000,"advertisement":12500,"fraud":7500}  sağlama={"normal":30000,"advertisement":12500,"fraud":7500}
+  AYNI  byRiskLevel  summary={"low":42084,"medium":434,"high":7482}  sağlama={"low":42084,"medium":434,"high":7482}
+  AYNI  byChannel*   summary={"sms":35000,"whatsapp":10000,"email":5000}  sağlama={"sms":35000,"whatsapp":10000,"email":5000}
+* byChannel satırında soldaki değer summary yanıtı değil, aynı penceredeki daily_stats.totals.channel toplamıdır.
+
+SONUÇ: summary toplamları sağlama pipeline'ı ile birebir aynı (3 pencere × 4 kırılım)

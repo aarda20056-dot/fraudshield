@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "sifre-isteyen-mesajlar",
+    "title": "Şifrenizi isteyen mesajlara dikkat",
+    "summary": "Bankalar ve kurumlar SMS ile şifre, SMS kodu ya da kart bilgisi istemez.",
+    "body": "## Nasıl anlaşılır?\nMesaj aciliyet duygusu yaratır ve bir bağlantıya tıklayıp şifrenizi girmenizi ister. Gönderen bankanız gibi görünebilir.\n\n## Ne yapmalı?\n- Bağlantıya tıklamayın.\n- Bankanızı kartınızın arkasındaki resmi numaradan arayın.\n- Mesajı uygulamadan ihbar edin.",
+    "categorySlug": "credential-request",
+    "tags": ["banka", "şifre", "oltalama"]
+  },
+  {
+    "slug": "sms-dogrulama-kodu",
+    "title": "SMS doğrulama kodunu kimseyle paylaşmayın",
+    "summary": "Size gelen tek kullanımlık kod yalnız sizin içindir; arayan kişi kendini banka görevlisi olarak tanıtsa bile.",
+    "body": "## Neden önemli?\nDoğrulama kodu, hesabınızda yapılan bir işlemi onaylar. Kodu söylediğiniz kişi sizin adınıza para gönderebilir ya da hesabınızı ele geçirebilir.\n\n## Ne yapmalı?\nKodu isteyen kişiye vermeyin, görüşmeyi kapatın ve bankanızı kendiniz arayın.",
+    "categorySlug": "credential-request",
+    "tags": ["doğrulama kodu", "banka", "telefon"]
+  },
+  {
+    "slug": "sahte-kargo-ucreti",
+    "title": "\"Kargonuz teslim edilemedi\" mesajları",
+    "summary": "Küçük bir gümrük ya da teslimat ücreti isteyen mesajlar çoğunlukla kart bilginizi toplamak içindir.",
+    "body": "## Nasıl anlaşılır?\nBeklemediğiniz bir gönderi için ödeme ister ve bir bağlantı verir. Bağlantının adresi kargo firmasının resmi adresi değildir.\n\n## Ne yapmalı?\nSiparişinizi satın aldığınız sitenin kendi uygulamasından ya da kargo firmasının resmi sitesinden takip edin. Bağlantıdan ödeme yapmayın.",
+    "categorySlug": "institution-impersonation",
+    "tags": ["kargo", "ödeme", "bağlantı"]
+  },
+  {
+    "slug": "sahte-icra-ve-borc",
+    "title": "İcra, dava ya da vergi borcu bildirimi gelirse",
+    "summary": "Resmî kurumlar borç ve dava bildirimini SMS'teki bir bağlantıyla ya da IBAN'a ödeme isteyerek yapmaz.",
+    "body": "## Nasıl anlaşılır?\nMesaj \"hakkınızda icra işlemi başlatıldı\" ya da \"vergi borcunuzu hemen ödeyin\" der ve korku yaratır.\n\n## Ne yapmalı?\nBorcunuzu e-Devlet'e kendi tarayıcınızdan girerek kontrol edin. Mesajdaki numarayı aramayın, bağlantıyı açmayın.",
+    "categorySlug": "fake-tax-debt",
+    "tags": ["icra", "vergi", "kamu kurumu"]
+  },
+  {
+    "slug": "odul-kazandiniz-mesajlari",
+    "title": "\"Tebrikler, kazandınız!\" mesajları",
+    "summary": "Katılmadığınız bir çekilişten ödül çıkmaz. Ödülü almak için ücret ya da bilgi isteniyorsa dolandırıcılıktır.",
+    "body": "## Nasıl anlaşılır?\nTelefon, araba ya da tatil kazandığınızı söyler; ödülü almak için kargo ücreti, kimlik bilgisi ya da kart bilgisi ister.\n\n## Ne yapmalı?\nMesajı yanıtlamayın, bağlantıya tıklamayın ve numarayı ihbar edin.",
+    "categorySlug": "prize-reward",
+    "tags": ["ödül", "çekiliş", "hediye"]
+  },
+  {
+    "slug": "iban-ile-para-isteme",
+    "title": "IBAN gönderip para isteyen mesajlar",
+    "summary": "Tanıdığınız birinin adıyla gelen \"acil para lazım, şu IBAN'a gönder\" mesajını önce telefonla doğrulayın.",
+    "body": "## Nasıl anlaşılır?\nYeni bir numaradan yazılır, \"telefonum bozuldu\" denir ve hızlıca havale istenir.\n\n## Ne yapmalı?\nKişiyi bildiğiniz eski numarasından arayın. Doğrulamadan para göndermeyin.",
+    "categorySlug": "money-transfer",
+    "tags": ["IBAN", "havale", "yakın taklidi"]
+  },
+  {
+    "slug": "acil-ve-tehdit-dili",
+    "title": "Acele ettiren ve tehdit eden mesajlar",
+    "summary": "\"24 saat içinde\", \"aksi halde hesabınız kapatılır\" gibi ifadeler düşünmenizi engellemek içindir.",
+    "body": "## Nasıl anlaşılır?\nKısa bir süre verir ve bir şey kaybedeceğinizi söyler: hesabınız, kartınız ya da hattınız.\n\n## Ne yapmalı?\nAcele etmeyin. Kurumu resmi numarasından arayıp böyle bir işlem olup olmadığını sorun.",
+    "categorySlug": "urgency",
+    "tags": ["aciliyet", "tehdit", "hesap kapatma"]
+  },
+  {
+    "slug": "supheli-baglantilar",
+    "title": "Şüpheli bağlantıları nasıl tanırım?",
+    "summary": "Adres çubuğundaki alan adı kurumun resmi adı değilse ya da yalnız rakamlardan oluşuyorsa açmayın.",
+    "body": "## Nasıl anlaşılır?\n- Alan adında harf hatası ya da fazladan kelime vardır.\n- Adres bir IP numarasıdır (ör. rakamlardan oluşur).\n- Kısaltılmış bağlantı nereye gittiğini gizler.\n\n## Ne yapmalı?\nUygulamada mesajı analiz ettirin; bağlantıyı bizim yerimize link denetimi kontrol eder.",
+    "categorySlug": "suspicious-link",
+    "tags": ["bağlantı", "alan adı", "oltalama"]
+  },
+  {
+    "slug": "kripto-yatirim-vaadi",
+    "title": "Kısa sürede yüksek kazanç vaat eden yatırımlar",
+    "summary": "Garanti kazanç vaadi ve önce \"kapora\" ya da \"dosya masrafı\" istenmesi yatırım dolandırıcılığının işaretidir.",
+    "body": "## Nasıl anlaşılır?\nSosyal medyada ya da WhatsApp gruplarında tanınmış kişilerin adı kullanılır, ilk küçük kazanç gösterilir, sonra daha büyük para istenir.\n\n## Ne yapmalı?\nYalnız yetkili aracı kurumlarla çalışın. Paranızı geri almak için ek ücret isteyenlere ödeme yapmayın.",
+    "categorySlug": "crypto-scam",
+    "tags": ["yatırım", "kripto", "kapora"]
+  },
+  {
+    "slug": "aile-grubu-nasil-calisir",
+    "title": "Aile grubu ile yakınlarınızı koruyun",
+    "summary": "Yakınınızı aile grubuna davet ederseniz, size yüksek riskli bir mesaj geldiğinde ona haber veririz.",
+    "body": "## Nasıl kurulur?\nUygulamada aile grubunuzu kurun ve yakınınızın e-posta adresine davet gönderin. Yakınınız daveti kabul edince gruba katılır.\n\n## Yakınınız ne görür?\nYalnız risk özetini görür. Mesajın metnini görmesini isterseniz ayarlardan açabilirsiniz.",
+    "categorySlug": "other",
+    "tags": ["aile", "bildirim", "güvenlik"]
+  }
+]
