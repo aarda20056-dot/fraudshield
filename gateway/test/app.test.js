@@ -86,6 +86,30 @@ test('GET /health checks link-check and notification independently and reports t
   assert.equal(offline.body.modes.safeBrowsingMode, null);
 });
 
+test('GET /health bounds slow HTTP service checks together', async () => {
+  const server = createServer(() => {});
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port;
+  let body;
+  const handler = createHealthHandler({
+    config: { ...buildConfig(), linkCheckUrl: url, notificationUrl: url },
+    mongoStatus: () => 'up',
+    checkTimeoutMs: 100,
+  });
+  try {
+    const start = Date.now();
+    await handler({ id: 'slow-health' }, { json(value) { body = value; } });
+    assert.ok(Date.now() - start < 1_000, 'slow services must not block health');
+    assert.equal(body.services.linkCheck, 'down');
+    assert.equal(body.services.notification, 'down');
+    assert.equal(body.modes.safeBrowsingMode, null);
+    assert.equal(body.status, 'degraded');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test('GET /health is public and has the Health shape', async () => {
   const res = await request(buildApp()).get('/health');
   assert.equal(res.status, 200);
