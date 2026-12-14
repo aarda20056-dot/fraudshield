@@ -27,6 +27,6 @@ server.addService(ClassifierService.service, {
   },
 });
 server.bindAsync(`127.0.0.1:${process.argv[2] ?? 50551}`, grpc.ServerCredentials.createInsecure(), (err, port) => {
-  if (err) { console.error(err.message); process.exit(1); }
-  console.log(`listening ${port}`);
+  if (err) { process.stderr.write(`${err.message}\n`); process.exit(1); }
+  process.stdout.write(`listening ${port}\n`);
 });
