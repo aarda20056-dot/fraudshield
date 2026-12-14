@@ -41,3 +41,9 @@ bash db/evidence/01-setup.sh               # kendi denemen: çıktılar geçici 
 - **Neden `additionalProperties: false` yok.** Mongoose belgeye `__v`, alt belge dizilerine `_id` ekler ve yeni sürümler alan ekleyebilir. Zorunlu alanlar `required`, değerler `enum`/`pattern`/`minimum`/`maximum` ile korunur. Yalnız `daily_stats.hourly` kapalıdır: saat anahtarı `00`-`23` dışında olamaz.
 - **Sayılar ve tarihler.** Sayılar `bsonType: 'number'` (int, long, double hepsi geçer). Tarihler `date` tipindedir; metin tarih reddedilir, çünkü TTL ve hafta gruplaması yalnız `date` ile çalışır.
 - **`risk_events` doğrulayıcısız.** MongoDB 7.0 time-series koleksiyonuna doğrulayıcı vermeye izin vermez (`'timeseries' is not allowed with 'validator'`). Sunucu `ts` alanını yine zorunlu tutar ve tarih olmayan `ts`'yi reddeder. `meta` alanlarının sözlük denetimi yazan tarafta (gateway, `packages/db-models`) yapılır.
+
+## Seed (K4-05)
+
+Şemalar kurulduktan sonra demo verisi tek komutla yüklenir: `npm run seed -- --reset` (tam hacim, yaklaşık 5 sn), ardından `npm run seed:check`. Bayraklar, demo hesapları ve ayrıntılar: [`../../db/seed/README.md`](../../db/seed/README.md).
+
+Var olan bir volume'da `notification_rw` kullanıcısının dar yetkisini (`fs_notification`) almak için `db/init/00-users.js` admin olarak yeniden çalıştırılır; tekrar çalıştırılabilir ve parolaları değiştirmez (`.env`'deki değerleri yeniden yazar).

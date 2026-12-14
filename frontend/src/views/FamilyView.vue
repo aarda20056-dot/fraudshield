@@ -331,15 +331,14 @@ onMounted(() => {
             </v-chip>
           </div>
 
-          <v-progress-linear
+          <v-skeleton-loader
             v-if="familyStore.alertsLoading"
-            indeterminate
-            color="primary"
+            type="list-item-two-line@2"
             class="mb-4"
           />
 
           <ErrorBox
-            v-if="familyStore.alertsError"
+            v-else-if="familyStore.alertsError"
             :message="familyStore.alertsError.message"
             :request-id="familyStore.alertsError.requestId"
             @retry="familyStore.fetchAlerts(familyStore.alertsPage)"
