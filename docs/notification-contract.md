@@ -163,7 +163,10 @@ Gateway `notifications` koleksiyonuna yazamaz; okundu isteğini oturumdaki kulla
 
 ## 6. Şablonlar: `notification_templates` (3 olay × 2 kanal = 6 belge)
 
-Belge: `{eventType, channel, subject, body, variables[], updatedAt}`; `{eventType, channel}` benzersizdir. Metinler Handlebars ile, yalnızca çift süslü (`{{ad}}`, HTML kaçışlı) yer tutucuyla doldurulur. Metin mongosh ile değiştirilince kod değişmeden yeni metin gider. Türkçe metinleri Kişi 3 yazar, Kişi 4'ün seed betiği yükler (K3-06).
+Belge: `{eventType, channel, subject, body, variables[], updatedAt}`; `{eventType, channel}` benzersizdir. Metin mongosh ile değiştirilince kod değişmeden yeni metin gider.
+
+- **Yer tutucu:** yalnızca `{{ad}}` (ad harfle başlar, harf ve rakamdır; süslülerin içinde boşluk olabilir). Şablon motoru yoktur: servis yer tutucuyu aşağıdaki tablodaki değişkenle tek geçişte değiştirir. `{{{…}}}`, `{{#if}}`, `{{> …}}`, `{{! …}}`, `{{a.b}}` gibi başka her süslü yapı şablonu geçersiz yapar; o kanalın kaydı `failed` yazılır. Tabloda olmayan ad boş metin olur. Değerin içindeki `{{x}}` yeniden işlenmez, metin olarak kalır.
+- **Kaçış:** doldurma HTML kaçışı yapmaz; `title` ve `body` düz metin olarak üretilir ve kayda böyle yazılır. E-postanın HTML gövdesi bu düz metinden üretilirken bütün metin (değerler dahil) **bir kez** HTML kaçışından geçer; düz metin e-posta gövdesi kaçışsızdır. `in_app` kaydını ön yüz düz metin olarak basar (`v-html` kullanılmaz). Böylece bir değer (ör. `Ayşe & Ali <b>`) hiçbir kanalda HTML olarak yorumlanmaz ve iki kez kaçışlanmaz (`&amp;amp;` olmaz). Türkçe metinleri Kişi 3 yazar, Kişi 4'ün seed betiği yükler (K3-06).
 
 `subject` e-postada konu satırı, `in_app` kanalında bildirim başlığıdır.
 

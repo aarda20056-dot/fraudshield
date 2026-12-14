@@ -1,19 +1,45 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth.js'
 import { useFamilyStore } from '@/stores/family.js'
+import { useNotificationsStore } from '@/stores/notifications.js'
 import PageHeader from '@/components/PageHeader.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import tr from '@/locales/tr.js'
 
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
 const familyStore = useFamilyStore()
+const notificationsStore = useNotificationsStore()
 
 const error = ref(null)
 const acceptedGroup = ref(null)
+const switchingAccount = ref(false)
 
 const token = computed(() => String(route.params.token || '').trim())
+
+const errorMessage = computed(() => {
+  if (!error.value) return ''
+  if (error.value.code === 'NOT_FOUND') {
+    return 'Davet bağlantısı geçersiz ya da süresi dolmuş. Aile grubu sahibinden yeni bir davet isteyebilirsiniz.'
+  }
+  return error.value.message
+})
+
+async function handleSwitchAccount() {
+  switchingAccount.value = true
+  const redirectPath = route.fullPath
+  try {
+    notificationsStore.reset()
+    familyStore.reset()
+    await authStore.logout()
+    await router.push({ path: '/login', query: { redirect: redirectPath } })
+  } finally {
+    switchingAccount.value = false
+  }
+}
 
 async function handleAccept() {
   error.value = null
@@ -57,12 +83,39 @@ async function handleAccept() {
         {{ tr.disclaimers.guardianInviteNote }}
       </v-alert>
 
+      <v-alert v-if="!token" type="warning" variant="tonal" class="mb-4">
+        Davet bağlantısı eksik veya geçersiz.
+      </v-alert>
+
       <ErrorBox
         v-if="error"
-        :message="error.message"
+        :message="errorMessage"
         :request-id="error.requestId"
         :show-retry="false"
       />
+
+      <div v-if="error" class="d-flex flex-wrap ga-2 mb-4">
+        <v-btn
+          v-if="error.code === 'FAMILY_INVITE_ALREADY_ACCEPTED'"
+          to="/family"
+          color="primary"
+          variant="tonal"
+          class="tap-target"
+        >
+          Ailem Paneline Git
+        </v-btn>
+        <v-btn
+          v-else-if="error.code === 'FAMILY_INVITE_EMAIL_MISMATCH'"
+          color="primary"
+          variant="tonal"
+          class="tap-target"
+          :loading="switchingAccount"
+          data-testid="invite-switch-account-btn"
+          @click="handleSwitchAccount"
+        >
+          Doğru Hesapla Giriş Yap
+        </v-btn>
+      </div>
 
       <v-alert v-if="acceptedGroup" type="success" variant="tonal" class="mb-4">
         <strong>{{ acceptedGroup.groupName }}</strong> grubuna koruyucu olarak katıldınız.

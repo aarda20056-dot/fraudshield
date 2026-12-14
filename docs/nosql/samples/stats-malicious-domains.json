@@ -1,0 +1,66 @@
+{
+  "weeks": 8,
+  "limit": 10,
+  "items": [
+    {
+      "domain": "giris-yap.test",
+      "count": 50,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "bonus-hediye.test",
+      "count": 44,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "odeme-onay.test",
+      "count": 44,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "musteri-destek.test",
+      "count": 41,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "paket-bekliyor.test",
+      "count": 41,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "guvenli-giris.example",
+      "count": 40,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "hediye-cekiniz.test",
+      "count": 37,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "hizli-teslimat.test",
+      "count": 34,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "sifre-yenile.example",
+      "count": 33,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "vergi-iade.example",
+      "count": 32,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    }
+  ]
+}

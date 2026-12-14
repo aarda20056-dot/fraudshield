@@ -1,0 +1,16 @@
+{
+  "weeks": 8,
+  "total": 15730,
+  "byLabel": {
+    "normal": 9455,
+    "advertisement": 3930,
+    "fraud": 2345
+  },
+  "byRiskLevel": {
+    "low": 13251,
+    "medium": 136,
+    "high": 2343
+  },
+  "fraudRate": 0.149,
+  "activeModelVersion": null
+}

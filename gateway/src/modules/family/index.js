@@ -1,10 +1,14 @@
 // family module: family groups, invites, membership and guardian alerts.
 // Follows the module pattern (docs/api-conventions.md): routes here, handlers
-// in handlers.js, request schemas in schemas.js and one mock per operationId
-// under mocks/. Every operation is x-role: user.
+// in handlers.js, request schemas in schemas.js. Every operation is x-role: user.
+// Since K3-07 the group, invite and membership operations work on the store;
+// only GET /family-alerts (K3-09) still answers mocks/listFamilyAlerts.json.
 import { Router } from 'express';
 import { createHandlers } from './handlers.js';
 import { createGroupBody, groupIdParams, inviteBody, inviteTokenParams, memberParams } from './schemas.js';
+
+/** The handlers answer from the store, so the contract test does not compare bodies with the examples. */
+export const servesMocks = false;
 
 export function createRouter(deps) {
   const { authenticate, requirePermission, validate } = deps;
