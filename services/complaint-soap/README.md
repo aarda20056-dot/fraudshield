@@ -2,7 +2,7 @@
 
 Kurum ihbar servisi (Kişi 3). SOAP 1.1, document/literal wrapped; sözleşme [`contracts/wsdl/complaint.wsdl`](../../contracts/wsdl/complaint.wsdl), örnek zarflar [`docs/soap-examples.md`](../../docs/soap-examples.md).
 
-> **Durum: K3-05.** İhbarlar `fraudshield` veritabanındaki `institution_complaints` koleksiyonuna yazılır; kurum tarafı başka koleksiyon kullanmaz. Durum zamanlayıcısı ve elle ilerletme betiği vardır. Gateway'deki SOAP istemcisi K3-08'de gelir.
+> **Durum: K3-10.** İhbarlar `fraudshield` veritabanındaki `institution_complaints` koleksiyonuna yazılır; kurum tarafı başka koleksiyon kullanmaz. Durum zamanlayıcısı ve elle ilerletme betiği vardır. Gateway'deki SOAP istemcisi `gateway/src/clients/complaintSoapClient.js` (K3-08), durum eşitleme işi `gateway/src/jobs/complaintStatusSync.js`. SoapUI projesi ve kanıt paketi: [`soapui/`](soapui/), [`docs/evidence/soap/`](../../docs/evidence/soap/).
 
 | | |
 |---|---|
@@ -60,7 +60,27 @@ npm run try:client # iki operasyon + Fault; ham zarfları basar
 npm run advance-status -- CMP-2026-XXXXXXXX [REJECTED]
 ```
 
-Compose ile: depo kökünde `docker compose up -d --build complaint-soap` (önce `mongo` sağlıklı olur). Yerel `npm start` için `MONGO_URI` gerekir; servis veritabanına bağlanamazsa açılmaz.
+Compose ile: depo kökünde `docker compose up -d --build complaint-soap` (önce `mongo` sağlıklı olur). Servis `.env`'deki `MONGO_URI_COMPLAINT_SOAP` ile `complaint_soap_rw` kullanıcısı olarak bağlanır. Yerel `npm start` için `MONGO_URI` gerekir; servis veritabanına bağlanamazsa açılmaz.
+
+**`STATUS_STEP_SECONDS`.** Compose değeri `.env`'den alır (`STATUS_STEP_SECONDS=60`, `.env.example`). Demo ve kanıtlar varsayılan 60 sn ile alınır; durum değişimi sahnede elle ilerletme betiğiyle tetiklenir. Geliştirirken kısa adım istenirse yalnız bu servis yeniden oluşturulur:
+
+```bash
+STATUS_STEP_SECONDS=5 docker compose up -d complaint-soap   # .env'deki değeri bu komut için ezer
+docker compose exec complaint-soap printenv STATUS_STEP_SECONDS
+```
+
+Gateway'in eşitleme işi açık ihbarları 60 sn'de bir sorar (`docs/decisions.md` §5); kurum tarafındaki değişikliğin `complaints.statusHistory[]` ve `COMPLAINT_STATUS_CHANGED` bildirimine yansıması bu yüzden en çok bir tur (60 sn) sürer.
+
+**Elle ilerletme (demo).** Betik konteynerde servisin kendi `MONGO_URI`'siyle çalışır; ayrıntılı kurallar yukarıda, *Durum zamanlayıcısı* altında.
+
+```bash
+docker compose exec complaint-soap node scripts/advance-status.js CMP-2026-XXXXXXXX            # RECEIVED → IN_REVIEW → RESOLVED
+docker compose exec complaint-soap node scripts/advance-status.js CMP-2026-XXXXXXXX REJECTED   # yalnız elle
+# CMP-2026-XXXXXXXX: RECEIVED → IN_REVIEW (2026-12-14T20:27:37Z)       başarı: çıkış kodu 0
+# Değiştirilmedi: REJECTED son durumdur, değiştirilemez                 ret: çıkış kodu 1
+```
+
+Sonuç GetComplaintStatus ile okunur (aşağıda *curl ile deneme*); örnek koşu [`docs/evidence/soap/07-advance-status.txt`](../../docs/evidence/soap/07-advance-status.txt).
 
 **Entegrasyon testleri** ayrı bir veritabanında çalışır; adresteki veritabanı test başında ve sonunda boşaltılır, `fraudshield` verilirse test baştan durur. Aynı veritabanına Kişi 4'ün doğrulayıcısı kurulmuşsa belgelerin ondan geçtiği de denenir.
 
@@ -77,7 +97,7 @@ Denenenler: benzersiz indeksler, aynı referansla eşzamanlı 10 istekte tek bel
 | `WSDL_PATH` | `../../contracts/wsdl/complaint.wsdl` | Yayımlanan sözleşme dosyası |
 | `LOG_LEVEL` | `info` | `debug` ham SOAP zarflarını da yazar (`messageText` kısaltılmış) |
 | `MONGO_URI` | (zorunlu) | Compose'da `.env`'deki `MONGO_URI_COMPLAINT_SOAP` (kullanıcı `complaint_soap_rw`) |
-| `STATUS_STEP_SECONDS` | `60` | Durumun bir adım ilerleme süresi; demo için kısaltın (ör. `5`) |
+| `STATUS_STEP_SECONDS` | `60` | Durumun bir adım ilerleme süresi. Demo 60 ile yapılır, değişim elle ilerletmeyle tetiklenir; geliştirmede kısaltılabilir (ör. `5`, yukarıya bakın) |
 
 ## curl ile deneme
 
@@ -106,26 +126,67 @@ curl -s -X POST http://localhost:8001/complaint \
   --data-binary @create.xml
 ```
 
-Yanıttaki `complaintNo` ile `GetComplaintStatus` çağrılır (gövde ve `SOAPAction` `docs/soap-examples.md` §2'deki gibi). Aynı `create.xml` ikinci kez gönderilince aynı numara döner. Bilinmeyen numara (`CMP-2026-00000000`) HTTP 500 ve `ComplaintFault` zarfı döndürür.
+Yanıttaki `complaintNo` ile `GetComplaintStatus`:
+
+```bash
+cat > status.xml <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetComplaintStatus xmlns="urn:fraudshield:complaint:v1">
+      <complaintNo>CMP-2026-XXXXXXXX</complaintNo>
+    </GetComplaintStatus>
+  </soap:Body>
+</soap:Envelope>
+XML
+
+curl -s -X POST http://localhost:8001/complaint \
+  -H 'Content-Type: text/xml; charset=utf-8' \
+  -H 'SOAPAction: "urn:fraudshield:complaint:v1/GetComplaintStatus"' \
+  -H 'X-Request-Id: demo-2' \
+  --data-binary @status.xml
+# <GetComplaintStatusResponse …><status>RECEIVED</status><updatedAt>2026-12-14T20:27:33Z</updatedAt></GetComplaintStatusResponse>
+```
+
+Aynı `create.xml` ikinci kez gönderilince aynı numara döner. Bilinmeyen numara (`CMP-2026-00000000`) ve eksik alan HTTP 500 ile `ComplaintFault` zarfı döndürür (`COMPLAINT_NOT_FOUND`, `INVALID_REQUEST`). Başlıklarıyla ham örnekler: [`docs/evidence/soap/`](../../docs/evidence/soap/).
 
 ## SoapUI
 
 Hazır proje: [`soapui/complaint-soapui-project.xml`](soapui/complaint-soapui-project.xml) (SoapUI 5.10.1; *File → Import Project*). WSDL çalışan servisten (`http://localhost:8001/complaint?wsdl`) SoapUI'ın kendi içe aktarıcısıyla alındı; hatasız aktarıldı ve iki operasyon için örnek istek üretildi. Projede gizli değer yoktur.
 
-Her koşu `clientReferenceNo` değerini test kurulum betiğinde yeniden üretir; proje art arda çalıştırılabilir.
+Test takımı *ComplaintService (K3-10)*; her durum kendi başına koşabilir. `clientReferenceNo` her koşuda test durumunun kurulum betiğinde yeniden üretilir, proje art arda çalıştırılabilir.
 
-| Test adımı | Doğrulamalar |
-|---|---|
-| 1 CreateComplaint - yeni ihbar | SOAP Response, Schema Compliance, Not SOAP Fault, `complaintNo` deseni |
-| 2 complaintNo aktar | Property Transfer: yanıttaki numara test durumunun `complaintNo` özelliğine |
-| 3 GetComplaintStatus - kayıtlı numara | SOAP Response, Schema Compliance, Not SOAP Fault, `status = RECEIVED` |
-| 4 CreateComplaint - aynı referans | SOAP Response, Not SOAP Fault, aynı `complaintNo` |
-| 5 CreateComplaint - eksik alan | SOAP Fault, `ComplaintFault.code = INVALID_REQUEST` |
-| 6 GetComplaintStatus - bilinmeyen numara | SOAP Fault, `ComplaintFault.code = COMPLAINT_NOT_FOUND` |
+| Test durumu | Adımlar | Doğrulamalar |
+|---|---|---|
+| 1 Geçerli CreateComplaint | CreateComplaint | SOAP Response, Schema Compliance, Not SOAP Fault, `complaintNo` deseni `^CMP-[0-9]{4}-[A-Z0-9]{8}$`, `status = RECEIVED`, `receivedAt` var, Response SLA |
+| 2 Eksik alan (category yok) | CreateComplaint | SOAP Fault, Schema Compliance, `faultcode = soap:Client`, `ComplaintFault.code = INVALID_REQUEST`, iletide alan adı, Response SLA |
+| 3 Tekrarlanan clientReferenceNo | CreateComplaint → complaintNo aktar → aynı referansla CreateComplaint | ilk adım 1'deki gibi; ikincide Schema Compliance, Not SOAP Fault, aynı `complaintNo`, Response SLA |
+| 4 Geçerli GetComplaintStatus | CreateComplaint → complaintNo aktar → GetComplaintStatus | Schema Compliance, Not SOAP Fault, `status = RECEIVED`, `updatedAt` var, Response SLA |
+| 5 Bilinmeyen complaintNo | GetComplaintStatus (`CMP-2026-00000000`) | SOAP Fault, Schema Compliance, `faultcode = soap:Client`, `ComplaintFault.code = COMPLAINT_NOT_FOUND`, Response SLA |
 
-Komut satırından (servis açıkken): `"C:\Program Files\SmartBear\SoapUI-5.10.1\bin\testrunner.bat" -r services\complaint-soap\soapui\complaint-soapui-project.xml`. Son koşu (iki kez art arda): 6 adım, 15 doğrulama, 0 hata. *Schema Compliance* yanıtları WSDL'deki XSD'ye göre denetler.
+Yanıt süresi sınırı proje özelliği `responseSlaMs` (varsayılan 2000 ms); komut satırında `-PresponseSlaMs=500` ile değiştirilir. *Schema Compliance* yanıtları (Fault ayrıntısı dahil) WSDL'deki XSD'ye göre denetler.
 
-Sıfırdan denemek için: *File → New SOAP Project*, *Initial WSDL* = `http://localhost:8001/complaint?wsdl`. Kanıt paketi (ekran görüntüleri, zarflar) K3-10'da bu projeyle alınır.
+Komut satırından (servis açıkken, depo kökünde):
+
+```bash
+& "C:\Program Files\SmartBear\SoapUI-5.10.1\bin\testrunner.bat" -r services\complaint-soap\soapui\complaint-soapui-project.xml   # Windows PowerShell (cmd'de baştaki & olmadan)
+<SoapUI>/bin/testrunner.sh -r services/complaint-soap/soapui/complaint-soapui-project.xml                                        # Linux/macOS
+```
+
+Son koşu (2026-12-14, compose yığınına karşı): 5 test durumu, 9 adım, 39 doğrulama, 0 hata ([`docs/evidence/soap/11-soapui-testrunner.txt`](../../docs/evidence/soap/11-soapui-testrunner.txt)). Git Bash'ten boşluklu yoldaki `testrunner.bat` doğrudan çağrılamıyor; kanıt betiği bunu PowerShell üzerinden yapar.
+
+Sıfırdan denemek için: *File → New SOAP Project*, *Initial WSDL* = `http://localhost:8001/complaint?wsdl`.
+
+## Kanıt paketi
+
+```bash
+# depo kökünde, yığın ayaktayken; klasör verilmezse geçici klasöre yazar
+bash services/complaint-soap/scripts/evidence-soap.sh docs/evidence/soap
+SOAPUI_TESTRUNNER='<testrunner yolu>' bash services/complaint-soap/scripts/evidence-soap.sh docs/evidence/soap   # SoapUI koşusuyla
+ENV_FILE=.env bash services/complaint-soap/scripts/evidence-db-users.sh docs/evidence/mongo/k3-10-service-users  # DB kullanıcıları
+```
+
+`evidence-soap.sh` WSDL'i, iki operasyonun ve iki Fault'un ham zarflarını `curl -v` başlıklarıyla, elle ilerletmeyi, bu koşunun loglarını (`X-Request-Id` ile süzülmüş), `/health` yanıtlarını ve SOAP yolundaki sahte yol taramasını yazar. `evidence-db-users.sh` servislerin hangi DB kullanıcısıyla bağlandığını ve yazma yetkisini veri değiştirmeden sınar; parolaları `.env`'den okur, dosyaya yazmaz. Dosya listesi ve bulgular: [`docs/evidence/soap/README.md`](../../docs/evidence/soap/README.md), [`docs/evidence/mongo/k3-10-service-users/README.md`](../../docs/evidence/mongo/k3-10-service-users/README.md). SoapUI arayüzünün ekran görüntüleri elle alınır.
 
 ## soap paketiyle ilgili bulgular (soap 1.14.2, denenerek doğrulandı)
 
