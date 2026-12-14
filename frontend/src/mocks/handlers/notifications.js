@@ -1,6 +1,8 @@
 import { http, HttpResponse } from 'msw'
-import { mockState, getCurrentMockUser } from '../state.js'
-import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
+import { mockState, getCurrentMockUser, nextObjectId } from '../state.js'
+import { errorJson, getMockScenario, maybeApplyScenario, paginate } from './scenarios.js'
+
+let notifPollSeq = 1000
 
 const NOTIFICATION_502 = {
   unavailable502Code: 'NOTIFICATION_SERVICE_UNAVAILABLE',
@@ -12,6 +14,26 @@ export const notificationHandlers = [
   http.get('*/api/v1/notifications', async ({ request }) => {
     const scenarioRes = await maybeApplyScenario(request, { allowEmptyList: true })
     if (scenarioRes) return scenarioRes
+
+    if (getMockScenario(request) === 'new_notification') {
+      const id = nextObjectId(notifPollSeq++)
+      mockState.notifications.unshift({
+        id,
+        eventType: 'HIGH_RISK_DETECTED',
+        title: 'Yeni yüksek riskli mesaj uyarısı',
+        body: 'Yoklama testi için yeni bildirim üretildi.',
+        payload: { messageId: id, riskScore: 86, riskLevel: 'high', label: 'fraud' },
+        readAt: null,
+        createdAt: new Date().toISOString(),
+      })
+      if (
+        !request.headers.get('x-mock-scenario') &&
+        typeof window !== 'undefined' &&
+        window.localStorage
+      ) {
+        window.localStorage.removeItem('x-mock-scenario')
+      }
+    }
 
     const url = new URL(request.url)
     return HttpResponse.json(paginate(mockState.notifications, url))

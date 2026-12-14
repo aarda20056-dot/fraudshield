@@ -15,6 +15,19 @@ const acceptedGroup = ref(null)
 
 const token = computed(() => String(route.params.token || '').trim())
 
+const errorMessage = computed(() => {
+  if (!error.value) return ''
+  if (error.value.code === 'NOT_FOUND') {
+    return 'Davet bağlantısı geçersiz ya da süresi dolmuş. Aile grubu sahibinden yeni bir davet isteyebilirsiniz.'
+  }
+  return error.value.message
+})
+
+const loginSwitchLocation = computed(() => ({
+  path: '/login',
+  query: { redirect: route.fullPath },
+}))
+
 async function handleAccept() {
   error.value = null
   try {
@@ -57,12 +70,37 @@ async function handleAccept() {
         {{ tr.disclaimers.guardianInviteNote }}
       </v-alert>
 
+      <v-alert v-if="!token" type="warning" variant="tonal" class="mb-4">
+        Davet bağlantısı eksik veya geçersiz.
+      </v-alert>
+
       <ErrorBox
         v-if="error"
-        :message="error.message"
+        :message="errorMessage"
         :request-id="error.requestId"
         :show-retry="false"
       />
+
+      <div v-if="error" class="d-flex flex-wrap ga-2 mb-4">
+        <v-btn
+          v-if="error.code === 'FAMILY_INVITE_ALREADY_ACCEPTED'"
+          to="/family"
+          color="primary"
+          variant="tonal"
+          class="tap-target"
+        >
+          Ailem Paneline Git
+        </v-btn>
+        <v-btn
+          v-else-if="error.code === 'FAMILY_INVITE_EMAIL_MISMATCH'"
+          :to="loginSwitchLocation"
+          color="primary"
+          variant="tonal"
+          class="tap-target"
+        >
+          Doğru Hesapla Giriş Yap
+        </v-btn>
+      </div>
 
       <v-alert v-if="acceptedGroup" type="success" variant="tonal" class="mb-4">
         <strong>{{ acceptedGroup.groupName }}</strong> grubuna koruyucu olarak katıldınız.

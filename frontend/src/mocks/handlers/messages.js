@@ -1,10 +1,11 @@
 import { http, HttpResponse, delay } from 'msw'
-import { mockState, nextObjectId } from '../state.js'
+import { mockState, getCurrentMockUser, nextObjectId } from '../state.js'
 import { toMessageListItem } from '../fixtures/messages.js'
 import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 
 let msgSeq = 300
 let fbSeq = 400
+let msgNotifSeq = 900
 
 function computeRiskLevel(score) {
   const med = mockState.adminSettings['risk.mediumThreshold'] ?? 40
@@ -159,6 +160,36 @@ export const messageHandlers = [
 
     const analyzed = analyzeTextMock(text, body.sender, body.channel)
     mockState.messages.unshift(analyzed)
+
+    if (analyzed.familyNotified) {
+      const user = getCurrentMockUser(request)
+      mockState.familyAlerts.unshift({
+        messageId: analyzed.id,
+        protectedUser: {
+          userId: user.id,
+          fullName: user.fullName,
+        },
+        riskScore: analyzed.riskScore,
+        riskLevel: analyzed.riskLevel,
+        label: analyzed.label,
+        messageText: null,
+        createdAt: analyzed.createdAt,
+      })
+      mockState.notifications.unshift({
+        id: nextObjectId(msgNotifSeq++),
+        eventType: 'HIGH_RISK_DETECTED',
+        title: `${user.fullName} şüpheli bir mesaj aldı`,
+        body: `Risk puanı ${analyzed.riskScore}/100. Yüksek risk tespit edildi.`,
+        payload: {
+          messageId: analyzed.id,
+          riskScore: analyzed.riskScore,
+          riskLevel: analyzed.riskLevel,
+          label: analyzed.label,
+        },
+        readAt: null,
+        createdAt: analyzed.createdAt,
+      })
+    }
 
     const analysisResult = { ...analyzed }
     delete analysisResult.text

@@ -3,6 +3,19 @@ import { mockState, getCurrentMockUser, nextObjectId } from '../state.js'
 import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 
 let groupSeq = 600
+let familyNotifSeq = 800
+
+function pushFamilyNotification({ title, body, payload }) {
+  mockState.notifications.unshift({
+    id: nextObjectId(familyNotifSeq++),
+    eventType: 'FAMILY_INVITE',
+    title,
+    body,
+    payload,
+    readAt: null,
+    createdAt: new Date().toISOString(),
+  })
+}
 
 const NOTIFICATION_502 = {
   unavailable502Code: 'NOTIFICATION_SERVICE_UNAVAILABLE',
@@ -21,7 +34,7 @@ function toFamilyGroupView(group, currentUser) {
     members: group.members,
     pendingInvites: isOwner
       ? group.invites
-          .filter((inv) => !inv.acceptedAt)
+          .filter((inv) => !inv.acceptedAt && new Date(inv.expiresAt) > new Date())
           .map(({ email, role, expiresAt }) => ({ email, role, expiresAt }))
       : [],
     createdAt: group.createdAt,
@@ -119,6 +132,12 @@ export const familyHandlers = [
       acceptedAt: null,
     })
 
+    pushFamilyNotification({
+      title: 'Aile grubu daveti gönderildi',
+      body: `${email} adresine koruyucu daveti iletildi.`,
+      payload: { groupId: group.id, email },
+    })
+
     return HttpResponse.json({ email, role: 'guardian', expiresAt }, { status: 201 })
   }),
 
@@ -155,6 +174,11 @@ export const familyHandlers = [
           joinedAt: now,
         })
       }
+      pushFamilyNotification({
+        title: 'Aile grubu daveti kabul edildi',
+        body: `${user.fullName}, ${group.name} grubuna koruyucu olarak katıldı.`,
+        payload: { groupId: group.id, userId: user.id },
+      })
       return HttpResponse.json({
         groupId: group.id,
         groupName: group.name,
