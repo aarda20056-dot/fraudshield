@@ -219,6 +219,7 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
     await vi.waitFor(() => {
       expect(document.body.querySelector('.v-overlay-container .v-overlay--active')).toBeNull()
     })
+    await flushPromises()
     expect(putCalls).toBe(0)
     expect(wrapper.find('[data-testid="pref-share-switch"] input').element.checked).toBe(false)
     expect(mockState.users[0].preferences.shareMessageText).toBe(false)
@@ -292,6 +293,7 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
     ]) {
       await submitThresholdForm(wrapper, invalidMed, invalidHigh)
       await nextTick()
+      await flushPromises()
       expect(wrapper.text()).toContain('0 < Orta Risk < Yüksek Risk ≤ 100')
       expect(adminPutCalls).toBe(0)
       expect(mockState.adminSettings['risk.mediumThreshold']).toBe(40)
@@ -316,6 +318,8 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
     })
 
     const initialCards = wrapper.findAll('[data-testid="feedback-item-card"]').length
+    const targetFeedback = mockState.adminFeedback.find((f) => f.status === 'pending')
+    expect(targetFeedback).toBeTruthy()
     await wrapper.find('[data-testid="feedback-approve-btn"]').trigger('click')
     await nextTick()
 
@@ -327,5 +331,6 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
       expect(wrapper.findAll('[data-testid="feedback-item-card"]').length).toBe(initialCards - 1)
       expect(wrapper.text()).toContain('Geri bildirim onaylandı')
     })
+    expect(mockState.adminFeedback.find((f) => f.id === targetFeedback.id)?.status).toBe('approved')
   })
 })
