@@ -8,6 +8,7 @@ import { createComplaintReader } from '../src/modules/complaints/reader.js';
 import { createComplaintWriter } from '../src/modules/complaints/writer.js';
 import { createComplaintSoapClient } from '../src/clients/complaintSoapClient.js';
 import { startComplaintSoap } from './helpers/complaintSoapServer.js';
+import { createComplaintRepository } from '../../services/complaint-soap/src/repository.js';
 import { bearer, buildApp, USER_ID } from './helpers.js';
 import { openTestDatabase, TEST_MONGO_URI } from './mongo.js';
 
@@ -55,6 +56,54 @@ test('real SOAP service: unavailable submission retries with the same reference'
   assert.equal(reports, 1);
   assert.equal((await submit()).status, 409);
   assert.equal(reports, 1);
+});
+
+test('real SOAP and MongoDB: failed complaint retries and both collections agree', { skip: !TEST_MONGO_URI }, async (t) => {
+  const { db, close } = await openTestDatabase();
+  t.after(close);
+  const service = await startComplaintSoap({ repository: createComplaintRepository(db.collection('institution_complaints')) });
+  let listening = true;
+  t.after(async () => { if (listening) await service.stop(); });
+  const userId = new ObjectId(USER_ID);
+  const sender = '+905551234567';
+  const { insertedId: messageId } = await db.collection('messages').insertOne({
+    userId, text: 'Deneme mesajı', sender, channel: 'sms', createdAt: new Date(),
+  });
+  await db.collection('analysis_results').insertOne({
+    userId, messageId, label: 'fraud', modelVersion: 'test', riskScore: 90, riskLevel: 'high',
+    probabilities: { normal: 0, advertisement: 0, fraud: 1 }, steps: [], triggers: [], createdAt: new Date(),
+  });
+  const store = createMongoStore(db);
+  const soap = createComplaintSoapClient({ endpoint: service.endpoint });
+  const app = buildApp({ complaintReader: createComplaintReader(store), complaintWriter: createComplaintWriter(db, soap, store) });
+  const submit = () => request(app).post('/api/v1/complaints').set(bearer('user')).send({ messageId: messageId.toHexString() });
+
+  await service.stop();
+  listening = false;
+  const first = await submit();
+  assert.equal(first.status, 502);
+  assert.equal(first.body.code, 'COMPLAINT_SERVICE_UNAVAILABLE');
+  const failed = await db.collection('complaints').findOne({ userId, messageId });
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.clientReferenceNo, messageId.toHexString());
+  assert.equal(await db.collection('institution_complaints').countDocuments({}), 0);
+
+  await service.start();
+  listening = true;
+  const retry = await submit();
+  assert.equal(retry.status, 200);
+  const saved = await db.collection('complaints').findOne({ userId, messageId });
+  const institution = await db.collection('institution_complaints').findOne({ clientReferenceNo: messageId.toHexString() });
+  assert.ok(institution);
+  assert.equal(saved.clientReferenceNo, failed.clientReferenceNo);
+  assert.equal(saved.complaintNo, institution.complaintNo);
+  assert.equal(retry.body.complaintNo, institution.complaintNo);
+  assert.deepEqual(saved.statusHistory.map(({ status }) => status), ['pending', 'failed', 'pending', 'received']);
+  assert.match(saved.rawSoapEnvelope.request, /CreateComplaint/);
+  assert.match(saved.rawSoapEnvelope.response, /CreateComplaintResponse/);
+  assert.equal((await db.collection('reported_numbers').findOne({ number: sender })).reportCount, 1);
+  assert.equal((await submit()).status, 409);
+  assert.equal((await db.collection('reported_numbers').findOne({ number: sender })).reportCount, 1);
 });
 
 test('in-memory complaint reads use the records written through the store', async () => {
