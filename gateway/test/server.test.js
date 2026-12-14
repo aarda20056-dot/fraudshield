@@ -90,6 +90,8 @@ test('the gateway listens on PORT and serves /health, Swagger UI and the API', {
     JWT_SECRET: SECRET,
     MODEL_BACKEND: 'real',
     ML_SERVICE_ADDRESS: '127.0.0.1:1',
+    LINK_CHECK_URL: 'http://127.0.0.1:1',
+    NOTIFICATION_URL: 'http://127.0.0.1:1',
   });
   const base = `http://127.0.0.1:${port}`;
   const bearer = (role) => ({
@@ -110,7 +112,7 @@ test('the gateway listens on PORT and serves /health, Swagger UI and the API', {
       status: 'degraded',
       modes: { modelBackend: 'real', safeBrowsingMode: null },
       modelVersion: null,
-      services: { mongo: null, mlService: 'down', linkCheck: null, notification: null, complaintSoap: null },
+      services: { mongo: null, mlService: 'down', linkCheck: 'down', notification: 'down', complaintSoap: null },
     });
 
     const docs = await fetch(`${base}/api/v1/docs/`);

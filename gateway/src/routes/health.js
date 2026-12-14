@@ -18,6 +18,34 @@ async function readState(check, timeoutMs) {
   }
 }
 
+// Bound both the HTTP request and response body read. Only configured URLs
+// are checked; a failed response never exposes remote details.
+async function readHttpHealth(url, requestId, timeoutMs, readMode = false) {
+  if (!url) return { state: null, mode: null };
+  try {
+    return await withTimeout((async () => {
+      const response = await fetch(new URL('/health', url), {
+        headers: requestId ? { 'X-Request-Id': requestId } : {},
+        signal: AbortSignal.timeout(timeoutMs),
+        redirect: 'error',
+      });
+      if (response.status !== 200) {
+        await response.body?.cancel();
+        return { state: 'down', mode: null };
+      }
+      if (!readMode) {
+        await response.body?.cancel();
+        return { state: 'up', mode: null };
+      }
+      const body = await response.json().catch(() => null);
+      const mode = ['live', 'mock'].includes(body?.safeBrowsingMode) ? body.safeBrowsingMode : null;
+      return { state: 'up', mode };
+    })(), timeoutMs, 'HTTP health check');
+  } catch {
+    return { state: 'down', mode: null };
+  }
+}
+
 /**
  * `mongoStatus()` returns (or resolves to) 'up', 'down' or null (not checked).
  * Independent checks share the same timeout budget.
@@ -29,7 +57,7 @@ export function createHealthHandler({
   checkTimeoutMs = DEFAULT_HEALTH_CHECK_TIMEOUT_MS,
 }) {
   return async function health(req, res) {
-    const [mongo, mlService, modelVersion, complaintSoap] = await Promise.all([
+    const [mongo, mlService, modelVersion, complaintSoap, linkCheck, notification] = await Promise.all([
       readState(mongoStatus, checkTimeoutMs),
       readState(() => classifier?.status(), checkTimeoutMs),
       withTimeout(Promise.resolve().then(() => classifier?.modelVersion()), checkTimeoutMs, 'model version').catch(() => null),
@@ -43,18 +71,20 @@ export function createHealthHandler({
         await response.body?.cancel();
         return response.status === 200 ? 'up' : 'down';
       }, checkTimeoutMs),
+      readHttpHealth(config.linkCheckUrl, req.id, checkTimeoutMs, true),
+      readHttpHealth(config.notificationUrl, req.id, checkTimeoutMs),
     ]);
     const services = {
       mongo,
       mlService,
-      linkCheck: null,
-      notification: null,
+      linkCheck: linkCheck.state,
+      notification: notification.state,
       complaintSoap,
     };
     const degraded = Object.values(services).includes('down');
     res.json({
       status: degraded ? 'degraded' : 'ok',
-      modes: { modelBackend: config.modelBackend, safeBrowsingMode: null },
+      modes: { modelBackend: config.modelBackend, safeBrowsingMode: linkCheck.mode },
       modelVersion: modelVersion ?? null,
       services,
     });
