@@ -12,7 +12,7 @@ Taban REST yolu `/api/v1` (ör. `http://localhost:8080/api/v1`) olup kökteki `G
 |---|---|---|---|---|---|
 | 1 | Giriş | `/login` | `LoginView.vue` | Anonim (giriş yapmışsa `/analyze`) | `POST /auth/login` |
 | 2 | Kayıt | `/register` | `RegisterView.vue` | Anonim (giriş yapmışsa `/analyze`) | `POST /auth/register` |
-| 3 | Mesaj Kontrol (Ana Ekran) | `/analyze` | `AnalyzeView.vue` | `user`, `admin` | `POST /messages/analyze`, `POST /messages/:id/feedback`, `GET /education-contents` |
+| 3 | Mesaj Kontrol (Ana Ekran) | `/analyze` | `AnalyzeView.vue` | `user`, `admin` | `POST /messages/analyze`, `POST /messages/:id/feedback`, `POST /complaints`, `GET /education-contents` |
 | 4 | Mesaj Geçmişi | `/history` | `HistoryView.vue` | `user`, `admin` | `GET /messages` |
 | 5 | Analiz Detayı | `/history/:id` | `HistoryDetailView.vue` | `user`, `admin` | `GET /messages/:id`, `POST /messages/:id/feedback`, `POST /complaints`, `GET /education-contents` |
 | 6 | Aile Grubu & Uyarılar | `/family` | `FamilyView.vue` | `user`, `admin` | `GET /family-groups/mine`, `POST /family-groups`, `POST /family-groups/:id/invites`, `DELETE /family-groups/:id/members/:userId`, `GET /family-alerts` |
