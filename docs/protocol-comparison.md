@@ -3,7 +3,7 @@
 > **Durum: taslak (Kişi 3).** SOA raporuna girecek bölüm; derleyen Kişi 2'dir ([`decisions.md`](decisions.md) §9). Katman adları hocanın kesin adlarıdır ([`decisions.md`](decisions.md) §13.1).
 >
 > Henüz kapanmayan üç nokta:
-> - `POST /api/v1/messages/analyze` (REST) ve `ClassifyMessage` (gRPC) gecikmeleri `MODEL_BACKEND=real` ile **bağımlılık birleşince ölçülecek** (§4.1).
+> - `POST /api/v1/messages/analyze` (REST) gerçek orkestrasyonla ölçüldü ama model `stub` kipinde; `ClassifyMessage` (gRPC) ve analyze'ın `MODEL_BACKEND=real` ölçümü gerçek model (K1-08) gelince alınacak (§4.1).
 > - Ulaşılamayan servis hatalarının (502, 503) canlı çıktısı **ORT-04'te alınacak** (§5.2).
 > - Seçim gerekçeleri (§7) Kişi 1 ve Kişi 2 ile **gözden geçirilecek**; teknik doğruluk onayı PR'da verilir.
 
@@ -83,7 +83,8 @@ Yorum:
 | Çağrı | Protokol | Kip | Ortalama | p95 | Durum |
 |---|---|---|---|---|---|
 | `GetComplaintStatus` (gateway'in SOAP istemcisiyle) | SOAP | gerçek HTTP + WSDL | **4,33 ms** | **5,21 ms** | Ölçüldü ([`latency-soap-status.json`](protocol-comparison/results/latency-soap-status.json)) |
-| `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=real` | – | – | **Bağımlılık birleşince ölçülecek.** Gateway'deki uç bugün sahte yanıt döner (Kişi 2, K2-08, PR #110 birleşmedi); orkestrasyon (gRPC + link-check + kayıt + bildirim) yok |
+| `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=stub` | **17,76 ms** | **22,55 ms** | Ölçüldü, stub modelle ([`latency-rest-analyze-stub.json`](protocol-comparison/results/latency-rest-analyze-stub.json)). Gerçek orkestrasyon (K2-08, PR #110 main'de): her çağrı yeni `analysis_results` kaydı açar; adımlar `classify > reported_number > persist > notify` (örnek metinde bağlantı olmadığı için `link_check` yok). Ölçüm 2026-12-14 21:16 UTC, 100 ardışık çağrı, 5 ısınma. `real` ölçümü K1-08 sonrası |
+| `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=real` | – | – | **Gerçek model (K1-08) gelince ölçülecek** |
 | `ClassifyMessage` | gRPC | `MODEL_BACKEND=real` | – | – | **Bağımlılık birleşince ölçülecek.** Gerçek model Kişi 1'in K1-08 kartına bağlı; ml-service bugün `real` kipini reddediyor (`MODEL_BACKEND=real henüz yok (K1-08)`) |
 
 Bağımlılıklar birleşince komutlar (sonuç `results/latency-<hedef>-real.json` dosyasına yazılır):
@@ -245,7 +246,7 @@ Sonuç: Elle denemesi en kolay olan REST'tir. SOAP, SoapUI sayesinde arayüzden 
 | Sözleşme | OpenAPI (`gateway.yaml`) | WSDL + XSD (`complaint.wsdl`) | `.proto` (`classifier.proto`) |
 | Biçim / taşıma | JSON / HTTP 1.1 | XML zarfı / HTTP 1.1 | Protobuf (ikili) / HTTP/2 |
 | Aynı ihbar, istek | 300 B | 669 B (×2,2) | 220 B (×0,7) |
-| Gecikme, ort. / p95 | analyze: ölçülecek (`real`) | GetComplaintStatus: 4,3 / 5,2 ms | ClassifyMessage: ölçülecek (`real`) |
+| Gecikme, ort. / p95 | analyze (stub model): 17,8 / 22,6 ms | GetComplaintStatus: 4,3 / 5,2 ms | ClassifyMessage: ölçülecek (`real`) |
 | Geçersiz istek | 400 `VALIDATION_ERROR` | 500 Fault `INVALID_REQUEST` | `INVALID_ARGUMENT` |
 | Neden | Tarayıcı doğal konuşur | Kurumlar arası resmî sözleşme | Diller arası, hızlı, tip güvenli sıcak yol |
 
