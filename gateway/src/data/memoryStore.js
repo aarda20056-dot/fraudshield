@@ -14,6 +14,8 @@ export function createMemoryStore() {
   let auditLogs = [];
   let familyGroups = new Map();
   let complaints = new Map();
+  let notifications = new Map();
+  let messages = new Map();
 
   const isOpenInvite = (invite, now) => invite.acceptedAt === null && invite.expiresAt > now;
   const isMember = (group, userId) => group.members.some((member) => member.userId === userId);
@@ -30,6 +32,8 @@ export function createMemoryStore() {
       auditLogs = [];
       familyGroups = new Map();
       complaints = new Map();
+      notifications = new Map();
+      messages = new Map();
     },
 
     users: {
@@ -57,6 +61,12 @@ export function createMemoryStore() {
         const user = users.get(id);
         if (!user) return null;
         Object.assign(user, { fullName, updatedAt: at });
+        return copy(user);
+      },
+      async updatePreferences(id, preferences, at) {
+        const user = users.get(id);
+        if (!user) return null;
+        Object.assign(user, { preferences: copy(preferences), updatedAt: at });
         return copy(user);
       },
     },
@@ -205,6 +215,41 @@ export function createMemoryStore() {
       async insert({ id = newId(), ...fields }) {
         complaints.set(id, { id, ...copy(fields) });
         return copy(complaints.get(id));
+      },
+    },
+
+    // notifications: the gateway only reads (the notification service writes);
+    // insert() is for the tests.
+    notifications: {
+      async listInApp(userId, { page, limit }) {
+        const mine = [...notifications.values()]
+          .filter((n) => n.userId === userId && n.channel === 'in_app')
+          .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
+        return { items: copy(mine.slice((page - 1) * limit, page * limit)), total: mine.length };
+      },
+      async insert({ id = newId(), readAt = null, ...fields }) {
+        notifications.set(id, { id, readAt, ...copy(fields) });
+        return copy(notifications.get(id));
+      },
+    },
+
+    // messages: written by the messages module (Kişi 2); the family alerts
+    // read the high-risk ones. insert() is for the tests.
+    messages: {
+      /**
+       * High-risk messages of several users, each from its own moment on,
+       * newest first: windows = [{ userId, since }].
+       */
+      async listHighRisk(windows, { page, limit }) {
+        const sinceOf = new Map(windows.map(({ userId, since }) => [userId, since]));
+        const found = [...messages.values()]
+          .filter((m) => sinceOf.has(m.userId) && m.analysis?.riskLevel === 'high' && m.createdAt > sinceOf.get(m.userId))
+          .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
+        return { items: copy(found.slice((page - 1) * limit, page * limit)), total: found.length };
+      },
+      async insert({ id = newId(), ...fields }) {
+        messages.set(id, { id, ...copy(fields) });
+        return copy(messages.get(id));
       },
     },
 

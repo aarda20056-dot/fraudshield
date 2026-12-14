@@ -55,6 +55,16 @@ function toComplaint(doc) {
 /** An open invite: not accepted and not expired at `now`. */
 const openInvite = (email, now) => ({ email, acceptedAt: null, expiresAt: { $gt: now } });
 
+function toNotification(doc) {
+  const { _id, eventType, channel, title, body, payload, readAt, createdAt } = doc;
+  return { id: hex(_id), eventType, channel, title, body, payload, readAt: readAt ?? null, createdAt };
+}
+
+function toMessage(doc) {
+  const { _id, userId, text, analysis, createdAt } = doc;
+  return { id: hex(_id), userId: hex(userId), text, analysis, createdAt };
+}
+
 function toDevice(doc) {
   if (!doc) return null;
   const { _id, userId, deviceKey, userAgent, lastSeenAt, createdAt } = doc;
@@ -69,6 +79,8 @@ export function createMongoStore(db) {
   const auditLogs = db.collection('audit_logs');
   const familyGroups = db.collection('family_groups');
   const complaints = db.collection('complaints');
+  const notifications = db.collection('notifications');
+  const messages = db.collection('messages');
   const MAX_TIME_MS = 2_000;
 
   return {
@@ -109,6 +121,16 @@ export function createMongoStore(db) {
           await users.findOneAndUpdate(
             { _id: oid(id) },
             { $set: { fullName, updatedAt: at } },
+            { returnDocument: 'after', maxTimeMS: MAX_TIME_MS },
+          ),
+        );
+      },
+      // The only writer of users.preferences (PUT /users/me/notification-preferences).
+      async updatePreferences(id, preferences, at) {
+        return toUser(
+          await users.findOneAndUpdate(
+            { _id: oid(id) },
+            { $set: { preferences, updatedAt: at } },
             { returnDocument: 'after', maxTimeMS: MAX_TIME_MS },
           ),
         );
@@ -324,6 +346,61 @@ export function createMongoStore(db) {
         const doc = { ...(id && { _id: oid(id) }), userId: oid(userId), messageId: oid(messageId), ...fields };
         const { insertedId } = await complaints.insertOne(doc);
         return toComplaint({ ...doc, _id: insertedId });
+      },
+    },
+
+    // notifications: gateway_rw only reads; the notification service is the
+    // only writer (readAt included). insert() is for the tests.
+    // The list is meant for the {userId: 1, createdAt: -1} index (mongo-design.md §6).
+    notifications: {
+      async listInApp(userId, { page, limit }) {
+        const filter = { userId: oid(userId), channel: 'in_app' };
+        const [docs, total] = await Promise.all([
+          notifications
+            .find(filter, { maxTimeMS: MAX_TIME_MS })
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray(),
+          notifications.countDocuments(filter, { maxTimeMS: MAX_TIME_MS }),
+        ]);
+        return { items: docs.map(toNotification), total };
+      },
+      async insert({ id, userId, readAt = null, ...fields }) {
+        const doc = { ...(id && { _id: oid(id) }), userId: oid(userId), readAt, ...fields };
+        const { insertedId } = await notifications.insertOne(doc);
+        return toNotification({ ...doc, _id: insertedId });
+      },
+    },
+
+    // messages: written by the messages module (Kişi 2). GET /family-alerts
+    // reads the high-risk messages of the protected members, each from the
+    // moment the guardian joined (notification-contract.md §8.1).
+    messages: {
+      async listHighRisk(windows, { page, limit }) {
+        if (windows.length === 0) return { items: [], total: 0 };
+        const filter = {
+          $or: windows.map(({ userId, since }) => ({
+            userId: oid(userId),
+            'analysis.riskLevel': 'high',
+            createdAt: { $gt: since },
+          })),
+        };
+        const [docs, total] = await Promise.all([
+          messages
+            .find(filter, { projection: { userId: 1, text: 1, analysis: 1, createdAt: 1 }, maxTimeMS: MAX_TIME_MS })
+            .sort({ createdAt: -1, _id: -1 })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .toArray(),
+          messages.countDocuments(filter, { maxTimeMS: MAX_TIME_MS }),
+        ]);
+        return { items: docs.map(toMessage), total };
+      },
+      async insert({ id, userId, ...fields }) {
+        const doc = { ...(id && { _id: oid(id) }), userId: oid(userId), ...fields };
+        const { insertedId } = await messages.insertOne(doc);
+        return toMessage({ ...doc, _id: insertedId });
       },
     },
 
