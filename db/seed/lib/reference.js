@@ -2,14 +2,13 @@
 // Hepsi tekrar çalıştırılabilir upsert'lerdir; anahtarlar init betiğindeki benzersiz indekslerdir.
 'use strict';
 
-const { existsSync, readFileSync } = require('node:fs');
+const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { readPatternFile } = require('./patterns.js');
 
 const REPO = path.resolve(__dirname, '../../..');
 const CONVENTIONS = path.join(REPO, 'docs/api-conventions.md');
 const TEMPLATE_FILE = path.join(REPO, 'services/notification/templates/notification-templates.json');
-const TEMPLATE_FALLBACK = path.join(__dirname, '../data/notification-templates.fallback.json');
 const EDUCATION_FILE = path.join(__dirname, '../data/education-contents.json');
 
 // ---------- roles ----------
@@ -107,13 +106,11 @@ const BLACKLIST = [
 ].map(([domain, note]) => ({ domain, source: 'seed', isActive: true, note }));
 
 // ---------- notification_templates ----------
-// Metinler Kişi 3'ün: services/notification/templates/notification-templates.json (#117).
-// O dosya henüz ana dalda değilse #117'deki metnin birebir kopyası (data/) kullanılır;
-// #117 birleşince kopya silinir (test, iki dosya birlikte varsa aynı olduklarını denetler).
+// Metinler Kişi 3'ün: services/notification/templates/notification-templates.json (#117, #148).
+// Tek kaynak o dosya; seed ayrı bir kopya tutmaz.
 function readNotificationTemplates() {
-  const source = existsSync(TEMPLATE_FILE) ? TEMPLATE_FILE : TEMPLATE_FALLBACK;
-  const templates = JSON.parse(readFileSync(source, 'utf8'));
-  return { source: path.relative(REPO, source).split(path.sep).join('/'), templates };
+  const templates = JSON.parse(readFileSync(TEMPLATE_FILE, 'utf8'));
+  return { source: path.relative(REPO, TEMPLATE_FILE).split(path.sep).join('/'), templates };
 }
 
 function readEducationContents() {
@@ -140,5 +137,4 @@ module.exports = {
   DEMO_ACCOUNTS,
   FAKER_USER_SECRET: DEMO.fakerUserSecret,
   TEMPLATE_FILE,
-  TEMPLATE_FALLBACK,
 };

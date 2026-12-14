@@ -49,7 +49,7 @@ Her koşuda (`--reference-only` dahil) oluşur ya da güncellenir. Giriş bilgil
 | `settings` | `risk.mediumThreshold` = 40, `risk.highThreshold` = 70 (#104'ün okuduğu anahtarlar). Var olan değer ezilmez; `--reset` ile 40/70'e döner. |
 | `scam_categories` | 3 seviye, 27 düğüm. Kalıp dosyasındaki altı `categorySlug` ve `other` yapraktır (`ancestors[]` + `parentId`). |
 | `scam_patterns` | [`services/ml-service/patterns/scam_patterns.json`](../../services/ml-service/patterns/scam_patterns.json), alanlar değiştirilmeden (`replaceOne`). Belge sayısı = dosyadaki kayıt sayısı (24). |
-| `notification_templates` | Kişi 3'ün `services/notification/templates/notification-templates.json` dosyası (#117). Dosya ana dalda yoksa `data/notification-templates.fallback.json` (o dosyanın birebir kopyası) kullanılır; #117 birleşince kopya silinir. |
+| `notification_templates` | Kişi 3'ün `services/notification/templates/notification-templates.json` dosyası (#117). Tek kaynak bu dosyadır; seed ayrı kopya tutmaz. |
 | `education_contents` | `data/education-contents.json`, 10 içerik. |
 | `blacklisted_domains` | 15 alan adı, eTLD+1 (`.example` / `.test`), `source: 'seed'`, `expiresAt` ve `urlHash` yok: TTL seed kayıtlarını silmez (#105). |
 
