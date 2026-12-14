@@ -3,14 +3,28 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.js'
+import { useAnalysisStore } from '@/stores/analysis.js'
+import { useHistoryStore } from '@/stores/history.js'
+import { useComplaintsStore } from '@/stores/complaints.js'
+import { useFamilyStore } from '@/stores/family.js'
 import { useNotificationsStore } from '@/stores/notifications.js'
+import { useSettingsStore } from '@/stores/settings.js'
+import { useAdminStore } from '@/stores/admin.js'
+import { useStatsStore } from '@/stores/stats.js'
 import ModeIndicator from './ModeIndicator.vue'
 import NotificationBell from './NotificationBell.vue'
 import tr from '@/locales/tr.js'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const analysisStore = useAnalysisStore()
+const historyStore = useHistoryStore()
+const complaintsStore = useComplaintsStore()
+const familyStore = useFamilyStore()
 const notificationsStore = useNotificationsStore()
+const settingsStore = useSettingsStore()
+const adminStore = useAdminStore()
+const statsStore = useStatsStore()
 const { mdAndUp } = useDisplay()
 
 const drawerOpen = ref(false)
@@ -42,7 +56,14 @@ const mobilePrimaryItems = computed(() => [
 async function handleLogout() {
   loggingOut.value = true
   try {
+    analysisStore.reset()
+    historyStore.reset()
+    complaintsStore.reset()
+    familyStore.reset()
     notificationsStore.reset()
+    settingsStore.reset()
+    adminStore.reset()
+    statsStore.reset()
     await authStore.logout()
     await router.push('/login')
   } finally {

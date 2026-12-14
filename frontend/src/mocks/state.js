@@ -6,18 +6,26 @@ import { initialNotifications } from './fixtures/notifications.js'
 import { mockEducationContents } from './fixtures/education.js'
 import { initialAdminFeedback, initialAdminSettings } from './fixtures/admin.js'
 
-export const mockState = {
-  users: structuredClone(demoUsers),
-  devices: structuredClone(demoDevices),
-  currentUserId: demoUsers[0].id,
-  messages: structuredClone(initialMessages),
-  complaints: structuredClone(initialComplaints),
-  familyGroups: structuredClone(initialFamilyGroups),
-  familyAlerts: structuredClone(initialFamilyAlerts),
-  notifications: structuredClone(initialNotifications),
-  educationContents: structuredClone(mockEducationContents),
-  adminFeedback: structuredClone(initialAdminFeedback),
-  adminSettings: structuredClone(initialAdminSettings),
+function createInitialMockState() {
+  return {
+    users: structuredClone(demoUsers),
+    devices: structuredClone(demoDevices),
+    currentUserId: demoUsers[0].id,
+    messages: structuredClone(initialMessages),
+    complaints: structuredClone(initialComplaints),
+    familyGroups: structuredClone(initialFamilyGroups),
+    familyAlerts: structuredClone(initialFamilyAlerts),
+    notifications: structuredClone(initialNotifications),
+    educationContents: structuredClone(mockEducationContents),
+    adminFeedback: structuredClone(initialAdminFeedback),
+    adminSettings: structuredClone(initialAdminSettings),
+  }
+}
+
+export const mockState = createInitialMockState()
+
+export function resetMockState() {
+  Object.assign(mockState, createInitialMockState())
 }
 
 export function getCurrentMockUser(request) {

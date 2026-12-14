@@ -93,6 +93,18 @@ import { createStatsRecorder } from '@fraudshield/db-models';
 const analyze = createAnalyzer({ /* ... */ recordAnalysisStats: createStatsRecorder(mongo.client.db()) });
 ```
 
+## Stats pipeline'ları (`@fraudshield/db-models/pipelines`, K4-06)
+
+Dört stats ucunun pipeline üreticileri saf fonksiyonlardır (mongoose'a bağımlı değil; mongosh betikleri de `require` ile alır). Her biri `{weeks, limit, now}` alır ve **tek belge** döndüren bir pipeline verir; o belge REST yanıt gövdesidir.
+
+```js
+const { STATS, normalizeParams } = require('@fraudshield/db-models/pipelines');
+const { collection, build } = STATS.summary; // summary · weekly-by-category · top-reported-numbers · malicious-domains
+const [body] = await db.collection(collection).aggregate(build(normalizeParams(req.query))).toArray();
+```
+
+`normalizeParams()` geçersiz `weeks` (1-26) ya da `limit` (1-50) için `RangeError` atar. Ayrıntı ve kanıt: `docs/nosql/aggregation.md`, grafik eşlemesi: `docs/nosql/stats-mapping.md`.
+
 ## Kurallar
 
 - **`.lean()`:** yalnız okunan ve yanıta giden sorgularda `.lean()` kullanın (geçmiş listesi, stats, admin listeleri). Düz nesne döner, Mongoose belge nesnesi kurulmaz, hızlıdır. Belgeyi değiştirip `save()` edecekseniz `.lean()` kullanmayın.

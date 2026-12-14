@@ -3,11 +3,13 @@ import { defineStore } from 'pinia'
 import { useAuthStore } from './auth.js'
 import { notificationService } from '@/services/notificationService.js'
 import { normalizeApiError } from '@/services/errorMessages.js'
+import { createRequestGuard } from './requestGuard.js'
 
 const POLL_INTERVAL_MS = 30000
 
 export const useNotificationsStore = defineStore('notifications', () => {
   const authStore = useAuthStore()
+  const guard = createRequestGuard()
 
   const items = ref([])
   const bellItems = ref([])
@@ -25,6 +27,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
   const unreadCount = computed(() => bellItems.value.filter((item) => item.readAt === null).length)
 
   async function fetchList(nextPage = page.value, { silent = false } = {}) {
+    const gen = guard.capture()
     if (!silent) {
       loading.value = true
     }
@@ -34,6 +37,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
         page: nextPage,
         limit: limit.value,
       })
+      if (!guard.isCurrent(gen)) return
       items.value = res.items || []
       page.value = res.page ?? nextPage
       limit.value = res.limit ?? limit.value
@@ -42,20 +46,23 @@ export const useNotificationsStore = defineStore('notifications', () => {
         bellItems.value = items.value
       }
     } catch (err) {
+      if (!guard.isCurrent(gen)) return
       error.value = normalizeApiError(err)
     } finally {
-      if (!silent) {
+      if (guard.isCurrent(gen) && !silent) {
         loading.value = false
       }
     }
   }
 
   async function pollBell() {
+    const gen = guard.capture()
     try {
       const res = await notificationService.list({
         page: 1,
         limit: limit.value,
       })
+      if (!guard.isCurrent(gen)) return
       bellItems.value = res.items || []
       if (page.value === 1 && items.value.length > 0) {
         items.value = res.items || []
@@ -74,24 +81,31 @@ export const useNotificationsStore = defineStore('notifications', () => {
   }
 
   async function markRead(id) {
+    const gen = guard.capture()
     markingId.value = id
     try {
       const updated = await notificationService.markRead(id)
+      if (!guard.isCurrent(gen)) return null
       const readAt = updated?.readAt || new Date().toISOString()
       applyReadTimestamp(items.value, id, readAt)
       applyReadTimestamp(bellItems.value, id, readAt)
       return updated
     } catch (err) {
+      if (!guard.isCurrent(gen)) return null
       throw normalizeApiError(err)
     } finally {
-      markingId.value = null
+      if (guard.isCurrent(gen)) {
+        markingId.value = null
+      }
     }
   }
 
   async function markAllRead() {
+    const gen = guard.capture()
     markingAll.value = true
     try {
       const res = await notificationService.markAllRead()
+      if (!guard.isCurrent(gen)) return null
       const now = new Date().toISOString()
       for (const list of [items.value, bellItems.value]) {
         for (const item of list) {
@@ -103,9 +117,12 @@ export const useNotificationsStore = defineStore('notifications', () => {
       await Promise.all([fetchList(page.value, { silent: true }), pollBell()])
       return res
     } catch (err) {
+      if (!guard.isCurrent(gen)) return null
       throw normalizeApiError(err)
     } finally {
-      markingAll.value = false
+      if (guard.isCurrent(gen)) {
+        markingAll.value = false
+      }
     }
   }
 
@@ -149,12 +166,16 @@ export const useNotificationsStore = defineStore('notifications', () => {
   }
 
   function reset() {
+    guard.invalidate()
     stopPolling()
     items.value = []
     bellItems.value = []
     page.value = 1
     total.value = 0
+    loading.value = false
     error.value = null
+    markingId.value = null
+    markingAll.value = false
   }
 
   return {
