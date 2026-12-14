@@ -15,20 +15,6 @@ export const initialNotifications = [
     createdAt: '2026-12-09T09:15:01Z',
   },
   {
-    id: '6650a0000000000000000142',
-    userId: null,
-    eventType: 'FAMILY_INVITE',
-    title: 'Ayşe Demir sizi aile grubuna davet etti',
-    body: 'Demir Ailesi aile grubuna koruyucu olarak davet edildiniz.',
-    payload: {
-      groupId: '6650a0000000000000000021',
-      email: 'zeynep.demo@example.com',
-      token: 'demo-invite-token-zeynep-01',
-    },
-    readAt: null,
-    createdAt: '2026-12-09T09:18:00Z',
-  },
-  {
     id: '6650a0000000000000000143',
     userId: '6650a0000000000000000001',
     eventType: 'COMPLAINT_STATUS_CHANGED',

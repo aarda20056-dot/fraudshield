@@ -192,7 +192,7 @@ export const messageHandlers = [
 
     mockState.messages.unshift(analyzed)
 
-    if (analyzed.familyNotified) {
+    if (analyzed.riskLevel === 'high' && guardians.length > 0) {
       mockState.familyAlerts.unshift({
         messageId: analyzed.id,
         protectedUser: {
@@ -205,6 +205,9 @@ export const messageHandlers = [
         messageText: null,
         createdAt: analyzed.createdAt,
       })
+    }
+
+    if (analyzed.familyNotified) {
       for (const guardian of eligibleGuardians) {
         if (guardian.preferences?.notifications?.inApp === false) continue
         mockState.notifications.unshift({

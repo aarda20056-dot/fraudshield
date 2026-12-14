@@ -219,25 +219,31 @@ export const familyHandlers = [
     if (scenarioRes) return scenarioRes
 
     const user = getCurrentMockUser(request)
-    const protectedUserIds = new Set()
+    const protectedJoinedSince = new Map()
     for (const group of mockState.familyGroups) {
-      const isGuardianInGroup = group.members.some(
+      const guardianMember = group.members.find(
         (m) => m.userId === user.id && m.role === 'guardian'
       )
-      if (!isGuardianInGroup) continue
+      if (!guardianMember) continue
+      const joinedMs = new Date(guardianMember.joinedAt).getTime()
       for (const m of group.members) {
-        if (m.role === 'protected') {
-          protectedUserIds.add(m.userId)
+        if (m.role !== 'protected') continue
+        const prev = protectedJoinedSince.get(m.userId)
+        if (prev === undefined || joinedMs < prev) {
+          protectedJoinedSince.set(m.userId, joinedMs)
         }
       }
     }
-    if (protectedUserIds.size === 0) {
+    if (protectedJoinedSince.size === 0) {
       return HttpResponse.json({ items: [], page: 1, limit: 20, total: 0 })
     }
 
     const url = new URL(request.url)
     const hydrated = mockState.familyAlerts
-      .filter((alert) => protectedUserIds.has(alert.protectedUser.userId))
+      .filter((alert) => {
+        const joinedMs = protectedJoinedSince.get(alert.protectedUser.userId)
+        return joinedMs !== undefined && new Date(alert.createdAt).getTime() >= joinedMs
+      })
       .map((alert) => {
         const protectedOwner = mockState.users.find((u) => u.id === alert.protectedUser.userId)
         const originalMsg = mockState.messages.find((m) => m.id === alert.messageId)
