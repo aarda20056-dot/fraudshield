@@ -352,13 +352,16 @@ export function createMongoStore(db) {
     // notifications: gateway_rw only reads; the notification service is the
     // only writer (readAt included). insert() is for the tests.
     // The list is meant for the {userId: 1, createdAt: -1} index (mongo-design.md §6).
+    // The sort is createdAt alone, without an _id tie-break, so that the index
+    // gives the order and the query reads only one page of keys (explain:
+    // LIMIT > FETCH > IXSCAN, 20 keys for 20 items; with _id it adds a SORT).
     notifications: {
       async listInApp(userId, { page, limit }) {
         const filter = { userId: oid(userId), channel: 'in_app' };
         const [docs, total] = await Promise.all([
           notifications
             .find(filter, { maxTimeMS: MAX_TIME_MS })
-            .sort({ createdAt: -1, _id: -1 })
+            .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
             .toArray(),
@@ -375,7 +378,10 @@ export function createMongoStore(db) {
 
     // messages: written by the messages module (Kişi 2). GET /family-alerts
     // reads the high-risk messages of the protected members, each from the
-    // moment the guardian joined (notification-contract.md §8.1).
+    // moment the guardian joined (notification-contract.md §8.1). With the
+    // {userId: 1, 'analysis.riskLevel': 1, createdAt: -1} index each $or branch
+    // is one index range and the branches are merged in order (SORT_MERGE);
+    // the sort is createdAt alone for the same reason as above.
     messages: {
       async listHighRisk(windows, { page, limit }) {
         if (windows.length === 0) return { items: [], total: 0 };
@@ -389,7 +395,7 @@ export function createMongoStore(db) {
         const [docs, total] = await Promise.all([
           messages
             .find(filter, { projection: { userId: 1, text: 1, analysis: 1, createdAt: 1 }, maxTimeMS: MAX_TIME_MS })
-            .sort({ createdAt: -1, _id: -1 })
+            .sort({ createdAt: -1 })
             .skip((page - 1) * limit)
             .limit(limit)
             .toArray(),
