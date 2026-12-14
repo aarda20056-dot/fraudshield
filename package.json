@@ -17,7 +17,10 @@
   "scripts": {
     "lint:openapi": "redocly lint contracts/openapi/gateway.yaml --format=stylish",
     "test:contracts": "node --test \"tests/contracts/*.test.mjs\"",
-    "check:contracts": "npm run lint:openapi && npm run test:contracts"
+    "check:contracts": "npm run lint:openapi && npm run test:contracts",
+    "e2e:wait": "node tests/e2e/wait-for-stack.mjs",
+    "e2e:up": "node tests/e2e/wait-for-stack.mjs --up",
+    "test:e2e": "node tests/e2e/wait-for-stack.mjs && node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\""
   },
   "devDependencies": {
     "@redocly/cli": "2.90.0",
