@@ -230,7 +230,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
   "modelVersion": "v1.0",
   "triggers": [
     { "term": "şifrenizi", "category": "credential-request", "weight": 0.9, "patternCode": "CRED-001" },
-    { "term": "Acil", "category": "urgency", "weight": 0.6, "patternCode": "URG-001" }
+    { "term": "Acil", "category": "urgency", "weight": 0.3, "patternCode": "URG-001" }
   ],
   "matchedPatternIds": [ { "$oid": "6650a0000000000000000091" }, { "$oid": "6650a0000000000000000092" } ],
   "recommendations": ["Bağlantıya tıklamayın.", "Bankanızı resmi numarasından arayın."],
@@ -284,7 +284,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 ]
 ```
 
-Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak verilmiştir. Kesin liste K4-05 seed'inde Kişi 1'in kalıp dosyasındaki `categorySlug` değerlerinden kurulur. `enums.md` dosyasındaki yedi slug (`urgency`, `credential-request`, `prize-reward`, `institution-impersonation`, `suspicious-link`, `money-transfer`, `other`) ağacın yapraklarıdır.
+Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak verilmiştir. Kesin ağaç K4-05 seed'indedir ([`db/seed/lib/reference.js`](../../db/seed/lib/reference.js), 3 seviye, 27 düğüm); Kişi 1'in kalıp dosyasındaki her `categorySlug` bir yapraktır. `enums.md` dosyasındaki yedi slug (`urgency`, `credential-request`, `prize-reward`, `institution-impersonation`, `suspicious-link`, `money-transfer`, `other`) ağacın yapraklarıdır.
 
 ### 2.10 scam_patterns
 
@@ -292,13 +292,14 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 - **Ana alanlar (§13.3, birebir):** `code` (benzersiz), `categorySlug` → scam_categories.slug, `type` (`keyword | regex`), `pattern`, `weight`, `isActive`.
 - **Karar:** Arama tablosu. Kategoriye slug ile bağlanır. Belgeler `services/ml-service/patterns/scam_patterns.json` dosyasından **alanları değiştirilmeden** yüklenir. Fazladan alan eklenmez ki Kişi 1'in dosyasıyla birebir kalsın. ml-service kalıpları **normalize edilmiş** metinde arar (`şifre` → `sifre`), bu yüzden `pattern` da Türkçe karaktersiz, küçük harfli biçimde yazılır. `weight` 0-1 arası ondalık sayıdır.
 - **Yazan:** seed (Kişi 1'in dosyasından). **Okuyan:** ml-service, gateway messages.
+- Aşağıdaki iki örnek belge K4-05'te kalıp dosyasıyla eşitlendi (#41): `URG-001` ağırlığı 0.3, `CRED-001` kalıbı dosyadaki genişletilmiş hâli.
 
 ```json
 [
   { "_id": { "$oid": "6650a0000000000000000091" }, "code": "CRED-001", "categorySlug": "credential-request", "type": "regex",
-    "pattern": "(sifre|parola|sms kodu)(nizi)?\\s*(giriniz|gonderin|paylasin)", "weight": 0.9, "isActive": true },
+    "pattern": "(sifre|parola|sms kodu)(nizi|niz)?\\s*(giriniz|girin|gonderin|gonderiniz|paylasin|paylasiniz)", "weight": 0.9, "isActive": true },
   { "_id": { "$oid": "6650a0000000000000000092" }, "code": "URG-001", "categorySlug": "urgency", "type": "keyword",
-    "pattern": "acil", "weight": 0.6, "isActive": true }
+    "pattern": "acil", "weight": 0.3, "isActive": true }
 ]
 ```
 
@@ -348,7 +349,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   - **`statusHistory[]` gömülü:** ihbar ekranı geçmişi kayıtla birlikte gösterir. Dizi sınırlıdır, en çok altı durum olur. Durum değişikliğinde `$set status` ve `$push statusHistory` tek atomik güncellemede yapılır.
   - **`rawSoapEnvelope` gömülü:** ham XML dizeleridir ve GET /complaints/:id yanıtında aynen döner.
   - **Kurum kaydı ayrı koleksiyondadır** (`institution_complaints`). Sahibi ve DB kullanıcısı farklıdır ve SOA sınırını gösterir.
-  - **`lastSyncedAt` (öneri, K3-08 / #120; Kişi 4 şemaya ve `{status: 1, lastSyncedAt: 1}` indeksine ekleyecek):** durum eşitleme işinin kurumu bu ihbar için en son sorduğu zaman (gateway saati). İş her turda açık ihbarları `{lastSyncedAt: 1}` sırasıyla alır (hiç sorulmamış olan alan yokken en başa gelir) ve sorduğu her kayda yazar; böylece 100'den fazla açık ihbar turlar boyunca sırayla sorulur. API yanıtlarında dönmez. Kurumdan gelen durum satırlarında `statusHistory[].at` kurumun `updatedAt` değeridir (`docs/soap-examples.md` §6).
+  - **`lastSyncedAt` (K3-08 / #120; doğrulayıcıda `date`, isteğe bağlı; indeks `{status: 1, lastSyncedAt: 1, _id: 1}`):** durum eşitleme işinin kurumu bu ihbar için en son sorduğu zaman (gateway saati). İş her turda açık ihbarları `{lastSyncedAt: 1}` sırasıyla alır (hiç sorulmamış olan alan yokken en başa gelir) ve sorduğu her kayda yazar; böylece 100'den fazla açık ihbar turlar boyunca sırayla sorulur. API yanıtlarında dönmez. Kurumdan gelen durum satırlarında `statusHistory[].at` kurumun `updatedAt` değeridir (`docs/soap-examples.md` §6).
 - **Yazan:** gateway complaints (durum eşitleme işi Kişi 3'te). **Okuyan:** ihbar ekranları, stats (top-reported-numbers).
 
 ```json

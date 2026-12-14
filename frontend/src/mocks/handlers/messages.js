@@ -1,10 +1,11 @@
 import { http, HttpResponse, delay } from 'msw'
-import { mockState, nextObjectId } from '../state.js'
+import { mockState, getCurrentMockUser, nextObjectId } from '../state.js'
 import { toMessageListItem } from '../fixtures/messages.js'
 import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 
 let msgSeq = 300
 let fbSeq = 400
+let msgNotifSeq = 900
 
 function computeRiskLevel(score) {
   const med = mockState.adminSettings['risk.mediumThreshold'] ?? 40
@@ -145,6 +146,24 @@ function analyzeTextMock(text, sender, channel) {
   }
 }
 
+function getGuardianUsersForProtected(protectedUserId) {
+  const guardianIds = new Set()
+  for (const group of mockState.familyGroups) {
+    const isProtected = group.members.some(
+      (m) => m.userId === protectedUserId && m.role === 'protected'
+    )
+    if (!isProtected) continue
+    for (const m of group.members) {
+      if (m.role === 'guardian' && m.userId !== protectedUserId) {
+        guardianIds.add(m.userId)
+      }
+    }
+  }
+  return Array.from(guardianIds)
+    .map((id) => mockState.users.find((u) => u.id === id))
+    .filter(Boolean)
+}
+
 export const messageHandlers = [
   http.post('*/api/v1/messages/analyze', async ({ request }) => {
     const scenarioRes = await maybeApplyScenario(request)
@@ -161,8 +180,54 @@ export const messageHandlers = [
 
     await delay(800)
 
+    const user = getCurrentMockUser(request)
+    const guardians = getGuardianUsersForProtected(user.id)
+    const eligibleGuardians = guardians.filter(
+      (g) =>
+        g.preferences?.notifications?.inApp !== false ||
+        g.preferences?.notifications?.email !== false
+    )
+
     const analyzed = analyzeTextMock(text, body.sender, body.channel)
+    if (analyzed.familyNotified && eligibleGuardians.length === 0) {
+      analyzed.familyNotified = false
+      analyzed.steps = analyzed.steps.filter((s) => s.name !== 'notify')
+    }
+
     mockState.messages.unshift(analyzed)
+
+    if (analyzed.familyNotified) {
+      mockState.familyAlerts.unshift({
+        messageId: analyzed.id,
+        protectedUser: {
+          userId: user.id,
+          fullName: user.fullName,
+        },
+        riskScore: analyzed.riskScore,
+        riskLevel: analyzed.riskLevel,
+        label: analyzed.label,
+        messageText: null,
+        createdAt: analyzed.createdAt,
+      })
+      for (const guardian of eligibleGuardians) {
+        if (guardian.preferences?.notifications?.inApp === false) continue
+        mockState.notifications.unshift({
+          id: nextObjectId(msgNotifSeq++),
+          userId: guardian.id,
+          eventType: 'HIGH_RISK_DETECTED',
+          title: `${user.fullName} şüpheli bir mesaj aldı`,
+          body: `Risk puanı ${analyzed.riskScore}/100. Kendisini arayın; mesajdaki bağlantılara tıklamamasını söyleyin.`,
+          payload: {
+            messageId: analyzed.id,
+            riskScore: analyzed.riskScore,
+            riskLevel: analyzed.riskLevel,
+            label: analyzed.label,
+          },
+          readAt: null,
+          createdAt: analyzed.createdAt,
+        })
+      }
+    }
 
     const analysisResult = { ...analyzed }
     delete analysisResult.text

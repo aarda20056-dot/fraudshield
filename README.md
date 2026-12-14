@@ -68,7 +68,7 @@ docker compose ps                    # ikisi de "healthy" olmalı
 
 **CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** her PR'da ve `main`'e her birleştirmede üç iş koşar: `node` (workspace başına lint ve test, `mongo:7.0` servisiyle; testler `TEST_MONGO_URI` okur), `contracts` (OpenAPI lint ve sözleşme testleri, `classifier.proto` derlemesi, `docker compose config`) ve `stack` (compose ile mongo, mailpit, gateway ve link-check'i kaldırıp duman testi). Kendi servisinizi eklemek için dosyadaki "Add" yorumlarına bakın.
 
-- **Ön yüz (`frontend/`):** Node.js 26.x LTS (`v26.14.0`, bkz. `frontend/.nvmrc`). Ayrıntılar için [`frontend/README.md`](frontend/README.md).
+- **Ön yüz (`frontend/`):** Node.js 26.x LTS (`26`, bkz. `frontend/.nvmrc` ve `frontend/package.json` `engines: ">=26 <27"`). Ayrıntılar için [`frontend/README.md`](frontend/README.md).
 
 ## Kurallar
 

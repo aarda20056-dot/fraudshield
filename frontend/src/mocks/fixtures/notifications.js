@@ -1,6 +1,7 @@
 export const initialNotifications = [
   {
     id: '6650a0000000000000000141',
+    userId: '6650a0000000000000000002',
     eventType: 'HIGH_RISK_DETECTED',
     title: 'Ayşe Demir şüpheli bir mesaj aldı',
     body: 'Risk puanı 92/100. Kendisini arayın; mesajdaki bağlantılara tıklamamasını söyleyin.',
@@ -15,18 +16,21 @@ export const initialNotifications = [
   },
   {
     id: '6650a0000000000000000142',
+    userId: null,
     eventType: 'FAMILY_INVITE',
-    title: 'Aile grubu daveti gönderildi',
-    body: 'zeynep.demo@example.com adresine koruyucu daveti iletildi.',
+    title: 'Ayşe Demir sizi aile grubuna davet etti',
+    body: 'Demir Ailesi aile grubuna koruyucu olarak davet edildiniz.',
     payload: {
       groupId: '6650a0000000000000000021',
       email: 'zeynep.demo@example.com',
+      token: 'demo-invite-token-zeynep-01',
     },
     readAt: null,
     createdAt: '2026-12-09T09:18:00Z',
   },
   {
     id: '6650a0000000000000000143',
+    userId: '6650a0000000000000000001',
     eventType: 'COMPLAINT_STATUS_CHANGED',
     title: 'İhbarınızın durumu değişti',
     body: 'CMP-2026-7K2Q9XHB numaralı ihbarınız incelemeye alındı.',
@@ -40,6 +44,7 @@ export const initialNotifications = [
   },
   {
     id: '6650a0000000000000000144',
+    userId: '6650a0000000000000000002',
     eventType: 'HIGH_RISK_DETECTED',
     title: 'Ayşe Demir şüpheli bir mesaj aldı',
     body: 'Risk puanı 88/100. Sahte kargo uyarısı tespit edildi.',
@@ -54,6 +59,7 @@ export const initialNotifications = [
   },
   {
     id: '6650a0000000000000000145',
+    userId: '6650a0000000000000000001',
     eventType: 'COMPLAINT_STATUS_CHANGED',
     title: 'İhbarınız sonuçlandı',
     body: 'CMP-2026-9N3P5WKL numaralı ihbarınız kurum tarafından sonuçlandırıldı.',
