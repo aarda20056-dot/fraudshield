@@ -1,0 +1,65 @@
+# SoapUI testrunner: proje çalışan servise karşı
+# tarih: 2026-12-14T20:27:56Z
+# komut: testrunner -r services/complaint-soap/soapui/complaint-soapui-project.xml
+
+running step [CreateComplaint - yeni ihbar]
+Assertion [SOAP Response] has status VALID
+Assertion [Schema Compliance] has status VALID
+Assertion [Not SOAP Fault] has status VALID
+Assertion [complaintNo deseni CMP-[0-9]{4}-[A-Z0-9]{8}] has status VALID
+Assertion [status = RECEIVED] has status VALID
+Assertion [receivedAt var] has status VALID
+Assertion [Response SLA (responseSlaMs)] has status VALID
+Finished running SoapUI testcase [1 Geçerli CreateComplaint], time taken: 1507ms, status: FINISHED
+running step [CreateComplaint - category eksik]
+Assertion [SOAP Fault] has status VALID
+Assertion [Schema Compliance] has status VALID
+Assertion [faultcode = soap:Client] has status VALID
+Assertion [ComplaintFault.code = INVALID_REQUEST] has status VALID
+Assertion [ileti category alanını adlandırır] has status VALID
+Assertion [Response SLA (responseSlaMs)] has status VALID
+Finished running SoapUI testcase [2 Eksik alan (category yok)], time taken: 112ms, status: FINISHED
+running step [CreateComplaint - ilk gönderim]
+Assertion [SOAP Response] has status VALID
+Assertion [Schema Compliance] has status VALID
+Assertion [Not SOAP Fault] has status VALID
+Assertion [complaintNo deseni CMP-[0-9]{4}-[A-Z0-9]{8}] has status VALID
+Assertion [status = RECEIVED] has status VALID
+Assertion [receivedAt var] has status VALID
+Assertion [Response SLA (responseSlaMs)] has status VALID
+running step [complaintNo aktar]
+running step [CreateComplaint - aynı referans]
+Assertion [SOAP Response] has status VALID
+Assertion [Schema Compliance] has status VALID
+Assertion [Not SOAP Fault] has status VALID
+Assertion [aynı complaintNo döner] has status VALID
+Assertion [Response SLA (responseSlaMs)] has status VALID
+Finished running SoapUI testcase [3 Tekrarlanan clientReferenceNo], time taken: 210ms, status: FINISHED
+running step [CreateComplaint - kurulum]
+Assertion [SOAP Response] has status VALID
+Assertion [Not SOAP Fault] has status VALID
+Assertion [complaintNo deseni CMP-[0-9]{4}-[A-Z0-9]{8}] has status VALID
+running step [complaintNo aktar]
+running step [GetComplaintStatus - kayıtlı numara]
+Assertion [SOAP Response] has status VALID
+Assertion [Schema Compliance] has status VALID
+Assertion [Not SOAP Fault] has status VALID
+Assertion [status = RECEIVED] has status VALID
+Assertion [updatedAt var] has status VALID
+Assertion [Response SLA (responseSlaMs)] has status VALID
+Finished running SoapUI testcase [4 Geçerli GetComplaintStatus], time taken: 96ms, status: FINISHED
+running step [GetComplaintStatus - bilinmeyen numara]
+Assertion [SOAP Fault] has status VALID
+Assertion [Schema Compliance] has status VALID
+Assertion [faultcode = soap:Client] has status VALID
+Assertion [ComplaintFault.code = COMPLAINT_NOT_FOUND] has status VALID
+Assertion [Response SLA (responseSlaMs)] has status VALID
+Finished running SoapUI testcase [5 Bilinmeyen complaintNo], time taken: 66ms, status: FINISHED
+SoapUI 5.10.1 TestCaseRunner Summary
+Time Taken: 4498ms
+Total TestSuites: 1
+Total TestCases: 5 (0 failed)
+Total TestSteps: 9
+Total Request Assertions: 39
+Total Failed Assertions: 0
+Total Exported Results: 0
