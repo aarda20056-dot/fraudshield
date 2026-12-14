@@ -5,6 +5,10 @@ import router from './router'
 import vuetify from './plugins/vuetify'
 import './assets/theme.css'
 
+if (typeof window !== 'undefined' && localStorage.getItem('fs_large_text') === 'true') {
+  document.documentElement.classList.add('large-text')
+}
+
 async function enableMocking() {
   if (import.meta.env.VITE_USE_MOCKS !== 'true') {
     return

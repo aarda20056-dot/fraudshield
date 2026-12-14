@@ -2,6 +2,12 @@ import { http, HttpResponse } from 'msw'
 import { mockState, getCurrentMockUser } from '../state.js'
 import { errorJson, maybeApplyScenario, paginate } from './scenarios.js'
 
+const NOTIFICATION_502 = {
+  unavailable502Code: 'NOTIFICATION_SERVICE_UNAVAILABLE',
+  unavailable502Message: 'Bildirim servisine şu an ulaşılamıyor.',
+  unavailable502Details: null,
+}
+
 export const notificationHandlers = [
   http.get('*/api/v1/notifications', async ({ request }) => {
     const scenarioRes = await maybeApplyScenario(request, { allowEmptyList: true })
@@ -12,7 +18,7 @@ export const notificationHandlers = [
   }),
 
   http.patch('*/api/v1/notifications/:id/read', async ({ request, params }) => {
-    const scenarioRes = await maybeApplyScenario(request)
+    const scenarioRes = await maybeApplyScenario(request, NOTIFICATION_502)
     if (scenarioRes) return scenarioRes
 
     const item = mockState.notifications.find((n) => n.id === params.id)
@@ -26,7 +32,7 @@ export const notificationHandlers = [
   }),
 
   http.post('*/api/v1/notifications/read-all', async ({ request }) => {
-    const scenarioRes = await maybeApplyScenario(request)
+    const scenarioRes = await maybeApplyScenario(request, NOTIFICATION_502)
     if (scenarioRes) return scenarioRes
 
     const now = new Date().toISOString()

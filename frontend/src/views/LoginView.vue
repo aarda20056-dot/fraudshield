@@ -115,7 +115,10 @@ async function handleSubmit() {
 
     <div class="mt-6 text-center text-body-1">
       Hesabınız yok mu?
-      <router-link to="/register" class="font-weight-bold text-primary">
+      <router-link
+        :to="{ path: '/register', query: route.query }"
+        class="font-weight-bold text-primary"
+      >
         {{ tr.nav.register }}
       </router-link>
     </div>

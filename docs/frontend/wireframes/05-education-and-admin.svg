@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 710" width="1212" height="710" font-family="Segoe UI, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 1190" width="1212" height="1190" font-family="Segoe UI, Arial, sans-serif">
   <title>05 Education and Admin Wireframe</title>
-  <rect x="0" y="0" width="1212" height="710" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="1212" height="1190" fill="#F8FAFC"/>
   <text x="24" y="34" font-size="18" font-weight="bold" fill="#0F172A" text-anchor="start">05 — Eğitim (/education, /education/:slug) ve Admin (/admin/stats, /admin/feedback, /admin/settings)</text>
   <text x="24" y="56" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">Admin rotaları yalnız role=admin (user -&gt; /403) • /admin/stats 4=4 pipeline eşlemesi + Tablo görünümü</text>
   <text x="24" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/education &amp; /education/:slug (GET /education-contents)</text>
@@ -13,7 +13,7 @@
   <text x="327" y="164" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">Sahte Savcı / Kurum Aramaları</text>
   <text x="327" y="188" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">categorySlug: institution-imp...</text>
   <text x="42" y="240" font-size="12" font-weight="normal" fill="#334155" text-anchor="start">/education/:slug -&gt; Düz metin gövde (v-html YOK), bilinmeyen slug -&gt; 404</text>
-  <text x="42" y="266" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Mobilde (360 px) kartlar tek sütunda alt alta dizilir.</text>
+  <text x="42" y="266" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">Aşağıda 360 px mobil tel kafes çerçevelerinde tek sütun dikey düzen gösterilir.</text>
   <text x="618" y="86" font-size="13" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/feedback &amp; /admin/settings (Yalnız admin)</text>
   <rect x="618" y="96" width="570" height="210" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
   <text x="636" y="124" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/feedback — GET /admin/feedback?status=pending</text>
@@ -54,4 +54,69 @@
   <text x="820" y="564" font-size="11" font-weight="normal" fill="#334155" text-anchor="start">(Alan adları düz metin, tıklanamaz)</text>
   <rect x="820" y="616" width="165" height="34" rx="6" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
   <text x="902.5" y="638.0" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Tablo olarak göster</text>
+
+  <!-- Mobil (360 px) tel kafes cerceveleri -->
+  <text x="24" y="716" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Mobil (360 px) Tel Kafesler — Eğitim (/education) ve Admin Ekranları</text>
+
+  <!-- Mobil Cerceve 1: /education & /education/:slug (360 px) -->
+  <text x="24" y="742" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/education &amp; /education/:slug (360 px)</text>
+  <rect x="24" y="752" width="360" height="414" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <rect x="24" y="752" width="360" height="40" rx="8" fill="#1E3A5F"/>
+  <text x="40" y="777" font-size="11" font-weight="bold" fill="#FFFFFF">Üst Çubuk: Dolandırıcılık Rehberi</text>
+  <rect x="40" y="804" width="328" height="72" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="52" y="828" font-size="12" font-weight="bold" fill="#0F172A">Kart 1: Sahte Kargo SMS'leri</text>
+  <text x="52" y="852" font-size="10" fill="#334155">categorySlug: suspicious-link</text>
+  <rect x="40" y="886" width="328" height="72" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="52" y="910" font-size="12" font-weight="bold" fill="#0F172A">Kart 2: Sahte Savcı / Kurum</text>
+  <text x="52" y="934" font-size="10" fill="#334155">categorySlug: institution-impersonation</text>
+  <rect x="40" y="968" width="328" height="142" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="52" y="990" font-size="11" font-weight="bold" fill="#0F172A">/education/:slug (Dikey Detay)</text>
+  <text x="52" y="1012" font-size="10" fill="#334155">Geri düğmesi • Düz metin gövde (v-html YOK)</text>
+  <text x="52" y="1032" font-size="10" fill="#334155">Önlem adımları • Bilinmeyen slug -&gt; 404</text>
+  <rect x="24" y="1126" width="360" height="40" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="204" y="1151" font-size="11" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Alt Gezinme: Kontrol | Geçmiş | Ailem | Menü</text>
+
+  <!-- Mobil Cerceve 2: /admin/feedback & /admin/settings (360 px) -->
+  <text x="424" y="742" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/feedback &amp; /admin/settings (360 px)</text>
+  <rect x="424" y="752" width="360" height="414" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <rect x="424" y="752" width="360" height="40" rx="8" fill="#1E3A5F"/>
+  <text x="440" y="777" font-size="11" font-weight="bold" fill="#FFFFFF">Üst Çubuk: Admin Yönetimi (role=admin)</text>
+  <rect x="440" y="804" width="328" height="114" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="452" y="826" font-size="11" font-weight="bold" fill="#0F172A">/admin/feedback (Yığılmış Kart)</text>
+  <text x="452" y="846" font-size="10" fill="#334155">Model: reklam -&gt; Önerilen: fraud</text>
+  <rect x="452" y="860" width="144" height="44" rx="4" fill="#15803D"/>
+  <text x="524" y="886" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Onayla</text>
+  <rect x="610" y="860" width="144" height="44" rx="4" fill="#B91C1C"/>
+  <text x="682" y="886" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Reddet</text>
+  <rect x="440" y="928" width="328" height="182" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="452" y="950" font-size="11" font-weight="bold" fill="#0F172A">/admin/settings (Risk Eşikleri)</text>
+  <text x="452" y="972" font-size="10" fill="#334155">risk.mediumThreshold [ 40 ]</text>
+  <text x="452" y="992" font-size="10" fill="#334155">risk.highThreshold [ 70 ]</text>
+  <rect x="452" y="1008" width="100" height="22" rx="2" fill="#15803D"/>
+  <rect x="552" y="1008" width="100" height="22" rx="2" fill="#FACC15"/>
+  <rect x="652" y="1008" width="100" height="22" rx="2" fill="#B91C1C"/>
+  <rect x="452" y="1044" width="302" height="48" rx="6" fill="#1E3A5F"/>
+  <text x="603" y="1073" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Kaydet / Varsayılana dön (48 px)</text>
+  <rect x="424" y="1126" width="360" height="40" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="604" y="1151" font-size="11" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Alt Gezinme: Kontrol | Geçmiş | Ailem | Menü</text>
+
+  <!-- Mobil Cerceve 3: /admin/stats (360 px) -->
+  <text x="824" y="742" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">/admin/stats (360 px)</text>
+  <rect x="824" y="752" width="360" height="414" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <rect x="824" y="752" width="360" height="40" rx="8" fill="#1E3A5F"/>
+  <text x="840" y="777" font-size="11" font-weight="bold" fill="#FFFFFF">Üst Çubuk: Admin İstatistik Panosu</text>
+  <rect x="840" y="804" width="328" height="52" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="852" y="826" font-size="10" font-weight="bold" fill="#0F172A">Filtreler (Alt Alta): weeks=8 • limit=10</text>
+  <text x="852" y="844" font-size="10" fill="#1E3A5F">[Yenile]</text>
+  <rect x="840" y="866" width="158" height="54" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="852" y="896" font-size="10" font-weight="bold" fill="#0F172A">Toplam Analiz</text>
+  <rect x="1010" y="866" width="158" height="54" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="1022" y="896" font-size="10" font-weight="bold" fill="#B91C1C">Dolandırıcılık %</text>
+  <rect x="840" y="930" width="328" height="180" rx="6" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="852" y="954" font-size="11" font-weight="bold" fill="#0F172A">3 Grafik Kartı (Alt Alta Tek Sütun)</text>
+  <text x="852" y="976" font-size="10" fill="#334155">WeeklyByCategory • TopReported • Domains</text>
+  <rect x="852" y="1044" width="304" height="44" rx="6" fill="#FFFFFF" stroke="#1E3A5F"/>
+  <text x="1004" y="1071" font-size="11" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Tablo olarak göster (48 px)</text>
+  <rect x="824" y="1126" width="360" height="40" rx="6" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="1004" y="1151" font-size="11" font-weight="bold" fill="#1E3A5F" text-anchor="middle">Alt Gezinme: Kontrol | Geçmiş | Ailem | Menü</text>
 </svg>
