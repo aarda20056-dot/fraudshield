@@ -56,7 +56,13 @@ npm run lint
 npm test                        # 23 birim testi; TEST_MONGO_URI varsa 4 entegrasyon testi de
 ```
 
-Compose ile: depo kökünde `docker compose up -d --build mongo mailpit notification`. Mailpit arayüzü: http://localhost:8025. Servis veritabanına bağlanamazsa açılmaz.
+Compose ile: depo kökünde `docker compose up -d --build mongo mailpit notification`. Mailpit arayüzü: http://localhost:8025. Servis `.env`'deki `MONGO_URI_NOTIFICATION` ile `notification_rw` kullanıcısı olarak bağlanır; veritabanına bağlanamazsa açılmaz. Hangi kullanıcıyla bağlandığı ve yazma yetkisi: [`docs/evidence/mongo/k3-10-service-users/`](../../docs/evidence/mongo/k3-10-service-users/).
+
+```bash
+docker compose ps notification                       # healthy
+docker compose exec notification node -e "fetch('http://localhost:3002/health').then(async (r) => console.log(r.status, await r.text()))"
+# 200 {"status":"ok","service":"notification"}
+```
 
 **Entegrasyon testleri** ayrı bir veritabanında çalışır; `users`, `family_groups`, `notifications` ve `notification_templates` test başında ve sonunda boşaltılır, `fraudshield` verilirse test baştan durur:
 
@@ -96,7 +102,34 @@ curl -s -X POST http://localhost:3002/internal/notifications/read-all \
 # 200 {"updatedCount":1}
 ```
 
+`COMPLAINT_STATUS_CHANGED` (normalde gateway'in durum eşitleme işi gönderir; `status` gateway tarafındaki küçük harfli değerdir):
+
+```bash
+curl -s -i -X POST http://localhost:3002/internal/notifications \
+  -H 'Content-Type: application/json' -H 'X-Request-Id: demo-3' \
+  -d '{"eventType":"COMPLAINT_STATUS_CHANGED","userId":"<ihbar sahibinin _id değeri>","payload":{"complaintId":"<complaints kaydının _id değeri>","complaintNo":"CMP-2026-XXXXXXXX","status":"in_review"}}'
+# HTTP/1.1 202 Accepted
+# {"notificationIds":["…in_app…","…email…"],"recipientCount":1}
+```
+
+Compose içinden aynı çağrı (port ana makineye açık değil):
+
+```bash
+docker compose exec notification node -e "fetch('http://localhost:3002/internal/notifications',{method:'POST',headers:{'Content-Type':'application/json','X-Request-Id':'demo-3'},body:JSON.stringify({eventType:'COMPLAINT_STATUS_CHANGED',userId:'<_id>',payload:{complaintId:'<_id>',complaintNo:'CMP-2026-XXXXXXXX',status:'in_review'}})}).then(async (r) => console.log(r.status, await r.text()))"
+```
+
 Yeniden denemeyi elle görmek için: `docker compose stop mailpit`, bir olay gönderin (kayıt `queued`, `attempts` artar), `docker compose start mailpit`; en geç bir sonraki turda kayıt `sent` olur.
+
+## İhbar durum değişikliğinden e-postaya (demo)
+
+Bu servis kurumun durumunu kendisi yoklamaz; zincir şöyledir:
+
+1. Kurum tarafında durum değişir: complaint-soap'ın zamanlayıcısı (`STATUS_STEP_SECONDS`, varsayılan 60) ya da demoda elle ilerletme betiği:
+   `docker compose exec complaint-soap node scripts/advance-status.js CMP-2026-XXXXXXXX` ([complaint-soap README](../complaint-soap/README.md#çalıştırma)).
+2. Gateway'in durum eşitleme işi (`gateway/src/jobs/complaintStatusSync.js`, 60 sn'lik tur) açık ihbarlar için `GetComplaintStatus` çağırır; değişiklik görünce `complaints.statusHistory[]`'ye ekler ve bu servise `COMPLAINT_STATUS_CHANGED` gönderir.
+3. Bu servis ihbar sahibine `in_app` kaydı ve e-posta açar; e-posta Mailpit'te (http://localhost:8025) görünür.
+
+Elle ilerletmeden sonra bildirimin gelmesi en çok bir eşitleme turu (60 sn) sürer; demo senaryosunda bu bekleme yazılıdır. Zincirin 2. adımı gateway'in gerçek ihbar akışına (complaints modülü, PR #137) bağlıdır: o birleşmeden `complaints` koleksiyonunda eşitlenecek gerçek kayıt oluşmaz.
 
 ## Loglar
 

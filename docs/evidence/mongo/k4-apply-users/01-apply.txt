@@ -1,0 +1,30 @@
+# bash db/apply-users.sh
+# tarih: 2026-12-14T22:03:32Z
+# Not: eski volume durumu (notification_rw readWrite, #159 tablosu) önce elle taklit edildi.
+
+## önce
+analyst_ro         read@fraudshield
+complaint_soap_rw  readWrite@fraudshield
+gateway_rw         readWrite@fraudshield
+link_check_rw      readWrite@fraudshield
+ml_service         readWrite@fraudshield
+notification_rw    readWrite@fraudshield
+
+## uygula: /docker-entrypoint-initdb.d/00-users.js
+[00-users] rol güncellendi: fs_notification
+[00-users] güncellendi: gateway_rw (readWrite@fraudshield)
+[00-users] güncellendi: link_check_rw (readWrite@fraudshield)
+[00-users] güncellendi: notification_rw (fs_notification@fraudshield)
+[00-users] güncellendi: complaint_soap_rw (readWrite@fraudshield)
+[00-users] güncellendi: ml_service (readWrite@fraudshield)
+[00-users] güncellendi: analyst_ro (read@fraudshield)
+[00-users] fraudshield kullanıcı sayısı: 6
+
+## sonra
+analyst_ro         read@fraudshield
+complaint_soap_rw  readWrite@fraudshield
+gateway_rw         readWrite@fraudshield
+link_check_rw      readWrite@fraudshield
+ml_service         readWrite@fraudshield
+notification_rw    fs_notification@fraudshield
+

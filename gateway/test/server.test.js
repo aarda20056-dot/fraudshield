@@ -125,8 +125,12 @@ test('the gateway listens on PORT and serves /health, Swagger UI and the API', {
     const body = await asUser.json();
     assert.deepEqual(Object.keys(body), ['code', 'message', 'details', 'requestId']);
     assert.equal(body.requestId, asUser.headers.get('x-request-id'));
+    // The admin passes authentication and the permission check. Without
+    // MONGO_URI the stats module has no database (K4-08) and answers 503,
+    // never a mock body.
     const asAdmin = await fetch(`${base}/api/v1/stats/summary`, { headers: bearer('admin') });
-    assert.equal(asAdmin.status, 200);
+    assert.equal(asAdmin.status, 503);
+    assert.equal((await asAdmin.json()).code, 'SERVICE_UNAVAILABLE');
 
     // A real process without MongoDB must not return the phase-1 mock as a
     // successful complaint, even though contract tests can use mocks.

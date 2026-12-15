@@ -1,0 +1,7 @@
+# notification_rw yetki denemesi (reddedilmesi beklenen tek yazma users.insertOne)
+# tarih: 2026-12-14T22:03:41Z
+
+notification_rw giriş: [{"role":"fs_notification","db":"fraudshield"}]
+users.find: İZİN VERİLDİ
+users.insertOne: REDDEDİLDİ (Unauthorized)
+notifications.find: İZİN VERİLDİ
