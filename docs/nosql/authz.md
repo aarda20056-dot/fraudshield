@@ -74,5 +74,5 @@ Gerekçeler (kod karşılığıyla):
 ## 4. Test ve kanıt
 
 - **Otomatik test (CI):** [`packages/db-models/test/authz.mongo.test.js`](../../packages/db-models/test/authz.mongo.test.js). Gerçek MongoDB'de geçici veritabanına aynı rolleri kurar ve 6 kullanıcı × 25 ad alanı × 4 işlem = 600 denemenin sonucunu yukarıdaki matrisle karşılaştırır. Ayrıca 14 red ve 8 izin senaryosu, `gateway_rw` ile `recordAnalysisStats()` (time-series yazımı), maskeli görünüm ve `createIndexes` yetkisi.
-- **Canlı veritabanı kanıtı:** `bash db/evidence/11-authz.sh docs/evidence/mongo/11-authz` (`authz-test.mongosh.js`): 13 red + 9 izin senaryosu (kod 13), `db.getUsers()`, `db.getRole('fs_gateway', {showPrivileges: true})`, `connectionStatus`. Denemeler veri değiştirmez.
+- **Canlı veritabanı kanıtı:** `bash db/evidence/11-authz.sh docs/evidence/mongo/11-authz` (`authz-test.mongosh.js`): 13 red + 9 izin senaryosu (kod 13), `db.getUsers()`, `db.getRole('fs_gateway', {showPrivileges: true})`, `connectionStatus`. Denemeler veri değiştirmez. Çıktı: [`01-authz-test.txt`](../evidence/mongo/11-authz/01-authz-test.txt).
 - **Servisler dar yetkiyle:** CI'daki `stack (compose up)` işi init betikleriyle (03-roles.js dahil) açılan veritabanında bütün servisleri başlatır ve analiz, bildirim, link-check ve SOAP duman testlerini koşar.
