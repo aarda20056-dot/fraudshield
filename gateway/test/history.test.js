@@ -15,11 +15,11 @@ test('history filters, pagination and ownership against MongoDB', { skip: !TEST_
   const analysis = { label: 'fraud', riskScore: 75, riskLevel: 'high', modelVersion: 'v1' };
   try {
     await db.collection('messages').insertMany([
-      { _id: first, userId: owner, text: 'Şifrenizi girin .+', sender: 'bank', channel: 'sms', analysis, links: [], createdAt: new Date('2026-12-01T23:59:59Z') },
-      { _id: second, userId: owner, text: 'başka mesaj', sender: null, channel: 'sms', analysis, links: [], createdAt: new Date('2026-12-02T00:00:00Z') },
-      { userId: other, text: 'Şifrenizi girin .+', sender: 'bank', channel: 'sms', analysis, links: [], createdAt: new Date('2026-12-01T23:59:59Z') },
+      { _id: first, userId: owner, text: 'Şifrenizi girin .+', sender: 'bank', channel: 'sms', analysis, links: [], createdAt: new Date('2026-12-01T20:59:59Z') },
+      { _id: second, userId: owner, text: 'başka mesaj', sender: null, channel: 'sms', analysis, links: [], createdAt: new Date('2026-12-02T09:00:00Z') },
+      { userId: other, text: 'Şifrenizi girin .+', sender: 'bank', channel: 'sms', analysis, links: [], createdAt: new Date('2026-12-01T20:59:59Z') },
     ]);
-    await db.collection('analysis_results').insertOne({ messageId: first, userId: owner, ...analysis, probabilities: { normal: 0, advertisement: 0, fraud: 1 }, triggers: [], recommendations: [], familyNotified: false, steps: [], createdAt: new Date('2026-12-01T23:59:59Z') });
+    await db.collection('analysis_results').insertOne({ messageId: first, userId: owner, ...analysis, probabilities: { normal: 0, advertisement: 0, fraud: 1 }, triggers: [], recommendations: [], familyNotified: false, steps: [], createdAt: new Date('2026-12-01T20:59:59Z') });
     const history = createHistory(db);
     const app = buildApp({ history });
     const filters = { page: 1, limit: 10, label: 'fraud', riskLevel: 'high', from: '2026-12-01', to: '2026-12-01', q: '.+' };
@@ -59,6 +59,34 @@ test('history filters, pagination and ownership against MongoDB', { skip: !TEST_
     assert.equal(conflict.status, 409);
     assert.equal(conflict.body.code, 'FEEDBACK_ALREADY_REVIEWED');
     assert.equal((await feedback.findOne({ _id: saved._id })).suggestedLabel, saved.suggestedLabel);
+  } finally {
+    await close();
+  }
+});
+
+test('history: from and to are Istanbul days, q also searches the sender', { skip: !TEST_MONGO_URI }, async () => {
+  const { db, close } = await openTestDatabase();
+  const owner = new ObjectId(USER_ID);
+  const analysis = { label: 'normal', riskScore: 5, riskLevel: 'low', modelVersion: 'v1' };
+  const message = (text, sender, createdAt) => ({
+    userId: owner, text, sender, channel: 'sms', analysis, links: [], createdAt: new Date(createdAt),
+  });
+  try {
+    await db.collection('messages').insertMany([
+      message('önceki gün', 'BANKA', '2026-11-30T20:59:59.999Z'), // 30 November 23:59 in Istanbul
+      message('gün başı', null, '2026-11-30T21:00:00Z'), // 1 December 00:00
+      message('gün sonu', 'KARGO', '2026-12-01T20:59:59.999Z'), // 1 December 23:59
+      message('sonraki gün', null, '2026-12-01T21:00:00Z'), // 2 December 00:00
+    ]);
+    const history = createHistory(db);
+    const texts = async (filters) =>
+      (await history.list(USER_ID, { page: 1, limit: 10, ...filters })).items.map(({ textPreview }) => textPreview);
+
+    assert.deepEqual(await texts({ from: '2026-12-01', to: '2026-12-01' }), ['gün sonu', 'gün başı']);
+    assert.deepEqual(await texts({ from: '2026-12-02' }), ['sonraki gün']);
+    assert.deepEqual(await texts({ to: '2026-11-30' }), ['önceki gün']);
+    assert.deepEqual(await texts({ q: 'kargo' }), ['gün sonu']);
+    assert.deepEqual(await texts({ q: 'gün', from: '2026-12-02' }), ['sonraki gün']);
   } finally {
     await close();
   }
