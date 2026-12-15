@@ -1,11 +1,10 @@
 # 6 katmanlı SOA tasarımı
 
-> **Durum: son hal, ilk sürüm (K2-11).** Gerçekte kurulan sisteme göre yazıldı. Katman adları ve sırası hocanın verdiği kesin adlardır ([`decisions.md`](decisions.md) §13.1); bu belgede başka katman adı kullanılmaz.
+> **Durum: son hal (K2-11).** Gerçekte kurulan sisteme göre yazıldı. Katman adları ve sırası hocanın verdiği kesin adlardır ([`decisions.md`](decisions.md) §13.1); bu belgede başka katman adı kullanılmaz.
 >
-> Henüz kapanmayan üç nokta:
+> Henüz kapanmayan iki nokta:
 > - Slayt karşılaştırması: §3'te **doğrulanacak** olarak duruyor.
-> - Analiz akışının sıra diyagramı (`docs/analysis-flow.md`): K2-08 ile gelir.
-> - Gerçek çağrı kanıtları: §7'de **bekliyor** olarak işaretli.
+> - Alınmamış çağrı kanıtları: §7'de **bekliyor** olarak işaretli.
 
 **Girdiler:**
 - 1\. satır: Kişi 5 ([`frontend/screens.md`](frontend/screens.md) §1 ve §7).
@@ -24,7 +23,7 @@
 | **5. Bileşen gerçekleme** | Hizmetleri uygulayan kod: **Python modeli ve ml-service kodu** (TF-IDF + Logistic Regression, kalıp eşleştirici), **Node modülleri** (gateway modülleri ve istemcileri, link-check, notification, complaint-soap), **packages/db-models** (ortak Mongoose modelleri, `recordAnalysisStats` ve stats pipeline üreticileri) | Python 3.11, scikit-learn; Node.js, resmî `mongodb` sürücüsü, Mongoose | Süreç içi çağrılar (ağ protokolü yok); Mongo sürücüsü | – | `services/ml-service/app/`, `gateway/src/`, `services/*/src/`, `packages/db-models/` | Kişi 1, Kişi 2, Kişi 3, Kişi 4 |
 | **6. Operasyonel bileşenler** | **MongoDB** (24 koleksiyon), **model dosyası** (`model.joblib`), **konteynerler** (Docker Compose), **Mailpit**, **Google Safe Browsing** (hazır API), **kurum sistemi** (complaint-soap'ın kendi kayıtları, `institution_complaints`; **gerçek bir kuruma bağlı olmayan bir benzetim**) | MongoDB 7.0, Docker Compose, Mailpit 1.34, Google Safe Browsing Lookup API v4 | MongoDB wire protocol; HTTPS (Safe Browsing); SMTP ve web arayüzü (Mailpit) | 27017; 443 (dış); 1025 ve 8025 | `db/`, `docker-compose.yml`, `services/ml-service/models/` | Kişi 4 (MongoDB), Kişi 1 (model), Kişi 2 (compose, Safe Browsing), Kişi 3 (Mailpit, kurum) |
 
-Veri erişimi bugün şöyle: gateway ve link-check MongoDB'ye resmî `mongodb` sürücüsüyle yazıyor. `packages/db-models` paketi K4-04'te (#40) yazılıyor; geldiğinde gateway ve link-check bu paketin modellerine geçer. complaint-soap bu paketi kullanmaz. Sürücüyle yalnız kendi `institution_complaints` koleksiyonuna, kendi veritabanı kullanıcısıyla yazar. ml-service Python'dadır, MongoDB'ye `pymongo` ile bağlanır.
+Veri erişimi bugün şöyle: gateway, link-check, notification ve complaint-soap MongoDB'ye resmî `mongodb` sürücüsüyle bağlanır. Gateway, `packages/db-models` paketinden iki parça kullanır: analiz istatistiği yazan yardımcı (`createStatsRecorder`) ve stats uçlarının pipeline üreticileri. Diğer üç Node servisi bu paketi kullanmaz. complaint-soap yalnız kendi `institution_complaints` koleksiyonuna, kendi veritabanı kullanıcısıyla yazar. ml-service Python'dadır, MongoDB'ye `pymongo` ile bağlanır.
 
 ### 1.1 Aktörler ve panelleri (1. İşletme alanı)
 
@@ -162,6 +161,7 @@ flowchart TB
   linkcheck --> nodeCode
   notify --> nodeCode
   nodeCode --> dbModels
+  nodeCode -- "MongoDB :27017" --> mongo
   linkcheck -- "HTTPS" --> gsb
   notify -- "SMTP :1025" --> mailpit
   pyCode --> modelFile
@@ -191,7 +191,7 @@ notification'a dört yoldan çağrı gelir, hepsi dahili REST 3002 üzerindendir
 - ihbar durum eşitlemesi (`COMPLAINT_STATUS_CHANGED`);
 - notifications modülünün okundu uçları.
 
-complaint-soap `packages/db-models` kullanmaz. Kendi kayıtlarını kurum sistemi olarak doğrudan MongoDB'ye yazar.
+`packages/db-models` paketini yalnız gateway kullanır (istatistik). Node modüllerinin diğer okuma ve yazmaları sürücüyle doğrudan MongoDB'ye gider. complaint-soap kendi kayıtlarını kurum sistemi olarak yazar.
 
 ### 4.2 Dağıtım görünümü (docker-compose.yml)
 
@@ -266,7 +266,7 @@ Akışın adımları, yanıttaki `steps[].name` adlarıyla:
 | 2 | `link_check` | Altyapı hizmeti | 4. Altyapı hizmetleri | link-check (`POST /internal/link-check`) | Dahili REST, 3001 |
 | 2a | (link-check'in içinde) | Hazır API | 6. Operasyonel bileşenler | Google Safe Browsing Lookup API v4. Önce kara liste ve önbellek denenir, sonuç yoksa buraya gidilir. | HTTPS |
 | 3 | `reported_number` | İş prosesi | 2. İş prosesi | Gönderenin `reported_numbers` kaydına bakılır; varsa `recommendations`'a uyarı eklenir | MongoDB, 27017 |
-| 4 | `persist` | İş prosesi | 2. İş prosesi → 6. Operasyonel bileşenler | `messages`, `analysis_results` ve istatistik kaydı (`recordAnalysisStats`) | MongoDB, 27017 |
+| 4 | `persist` | İş prosesi | 2. İş prosesi → 6. Operasyonel bileşenler | `messages`, `analysis_results`, istatistik (`recordAnalysisStats`) ve `audit_logs` kaydı | MongoDB, 27017 |
 | 5 | `notify` | Altyapı hizmeti | 4. Altyapı hizmetleri | Yüksek riskte notification (`HIGH_RISK_DETECTED`) | Dahili REST, 3002 |
 
 Dört basamak bu sırayla ilerler:
@@ -275,9 +275,9 @@ Dört basamak bu sırayla ilerler:
 3. altyapı hizmeti (link-check ve notification),
 4. hazır API (Google Safe Browsing).
 
-İş prosesi hiçbir dış servise doğrudan bağlanmaz; her dış bağımlılık kendi katmanındaki hizmetin arkasında durur. `riskLevel` adımlardan sonra gateway'de hesaplanır (bkz. §6).
+İş prosesi hiçbir dış servise doğrudan bağlanmaz; her dış bağımlılık kendi katmanındaki hizmetin arkasında durur. `riskLevel`, `persist` adımından önce gateway'de hesaplanır (bkz. §6). Çalışmayan adım `steps[]` listesine girmez: metinde bağlantı yoksa `link_check`, gönderen yoksa `reported_number`, risk yüksek değilse `notify` görünmez.
 
-Akışın sıra diyagramı `docs/analysis-flow.md` dosyasına K2-08 ile eklenecek ve buradaki adımlarla aynı adları kullanacak.
+Akışın sıra diyagramı [`analysis-flow.md`](analysis-flow.md) dosyasındadır; katılımcılar orada da katmanlarıyla yazılıdır.
 
 ### ORT-03 e-postasına eklenecek paragraf
 
@@ -300,7 +300,7 @@ Akışın sıra diyagramı `docs/analysis-flow.md` dosyasına K2-08 ile eklenece
 | Kurum servisi için SOAP | Kamu kurumlarının ihbar sistemleri çoğunlukla WSDL ile tanımlı SOAP servisleridir; benzetim bu biçimi taklit eder. WSDL, operasyonları (`CreateComplaint`, `GetComplaintStatus`) ve `ComplaintFault` hata sözleşmesini makinece okunur biçimde verir; SoapUI ile sözleşmeden doğrudan denenebilir. Servis gerçek bir kuruma bağlı değildir. |
 | link-check ayrı bir altyapı hizmeti | Bağlantı denetimi tek bir iş sürecine ait değildir. Kendi verisi (`blacklisted_domains`, `link_checks` önbelleği) ve dış bağımlılığı (Safe Browsing anahtarı ve kotası) vardır. Ayrı serviste olunca anahtar yalnız orada durur. Çöktüğünde analiz `verdict: unknown` ile sürer, gateway etkilenmez. Hazır API de bu hizmetin arkasında kalır. Servis iç ağdadır, ana makineye açık değildir. |
 | `riskLevel` yalnız gateway'de hesaplanır | Eşikler (`risk.mediumThreshold`, `risk.highThreshold`) iş kuralıdır, admin `settings` üzerinden değiştirir. ml-service yalnız `risk_score` verir. Eşik değişince modeli yeniden eğitmek ya da ml-service'i yeniden başlatmak gerekmez. Bağlantı `malicious` ise skoru eşiğe çekmek de aynı yerde yapılır. Seviye tek yerde hesaplandığı için ekranlar, istatistikler ve bildirimler aynı değeri görür. |
-| `notifications` kaydını ve `readAt` alanını yalnız notification servisi yazar | Alıcıyı, şablonu, kanal tercihini, yinelenen kayıt korumasını (`dedupeKey`) ve yeniden denemeyi tek servis yönetir; iki yazan olursa bu kurallar ikiye bölünür. Gateway okundu isteğini dahili uca iletir ve `notifications` koleksiyonunu yalnız okur ([`decisions.md`](decisions.md) §13.3). Bu kural kodda uygulanır; `gateway_rw` kullanıcısının `readWrite` rolü veritabanı düzeyinde engellemez. |
+| `notifications` kaydını ve `readAt` alanını yalnız notification servisi yazar | Alıcıyı, şablonu, kanal tercihini, yinelenen kayıt korumasını (`dedupeKey`) ve yeniden denemeyi tek servis yönetir; iki yazan olursa bu kurallar ikiye bölünür. Gateway okundu isteğini dahili uca iletir ve `notifications` koleksiyonunu yalnız okur ([`decisions.md`](decisions.md) §13.3). Bu kural kodda uygulanır; `gateway_rw` kullanıcısının bugünkü `readWrite` rolü veritabanı düzeyinde engellemez. K4-11 (#47) rolleri daraltınca veritabanı da engelleyecek. |
 
 ## 7. İzlenebilirlik tablosu (6 SOA isteri)
 
@@ -310,9 +310,9 @@ Kanıt sütunundaki **bekliyor**, kanıtın gerçek kiplerle ([`decisions.md`](d
 |---|---|---|---|---|---|
 | 6 katmanlı SOA tasarımı | Altı katmanın tamamı | `docs/soa-layers.md`, `docs/diagrams/` | – | Bu belge, §4'teki diyagramlar | Kişi 2 |
 | gRPC ile iletişim | 3. İş hizmeti: ClassifierService (ml-service) ← gateway | `contracts/proto/classifier.proto`, `services/ml-service/app/server.py`, `gateway/src/clients/classifierClient.js` | `fraudshield.v1.ClassifierService/ClassifyMessage`, `grpc.health.v1.Health/Check` | `docs/evidence/grpc/` (grpcurl çıktısı ve iki tarafın `message_id` ile eşleşen logu): **bekliyor** | Kişi 1 (sunucu), Kişi 2 (istemci) |
-| SOAP ile iletişim | 3. İş hizmeti: ComplaintService (complaint-soap) ← gateway | `contracts/wsdl/complaint.wsdl`, `services/complaint-soap/src/`, `gateway/src/clients/complaintSoapClient.js` | `CreateComplaint`, `GetComplaintStatus`, `ComplaintFault` | `docs/evidence/soap/` (SoapUI istek, yanıt ve Fault; `X-Request-Id` eşleşmesi): **bekliyor** | Kişi 3 (servis, istemci), Kişi 2 (ihbar akışı) |
-| Node.js/Vue.js ile yazılmış API | 2. İş prosesi ve 3. İş hizmeti: gateway; 1. İşletme alanı: Vue panelleri | `contracts/openapi/gateway.yaml`, `gateway/src/`, `frontend/src/` | `/api/v1/*` (Swagger UI `/api/v1/docs`), `GET /health` | `docs/evidence/gateway/05-auth/auth-flow.txt` (auth akışı); ön yüz ağ sekmesi görüntüsü (`VITE_USE_MOCKS=false`): **bekliyor** | Kişi 2 (gateway, sözleşme), Kişi 5 (ön yüz), Kişi 3 ve Kişi 4 (modüller) |
-| En az bir hazır API | 6. Operasyonel bileşenler: Google Safe Browsing, 4. katmandaki link-check'in arkasında | `services/link-check/src/` | Safe Browsing Lookup API v4 `threatMatches:find`; içte `POST /internal/link-check` | `docs/evidence/safe-browsing/` (`SAFE_BROWSING_MODE=live`, Google'ın test adresi için `verdict: malicious`, `source: safe_browsing`; `blacklisted_domains` kaydı): **bekliyor** | Kişi 2 |
-| Mimariye uygun API | 2 → 3 → 4 → 6: gateway → ClassifierService → link-check → Safe Browsing | `gateway/src/modules/messages/`, `docs/analysis-flow.md` | `POST /api/v1/messages/analyze` | §5'teki adım tablosu; yanıttaki `steps[]` çıktısı: **bekliyor** (K2-08) | Kişi 2 |
+| SOAP ile iletişim | 3. İş hizmeti: ComplaintService (complaint-soap) ← gateway | `contracts/wsdl/complaint.wsdl`, `services/complaint-soap/src/`, `gateway/src/clients/complaintSoapClient.js` | `CreateComplaint`, `GetComplaintStatus`, `ComplaintFault` | [`docs/evidence/soap/`](evidence/soap/README.md): WSDL, iki operasyonun istek ve yanıt zarfları, iki Fault, SoapUI koşusu (`11`–`16`). Gateway ile complaint-soap loglarının `X-Request-Id` eşleşmesi: **bekliyor** (K2-10) | Kişi 3 (servis, istemci), Kişi 2 (ihbar akışı) |
+| Node.js/Vue.js ile yazılmış API | 2. İş prosesi ve 3. İş hizmeti: gateway; 1. İşletme alanı: Vue panelleri | `contracts/openapi/gateway.yaml`, `gateway/src/`, `frontend/src/` | `/api/v1/*` (Swagger UI `/api/v1/docs`), `GET /health` | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt) (auth akışı), [`08-stats-api/`](evidence/mongo/08-stats-api/) (stats uçları); ön yüz ağ sekmesi görüntüsü (`VITE_USE_MOCKS=false`): **bekliyor** | Kişi 2 (gateway, sözleşme), Kişi 5 (ön yüz), Kişi 3 ve Kişi 4 (modüller) |
+| En az bir hazır API | 6. Operasyonel bileşenler: Google Safe Browsing, 4. katmandaki link-check'in arkasında | `services/link-check/src/` | Safe Browsing Lookup API v4 `threatMatches:find`; içte `POST /internal/link-check` | `docs/evidence/safe-browsing/` (`SAFE_BROWSING_MODE=live`, Google'ın test adresi için `verdict: malicious`, `source: safe_browsing`; `blacklisted_domains` kaydı): **bekliyor** (K2-10) | Kişi 2 |
+| Mimariye uygun API | 2 → 3 → 4 → 6: gateway → ClassifierService → link-check → Safe Browsing | `gateway/src/modules/messages/`, `docs/analysis-flow.md` | `POST /api/v1/messages/analyze` | §5'teki adım tablosu, [`analysis-flow.md`](analysis-flow.md); yanıttaki `steps[]` çıktısı: **bekliyor** (K2-10) | Kişi 2 |
 
 Kurum ihbar servisi (complaint-soap) gerçek bir kuruma bağlı değildir. Kurum tarafını taklit eden bir benzetimdir, kayıtlarını kendi koleksiyonunda tutar.
