@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# db/init/00-users.js'i ÇALIŞAN bir veritabanına yeniden uygular (#159).
+# db/init/00-users.js ve 03-roles.js'i ÇALIŞAN bir veritabanına yeniden uygular (#159, K4-11).
 #
 # Neden: db/init/ betikleri mongo imajının entrypoint'i tarafından yalnız mongo_data volume'u
 # boşken bir kez çalıştırılır. Volume eskiyse 00-users.js'te sonradan yapılan rol değişiklikleri
@@ -13,8 +13,9 @@
 # - Konteynerin içinde, konteynerin kendi ortam değişkenleriyle çalışır (compose'un verdiği
 #   MONGO_INITDB_ROOT_PASSWORD ve MONGO_*_PASSWORD). .env okunmaz, parola komut satırına,
 #   ekrana ya da dosyaya yazılmaz.
-# - 00-users.js tekrar çalıştırılabilir: var olan kullanıcıda updateUser(pwd, roles), özel rolde
-#   updateRole yapar. Parolalar konteynerin ortamındaki değerlerle yeniden yazılır. .env'deki bir
+# - İkisi de tekrar çalıştırılabilir: 00-users.js var olan kullanıcıda yalnız parolayı (updateUser),
+#   03-roles.js özel rolleri (updateRole), maskeli görünümü (collMod) ve kullanıcı → rol atamasını
+#   (revokeRolesFromUser / grantRolesToUser) depodaki hâle getirir. Parolalar konteynerin ortamındaki değerlerle yeniden yazılır. .env'deki bir
 #   parolayı değiştirdiyseniz önce `docker compose up -d mongo` ile konteyneri yeniden oluşturun.
 # - Konteyner adı MONGO_CONTAINER ile değiştirilebilir (varsayılan fraudshield-mongo).
 set -euo pipefail
@@ -48,6 +49,9 @@ roles(process.env.APPLY_MODE === 'check' ? 'kullanıcı → rol' : 'önce');
 if (process.env.APPLY_MODE !== 'check') {
   print('## uygula: /docker-entrypoint-initdb.d/00-users.js');
   load('/docker-entrypoint-initdb.d/00-users.js');
+  print('');
+  print('## uygula: /docker-entrypoint-initdb.d/03-roles.js');
+  load('/docker-entrypoint-initdb.d/03-roles.js');
   print('');
   roles('sonra');
 }
