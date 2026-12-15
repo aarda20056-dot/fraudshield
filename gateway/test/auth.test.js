@@ -9,7 +9,7 @@ import { createMemoryStore } from '../src/data/memoryStore.js';
 import { createMongoStore } from '../src/data/mongoStore.js';
 import { sha256Hex } from '../src/lib/tokens.js';
 import { CONTRACT_REFRESH_TOKEN, CONTRACT_USER, seedStore } from './fixtures.js';
-import { bearer, buildApp, buildConfig, tokenFor, TEST_JWT_SECRET, USER_ID } from './helpers.js';
+import { bearer, buildApp, buildConfig, tokenFor, TEST_JWT_SECRET, USER_ID, ADMIN_ID } from './helpers.js';
 import { openTestDatabase, TEST_MONGO_URI } from './mongo.js';
 
 const API = '/api/v1';
@@ -198,6 +198,27 @@ for (const target of TARGETS) {
       assert.equal(res.status, 200);
       assert.equal(res.body.total, 1);
       assert.equal(res.body.items.length, 1);
+    });
+
+    test('the auth module lists a page of devices belonging to the caller', async () => {
+      const store = createMemoryStore();
+      const older = new Date('2026-12-01T00:00:00Z');
+      const newer = new Date('2026-12-02T00:00:00Z');
+      const { id } = await store.devices.upsert({ userId: USER_ID, deviceKey: 'older', at: older });
+      await store.devices.upsert({ userId: USER_ID, deviceKey: 'newer', at: newer });
+      await store.devices.upsert({ userId: ADMIN_ID, deviceKey: 'other', at: newer });
+    
+      const response = await request(buildApp({ store }))
+        .get('/api/v1/users/me/devices?page=2&limit=1')
+        .set(bearer('user'))
+        .expect(200);
+    
+      assert.deepEqual(response.body, {
+        items: [{ id, userAgent: null, lastSeenAt: older.toISOString(), createdAt: older.toISOString() }],
+        page: 2,
+        limit: 1,
+        total: 2,
+      });
     });
 
     test('profile: GET /users/me reads it, PATCH changes only fullName', async () => {
