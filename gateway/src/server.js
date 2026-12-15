@@ -11,20 +11,23 @@ import { createComplaintWriter } from './modules/complaints/writer.js';
 import { serviceUnavailable } from './lib/errors.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
+import { createAdminService } from './modules/admin/service.js';
+import { createEducationService } from './modules/education/service.js';
 import { createStatsService } from './modules/stats/service.js';
 import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
 import { createNotificationClient } from './clients/notificationServiceClient.js';
 import { createComplaintStatusSync } from './jobs/complaintStatusSync.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createMongoStore } from './data/mongoStore.js';
+import { keepConnecting } from './data/keepConnecting.js';
 import { getConfig } from './config/index.js';
 import { createLogger } from './lib/logger.js';
 import { loadOpenapiDocument, permissionsByRoleFromContract } from './lib/openapi.js';
 import { createMongoRolesRepository, createStaticRolesRepository } from './lib/rolesRepository.js';
 
 function connectMongo(config) {
-  // The driver connects lazily, so the gateway starts (and /health answers)
-  // even while MongoDB is still coming up.
+  // main() connects in the background (keepConnecting), so the gateway starts
+  // (and /health answers) even while MongoDB is still coming up.
   //
   // Every wait on MongoDB is bounded here, because the driver's per-operation
   // `timeoutMS` is a no-op in this version: finding a server, opening a
@@ -55,12 +58,14 @@ function main() {
   const logger = createLogger({ level: config.logLevel });
 
   let mongo = null;
+  let closing = false;
   let rolesRepository;
   let mongoStatus = () => null;
   let store;
   if (config.mongoUri) {
     mongo = connectMongo(config);
     ({ rolesRepository, mongoStatus, store } = mongo);
+    void keepConnecting(mongo.client, logger, { stopped: () => closing });
   } else {
     // Development only (config rejects a missing MONGO_URI in production).
     logger.warn(
@@ -100,11 +105,13 @@ function main() {
   const complaintWriter = mongo && complaintSoapClient
     ? createComplaintWriter(mongo.client.db(), complaintSoapClient, store)
     : async () => { throw serviceUnavailable(); };
-  // Without MONGO_URI the stats endpoints answer 503, never a mock body.
+  // Without MONGO_URI the stats, education and admin endpoints answer 503, never a mock body.
   const stats = createStatsService(mongo?.client.db());
+  const education = createEducationService(mongo?.client.db());
+  const admin = createAdminService(mongo?.client.db());
   const app = createApp({
     config, rolesRepository, mongoStatus, store, logger, classifier, catalog, analyze, history,
-    complaintReader, complaintWriter, stats, notificationClient, complaintSoapClient,
+    complaintReader, complaintWriter, stats, education, admin, notificationClient, complaintSoapClient,
   });
   const statusSync = complaintSoapClient && mongo
     ? createComplaintStatusSync({ store, complaintSoapClient, notificationClient, logger })
@@ -127,7 +134,6 @@ function main() {
     );
   });
 
-  let closing = false;
   const shutdown = (signal) => {
     if (closing) return;
     closing = true;

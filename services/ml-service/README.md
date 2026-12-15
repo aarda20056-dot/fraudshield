@@ -62,6 +62,23 @@ PYTHON=services/ml-service/.venv/Scripts/python sh services/ml-service/scripts/g
 
 Yalnızca servisin çalışma bağımlılıkları için `requirements-dev.txt` yerine `requirements.txt` kurulur. Stub'ları içe aktaran kod `gen/` klasörünü PYTHONPATH'te bulmalıdır: `PYTHONPATH=services/ml-service/gen`.
 
+### Bağımlılık kilitleri
+
+Docker imajı ve CI işi paketleri sürüm adıyla değil, hash'li kilit dosyasından kurar (`--require-hashes`, `--only-binary :all:`): PyPI'de aynı sürüm adıyla değişmiş bir dosya kurulmaz, kurulum sırasında paketlerin setup betiği çalışmaz.
+
+| Kilit | Kaynak | Kullanan |
+|---|---|---|
+| `requirements.lock` | `requirements.txt` | `Dockerfile` |
+| `requirements-ci.lock` | `requirements-ci.txt` (çalışma bağımlılıkları + pytest) | `.github/workflows/ci.yml` → ml-service |
+
+`requirements.txt` ya da `requirements-ci.txt` değişince kilitler yeniden üretilir ([uv](https://docs.astral.sh/uv/) ile; imaj ve CI Linux, Python 3.11):
+
+```bash
+cd services/ml-service
+uv pip compile requirements.txt --generate-hashes --python-version 3.11 --python-platform x86_64-manylinux_2_28 --no-header -o requirements.lock
+uv pip compile requirements-ci.txt --generate-hashes --python-version 3.11 --python-platform x86_64-manylinux_2_28 --no-header -o requirements-ci.lock
+```
+
 ## Servisi çalıştırma (K1-03)
 
 `MODEL_BACKEND=stub` iken servis kural tabanlı sınıflandırıcıyla (`model_version: stub-0.1`) ve [`patterns/scam_patterns.json`](patterns/scam_patterns.json) kalıp listesiyle çalışır. `MODEL_BACKEND=real` K1-08'de gelir; bilinmeyen bir değerde servis açılmaz.
@@ -73,7 +90,7 @@ docker build -f services/ml-service/Dockerfile -t fraudshield-ml-service .
 docker run --rm -p 127.0.0.1:50051:50051 -e MODEL_BACKEND=stub fraudshield-ml-service
 ```
 
-Ekip yığınıyla: `docker compose up -d --build ml-service` (`.env` gerekir, bkz. kök README). İmajın kendi `HEALTHCHECK`'i `python -m app.healthcheck` ile `grpc.health.v1` çağırır, compose bunu kendiliğinden kullanır.
+Ekip yığınıyla: `docker compose up -d --build ml-service` (`.env` gerekir, bkz. kök README). Sağlık denetimi `python -m app.healthcheck` ile `grpc.health.v1` çağırır: compose'da `ml-service` için açıkça tanımlıdır (`docker compose ps` → `healthy`), imajın kendi `HEALTHCHECK`'i de aynı komutu kullanır (compose dışında `docker run` için).
 
 **Docker'sız** (geliştirme; `services/ml-service` klasöründen, stub'lar üretilmiş olmalı):
 
@@ -102,7 +119,7 @@ grpcurl -plaintext -d '{"message_id":"m-fraud","text":"Değerli müşterimiz, he
   localhost:50051 fraudshield.v1.ClassifierService/ClassifyMessage
 ```
 
-Örnek çıktılar (2026-12-10, `stub-0.1`):
+Örnek çıktılar (`stub-0.1`):
 
 | Mesaj | label | risk_score | Tetikleyiciler |
 |---|---|---|---|
@@ -110,7 +127,31 @@ grpcurl -plaintext -d '{"message_id":"m-fraud","text":"Değerli müşterimiz, he
 | Boyner'de tüm spor markalarında %15 indirim! Çıkmak için RET yaz 4933'e gönder. | `LABEL_ADVERTISEMENT` | 10 | yok |
 | Değerli müşterimiz, hesabınız bloke edilmiştir. Açmak için şifrenizi giriniz. | `LABEL_FRAUD` | 100 | `URG-002` (hesabınız bloke), `CRED-001` (şifrenizi giriniz) |
 
-Fraud örneğinin tam yanıtı:
+Tam yanıtlar (2026-12-12, `docker compose up ml-service`, grpcurl). Boş `triggers` listesi grpcurl çıktısında yazılmaz; gateway `defaults: true` ile `[]` olarak alır (`docs/grpc-contract.md` §6).
+
+Normal örnek (`m-normal`):
+
+```json
+{
+  "label": "LABEL_NORMAL",
+  "risk_score": 5,
+  "probabilities": { "advertisement": 0.1, "fraud": 0.05, "normal": 0.85 },
+  "model_version": "stub-0.1"
+}
+```
+
+Reklam örneği (`m-ad`):
+
+```json
+{
+  "label": "LABEL_ADVERTISEMENT",
+  "risk_score": 10,
+  "probabilities": { "advertisement": 0.8, "fraud": 0.1, "normal": 0.1 },
+  "model_version": "stub-0.1"
+}
+```
+
+Fraud örneği (`m-fraud`):
 
 ```json
 {

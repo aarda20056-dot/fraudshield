@@ -1,0 +1,722 @@
+# K4-09 · API üzerinden CRUD izi · 2026-12-13T21:24:27.856Z · seed verisi
+
+## 1. Read · yayımlanmış eğitim içerikleri (liste, body yok)
+
+```http
+GET {{base}}/api/v1/education-contents?limit=3
+Authorization: Bearer {{userToken}}
+```
+
+mongosh: `db.education_contents.find({publishedAt: {$type: 'date'}}, {_id: 0, body: 0}).sort({publishedAt: -1, slug: 1}).limit(3)`
+
+ÖNCE:
+[
+  {
+    "slug": "acil-ve-tehdit-dili",
+    "publishedAt": "2026-12-12T23:03:00.000Z"
+  },
+  {
+    "slug": "aile-grubu-nasil-calisir",
+    "publishedAt": "2026-12-12T23:03:00.000Z"
+  },
+  {
+    "slug": "iban-ile-para-isteme",
+    "publishedAt": "2026-12-12T23:03:00.000Z"
+  }
+]
+
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: fba1f608-4285-441b-ac5a-36d60685c0a2
+{
+  "items": [
+    {
+      "slug": "acil-ve-tehdit-dili",
+      "categorySlug": "urgency",
+      "publishedAt": "2026-12-12T23:03:00.000Z",
+      "summary": "\"24 saat içinde\", \"aksi halde hesabınız kapatılır\" gibi ifadeler düşünmenizi engellemek içindir.",
+      "tags": [
+        "aciliyet",
+        "tehdit",
+        "hesap kapatma"
+      ],
+      "title": "Acele ettiren ve tehdit eden mesajlar"
+    },
+    {
+      "slug": "aile-grubu-nasil-calisir",
+      "categorySlug": "other",
+      "publishedAt": "2026-12-12T23:03:00.000Z",
+      "summary": "Yakınınızı aile grubuna davet ederseniz, size yüksek riskli bir mesaj geldiğinde ona haber veririz.",
+      "tags": [
+        "aile",
+        "bildirim",
+        "güvenlik"
+      ],
+      "title": "Aile grubu ile yakınlarınızı koruyun"
+    },
+    {
+      "slug": "iban-ile-para-isteme",
+      "categorySlug": "money-transfer",
+      "publishedAt": "2026-12-12T23:03:00.000Z",
+      "summary": "Tanıdığınız birinin adıyla gelen \"acil para lazım, şu IBAN'a gönder\" mesajını önce telefonla doğrulayın.",
+      "tags": [
+        "IBAN",
+        "havale",
+        "yakın taklidi"
+      ],
+      "title": "IBAN gönderip para isteyen mesajlar"
+    }
+  ],
+  "page": 1,
+  "limit": 3,
+  "total": 10
+}
+
+SONRA:
+[
+  {
+    "slug": "acil-ve-tehdit-dili",
+    "publishedAt": "2026-12-12T23:03:00.000Z"
+  },
+  {
+    "slug": "aile-grubu-nasil-calisir",
+    "publishedAt": "2026-12-12T23:03:00.000Z"
+  },
+  {
+    "slug": "iban-ile-para-isteme",
+    "publishedAt": "2026-12-12T23:03:00.000Z"
+  }
+]
+
+## 2. Read · tek eğitim içeriği (Markdown body dahil)
+
+```http
+GET {{base}}/api/v1/education-contents/acil-ve-tehdit-dili
+Authorization: Bearer {{userToken}}
+```
+
+mongosh: `db.education_contents.findOne({slug: 'acil-ve-tehdit-dili'}, {_id: 0, slug: 1, title: 1, updatedAt: 1})`
+
+ÖNCE:
+{
+  "slug": "acil-ve-tehdit-dili",
+  "title": "Acele ettiren ve tehdit eden mesajlar",
+  "updatedAt": "2026-12-12T23:03:00.000Z"
+}
+
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 6a54c2e4-e6a0-4f3e-be30-7d627fc8ea5c
+{
+  "slug": "acil-ve-tehdit-dili",
+  "body": "## Nasıl anlaşılır?\nKısa bir süre verir ve bir şey kaybedeceğinizi söyler: hesabınız, kartınız ya da hattınız.\n\n## Ne yapmalı?\nAcele etmeyin. Kurumu resmi numarasından arayıp böyle bir işlem olup olmadığını sorun.",
+  "categorySlug": "urgency",
+  "publishedAt": "2026-12-12T23:03:00.000Z",
+  "summary": "\"24 saat içinde\", \"aksi halde hesabınız kapatılır\" gibi ifadeler düşünmenizi engellemek içindir.",
+  "tags": [
+    "aciliyet",
+    "tehdit",
+    "hesap kapatma"
+  ],
+  "title": "Acele ettiren ve tehdit eden mesajlar",
+  "updatedAt": "2026-12-12T23:03:00.000Z"
+}
+
+SONRA:
+{
+  "slug": "acil-ve-tehdit-dili",
+  "title": "Acele ettiren ve tehdit eden mesajlar",
+  "updatedAt": "2026-12-12T23:03:00.000Z"
+}
+
+## 3. Read · bilinmeyen içerik → 404
+
+```http
+GET {{base}}/api/v1/education-contents/boyle-bir-icerik-yok
+Authorization: Bearer {{userToken}}
+```
+
+mongosh: `db.education_contents.countDocuments({slug: 'boyle-bir-icerik-yok'})`
+
+ÖNCE:
+{
+  "count": 0
+}
+
+YANIT: HTTP 404 (beklenen 404) TAMAM  X-Request-Id: 5db1b693-850d-4280-9d5b-ab11460ecffb
+{
+  "code": "NOT_FOUND",
+  "message": "Kayıt bulunamadı.",
+  "details": null,
+  "requestId": "5db1b693-850d-4280-9d5b-ab11460ecffb"
+}
+
+SONRA:
+{
+  "count": 0
+}
+
+## 4. Read · onay kuyruğu (status=pending, en eski önce, modelLabel messages'tan)
+
+```http
+GET {{base}}/api/v1/admin/feedback?status=pending&limit=2
+Authorization: Bearer {{adminToken}}
+```
+
+mongosh: `db.user_feedback.find({status: 'pending'}).sort({createdAt: 1, _id: 1}).limit(2)`
+
+ÖNCE:
+{
+  "pending": 508
+}
+
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 75974b26-c7e3-4348-978a-0d3e97f6aa2c
+{
+  "items": [
+    {
+      "id": "6a3416acd20000000000019d",
+      "messageId": "6a330607b10000000000c20c",
+      "messageText": "MARKETIM: Hafta sonuna özel tüm ürünlerde %18 indirim! Kampanya 3.03 tarihine kadar. SMS iptal için RET yaz 4545'e gönder.",
+      "modelLabel": "advertisement",
+      "isCorrect": true,
+      "suggestedLabel": null,
+      "note": null,
+      "status": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "createdAt": "2026-06-18T16:02:52.548Z"
+    },
+    {
+      "id": "6a342941d200000000000007",
+      "messageId": "6a33e0b3b100000000006ed2",
+      "messageText": "ORNEKBANK müşteri hizmetleri: hesabınızdaki şüpheli işlemi iptal etmek için size gelen doğrulama kodunu paylaşın.",
+      "modelLabel": "fraud",
+      "isCorrect": false,
+      "suggestedLabel": "advertisement",
+      "note": null,
+      "status": "pending",
+      "reviewedBy": null,
+      "reviewedAt": null,
+      "createdAt": "2026-06-18T17:22:09.228Z"
+    }
+  ],
+  "page": 1,
+  "limit": 2,
+  "total": 508
+}
+
+SONRA:
+{
+  "pending": 508
+}
+
+## 5. Update + Create · geri bildirimi onayla (koşullu güncelleme, 1 audit_logs kaydı)
+
+```http
+PATCH {{base}}/api/v1/admin/feedback/6a3416acd20000000000019d
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"status":"approved"}
+```
+
+mongosh: `db.user_feedback.findOne({_id: ObjectId('6a3416acd20000000000019d')}) ; db.audit_logs.countDocuments({at: {$gte: ISODate('2026-12-13T21:24:27.856Z')}})`
+
+ÖNCE:
+{
+  "user_feedback": {
+    "_id": "6a3416acd20000000000019d",
+    "status": "pending",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "usedInModelVersion": null
+  },
+  "newAuditLogs": 0
+}
+
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 6c5891de-6250-4771-bc6c-ccc8b8067169
+{
+  "id": "6a3416acd20000000000019d",
+  "messageId": "6a330607b10000000000c20c",
+  "messageText": "MARKETIM: Hafta sonuna özel tüm ürünlerde %18 indirim! Kampanya 3.03 tarihine kadar. SMS iptal için RET yaz 4545'e gönder.",
+  "modelLabel": "advertisement",
+  "isCorrect": true,
+  "suggestedLabel": null,
+  "note": null,
+  "status": "approved",
+  "reviewedBy": "6650a0000000000000000002",
+  "reviewedAt": "2026-12-13T21:24:27.989Z",
+  "createdAt": "2026-06-18T16:02:52.548Z"
+}
+
+SONRA:
+{
+  "user_feedback": {
+    "_id": "6a3416acd20000000000019d",
+    "status": "approved",
+    "reviewedBy": "6650a0000000000000000002",
+    "reviewedAt": "2026-12-13T21:24:27.989Z",
+    "usedInModelVersion": null,
+    "updatedAt": "2026-12-13T21:24:27.989Z"
+  },
+  "newAuditLogs": 1
+}
+
+## 6. Update · aynı geri bildirime ikinci karar → 409, belge değişmez
+
+```http
+PATCH {{base}}/api/v1/admin/feedback/6a3416acd20000000000019d
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+mongosh: `db.user_feedback.findOne({_id: ObjectId('6a3416acd20000000000019d')})`
+
+ÖNCE:
+{
+  "user_feedback": {
+    "_id": "6a3416acd20000000000019d",
+    "status": "approved",
+    "reviewedBy": "6650a0000000000000000002",
+    "reviewedAt": "2026-12-13T21:24:27.989Z",
+    "usedInModelVersion": null,
+    "updatedAt": "2026-12-13T21:24:27.989Z"
+  },
+  "newAuditLogs": 1
+}
+
+YANIT: HTTP 409 (beklenen 409) TAMAM  X-Request-Id: 98deb592-7892-457e-af24-45d162d67bc7
+{
+  "code": "FEEDBACK_ALREADY_REVIEWED",
+  "message": "Bu geri bildirim için daha önce karar verildi.",
+  "details": {
+    "feedbackId": "6a3416acd20000000000019d",
+    "status": "approved"
+  },
+  "requestId": "98deb592-7892-457e-af24-45d162d67bc7"
+}
+
+SONRA:
+{
+  "user_feedback": {
+    "_id": "6a3416acd20000000000019d",
+    "status": "approved",
+    "reviewedBy": "6650a0000000000000000002",
+    "reviewedAt": "2026-12-13T21:24:27.989Z",
+    "usedInModelVersion": null,
+    "updatedAt": "2026-12-13T21:24:27.989Z"
+  },
+  "newAuditLogs": 1
+}
+
+## 7. Update · user rolü → 403, belge değişmez
+
+```http
+PATCH {{base}}/api/v1/admin/feedback/6a3416acd20000000000019d
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{"status":"rejected"}
+```
+
+mongosh: `db.user_feedback.findOne({_id: ObjectId('6a3416acd20000000000019d')}, {status: 1})`
+
+ÖNCE:
+{
+  "status": "approved"
+}
+
+YANIT: HTTP 403 (beklenen 403) TAMAM  X-Request-Id: b69a3de2-bb4c-443e-9256-898fe0c3db77
+{
+  "code": "FORBIDDEN",
+  "message": "Bu işlem için yetkiniz yok.",
+  "details": {
+    "permission": "admin:review-feedback"
+  },
+  "requestId": "b69a3de2-bb4c-443e-9256-898fe0c3db77"
+}
+
+SONRA:
+{
+  "status": "approved"
+}
+
+## 8. Read · risk eşikleri
+
+```http
+GET {{base}}/api/v1/admin/settings
+Authorization: Bearer {{adminToken}}
+```
+
+mongosh: `db.settings.find()`
+
+ÖNCE:
+[
+  {
+    "_id": "risk.highThreshold",
+    "updatedAt": "2026-12-13T21:23:19.328Z",
+    "updatedBy": "6650a0000000000000000002",
+    "value": 70
+  },
+  {
+    "_id": "risk.mediumThreshold",
+    "updatedAt": "2026-12-13T21:23:19.328Z",
+    "updatedBy": "6650a0000000000000000002",
+    "value": 40
+  }
+]
+
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: aaa56516-fcaf-4127-a176-e2777792666e
+{
+  "risk.mediumThreshold": 40,
+  "risk.highThreshold": 70
+}
+
+SONRA:
+[
+  {
+    "_id": "risk.highThreshold",
+    "updatedAt": "2026-12-13T21:23:19.328Z",
+    "updatedBy": "6650a0000000000000000002",
+    "value": 70
+  },
+  {
+    "_id": "risk.mediumThreshold",
+    "updatedAt": "2026-12-13T21:23:19.328Z",
+    "updatedBy": "6650a0000000000000000002",
+    "value": 40
+  }
+]
+
+## 9. Update + Create · eşikleri 45 / 75 yap (anahtar başına 1 audit_logs kaydı)
+
+```http
+PUT {{base}}/api/v1/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"risk.mediumThreshold":45,"risk.highThreshold":75}
+```
+
+mongosh: `db.settings.find()`
+
+ÖNCE:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "updatedAt": "2026-12-13T21:23:19.328Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 70
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "updatedAt": "2026-12-13T21:23:19.328Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 40
+    }
+  ],
+  "newAuditLogs": 1
+}
+
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 42e713f2-e229-4e70-8716-f51423189cdf
+{
+  "risk.mediumThreshold": 45,
+  "risk.highThreshold": 75
+}
+
+SONRA:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "updatedAt": "2026-12-13T21:24:28.035Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 75
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "updatedAt": "2026-12-13T21:24:28.035Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 45
+    }
+  ],
+  "newAuditLogs": 3
+}
+
+## 10. Update · kural dışı eşik (medium ≥ high) → 400, belge değişmez
+
+```http
+PUT {{base}}/api/v1/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"risk.mediumThreshold":80}
+```
+
+mongosh: `db.settings.find()`
+
+ÖNCE:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "value": 75
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "value": 45
+    }
+  ]
+}
+
+YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: 7f16cab2-64a7-4fad-a244-34d966f1ce89
+{
+  "code": "VALIDATION_ERROR",
+  "message": "İstek doğrulanamadı.",
+  "details": {
+    "issues": [
+      {
+        "path": "risk.mediumThreshold",
+        "message": "risk.mediumThreshold değeri risk.highThreshold değerinden küçük olmalı"
+      }
+    ]
+  },
+  "requestId": "7f16cab2-64a7-4fad-a244-34d966f1ce89"
+}
+
+SONRA:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "value": 75
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "value": 45
+    }
+  ]
+}
+
+## 11. Update · $ ile başlayan anahtar → 400
+
+```http
+PUT {{base}}/api/v1/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"$set":{"risk.mediumThreshold":1}}
+```
+
+mongosh: `db.settings.find()`
+
+ÖNCE:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "value": 75
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "value": 45
+    }
+  ]
+}
+
+YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: 7247316e-652d-47a6-b473-1d63feeff98d
+{
+  "code": "VALIDATION_ERROR",
+  "message": "İstek doğrulanamadı.",
+  "details": {
+    "issues": [
+      {
+        "path": "$set",
+        "message": "Bu alan kabul edilmiyor"
+      }
+    ]
+  },
+  "requestId": "7247316e-652d-47a6-b473-1d63feeff98d"
+}
+
+SONRA:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "value": 75
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "value": 45
+    }
+  ]
+}
+
+## 12. Update + Create · eşikleri 40 / 70'e geri al
+
+```http
+PUT {{base}}/api/v1/admin/settings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"risk.mediumThreshold":40,"risk.highThreshold":70}
+```
+
+mongosh: `db.settings.find()`
+
+ÖNCE:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "updatedAt": "2026-12-13T21:24:28.035Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 75
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "updatedAt": "2026-12-13T21:24:28.035Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 45
+    }
+  ],
+  "newAuditLogs": 3
+}
+
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 9811731d-03b5-40ea-9df7-356b195bcb67
+{
+  "risk.mediumThreshold": 40,
+  "risk.highThreshold": 70
+}
+
+SONRA:
+{
+  "settings": [
+    {
+      "_id": "risk.highThreshold",
+      "updatedAt": "2026-12-13T21:24:28.067Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 70
+    },
+    {
+      "_id": "risk.mediumThreshold",
+      "updatedAt": "2026-12-13T21:24:28.067Z",
+      "updatedBy": "6650a0000000000000000002",
+      "value": 40
+    }
+  ],
+  "newAuditLogs": 5
+}
+
+## 13. Read + Update · ml_service kullanıcısı onaylı geri bildirimi okur ve usedInModelVersion yazar
+
+mongosh (ml_service): `db.user_feedback.find({status: 'approved', usedInModelVersion: null})` ; `updateOne({_id, status: 'approved'}, {$set: {usedInModelVersion: …}})`
+
+ÖNCE (ml_service okuması):
+{
+  "_id": "6a3416acd20000000000019d",
+  "status": "approved",
+  "usedInModelVersion": null
+}
+
+SONRA:
+{
+  "_id": "6a3416acd20000000000019d",
+  "status": "approved",
+  "reviewedBy": "6650a0000000000000000002",
+  "usedInModelVersion": "k4-09-trace"
+}
+
+TAMAM  ml_service onaylı kaydı okudu ve usedInModelVersion yazdı (admin onayı alanlarına dokunmadan)
+
+## 14. Create · bu izde oluşan audit_logs kayıtları (REST ucu yok; admin kullanıcısıyla okunur)
+
+mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-13T21:24:27.856Z')}}).sort({at: 1})`
+[
+  {
+    "actorId": "6650a0000000000000000002",
+    "actorRole": "admin",
+    "action": "admin.feedback.review",
+    "resource": {
+      "type": "user_feedback",
+      "id": "6a3416acd20000000000019d"
+    },
+    "details": {
+      "status": "approved",
+      "before": {
+        "status": "pending"
+      },
+      "after": {
+        "status": "approved",
+        "reviewedBy": "6650a0000000000000000002",
+        "reviewedAt": "2026-12-13T21:24:27.989Z"
+      }
+    },
+    "requestId": "6c5891de-6250-4771-bc6c-ccc8b8067169",
+    "at": "2026-12-13T21:24:27.989Z"
+  },
+  {
+    "actorId": "6650a0000000000000000002",
+    "actorRole": "admin",
+    "action": "admin.settings.update",
+    "resource": {
+      "type": "settings",
+      "id": "risk.mediumThreshold"
+    },
+    "details": {
+      "before": 40,
+      "after": 45
+    },
+    "requestId": "42e713f2-e229-4e70-8716-f51423189cdf",
+    "at": "2026-12-13T21:24:28.039Z"
+  },
+  {
+    "actorId": "6650a0000000000000000002",
+    "actorRole": "admin",
+    "action": "admin.settings.update",
+    "resource": {
+      "type": "settings",
+      "id": "risk.highThreshold"
+    },
+    "details": {
+      "before": 70,
+      "after": 75
+    },
+    "requestId": "42e713f2-e229-4e70-8716-f51423189cdf",
+    "at": "2026-12-13T21:24:28.040Z"
+  },
+  {
+    "actorId": "6650a0000000000000000002",
+    "actorRole": "admin",
+    "action": "admin.settings.update",
+    "resource": {
+      "type": "settings",
+      "id": "risk.mediumThreshold"
+    },
+    "details": {
+      "before": 45,
+      "after": 40
+    },
+    "requestId": "9811731d-03b5-40ea-9df7-356b195bcb67",
+    "at": "2026-12-13T21:24:28.069Z"
+  },
+  {
+    "actorId": "6650a0000000000000000002",
+    "actorRole": "admin",
+    "action": "admin.settings.update",
+    "resource": {
+      "type": "settings",
+      "id": "risk.highThreshold"
+    },
+    "details": {
+      "before": 75,
+      "after": 70
+    },
+    "requestId": "9811731d-03b5-40ea-9df7-356b195bcb67",
+    "at": "2026-12-13T21:24:28.070Z"
+  }
+]
+
+TAMAM  5 audit_logs kaydı (beklenen 5: her başarılı yazma için değişen kayıt başına 1)
+
+SONUÇ: 13 adımın hepsi beklenen sonucu verdi (API çağrıları ve ml_service adımı); önce/sonra belgeleri yukarıda

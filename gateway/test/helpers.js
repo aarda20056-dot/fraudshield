@@ -48,7 +48,7 @@ export const TEST_JWT_SECRET = 'gateway-test-suite-signing-key-0123456789';
 
 /** A config for tests; `env` overrides or adds environment variables. */
 export const buildConfig = (env = {}) =>
-  loadConfig({ NODE_ENV: 'test', JWT_SECRET: TEST_JWT_SECRET, ...env });
+  loadConfig({ NODE_ENV: 'test', JWT_SECRET: TEST_JWT_SECRET, LINK_CHECK_URL: 'http://127.0.0.1:1', NOTIFICATION_URL: 'http://127.0.0.1:1', ...env });
 
 /** A pino logger that keeps its JSON lines in memory: { logger, lines }. */
 export function createMemoryLogger(level = 'info') {

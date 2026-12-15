@@ -77,7 +77,7 @@
   "risk_score": 93,
   "probabilities": { "normal": 0.07, "advertisement": 0.12, "fraud": 0.81 },
   "triggers": [
-    { "term": "hesabınız bloke", "category": "urgency", "weight": 0.6, "pattern_code": "URG-002" },
+    { "term": "hesabınız bloke", "category": "urgency", "weight": 0.8, "pattern_code": "URG-002" },
     { "term": "şifrenizi giriniz", "category": "credential-request", "weight": 0.9, "pattern_code": "CRED-001" }
   ],
   "model_version": "v1.0"

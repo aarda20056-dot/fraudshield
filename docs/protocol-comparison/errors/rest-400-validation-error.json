@@ -1,0 +1,21 @@
+{
+  "request": "POST /api/v1/messages/analyze  {\"text\":\"\",\"channel\":\"sms\"}",
+  "status": 400,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "x-request-id": "11cdf146-421c-46ce-966f-576f89f73045"
+  },
+  "body": {
+    "code": "VALIDATION_ERROR",
+    "message": "İstek doğrulanamadı.",
+    "details": {
+      "issues": [
+        {
+          "path": "text",
+          "message": "Çok küçük: beklenen string >=1 karakter"
+        }
+      ]
+    },
+    "requestId": "11cdf146-421c-46ce-966f-576f89f73045"
+  }
+}

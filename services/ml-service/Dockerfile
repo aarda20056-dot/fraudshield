@@ -13,8 +13,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /src/services/ml-service
 
 # 1. Bağımlılık katmanı: kod değişince yeniden kurulmaz.
-COPY services/ml-service/requirements.txt ./
-RUN pip install -r requirements.txt
+# requirements.lock: requirements.txt'ten üretilen hash'li kilit (README → Bağımlılık kilitleri).
+# Yalnızca hazır wheel kurulur, kurulumda paketlerin setup betiği çalışmaz.
+COPY services/ml-service/requirements.lock ./
+RUN pip install --only-binary :all: --require-hashes --no-deps -r requirements.lock
 
 # 2. Stub'lar derlemede üretilir (gen/ git'e girmez).
 COPY contracts/proto/ /src/contracts/proto/

@@ -117,20 +117,20 @@ Bütün hatalar aynı gövdeyle döner:
 | `COMPLAINT_FAULT` | 502 | Kurum servisi `ComplaintFault` döndürdü | `{complaintId, faultCode}` |
 | `NOTIFICATION_SERVICE_UNAVAILABLE` | 502 | Davet ya da okundu isteğinde notification servisine ulaşılamadı (analiz akışında bu kod dönmez, bkz. §6) | `null` |
 | `SERVICE_UNAVAILABLE` | 503 | Gateway izinleri okuyamadı: MongoDB'ye ulaşılamıyor (korumalı bütün uçlar) | `null` |
-| `ML_UNAVAILABLE` | 503 | ml-service kapalı ya da model yüklenmedi (gRPC `UNAVAILABLE`) | `null` |
-| `ML_TIMEOUT` | 504 | ml-service 2 sn içinde yanıt vermedi (gRPC `DEADLINE_EXCEEDED`) | `null` |
+| `ML_UNAVAILABLE` | 503 | ml-service kapalı ya da model yüklenmedi (gRPC `UNAVAILABLE` ya da 2 sn içinde bağlantı kurulamadı) | `null` |
+| `ML_TIMEOUT` | 504 | ml-service bağlı ama 2 sn içinde yanıt vermedi (gRPC `DEADLINE_EXCEEDED`) | `null` |
 | `COMPLAINT_SERVICE_TIMEOUT` | 504 | SOAP çağrısı zaman aşımına uğradı | `{complaintId}` |
 
 stats, education ve admin modülleri yeni bir kod gerektirirse kodu bu tabloya ve sözleşmeye aynı PR'da ekler. `test:contracts`, sözleşme örneklerinde geçen her kodun bu tabloda aynı HTTP durumuyla bulunduğunu denetler.
 
 ## 6. Alt servis hataları ve HTTP karşılıkları
 
-Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini gösterir. Satırlar K2-06, K2-08 ve K2-09'da kodlanır. K2-10'da her satır elle denenir (servis satırları `docker compose stop <servis>` ile) ve sonuç bu tabloya yazılır.
+Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini gösterir. Satırlar K2-06, K2-08 ve K2-09'da kodlanır. Servis satırları K2-10'da `docker compose stop` ve `pause` ile elle denendi: [error-mapping.md](evidence/gateway/10-error-mapping/error-mapping.md). `ComplaintFault` satırı sahte SOAP istemcisiyle, otomatik testlerde denenir.
 
 | Durum | Gateway yanıtı | Kayıt |
 |---|---|---|
-| ml-service kapalı ya da model yüklenmedi (`UNAVAILABLE`) | 503 `ML_UNAVAILABLE` | Hiçbir koleksiyona yazılmaz |
-| gRPC 2 sn deadline aşıldı (`DEADLINE_EXCEEDED`) | 504 `ML_TIMEOUT` | Yazılmaz |
+| ml-service kapalı ya da model yüklenmedi (`UNAVAILABLE` ya da 2 sn içinde bağlantı kurulamadı) | 503 `ML_UNAVAILABLE` | Hiçbir koleksiyona yazılmaz |
+| Bağlantı varken gRPC 2 sn deadline aşıldı (`DEADLINE_EXCEEDED`) | 504 `ML_TIMEOUT` | Yazılmaz |
 | gRPC `INVALID_ARGUMENT` | 400 `VALIDATION_ERROR` | Yazılmaz |
 | gRPC `INTERNAL`, diğer kodlar ya da `LABEL_UNSPECIFIED` | 502 `ML_BAD_RESPONSE` | Yazılmaz |
 | link-check kapalı ya da 3 sn zaman aşımı | 200; her link `verdict: unknown`, `source: null` | Analiz yazılır |
@@ -200,9 +200,12 @@ Gateway iskeleti (K2-03) `gateway/` altındadır; çalıştırma ve test komutla
 gateway/src/modules/<ad>/
   index.js       createRouter(deps) dışa verir: yollar ve ara katman sırası
   handlers.js    createHandlers(deps) dışa verir: operationId başına bir işleyici
+  <grup>.js      isteğe bağlı: bir operationId grubu için işleyici fabrikası
   schemas.js     zod istek şemaları (gövde, sorgu, yol)
   mocks/         operationId başına bir JSON: mocks/<operationId>.json
 ```
+
+Varsayılan olarak işleyiciler `handlers.js` içinde toplanır. Bir operationId veya ilgili işleyici grubu ayrı dosyaya alınabilir; bu durumda dosya `create<Ad>Handler(deps)` gibi bir fabrika dışa verir ve modülün `index.js` dosyası işleyiciyi `deps` ile oluşturup aynı ara katman sırasıyla router'a bağlar. Bu tercih mevcut `handlers.js` + `service.js` düzenini değiştirmeyi gerektirmez. Örnek: `auth/devices.js` içindeki `createListDevicesHandler`, `auth/index.js` içinde bağlanır.
 
 Kayıt tek yerdedir: `src/modules/index.js` içindeki sıralı liste (`auth`, `messages`, `complaints`, `family`, `notifications`, `stats`, `education`, `admin`). Sekiz modülün hepsi kayıtlıdır. `auth` modülü K2-05'ten beri gerçek veriyle çalışır; diğerleri sahte yanıt döner. Kişi 3 (`family`, `notifications`) ve Kişi 4 (`stats`, `education`, `admin`) kendi klasörlerindeki sahte işleyicileri gerçekleriyle değiştirir, kayıt dosyasına dokunmaz. Gerçek veriye geçişin örneği `auth` modülüdür (aşağıda "Sahte yanıttan gerçek veriye").
 
@@ -212,7 +215,7 @@ Bir modüle uç eklerken ya da sahte işleyiciyi gerçeğiyle değiştirirken ya
 
 1. Uç sözleşmede yoksa önce `contracts/openapi/gateway.yaml` ve gerekiyorsa §4 ile §5 tabloları için PR açılır.
 2. `mocks/<operationId>.json` dosyasına sözleşmedeki başarı örneği **aynen** yazılır (liste uçlarında zarfın tamamı).
-3. `handlers.js` içine operationId adıyla işleyici eklenir. İşleyici sözleşmedeki başarı durum kodunu döner. Sözleşme bir `POST` için hem 201 hem 200 yazıyorsa (`POST /complaints`, `POST /messages/{id}/feedback`) sahte işleyici 201 ve onun örneğini döner. Liste uçları `paginate(items, { ...parsePagination(req.query), total })` kullanır; `items` ve `total` sahte dosyadan gelir, böylece sorgusuz istek sözleşmedeki örneğin aynısını döner (örnekte `total`, `items` sayısından büyük olabilir). Filtre uygulandığında `total` verilmez, eşleşen öğe sayısı olur.
+3. `handlers.js` içine operationId adıyla işleyici eklenir; gerekirse yukarıdaki gibi modül içinde ayrı bir işleyici dosyası kullanılır. İşleyici sözleşmedeki başarı durum kodunu döner. Sözleşme bir `POST` için hem 201 hem 200 yazıyorsa (`POST /complaints`, `POST /messages/{id}/feedback`) sahte işleyici 201 ve onun örneğini döner. Liste uçları `paginate(items, { ...parsePagination(req.query), total })` kullanır; `items` ve `total` sahte dosyadan gelir, böylece sorgusuz istek sözleşmedeki örneğin aynısını döner (örnekte `total`, `items` sayısından büyük olabilir). Filtre uygulandığında `total` verilmez, eşleşen öğe sayısı olur.
 4. `index.js` içine yol eklenir. Yol `/api/v1` olmadan ve Express biçiminde yazılır (`/messages/:id`). Sıra her zaman aynıdır: `authenticate`, `requirePermission('<x-permission>')`, varsa `validate({...})`, işleyici. `x-role: public` uçlarda ilk ikisi yazılmaz.
 5. `gateway/` içinde `npm test` ve `npm run lint` çalıştırılır.
 

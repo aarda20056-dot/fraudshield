@@ -20,7 +20,7 @@ test('GET /health maps the SOAP service HTTP status and connection failure', asy
   });
   await new Promise((resolve) => soap.listen(0, '127.0.0.1', resolve));
   const url = 'http://127.0.0.1:' + soap.address().port;
-  const app = buildApp({ env: { COMPLAINT_SOAP_URL: url } });
+  const app = buildApp({ env: { COMPLAINT_SOAP_URL: url, LINK_CHECK_URL: url, NOTIFICATION_URL: url } });
   try {
     for (const [code, state, overall] of [[200, 'up', 'ok'], [503, 'down', 'degraded']]) {
       status = code;
@@ -37,14 +37,87 @@ test('GET /health maps the SOAP service HTTP status and connection failure', asy
   assert.equal(offline.body.status, 'degraded');
 });
 
+test('GET /health checks link-check and notification independently and reports the actual mode', async () => {
+  let linkStatus = 200;
+  let notificationStatus = 200;
+  let mode = 'live';
+  const requests = [];
+  const link = createServer((req, res) => {
+    requests.push({ service: 'link', id: req.headers['x-request-id'], path: req.url });
+    res.writeHead(linkStatus, { 'Content-Type': 'application/json' }).end(JSON.stringify({ safeBrowsingMode: mode }));
+  });
+  const notification = createServer((req, res) => {
+    requests.push({ service: 'notification', id: req.headers['x-request-id'], path: req.url });
+    res.writeHead(notificationStatus).end();
+  });
+  await Promise.all([link, notification].map((server) => new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))));
+  const address = (server) => 'http://127.0.0.1:' + server.address().port;
+  const app = buildApp({ env: { LINK_CHECK_URL: address(link), NOTIFICATION_URL: address(notification) } });
+  try {
+    let response = await request(app).get('/health');
+    assert.equal(response.body.status, 'ok');
+    assert.equal(response.body.services.linkCheck, 'up');
+    assert.equal(response.body.services.notification, 'up');
+    assert.equal(response.body.modes.safeBrowsingMode, 'live');
+    assert.ok(requests.every((entry) => entry.id === response.headers['x-request-id'] && entry.path === '/health'));
+    mode = 'mock';
+    response = await request(app).get('/health');
+    assert.equal(response.body.modes.safeBrowsingMode, 'mock');
+    mode = 'unexpected';
+    response = await request(app).get('/health');
+    assert.equal(response.body.modes.safeBrowsingMode, null);
+    linkStatus = 503;
+    response = await request(app).get('/health');
+    assert.equal(response.body.services.linkCheck, 'down');
+    assert.equal(response.body.modes.safeBrowsingMode, null);
+    assert.equal(response.body.status, 'degraded');
+    linkStatus = 200;
+    notificationStatus = 503;
+    response = await request(app).get('/health');
+    assert.equal(response.body.services.notification, 'down');
+    assert.equal(response.body.services.linkCheck, 'up');
+    assert.equal(response.body.status, 'degraded');
+  } finally {
+    await Promise.all([link, notification].map((server) => new Promise((resolve) => server.close(resolve))));
+  }
+  const offline = await request(app).get('/health');
+  assert.equal(offline.body.services.linkCheck, 'down');
+  assert.equal(offline.body.services.notification, 'down');
+  assert.equal(offline.body.modes.safeBrowsingMode, null);
+});
+
+test('GET /health bounds slow HTTP service checks together', async () => {
+  const server = createServer(() => {});
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port;
+  let body;
+  const handler = createHealthHandler({
+    config: { ...buildConfig(), linkCheckUrl: url, notificationUrl: url },
+    mongoStatus: () => 'up',
+    checkTimeoutMs: 100,
+  });
+  try {
+    const start = Date.now();
+    await handler({ id: 'slow-health' }, { json(value) { body = value; } });
+    assert.ok(Date.now() - start < 1_000, 'slow services must not block health');
+    assert.equal(body.services.linkCheck, 'down');
+    assert.equal(body.services.notification, 'down');
+    assert.equal(body.modes.safeBrowsingMode, null);
+    assert.equal(body.status, 'degraded');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
 test('GET /health is public and has the Health shape', async () => {
   const res = await request(buildApp()).get('/health');
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, {
-    status: 'ok',
+    status: 'degraded',
     modes: { modelBackend: 'stub', safeBrowsingMode: null },
     modelVersion: null,
-    services: { mongo: 'up', mlService: null, linkCheck: null, notification: null, complaintSoap: null },
+    services: { mongo: 'up', mlService: null, linkCheck: 'down', notification: 'down', complaintSoap: null },
   });
   const schema = loadContract().components.schemas.Health;
   assert.deepEqual(Object.keys(res.body).sort(), [...schema.required].sort());
@@ -72,7 +145,7 @@ test('GET /health reports MODEL_BACKEND and the mongo state', async () => {
   assert.ok(!throwing.text.includes('unreachable'));
 
   const unchecked = await request(buildApp({ mongoStatus: () => null })).get('/health');
-  assert.equal(unchecked.body.status, 'ok');
+  assert.equal(unchecked.body.status, 'degraded');
   assert.equal(unchecked.body.services.mongo, null);
 
   const odd = await request(buildApp({ mongoStatus: () => 'connecting' })).get('/health');

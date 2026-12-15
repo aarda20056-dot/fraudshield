@@ -1,0 +1,4 @@
+# CI test işi (ci.yml → ml-service) için en küçük küme: çalışma bağımlılıkları + pytest.
+# Kilit dosyası requirements-ci.lock bundan üretilir (README → Bağımlılık kilitleri).
+-r requirements.txt
+pytest==9.2.0

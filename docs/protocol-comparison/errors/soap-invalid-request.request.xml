@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <CreateComplaint xmlns="urn:fraudshield:complaint:v1">
+      <clientReferenceNo>ffff0000000000000000b311</clientReferenceNo>
+      <reportedNumber>+905550000123</reportedNumber>
+      <messageText></messageText>
+      <category>credential-request</category>
+      <reporterId>6650a0000000000000000001</reporterId>
+    </CreateComplaint>
+  </soap:Body>
+</soap:Envelope>

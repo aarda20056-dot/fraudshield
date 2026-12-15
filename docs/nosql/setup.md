@@ -22,21 +22,26 @@ bash db/evidence/01-setup.sh               # kendi denemen: çıktılar geçici 
 
 **Kullanıcılar** (`db/init/00-users.js`, parolalar `.env`'den):
 
-| Kullanıcı | Veritabanı | Rol (geçici, K4-11'de daraltılacak) |
+| Kullanıcı | Veritabanı | Rol (K4-11, `db/init/03-roles.js`) |
 |---|---|---|
 | admin | admin | root (entrypoint açar) |
-| gateway_rw, link_check_rw, complaint_soap_rw, ml_service | fraudshield | readWrite |
-| notification_rw | fraudshield | fs_notification (özel rol: `notifications` okuma-yazma; şablon, aile grubu, kullanıcı yalnız okuma) |
-| analyst_ro | fraudshield | read |
+| gateway_rw | fraudshield | fs_gateway |
+| link_check_rw | fraudshield | fs_link_check |
+| notification_rw | fraudshield | fs_notification |
+| complaint_soap_rw | fraudshield | fs_complaint_soap |
+| ml_service | fraudshield | fs_ml_service |
+| analyst_ro | fraudshield | fs_analyst (`users` yerine maskeli `v_users_masked` görünümü) |
 
-**Eski volume'da roller nasıl güncellenir (#159).** `00-users.js` sonradan değiştiyse (ör. `notification_rw` → `fs_notification`) bu değişiklik eski volume'a kendiliğinden ulaşmaz. Veriyi silmeden depodaki hâle getirmek için, mongo konteyneri çalışırken depo kökünden:
+Her servis yalnız kendi koleksiyonlarına erişir; matris ve gerekçeler: [`authz.md`](authz.md). `00-users.js` kullanıcıları rolsüz açar, rolü `03-roles.js` verir.
+
+**Eski volume'da roller nasıl güncellenir (#159).** `00-users.js` ya da `03-roles.js` sonradan değiştiyse bu değişiklik eski volume'a kendiliğinden ulaşmaz. Veriyi silmeden depodaki hâle getirmek için, mongo konteyneri çalışırken depo kökünden:
 
 ```bash
 bash db/apply-users.sh --check   # yalnız kullanıcı → rol listesi, hiçbir şey değiştirmez
-bash db/apply-users.sh           # 00-users.js'i admin olarak yeniden çalıştırır; önce/sonra listesini yazar
+bash db/apply-users.sh           # 00-users.js ve 03-roles.js'i admin olarak yeniden çalıştırır; önce/sonra listesini yazar
 ```
 
-Betik konteynerin içinde ve konteynerin kendi ortam değişkenleriyle çalışır; `.env` okumaz, parola yazmaz. Tekrar çalıştırılabilir: var olan kullanıcıda rolü ve parolayı (konteynerin ortamındaki değerle) yeniden yazar, özel rolü günceller. `.env`'de bir parolayı değiştirdiyseniz önce `docker compose up -d mongo` ile konteyneri yeniden oluşturun. Örnek çıktı ve `notification_rw` yetki denemesi: [`../evidence/mongo/k4-apply-users/`](../evidence/mongo/k4-apply-users/).
+Betik konteynerin içinde ve konteynerin kendi ortam değişkenleriyle çalışır; `.env` okumaz, parola yazmaz. Tekrar çalıştırılabilir: var olan kullanıcıda parolayı (konteynerin ortamındaki değerle) yeniden yazar; 03-roles.js özel rolleri günceller, fazla rolleri kaldırır. `.env`'de bir parolayı değiştirdiyseniz önce `docker compose up -d mongo` ile konteyneri yeniden oluşturun. Örnek çıktı ve `notification_rw` yetki denemesi: [`../evidence/mongo/k4-apply-users/`](../evidence/mongo/k4-apply-users/).
 
 **Bağlantı dizeleri.** Servisler compose ağında `MONGO_URI_<SERVİS>` değişkenini kullanır: `mongodb://<kullanıcı>:<parola>@mongo:27017/fraudshield?authSource=fraudshield`. Makineden (mongosh/Compass) aynı dizede `mongo` yerine `localhost` yazılır. Port yalnızca `127.0.0.1`'e açıktır. Admin için: `mongodb://admin:<parola>@localhost:27017/?authSource=admin`.
 
