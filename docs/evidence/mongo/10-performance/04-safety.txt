@@ -1,0 +1,31 @@
+# K4-10 ölçüm betiği fraudshield'i değiştirmiyor (geçici konteyner, küçük seed)
+
+## Hata senaryosu: FAIL_AT=esr
+çıkış kodu 1 (hata bekleniyordu): tamam
+önce = sonra: aynı
+
+## Hatasız koşu
+çıkış kodu 0: tamam
+önce = sonra: aynı
+
+## Karşılaştırılan durum (indeksler hariç)
+{
+ "veritabanlari": [
+  "admin",
+  "config",
+  "fraudshield",
+  "local"
+ ],
+ "profiler": {
+  "was": 1,
+  "slowms": 5000,
+  "sampleRate": 0.5
+ },
+ "profilKaydi": {
+  "sayi": 5,
+  "ozet": "5ea269c01e84c001316c67aeb6b16d1d"
+ },
+ "belgeOzeti": "5d0336338abb2a5a66c1361f224021e9"
+}
+
+SONUÇ: iki koşuda da fraudshield değişmedi

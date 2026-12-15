@@ -45,6 +45,9 @@ const PERFORMANCE_INDEXES = {
   // Stats top-reported-numbers: {createdAt aralığı, reportedNumber: {$type: 'string'}}. reportedNumber
   // indekste olduğu için tip süzgeci belge okunmadan anahtar üzerinde uygulanır.
   complaints: [[{ createdAt: 1, reportedNumber: 1 }, { name: 'createdAt_reportedNumber' }]],
+  // complaint-soap advanceDue: her 60 sn'de iki updateMany({status, updatedAt: {$lte: kesim}}). Kurum kaydı
+  // hiç silinmez; indeks yokken boş turlar bile koleksiyonun tamamını iki kez tarıyordu.
+  institution_complaints: [[{ status: 1, updatedAt: 1 }, { name: 'status_updatedAt' }]],
   // Yönetici geri bildirim kuyruğu (K4-09, GET /admin/feedback?status=pending): {status} süz,
   // {createdAt: 1, _id: 1} sırala, sayfala. _id sıralamadaki eşitlik bozucudur; indekste olunca SORT olmaz.
   user_feedback: [[{ status: 1, createdAt: 1, _id: 1 }, { name: 'status_createdAt_id' }]],

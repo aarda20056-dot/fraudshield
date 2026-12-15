@@ -56,8 +56,8 @@ res.status(200).json(body);                           // pipeline'ın tek belges
 Dört grafiğin ekran görüntüsü, uç yanıtı ve mongosh çıktısının birebir eşleştiği bu tabloya göre kanıtlanır. Betik: `db/evidence/10-stats-mapping.sh` (ön koşul: yığın `VITE_USE_MOCKS=false` ile açık, tam seed).
 
 ```bash
-npm i --no-save playwright@1 && npx playwright install chromium   # bir kez
+npm i --no-save playwright@1 && npx playwright install chromium   # bir kez; kurulu Chrome ile: BROWSER_CHANNEL=chrome
 bash db/evidence/10-stats-mapping.sh docs/evidence/mongo/10-stats-mapping
 ```
 
-Betik her uç için üç şeyi karşılaştırır: ön yüzün ağdan aldığı yanıt, admin belirteciyle çağrılan uç yanıtı (`weeks=8&limit=10` ve parametresiz) ve `stats.mongosh.js` çıktısı. Her bileşenin grafik ve "Tablo olarak göster" görünümünü ekran görüntüsü olarak kaydeder, sonucu `docs/evidence/mongo/10-stats-mapping/README.md` tablosuna yazar; fark varsa 1 koduyla biter.
+Betik her uç için üç şeyi karşılaştırır: ön yüzün ağdan aldığı yanıt, admin belirteciyle çağrılan uç yanıtı (`weeks=8&limit=10` ve parametresiz) ve `stats.mongosh.js` çıktısı. Her bileşenin grafik ve "Tablo olarak göster" görünümünü ekran görüntüsü olarak kaydeder, sonucu `docs/evidence/mongo/10-stats-mapping/README.md` tablosuna yazar; fark varsa 1 koduyla biter. Sonuç (2026-12-15): **4/4 eşleşiyor**, [`10-stats-mapping/README.md`](../evidence/mongo/10-stats-mapping/README.md).

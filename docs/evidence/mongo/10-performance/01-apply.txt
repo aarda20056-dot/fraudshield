@@ -6,6 +6,7 @@ messages           text_tr
 notifications      userId_channel_createdAt
 analysis_results   messageId_1
 complaints         createdAt_reportedNumber
+institution_complaints status_updatedAt
 user_feedback      status_createdAt_id
 model_versions     isActive_1_single_active
-toplam: 9 performans indeksi
+toplam: 10 performans indeksi

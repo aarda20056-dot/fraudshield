@@ -22,8 +22,9 @@ OUT="${1:-${TMPDIR:-/tmp}/fraudshield-evidence/10-stats-mapping}"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 mkdir -p "$OUT/mongosh"
 
-# .env source edilmez (#160): yalnız gereken anahtar metin olarak okunur.
-MONGO_ADMIN_PASSWORD="${MONGO_ADMIN_PASSWORD:-$(sed -n 's/^MONGO_ADMIN_PASSWORD=//p' "$ROOT/.env" | tail -n 1 | tr -d '\r' | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/")}"
+# .env source edilmez, metin olarak okunur (#160).
+. "$ROOT/db/evidence/lib/load-env.sh"
+[ -n "${MONGO_ADMIN_PASSWORD:-}" ] || load_env "$ROOT/.env"
 export MONGO_ADMIN_PASSWORD
 
 # Windows Git Bash yol dönüştürmesini kapat (03-collections.sh'deki açıklama).

@@ -1,0 +1,381 @@
+{
+  "url": "http://localhost:8080/api/v1/stats/top-reported-numbers?weeks=8&limit=10",
+  "body": {
+    "weeks": 8,
+    "limit": 10,
+    "items": [
+      {
+        "maskedNumber": "+90 5** *** ** 28",
+        "total": 26,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 4
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 8
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 5
+          },
+          {
+            "weekStart": "2026-12-14",
+            "count": 2
+          }
+        ],
+        "reportCount": 68,
+        "firstReportedAt": "2026-06-20T05:19:15.253Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 14",
+        "total": 22,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 5
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 6
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-12-14",
+            "count": 1
+          }
+        ],
+        "reportCount": 72,
+        "firstReportedAt": "2026-06-19T21:00:24.719Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 35",
+        "total": 21,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 4
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 4
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-12-14",
+            "count": 2
+          }
+        ],
+        "reportCount": 53,
+        "firstReportedAt": "2026-06-25T01:38:57.144Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 00",
+        "total": 19,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 5
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-12-14",
+            "count": 4
+          }
+        ],
+        "reportCount": 68,
+        "firstReportedAt": "2026-06-19T12:57:55.317Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 56",
+        "total": 19,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 6
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 4
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 1
+          }
+        ],
+        "reportCount": 58,
+        "firstReportedAt": "2026-06-21T13:20:24.261Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 42",
+        "total": 17,
+        "weeks": [
+          {
+            "weekStart": "2026-11-02",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 5
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 4
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 3
+          }
+        ],
+        "reportCount": 58,
+        "firstReportedAt": "2026-06-21T07:11:08.297Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 07",
+        "total": 16,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-12-14",
+            "count": 1
+          }
+        ],
+        "reportCount": 70,
+        "firstReportedAt": "2026-06-20T07:37:12.067Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 21",
+        "total": 16,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-12-14",
+            "count": 1
+          }
+        ],
+        "reportCount": 69,
+        "firstReportedAt": "2026-06-21T23:10:23.839Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 49",
+        "total": 16,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 7
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 2
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 2
+          }
+        ],
+        "reportCount": 58,
+        "firstReportedAt": "2026-06-27T10:33:12.004Z"
+      },
+      {
+        "maskedNumber": "+90 5** *** ** 63",
+        "total": 15,
+        "weeks": [
+          {
+            "weekStart": "2026-10-26",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-11-02",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-09",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-16",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-23",
+            "count": 3
+          },
+          {
+            "weekStart": "2026-11-30",
+            "count": 1
+          },
+          {
+            "weekStart": "2026-12-07",
+            "count": 1
+          }
+        ],
+        "reportCount": 50,
+        "firstReportedAt": "2026-06-20T21:34:18.485Z"
+      }
+    ]
+  }
+}

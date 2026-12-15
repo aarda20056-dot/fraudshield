@@ -53,13 +53,13 @@ Betik konteynerin içinde ve konteynerin kendi ortam değişkenleriyle çalış�
 
 - **Var olan veritabanı.** Volume'u K4-03'ten önce oluşmuş olanlarda init betiği çalışmaz. Veriyi silmeden şemaları getirmek için `bash db/evidence/03-collections.sh` yeterli: betik koleksiyon yoksa açar, varsa `collMod` ile doğrulayıcıyı günceller. Tekrar çalıştırılabilir.
 - **Kanıt.** `bash db/evidence/03-collections.sh` dört çıktı üretir: uygulama, sayım (23 + 1 = 24; `system.*` ve view hariç), doğrulayıcı testi (her koleksiyona 1 geçerli + 1 geçersiz belge, sözlük dışı değerler, örnek belgelerin tamamı, TTL silmesi) ve dokuz modelleme biçimi (doğrulayıcılı koleksiyonlarda). Depodaki kanıt: [`../evidence/mongo/03-collections/`](../evidence/mongo/03-collections/).
-
-## Performans indeksleri (K4-10)
-
-`db/init/02-indexes.js`, 01-collections.js'ten sonra 9 performans indeksi kurar (ESR bileşik, Türkçe text, multikey, kapsayan, benzersiz + partial). Var olan bir volume'a getirmek ve ölçümü tekrarlamak için `bash db/evidence/10-performance.sh` (önce 02-indexes.js'i uygular, sonra hideIndex/unhideIndex ile önce/sonra ölçer; veriyi değiştirmez). Sonuçlar: [`performance.md`](performance.md).
 - **Neden `additionalProperties: false` yok.** Mongoose belgeye `__v`, alt belge dizilerine `_id` ekler ve yeni sürümler alan ekleyebilir. Zorunlu alanlar `required`, değerler `enum`/`pattern`/`minimum`/`maximum` ile korunur. Yalnız `daily_stats.hourly` kapalıdır: saat anahtarı `00`-`23` dışında olamaz.
 - **Sayılar ve tarihler.** Sayılar `bsonType: 'number'` (int, long, double hepsi geçer). Tarihler `date` tipindedir; metin tarih reddedilir, çünkü TTL ve hafta gruplaması yalnız `date` ile çalışır.
 - **`risk_events` doğrulayıcısız.** MongoDB 7.0 time-series koleksiyonuna doğrulayıcı vermeye izin vermez (`'timeseries' is not allowed with 'validator'`). Sunucu `ts` alanını yine zorunlu tutar ve tarih olmayan `ts`'yi reddeder. `meta` alanlarının sözlük denetimi yazan tarafta (gateway, `packages/db-models`) yapılır.
+
+## Performans indeksleri (K4-10)
+
+`db/init/02-indexes.js`, 01-collections.js'ten sonra 10 performans indeksi kurar (ESR bileşik, Türkçe text, multikey, kapsayan, benzersiz + partial). Var olan bir volume'a getirmek ve ölçümü tekrarlamak için `bash db/evidence/10-performance.sh` (önce 02-indexes.js'i uygular, sonra hideIndex/unhideIndex ile önce/sonra ölçer; veriyi değiştirmez). Sonuçlar: [`performance.md`](performance.md). Ölçüm geçici bir kopyada yapılır; `fraudshield` verisi, profiler kayıtları ve ayarları değişmez (`bash db/evidence/performance-safety.sh` bunu hata senaryosuyla birlikte sınar).
 
 ## Seed (K4-05)
 

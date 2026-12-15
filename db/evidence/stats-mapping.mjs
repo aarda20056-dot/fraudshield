@@ -46,7 +46,8 @@ for (const { name } of CHARTS) {
 }
 
 // 2) Ön yüz: admin girişi, /admin/stats; ön yüzün aldığı yanıtlar ağdan yakalanır.
-const browser = await chromium.launch();
+// BROWSER_CHANNEL=chrome (ya da msedge): playwright tarayıcısı indirmeden kurulu tarayıcı kullanılır.
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, locale: 'tr-TR' });
 const ui = {};
 page.on('response', async (res) => {
@@ -102,6 +103,8 @@ const report = [
   ...rows,
   '',
   'Dosyalar: `mongosh/` (stats.mongosh.js çıktısı), `api/` (uç yanıtları), `ui/` (ön yüzün ağdan aldığı yanıtlar), `screens/` (tam ekran, her bileşenin grafik ve tablo görünümü, `ekrandaki-degerler.txt`).',
+  '',
+  'Sayfadaki "Sahte kip etkin" rozeti sınıflandırıcının `MODEL_BACKEND=stub` kipini gösterir; istatistikler gateway üzerinden veritabanından gelir.',
   '',
   bad ? `SONUÇ: ${bad} uçta fark var` : 'SONUÇ: 4/4 eşleşiyor',
   '',

@@ -4,7 +4,7 @@
   "before": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.messages",
+    "namespace": "fs_k4_10_measure.messages",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
@@ -16,7 +16,7 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a204a2fa1000000000000a0"
+         "$oid": "6a2233a3a100000000000076"
         }
        }
       },
@@ -52,7 +52,7 @@
         {
          "userId": {
           "$eq": {
-           "$oid": "6a204a2fa1000000000000a0"
+           "$oid": "6a2233a3a100000000000076"
           }
          }
         },
@@ -70,17 +70,17 @@
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 92,
-    "executionTimeMillis": 24,
+    "nReturned": 61,
+    "executionTimeMillis": 21,
     "totalKeysExamined": 0,
-    "totalDocsExamined": 50083,
+    "totalDocsExamined": 50000,
     "executionStages": {
      "stage": "SORT",
-     "nReturned": 92,
+     "nReturned": 61,
      "executionTimeMillisEstimate": 1,
-     "works": 50177,
-     "advanced": 92,
-     "needTime": 50084,
+     "works": 50063,
+     "advanced": 61,
+     "needTime": 50001,
      "needYield": 0,
      "saveState": 50,
      "restoreState": 50,
@@ -90,7 +90,7 @@
      },
      "memLimit": 104857600,
      "type": "simple",
-     "totalDataSizeSorted": 42411,
+     "totalDataSizeSorted": 28637,
      "usedDisk": false,
      "spills": 0,
      "spilledDataStorageSize": 0,
@@ -106,7 +106,7 @@
         {
          "userId": {
           "$eq": {
-           "$oid": "6a204a2fa1000000000000a0"
+           "$oid": "6a2233a3a100000000000076"
           }
          }
         },
@@ -117,17 +117,17 @@
         }
        ]
       },
-      "nReturned": 92,
+      "nReturned": 61,
       "executionTimeMillisEstimate": 1,
-      "works": 50084,
-      "advanced": 92,
-      "needTime": 49991,
+      "works": 50001,
+      "advanced": 61,
+      "needTime": 49939,
       "needYield": 0,
       "saveState": 50,
       "restoreState": 50,
       "isEOF": 1,
       "direction": "forward",
-      "docsExamined": 50083
+      "docsExamined": 50000
      }
     }
    },
@@ -135,7 +135,7 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a204a2fa1000000000000a0"
+      "$oid": "6a2233a3a100000000000076"
      },
      "analysis.label": "fraud",
      "analysis.riskScore": {
@@ -145,10 +145,10 @@
     "sort": {
      "createdAt": -1
     },
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -169,7 +169,7 @@
   "after": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.messages",
+    "namespace": "fs_k4_10_measure.messages",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
@@ -181,7 +181,7 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a204a2fa1000000000000a0"
+         "$oid": "6a2233a3a100000000000076"
         }
        }
       },
@@ -223,7 +223,7 @@
       "direction": "forward",
       "indexBounds": {
        "userId": [
-        "[ObjectId('6a204a2fa1000000000000a0'), ObjectId('6a204a2fa1000000000000a0')]"
+        "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
        ],
        "analysis.label": [
         "[\"fraud\", \"fraud\"]"
@@ -282,7 +282,7 @@
         "direction": "forward",
         "indexBounds": {
          "userId": [
-          "[ObjectId('6a204a2fa1000000000000a0'), ObjectId('6a204a2fa1000000000000a0')]"
+          "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
          ],
          "analysis.riskLevel": [
           "[MinKey, MaxKey]"
@@ -298,29 +298,29 @@
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 92,
+    "nReturned": 61,
     "executionTimeMillis": 0,
-    "totalKeysExamined": 93,
-    "totalDocsExamined": 92,
+    "totalKeysExamined": 62,
+    "totalDocsExamined": 61,
     "executionStages": {
      "stage": "FETCH",
-     "nReturned": 92,
+     "nReturned": 61,
      "executionTimeMillisEstimate": 0,
-     "works": 94,
-     "advanced": 92,
+     "works": 63,
+     "advanced": 61,
      "needTime": 0,
      "needYield": 0,
      "saveState": 0,
      "restoreState": 0,
      "isEOF": 1,
-     "docsExamined": 92,
+     "docsExamined": 61,
      "alreadyHasObj": 0,
      "inputStage": {
       "stage": "IXSCAN",
-      "nReturned": 92,
+      "nReturned": 61,
       "executionTimeMillisEstimate": 0,
-      "works": 93,
-      "advanced": 92,
+      "works": 62,
+      "advanced": 61,
       "needTime": 0,
       "needYield": 0,
       "saveState": 0,
@@ -347,7 +347,7 @@
       "direction": "forward",
       "indexBounds": {
        "userId": [
-        "[ObjectId('6a204a2fa1000000000000a0'), ObjectId('6a204a2fa1000000000000a0')]"
+        "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
        ],
        "analysis.label": [
         "[\"fraud\", \"fraud\"]"
@@ -359,7 +359,7 @@
         "[70, inf.0]"
        ]
       },
-      "keysExamined": 93,
+      "keysExamined": 62,
       "seeks": 1,
       "dupsTested": 0,
       "dupsDropped": 0
@@ -370,7 +370,7 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a204a2fa1000000000000a0"
+      "$oid": "6a2233a3a100000000000076"
      },
      "analysis.label": "fraud",
      "analysis.riskScore": {
@@ -380,10 +380,10 @@
     "sort": {
      "createdAt": -1
     },
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -407,7 +407,7 @@
   "before": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.messages",
+    "namespace": "fs_k4_10_measure.messages",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
@@ -419,14 +419,14 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a204a2fa1000000000000a0"
+         "$oid": "6a2233a3a100000000000076"
         }
        }
       },
       {
        "createdAt": {
         "$gt": {
-         "$date": "2026-09-15T22:01:00Z"
+         "$date": "2026-09-15T13:00:07.237Z"
         }
        }
       }
@@ -466,14 +466,14 @@
          {
           "userId": {
            "$eq": {
-            "$oid": "6a204a2fa1000000000000a0"
+            "$oid": "6a2233a3a100000000000076"
            }
           }
          },
          {
           "createdAt": {
            "$gt": {
-            "$date": "2026-09-15T22:01:00Z"
+            "$date": "2026-09-15T13:00:07.237Z"
            }
           }
          }
@@ -490,14 +490,14 @@
     "nReturned": 20,
     "executionTimeMillis": 22,
     "totalKeysExamined": 0,
-    "totalDocsExamined": 50083,
+    "totalDocsExamined": 50000,
     "executionStages": {
      "stage": "PROJECTION_SIMPLE",
      "nReturned": 20,
      "executionTimeMillisEstimate": 1,
-     "works": 50105,
+     "works": 50022,
      "advanced": 20,
-     "needTime": 50084,
+     "needTime": 50001,
      "needYield": 0,
      "saveState": 50,
      "restoreState": 50,
@@ -512,9 +512,9 @@
       "stage": "SORT",
       "nReturned": 20,
       "executionTimeMillisEstimate": 1,
-      "works": 50105,
+      "works": 50022,
       "advanced": 20,
-      "needTime": 50084,
+      "needTime": 50001,
       "needYield": 0,
       "saveState": 50,
       "restoreState": 50,
@@ -525,7 +525,7 @@
       "memLimit": 104857600,
       "limitAmount": 20,
       "type": "simple",
-      "totalDataSizeSorted": 9136,
+      "totalDataSizeSorted": 9199,
       "usedDisk": false,
       "spills": 0,
       "spilledDataStorageSize": 0,
@@ -541,30 +541,30 @@
          {
           "userId": {
            "$eq": {
-            "$oid": "6a204a2fa1000000000000a0"
+            "$oid": "6a2233a3a100000000000076"
            }
           }
          },
          {
           "createdAt": {
            "$gt": {
-            "$date": "2026-09-15T22:01:00Z"
+            "$date": "2026-09-15T13:00:07.237Z"
            }
           }
          }
         ]
        },
-       "nReturned": 46,
+       "nReturned": 27,
        "executionTimeMillisEstimate": 1,
-       "works": 50084,
-       "advanced": 46,
-       "needTime": 50037,
+       "works": 50001,
+       "advanced": 27,
+       "needTime": 49973,
        "needYield": 0,
        "saveState": 50,
        "restoreState": 50,
        "isEOF": 1,
        "direction": "forward",
-       "docsExamined": 50083
+       "docsExamined": 50000
       }
      }
     }
@@ -573,12 +573,12 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a204a2fa1000000000000a0"
+      "$oid": "6a2233a3a100000000000076"
      },
      "analysis.riskLevel": "high",
      "createdAt": {
       "$gt": {
-       "$date": "2026-09-15T22:01:00Z"
+       "$date": "2026-09-15T13:00:07.237Z"
       }
      }
     },
@@ -592,10 +592,10 @@
      "createdAt": 1
     },
     "limit": 20,
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -616,7 +616,7 @@
   "after": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.messages",
+    "namespace": "fs_k4_10_measure.messages",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
@@ -628,14 +628,14 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a204a2fa1000000000000a0"
+         "$oid": "6a2233a3a100000000000076"
         }
        }
       },
       {
        "createdAt": {
         "$gt": {
-         "$date": "2026-09-15T22:01:00Z"
+         "$date": "2026-09-15T13:00:07.237Z"
         }
        }
       }
@@ -681,13 +681,13 @@
         "direction": "forward",
         "indexBounds": {
          "userId": [
-          "[ObjectId('6a204a2fa1000000000000a0'), ObjectId('6a204a2fa1000000000000a0')]"
+          "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
          ],
          "analysis.riskLevel": [
           "[\"high\", \"high\"]"
          ],
          "createdAt": [
-          "[new Date(9223372036854775807), new Date(1789509660000))"
+          "[new Date(9223372036854775807), new Date(1789477207237))"
          ]
         }
        }
@@ -741,13 +741,13 @@
          "direction": "forward",
          "indexBounds": {
           "userId": [
-           "[ObjectId('6a204a2fa1000000000000a0'), ObjectId('6a204a2fa1000000000000a0')]"
+           "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
           ],
           "analysis.label": [
            "[MinKey, MaxKey]"
           ],
           "createdAt": [
-           "[new Date(9223372036854775807), new Date(1789509660000))"
+           "[new Date(9223372036854775807), new Date(1789477207237))"
           ],
           "analysis.riskScore": [
            "[MinKey, MaxKey]"
@@ -837,13 +837,13 @@
         "direction": "forward",
         "indexBounds": {
          "userId": [
-          "[ObjectId('6a204a2fa1000000000000a0'), ObjectId('6a204a2fa1000000000000a0')]"
+          "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
          ],
          "analysis.riskLevel": [
           "[\"high\", \"high\"]"
          ],
          "createdAt": [
-          "[new Date(9223372036854775807), new Date(1789509660000))"
+          "[new Date(9223372036854775807), new Date(1789477207237))"
          ]
         },
         "keysExamined": 20,
@@ -859,12 +859,12 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a204a2fa1000000000000a0"
+      "$oid": "6a2233a3a100000000000076"
      },
      "analysis.riskLevel": "high",
      "createdAt": {
       "$gt": {
-       "$date": "2026-09-15T22:01:00Z"
+       "$date": "2026-09-15T13:00:07.237Z"
       }
      }
     },
@@ -878,10 +878,10 @@
      "createdAt": 1
     },
     "limit": 20,
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -905,7 +905,7 @@
   "before": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.notifications",
+    "namespace": "fs_k4_10_measure.notifications",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
@@ -963,16 +963,16 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 20,
-    "executionTimeMillis": 4,
+    "executionTimeMillis": 3,
     "totalKeysExamined": 0,
-    "totalDocsExamined": 7476,
+    "totalDocsExamined": 7526,
     "executionStages": {
      "stage": "SORT",
      "nReturned": 20,
-     "executionTimeMillisEstimate": 1,
-     "works": 7498,
+     "executionTimeMillisEstimate": 0,
+     "works": 7548,
      "advanced": 20,
-     "needTime": 7477,
+     "needTime": 7527,
      "needYield": 0,
      "saveState": 7,
      "restoreState": 7,
@@ -983,7 +983,7 @@
      "memLimit": 104857600,
      "limitAmount": 20,
      "type": "simple",
-     "totalDataSizeSorted": 11964,
+     "totalDataSizeSorted": 11891,
      "usedDisk": false,
      "spills": 0,
      "spilledDataStorageSize": 0,
@@ -1005,17 +1005,17 @@
         }
        ]
       },
-      "nReturned": 129,
-      "executionTimeMillisEstimate": 1,
-      "works": 7477,
-      "advanced": 129,
-      "needTime": 7347,
+      "nReturned": 127,
+      "executionTimeMillisEstimate": 0,
+      "works": 7527,
+      "advanced": 127,
+      "needTime": 7399,
       "needYield": 0,
       "saveState": 7,
       "restoreState": 7,
       "isEOF": 1,
       "direction": "forward",
-      "docsExamined": 7476
+      "docsExamined": 7526
      }
     }
    },
@@ -1031,10 +1031,10 @@
      "createdAt": -1
     },
     "limit": 20,
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1055,7 +1055,7 @@
   "after": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.notifications",
+    "namespace": "fs_k4_10_measure.notifications",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
@@ -1209,10 +1209,10 @@
      "createdAt": -1
     },
     "limit": 20,
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1236,21 +1236,21 @@
   "before": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.analysis_results",
+    "namespace": "fs_k4_10_measure.analysis_results",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
       {
        "messageId": {
         "$eq": {
-         "$oid": "6b1b58fbb100000000003295"
+         "$oid": "6b1c0dedb10000000000429a"
         }
        }
       },
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2840aba1000000000000a5"
+         "$oid": "6a2f4d20a100000000000009"
         }
        }
       }
@@ -1269,14 +1269,14 @@
        {
         "messageId": {
          "$eq": {
-          "$oid": "6b1b58fbb100000000003295"
+          "$oid": "6b1c0dedb10000000000429a"
          }
         }
        },
        {
         "userId": {
          "$eq": {
-          "$oid": "6a2840aba1000000000000a5"
+          "$oid": "6a2f4d20a100000000000009"
          }
         }
        }
@@ -1289,9 +1289,9 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 1,
-    "executionTimeMillis": 18,
+    "executionTimeMillis": 17,
     "totalKeysExamined": 0,
-    "totalDocsExamined": 50083,
+    "totalDocsExamined": 50000,
     "executionStages": {
      "stage": "COLLSCAN",
      "filter": {
@@ -1299,46 +1299,46 @@
        {
         "messageId": {
          "$eq": {
-          "$oid": "6b1b58fbb100000000003295"
+          "$oid": "6b1c0dedb10000000000429a"
          }
         }
        },
        {
         "userId": {
          "$eq": {
-          "$oid": "6a2840aba1000000000000a5"
+          "$oid": "6a2f4d20a100000000000009"
          }
         }
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 2,
-     "works": 50084,
+     "executionTimeMillisEstimate": 1,
+     "works": 50001,
      "advanced": 1,
-     "needTime": 50082,
+     "needTime": 49999,
      "needYield": 0,
      "saveState": 50,
      "restoreState": 50,
      "isEOF": 1,
      "direction": "forward",
-     "docsExamined": 50083
+     "docsExamined": 50000
     }
    },
    "command": {
     "find": "analysis_results",
     "filter": {
      "messageId": {
-      "$oid": "6b1b58fbb100000000003295"
+      "$oid": "6b1c0dedb10000000000429a"
      },
      "userId": {
-      "$oid": "6a2840aba1000000000000a5"
+      "$oid": "6a2f4d20a100000000000009"
      }
     },
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1359,21 +1359,21 @@
   "after": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.analysis_results",
+    "namespace": "fs_k4_10_measure.analysis_results",
     "indexFilterSet": false,
     "parsedQuery": {
      "$and": [
       {
        "messageId": {
         "$eq": {
-         "$oid": "6b1b58fbb100000000003295"
+         "$oid": "6b1c0dedb10000000000429a"
         }
        }
       },
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2840aba1000000000000a5"
+         "$oid": "6a2f4d20a100000000000009"
         }
        }
       }
@@ -1390,7 +1390,7 @@
      "filter": {
       "userId": {
        "$eq": {
-        "$oid": "6a2840aba1000000000000a5"
+        "$oid": "6a2f4d20a100000000000009"
        }
       }
      },
@@ -1411,7 +1411,7 @@
       "direction": "forward",
       "indexBounds": {
        "messageId": [
-        "[ObjectId('6b1b58fbb100000000003295'), ObjectId('6b1b58fbb100000000003295')]"
+        "[ObjectId('6b1c0dedb10000000000429a'), ObjectId('6b1c0dedb10000000000429a')]"
        ]
       }
      }
@@ -1429,7 +1429,7 @@
      "filter": {
       "userId": {
        "$eq": {
-        "$oid": "6a2840aba1000000000000a5"
+        "$oid": "6a2f4d20a100000000000009"
        }
       }
      },
@@ -1470,7 +1470,7 @@
       "direction": "forward",
       "indexBounds": {
        "messageId": [
-        "[ObjectId('6b1b58fbb100000000003295'), ObjectId('6b1b58fbb100000000003295')]"
+        "[ObjectId('6b1c0dedb10000000000429a'), ObjectId('6b1c0dedb10000000000429a')]"
        ]
       },
       "keysExamined": 1,
@@ -1484,16 +1484,16 @@
     "find": "analysis_results",
     "filter": {
      "messageId": {
-      "$oid": "6b1b58fbb100000000003295"
+      "$oid": "6b1c0dedb10000000000429a"
      },
      "userId": {
-      "$oid": "6a2840aba1000000000000a5"
+      "$oid": "6a2f4d20a100000000000009"
      }
     },
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1517,7 +1517,7 @@
   "before": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.messages",
+    "namespace": "fs_k4_10_measure.messages",
     "indexFilterSet": false,
     "parsedQuery": {
      "text": {
@@ -1551,17 +1551,17 @@
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 7134,
-    "executionTimeMillis": 38,
+    "nReturned": 7207,
+    "executionTimeMillis": 37,
     "totalKeysExamined": 0,
-    "totalDocsExamined": 50083,
+    "totalDocsExamined": 50000,
     "executionStages": {
      "stage": "PROJECTION_SIMPLE",
-     "nReturned": 7134,
-     "executionTimeMillisEstimate": 4,
-     "works": 50084,
-     "advanced": 7134,
-     "needTime": 42949,
+     "nReturned": 7207,
+     "executionTimeMillisEstimate": 5,
+     "works": 50001,
+     "advanced": 7207,
+     "needTime": 42793,
      "needYield": 0,
      "saveState": 50,
      "restoreState": 50,
@@ -1577,17 +1577,17 @@
         "$options": "i"
        }
       },
-      "nReturned": 7134,
-      "executionTimeMillisEstimate": 4,
-      "works": 50084,
-      "advanced": 7134,
-      "needTime": 42949,
+      "nReturned": 7207,
+      "executionTimeMillisEstimate": 5,
+      "works": 50001,
+      "advanced": 7207,
+      "needTime": 42793,
       "needYield": 0,
       "saveState": 50,
       "restoreState": 50,
       "isEOF": 1,
       "direction": "forward",
-      "docsExamined": 50083
+      "docsExamined": 50000
      }
     }
    },
@@ -1604,10 +1604,10 @@
     "projection": {
      "_id": 1
     },
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1628,7 +1628,7 @@
   "after": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.messages",
+    "namespace": "fs_k4_10_measure.messages",
     "indexFilterSet": false,
     "parsedQuery": {
      "$text": {
@@ -1686,16 +1686,16 @@
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 7134,
-    "executionTimeMillis": 13,
-    "totalKeysExamined": 7134,
-    "totalDocsExamined": 7134,
+    "nReturned": 7207,
+    "executionTimeMillis": 14,
+    "totalKeysExamined": 7207,
+    "totalDocsExamined": 7207,
     "executionStages": {
      "stage": "PROJECTION_SIMPLE",
-     "nReturned": 7134,
-     "executionTimeMillisEstimate": 1,
-     "works": 7135,
-     "advanced": 7134,
+     "nReturned": 7207,
+     "executionTimeMillisEstimate": 2,
+     "works": 7208,
+     "advanced": 7207,
      "needTime": 0,
      "needYield": 0,
      "saveState": 7,
@@ -1706,10 +1706,10 @@
      },
      "inputStage": {
       "stage": "TEXT_MATCH",
-      "nReturned": 7134,
-      "executionTimeMillisEstimate": 1,
-      "works": 7135,
-      "advanced": 7134,
+      "nReturned": 7207,
+      "executionTimeMillisEstimate": 2,
+      "works": 7208,
+      "advanced": 7207,
       "needTime": 0,
       "needYield": 0,
       "saveState": 7,
@@ -1729,23 +1729,23 @@
       "docsRejected": 0,
       "inputStage": {
        "stage": "FETCH",
-       "nReturned": 7134,
-       "executionTimeMillisEstimate": 1,
-       "works": 7135,
-       "advanced": 7134,
+       "nReturned": 7207,
+       "executionTimeMillisEstimate": 2,
+       "works": 7208,
+       "advanced": 7207,
        "needTime": 0,
        "needYield": 0,
        "saveState": 7,
        "restoreState": 7,
        "isEOF": 1,
-       "docsExamined": 7134,
+       "docsExamined": 7207,
        "alreadyHasObj": 0,
        "inputStage": {
         "stage": "IXSCAN",
-        "nReturned": 7134,
-        "executionTimeMillisEstimate": 0,
-        "works": 7135,
-        "advanced": 7134,
+        "nReturned": 7207,
+        "executionTimeMillisEstimate": 2,
+        "works": 7208,
+        "advanced": 7207,
         "needTime": 0,
         "needYield": 0,
         "saveState": 7,
@@ -1763,9 +1763,9 @@
         "indexVersion": 2,
         "direction": "backward",
         "indexBounds": {},
-        "keysExamined": 7134,
+        "keysExamined": 7207,
         "seeks": 1,
-        "dupsTested": 7134,
+        "dupsTested": 7207,
         "dupsDropped": 0
        }
       }
@@ -1782,10 +1782,10 @@
     "projection": {
      "_id": 1
     },
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1809,7 +1809,7 @@
   "before": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.user_feedback",
+    "namespace": "fs_k4_10_measure.user_feedback",
     "indexFilterSet": false,
     "parsedQuery": {
      "status": {
@@ -1846,7 +1846,7 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 20,
-    "executionTimeMillis": 1,
+    "executionTimeMillis": 0,
     "totalKeysExamined": 0,
     "totalDocsExamined": 1000,
     "executionStages": {
@@ -1867,7 +1867,7 @@
      "memLimit": 104857600,
      "limitAmount": 20,
      "type": "simple",
-     "totalDataSizeSorted": 7915,
+     "totalDataSizeSorted": 8318,
      "usedDisk": false,
      "spills": 0,
      "spilledDataStorageSize": 0,
@@ -1878,11 +1878,11 @@
         "$eq": "pending"
        }
       },
-      "nReturned": 496,
+      "nReturned": 498,
       "executionTimeMillisEstimate": 0,
       "works": 1001,
-      "advanced": 496,
-      "needTime": 504,
+      "advanced": 498,
+      "needTime": 502,
       "needYield": 0,
       "saveState": 1,
       "restoreState": 1,
@@ -1902,10 +1902,10 @@
      "_id": 1
     },
     "limit": 20,
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1926,7 +1926,7 @@
   "after": {
    "explainVersion": "1",
    "queryPlanner": {
-    "namespace": "fraudshield.user_feedback",
+    "namespace": "fs_k4_10_measure.user_feedback",
     "indexFilterSet": false,
     "parsedQuery": {
      "status": {
@@ -1982,7 +1982,7 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 20,
-    "executionTimeMillis": 0,
+    "executionTimeMillis": 1,
     "totalKeysExamined": 20,
     "totalDocsExamined": 20,
     "executionStages": {
@@ -2067,10 +2067,10 @@
      "_id": 1
     },
     "limit": 20,
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -2097,7 +2097,7 @@
     {
      "$cursor": {
       "queryPlanner": {
-       "namespace": "fraudshield.messages",
+       "namespace": "fs_k4_10_measure.messages",
        "indexFilterSet": false,
        "parsedQuery": {
         "$and": [
@@ -2109,14 +2109,14 @@
          {
           "createdAt": {
            "$lt": {
-            "$date": "2026-12-13T21:00:00Z"
+            "$date": "2026-12-20T21:00:00Z"
            }
           }
          },
          {
           "createdAt": {
            "$gte": {
-            "$date": "2026-10-18T21:00:00Z"
+            "$date": "2026-10-25T21:00:00Z"
            }
           }
          }
@@ -2146,14 +2146,14 @@
            {
             "createdAt": {
              "$lt": {
-              "$date": "2026-12-13T21:00:00Z"
+              "$date": "2026-12-20T21:00:00Z"
              }
             }
            },
            {
             "createdAt": {
              "$gte": {
-              "$date": "2026-10-18T21:00:00Z"
+              "$date": "2026-10-25T21:00:00Z"
              }
             }
            }
@@ -2166,17 +2166,17 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 1088,
-       "executionTimeMillis": 37,
+       "nReturned": 945,
+       "executionTimeMillis": 31,
        "totalKeysExamined": 0,
-       "totalDocsExamined": 50083,
+       "totalDocsExamined": 50000,
        "executionStages": {
         "stage": "PROJECTION_SIMPLE",
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 2,
-        "works": 50084,
-        "advanced": 1088,
-        "needTime": 48995,
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 1,
+        "works": 50001,
+        "advanced": 945,
+        "needTime": 49055,
         "needYield": 0,
         "saveState": 51,
         "restoreState": 51,
@@ -2197,51 +2197,51 @@
            {
             "createdAt": {
              "$lt": {
-              "$date": "2026-12-13T21:00:00Z"
+              "$date": "2026-12-20T21:00:00Z"
              }
             }
            },
            {
             "createdAt": {
              "$gte": {
-              "$date": "2026-10-18T21:00:00Z"
+              "$date": "2026-10-25T21:00:00Z"
              }
             }
            }
           ]
          },
-         "nReturned": 1088,
-         "executionTimeMillisEstimate": 2,
-         "works": 50084,
-         "advanced": 1088,
-         "needTime": 48995,
+         "nReturned": 945,
+         "executionTimeMillisEstimate": 1,
+         "works": 50001,
+         "advanced": 945,
+         "needTime": 49055,
          "needYield": 0,
          "saveState": 51,
          "restoreState": 51,
          "isEOF": 1,
          "direction": "forward",
-         "docsExamined": 50083
+         "docsExamined": 50000
         }
        }
       }
      },
-     "nReturned": 1088,
-     "executionTimeMillisEstimate": 28
+     "nReturned": 945,
+     "executionTimeMillisEstimate": 24
     },
     {
      "$facet": {
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 28
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 24
        },
        {
         "$unwind": {
          "path": "$links"
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 28
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 24
        },
        {
         "$match": {
@@ -2249,8 +2249,8 @@
           "$eq": "malicious"
          }
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 28
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 24
        },
        {
         "$project": {
@@ -2291,8 +2291,8 @@
          },
          "_id": false
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 28
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 24
        },
        {
         "$match": {
@@ -2313,8 +2313,8 @@
           }
          ]
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 28
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 24
        },
        {
         "$group": {
@@ -2326,16 +2326,16 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 17184
+         "count": 17088
         },
-        "totalOutputDataSizeBytes": 49091,
+        "totalOutputDataSizeBytes": 48675,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 179,
-        "executionTimeMillisEstimate": 28
+        "nReturned": 178,
+        "executionTimeMillisEstimate": 25
        },
        {
         "$sort": {
@@ -2345,12 +2345,12 @@
          },
          "limit": 10
         },
-        "totalDataSizeSortedBytesEstimate": 3932,
+        "totalDataSizeSortedBytesEstimate": 3928,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 10,
-        "executionTimeMillisEstimate": 28
+        "executionTimeMillisEstimate": 25
        },
        {
         "$lookup": {
@@ -2388,7 +2388,7 @@
          "domain_1_source_1"
         ],
         "nReturned": 10,
-        "executionTimeMillisEstimate": 36
+        "executionTimeMillisEstimate": 32
        },
        {
         "$project": {
@@ -2421,12 +2421,12 @@
          "_id": false
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 36
+        "executionTimeMillisEstimate": 32
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 36
+     "executionTimeMillisEstimate": 32
     },
     {
      "$project": {
@@ -2440,11 +2440,11 @@
       "items": "$items"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 36
+     "executionTimeMillisEstimate": 32
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -2467,10 +2467,10 @@
       "$match": {
        "createdAt": {
         "$gte": {
-         "$date": "2026-10-18T21:00:00Z"
+         "$date": "2026-10-25T21:00:00Z"
         },
         "$lt": {
-         "$date": "2026-12-13T21:00:00Z"
+         "$date": "2026-12-20T21:00:00Z"
         }
        },
        "links.verdict": "malicious"
@@ -2608,7 +2608,7 @@
      }
     ],
     "cursor": {},
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "ok": 1
   },
@@ -2618,7 +2618,7 @@
     {
      "$cursor": {
       "queryPlanner": {
-       "namespace": "fraudshield.messages",
+       "namespace": "fs_k4_10_measure.messages",
        "indexFilterSet": false,
        "parsedQuery": {
         "$and": [
@@ -2630,14 +2630,14 @@
          {
           "createdAt": {
            "$lt": {
-            "$date": "2026-12-13T21:00:00Z"
+            "$date": "2026-12-20T21:00:00Z"
            }
           }
          },
          {
           "createdAt": {
            "$gte": {
-            "$date": "2026-10-18T21:00:00Z"
+            "$date": "2026-10-25T21:00:00Z"
            }
           }
          }
@@ -2681,7 +2681,7 @@
             "[\"malicious\", \"malicious\"]"
            ],
            "createdAt": [
-            "(new Date(1797195600000), new Date(1792357200000)]"
+            "(new Date(1797800400000), new Date(1792962000000)]"
            ]
           }
          }
@@ -2691,20 +2691,20 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 1088,
+       "nReturned": 945,
        "executionTimeMillis": 12,
-       "totalKeysExamined": 1088,
-       "totalDocsExamined": 1088,
+       "totalKeysExamined": 945,
+       "totalDocsExamined": 945,
        "executionStages": {
         "stage": "PROJECTION_SIMPLE",
-        "nReturned": 1088,
+        "nReturned": 945,
         "executionTimeMillisEstimate": 0,
-        "works": 1089,
-        "advanced": 1088,
+        "works": 946,
+        "advanced": 945,
         "needTime": 0,
         "needYield": 0,
-        "saveState": 2,
-        "restoreState": 2,
+        "saveState": 1,
+        "restoreState": 1,
         "isEOF": 1,
         "transformBy": {
          "links": 1,
@@ -2712,27 +2712,27 @@
         },
         "inputStage": {
          "stage": "FETCH",
-         "nReturned": 1088,
+         "nReturned": 945,
          "executionTimeMillisEstimate": 0,
-         "works": 1089,
-         "advanced": 1088,
+         "works": 946,
+         "advanced": 945,
          "needTime": 0,
          "needYield": 0,
-         "saveState": 2,
-         "restoreState": 2,
+         "saveState": 1,
+         "restoreState": 1,
          "isEOF": 1,
-         "docsExamined": 1088,
+         "docsExamined": 945,
          "alreadyHasObj": 0,
          "inputStage": {
           "stage": "IXSCAN",
-          "nReturned": 1088,
+          "nReturned": 945,
           "executionTimeMillisEstimate": 0,
-          "works": 1089,
-          "advanced": 1088,
+          "works": 946,
+          "advanced": 945,
           "needTime": 0,
           "needYield": 0,
-          "saveState": 2,
-          "restoreState": 2,
+          "saveState": 1,
+          "restoreState": 1,
           "isEOF": 1,
           "keyPattern": {
            "links.verdict": 1,
@@ -2756,35 +2756,35 @@
             "[\"malicious\", \"malicious\"]"
            ],
            "createdAt": [
-            "(new Date(1797195600000), new Date(1792357200000)]"
+            "(new Date(1797800400000), new Date(1792962000000)]"
            ]
           },
-          "keysExamined": 1088,
+          "keysExamined": 945,
           "seeks": 1,
-          "dupsTested": 1088,
+          "dupsTested": 945,
           "dupsDropped": 0
          }
         }
        }
       }
      },
-     "nReturned": 1088,
-     "executionTimeMillisEstimate": 3
+     "nReturned": 945,
+     "executionTimeMillisEstimate": 0
     },
     {
      "$facet": {
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 3
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 0
        },
        {
         "$unwind": {
          "path": "$links"
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 3
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 0
        },
        {
         "$match": {
@@ -2792,8 +2792,8 @@
           "$eq": "malicious"
          }
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 3
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 0
        },
        {
         "$project": {
@@ -2834,8 +2834,8 @@
          },
          "_id": false
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 7
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 8
        },
        {
         "$match": {
@@ -2856,8 +2856,8 @@
           }
          ]
         },
-        "nReturned": 1088,
-        "executionTimeMillisEstimate": 7
+        "nReturned": 945,
+        "executionTimeMillisEstimate": 8
        },
        {
         "$group": {
@@ -2869,15 +2869,15 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 17184
+         "count": 17088
         },
-        "totalOutputDataSizeBytes": 49091,
+        "totalOutputDataSizeBytes": 48675,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 179,
+        "nReturned": 178,
         "executionTimeMillisEstimate": 8
        },
        {
@@ -2888,7 +2888,7 @@
          },
          "limit": 10
         },
-        "totalDataSizeSortedBytesEstimate": 3932,
+        "totalDataSizeSortedBytesEstimate": 3928,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
@@ -2987,7 +2987,7 @@
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -3010,10 +3010,10 @@
       "$match": {
        "createdAt": {
         "$gte": {
-         "$date": "2026-10-18T21:00:00Z"
+         "$date": "2026-10-25T21:00:00Z"
         },
         "$lt": {
-         "$date": "2026-12-13T21:00:00Z"
+         "$date": "2026-12-20T21:00:00Z"
         }
        },
        "links.verdict": "malicious"
@@ -3151,7 +3151,7 @@
      }
     ],
     "cursor": {},
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "ok": 1
   }
@@ -3164,21 +3164,21 @@
     {
      "$cursor": {
       "queryPlanner": {
-       "namespace": "fraudshield.complaints",
+       "namespace": "fs_k4_10_measure.complaints",
        "indexFilterSet": false,
        "parsedQuery": {
         "$and": [
          {
           "createdAt": {
            "$lt": {
-            "$date": "2026-12-13T21:00:00Z"
+            "$date": "2026-12-20T21:00:00Z"
            }
           }
          },
          {
           "createdAt": {
            "$gte": {
-            "$date": "2026-10-18T21:00:00Z"
+            "$date": "2026-10-25T21:00:00Z"
            }
           }
          },
@@ -3211,14 +3211,14 @@
            {
             "createdAt": {
              "$lt": {
-              "$date": "2026-12-13T21:00:00Z"
+              "$date": "2026-12-20T21:00:00Z"
              }
             }
            },
            {
             "createdAt": {
              "$gte": {
-              "$date": "2026-10-18T21:00:00Z"
+              "$date": "2026-10-25T21:00:00Z"
              }
             }
            },
@@ -3238,17 +3238,17 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 450,
-       "executionTimeMillis": 5,
+       "nReturned": 425,
+       "executionTimeMillis": 4,
        "totalKeysExamined": 0,
        "totalDocsExamined": 1500,
        "executionStages": {
         "stage": "PROJECTION_SIMPLE",
-        "nReturned": 450,
+        "nReturned": 425,
         "executionTimeMillisEstimate": 0,
         "works": 1501,
-        "advanced": 450,
-        "needTime": 1050,
+        "advanced": 425,
+        "needTime": 1075,
         "needYield": 0,
         "saveState": 2,
         "restoreState": 2,
@@ -3265,14 +3265,14 @@
            {
             "createdAt": {
              "$lt": {
-              "$date": "2026-12-13T21:00:00Z"
+              "$date": "2026-12-20T21:00:00Z"
              }
             }
            },
            {
             "createdAt": {
              "$gte": {
-              "$date": "2026-10-18T21:00:00Z"
+              "$date": "2026-10-25T21:00:00Z"
              }
             }
            },
@@ -3285,11 +3285,11 @@
            }
           ]
          },
-         "nReturned": 450,
+         "nReturned": 425,
          "executionTimeMillisEstimate": 0,
          "works": 1501,
-         "advanced": 450,
-         "needTime": 1050,
+         "advanced": 425,
+         "needTime": 1075,
          "needYield": 0,
          "saveState": 2,
          "restoreState": 2,
@@ -3300,7 +3300,7 @@
        }
       }
      },
-     "nReturned": 450,
+     "nReturned": 425,
      "executionTimeMillisEstimate": 1
     },
     {
@@ -3308,7 +3308,7 @@
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 450,
+        "nReturned": 425,
         "executionTimeMillisEstimate": 1
        },
        {
@@ -3347,15 +3347,15 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 29664
+         "count": 28608
         },
-        "totalOutputDataSizeBytes": 160371,
+        "totalOutputDataSizeBytes": 154662,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 309,
+        "nReturned": 298,
         "executionTimeMillisEstimate": 1
        },
        {
@@ -3364,11 +3364,11 @@
           "_id.week": 1
          }
         },
-        "totalDataSizeSortedBytesEstimate": 162843,
+        "totalDataSizeSortedBytesEstimate": 157046,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
-        "nReturned": 309,
+        "nReturned": 298,
         "executionTimeMillisEstimate": 1
        },
        {
@@ -3385,17 +3385,17 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "total": 17184,
-         "weeks": 93537
+         "total": 16992,
+         "weeks": 90522
         },
-        "totalOutputDataSizeBytes": 142583,
+        "totalOutputDataSizeBytes": 139020,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 179,
-        "executionTimeMillisEstimate": 4
+        "nReturned": 177,
+        "executionTimeMillisEstimate": 1
        },
        {
         "$sort": {
@@ -3405,12 +3405,12 @@
          },
          "limit": 10
         },
-        "totalDataSizeSortedBytesEstimate": 23864,
+        "totalDataSizeSortedBytesEstimate": 23603,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 10,
-        "executionTimeMillisEstimate": 4
+        "executionTimeMillisEstimate": 1
        },
        {
         "$lookup": {
@@ -3436,7 +3436,7 @@
          "number_1"
         ],
         "nReturned": 10,
-        "executionTimeMillisEstimate": 5
+        "executionTimeMillisEstimate": 4
        },
        {
         "$project": {
@@ -3517,12 +3517,12 @@
          "_id": false
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 5
+        "executionTimeMillisEstimate": 4
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 5
+     "executionTimeMillisEstimate": 4
     },
     {
      "$project": {
@@ -3536,11 +3536,11 @@
       "items": "$items"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 5
+     "executionTimeMillisEstimate": 4
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -3563,10 +3563,10 @@
       "$match": {
        "createdAt": {
         "$gte": {
-         "$date": "2026-10-18T21:00:00Z"
+         "$date": "2026-10-25T21:00:00Z"
         },
         "$lt": {
-         "$date": "2026-12-13T21:00:00Z"
+         "$date": "2026-12-20T21:00:00Z"
         }
        },
        "reportedNumber": {
@@ -3719,7 +3719,7 @@
      }
     ],
     "cursor": {},
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "ok": 1
   },
@@ -3729,21 +3729,21 @@
     {
      "$cursor": {
       "queryPlanner": {
-       "namespace": "fraudshield.complaints",
+       "namespace": "fs_k4_10_measure.complaints",
        "indexFilterSet": false,
        "parsedQuery": {
         "$and": [
          {
           "createdAt": {
            "$lt": {
-            "$date": "2026-12-13T21:00:00Z"
+            "$date": "2026-12-20T21:00:00Z"
            }
           }
          },
          {
           "createdAt": {
            "$gte": {
-            "$date": "2026-10-18T21:00:00Z"
+            "$date": "2026-10-25T21:00:00Z"
            }
           }
          },
@@ -3795,7 +3795,7 @@
          "direction": "forward",
          "indexBounds": {
           "createdAt": [
-           "[new Date(1792357200000), new Date(1797195600000))"
+           "[new Date(1792962000000), new Date(1797800400000))"
           ],
           "reportedNumber": [
            "[\"\", {})"
@@ -3807,16 +3807,16 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 450,
-       "executionTimeMillis": 3,
-       "totalKeysExamined": 451,
+       "nReturned": 425,
+       "executionTimeMillis": 4,
+       "totalKeysExamined": 425,
        "totalDocsExamined": 0,
        "executionStages": {
         "stage": "PROJECTION_COVERED",
-        "nReturned": 450,
+        "nReturned": 425,
         "executionTimeMillisEstimate": 0,
-        "works": 451,
-        "advanced": 450,
+        "works": 426,
+        "advanced": 425,
         "needTime": 0,
         "needYield": 0,
         "saveState": 1,
@@ -3836,10 +3836,10 @@
            ]
           }
          },
-         "nReturned": 450,
+         "nReturned": 425,
          "executionTimeMillisEstimate": 0,
-         "works": 451,
-         "advanced": 450,
+         "works": 426,
+         "advanced": 425,
          "needTime": 0,
          "needYield": 0,
          "saveState": 1,
@@ -3862,13 +3862,13 @@
          "direction": "forward",
          "indexBounds": {
           "createdAt": [
-           "[new Date(1792357200000), new Date(1797195600000))"
+           "[new Date(1792962000000), new Date(1797800400000))"
           ],
           "reportedNumber": [
            "[\"\", {})"
           ]
          },
-         "keysExamined": 451,
+         "keysExamined": 425,
          "seeks": 1,
          "dupsTested": 0,
          "dupsDropped": 0
@@ -3876,7 +3876,7 @@
        }
       }
      },
-     "nReturned": 450,
+     "nReturned": 425,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -3884,7 +3884,7 @@
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 450,
+        "nReturned": 425,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -3923,15 +3923,15 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 29664
+         "count": 28608
         },
-        "totalOutputDataSizeBytes": 160371,
+        "totalOutputDataSizeBytes": 154662,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 309,
+        "nReturned": 298,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -3940,11 +3940,11 @@
           "_id.week": 1
          }
         },
-        "totalDataSizeSortedBytesEstimate": 162843,
+        "totalDataSizeSortedBytesEstimate": 157046,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
-        "nReturned": 309,
+        "nReturned": 298,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -3961,16 +3961,16 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "total": 17184,
-         "weeks": 93537
+         "total": 16992,
+         "weeks": 90522
         },
-        "totalOutputDataSizeBytes": 142583,
+        "totalOutputDataSizeBytes": 139020,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 179,
+        "nReturned": 177,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -3981,7 +3981,7 @@
          },
          "limit": 10
         },
-        "totalDataSizeSortedBytesEstimate": 23864,
+        "totalDataSizeSortedBytesEstimate": 23603,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
@@ -4012,7 +4012,7 @@
          "number_1"
         ],
         "nReturned": 10,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 4
        },
        {
         "$project": {
@@ -4093,12 +4093,12 @@
          "_id": false
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 3
+        "executionTimeMillisEstimate": 4
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 3
+     "executionTimeMillisEstimate": 4
     },
     {
      "$project": {
@@ -4112,11 +4112,11 @@
       "items": "$items"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 3
+     "executionTimeMillisEstimate": 4
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -4139,10 +4139,10 @@
       "$match": {
        "createdAt": {
         "$gte": {
-         "$date": "2026-10-18T21:00:00Z"
+         "$date": "2026-10-25T21:00:00Z"
         },
         "$lt": {
-         "$date": "2026-12-13T21:00:00Z"
+         "$date": "2026-12-20T21:00:00Z"
         }
        },
        "reportedNumber": {
@@ -4295,7 +4295,7 @@
      }
     ],
     "cursor": {},
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "ok": 1
   }
@@ -4308,18 +4308,18 @@
     {
      "$cursor": {
       "queryPlanner": {
-       "namespace": "fraudshield.daily_stats",
+       "namespace": "fs_k4_10_measure.daily_stats",
        "indexFilterSet": false,
        "parsedQuery": {
         "$and": [
          {
           "_id": {
-           "$lt": "2026-12-14"
+           "$lt": "2026-12-21"
           }
          },
          {
           "_id": {
-           "$gte": "2026-10-19"
+           "$gte": "2026-10-26"
           }
          }
         ]
@@ -4358,7 +4358,7 @@
           "direction": "forward",
           "indexBounds": {
            "_id": [
-            "[\"2026-10-19\", \"2026-12-14\")"
+            "[\"2026-10-26\", \"2026-12-21\")"
            ]
           }
          }
@@ -4368,16 +4368,16 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 56,
-       "executionTimeMillis": 1,
-       "totalKeysExamined": 56,
-       "totalDocsExamined": 56,
+       "nReturned": 51,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 51,
+       "totalDocsExamined": 51,
        "executionStages": {
         "stage": "PROJECTION_DEFAULT",
-        "nReturned": 56,
+        "nReturned": 51,
         "executionTimeMillisEstimate": 0,
-        "works": 57,
-        "advanced": 56,
+        "works": 52,
+        "advanced": 51,
         "needTime": 0,
         "needYield": 0,
         "saveState": 1,
@@ -4395,23 +4395,23 @@
         },
         "inputStage": {
          "stage": "FETCH",
-         "nReturned": 56,
+         "nReturned": 51,
          "executionTimeMillisEstimate": 0,
-         "works": 57,
-         "advanced": 56,
+         "works": 52,
+         "advanced": 51,
          "needTime": 0,
          "needYield": 0,
          "saveState": 1,
          "restoreState": 1,
          "isEOF": 1,
-         "docsExamined": 56,
+         "docsExamined": 51,
          "alreadyHasObj": 0,
          "inputStage": {
           "stage": "IXSCAN",
-          "nReturned": 56,
+          "nReturned": 51,
           "executionTimeMillisEstimate": 0,
-          "works": 57,
-          "advanced": 56,
+          "works": 52,
+          "advanced": 51,
           "needTime": 0,
           "needYield": 0,
           "saveState": 1,
@@ -4429,10 +4429,10 @@
           "direction": "forward",
           "indexBounds": {
            "_id": [
-            "[\"2026-10-19\", \"2026-12-14\")"
+            "[\"2026-10-26\", \"2026-12-21\")"
            ]
           },
-          "keysExamined": 56,
+          "keysExamined": 51,
           "seeks": 1,
           "dupsTested": 0,
           "dupsDropped": 0
@@ -4441,7 +4441,7 @@
        }
       }
      },
-     "nReturned": 56,
+     "nReturned": 51,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -4449,7 +4449,7 @@
       "t": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 56,
+        "nReturned": 51,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -4682,7 +4682,7 @@
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -4704,8 +4704,8 @@
      {
       "$match": {
        "_id": {
-        "$gte": "2026-10-19",
-        "$lt": "2026-12-14"
+        "$gte": "2026-10-26",
+        "$lt": "2026-12-21"
        }
       }
      },
@@ -4876,7 +4876,7 @@
      }
     ],
     "cursor": {},
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "ok": 1
   },
@@ -4886,18 +4886,18 @@
     {
      "$cursor": {
       "queryPlanner": {
-       "namespace": "fraudshield.daily_stats",
+       "namespace": "fs_k4_10_measure.daily_stats",
        "indexFilterSet": false,
        "parsedQuery": {
         "$and": [
          {
           "_id": {
-           "$lt": "2026-12-14"
+           "$lt": "2026-12-21"
           }
          },
          {
           "_id": {
-           "$gte": "2026-10-19"
+           "$gte": "2026-10-26"
           }
          }
         ]
@@ -4936,7 +4936,7 @@
           "direction": "forward",
           "indexBounds": {
            "_id": [
-            "[\"2026-10-19\", \"2026-12-14\")"
+            "[\"2026-10-26\", \"2026-12-21\")"
            ]
           }
          }
@@ -4946,16 +4946,16 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 56,
+       "nReturned": 51,
        "executionTimeMillis": 0,
-       "totalKeysExamined": 56,
-       "totalDocsExamined": 56,
+       "totalKeysExamined": 51,
+       "totalDocsExamined": 51,
        "executionStages": {
         "stage": "PROJECTION_DEFAULT",
-        "nReturned": 56,
+        "nReturned": 51,
         "executionTimeMillisEstimate": 0,
-        "works": 57,
-        "advanced": 56,
+        "works": 52,
+        "advanced": 51,
         "needTime": 0,
         "needYield": 0,
         "saveState": 1,
@@ -4973,23 +4973,23 @@
         },
         "inputStage": {
          "stage": "FETCH",
-         "nReturned": 56,
+         "nReturned": 51,
          "executionTimeMillisEstimate": 0,
-         "works": 57,
-         "advanced": 56,
+         "works": 52,
+         "advanced": 51,
          "needTime": 0,
          "needYield": 0,
          "saveState": 1,
          "restoreState": 1,
          "isEOF": 1,
-         "docsExamined": 56,
+         "docsExamined": 51,
          "alreadyHasObj": 0,
          "inputStage": {
           "stage": "IXSCAN",
-          "nReturned": 56,
+          "nReturned": 51,
           "executionTimeMillisEstimate": 0,
-          "works": 57,
-          "advanced": 56,
+          "works": 52,
+          "advanced": 51,
           "needTime": 0,
           "needYield": 0,
           "saveState": 1,
@@ -5007,10 +5007,10 @@
           "direction": "forward",
           "indexBounds": {
            "_id": [
-            "[\"2026-10-19\", \"2026-12-14\")"
+            "[\"2026-10-26\", \"2026-12-21\")"
            ]
           },
-          "keysExamined": 56,
+          "keysExamined": 51,
           "seeks": 1,
           "dupsTested": 0,
           "dupsDropped": 0
@@ -5019,7 +5019,7 @@
        }
       }
      },
-     "nReturned": 56,
+     "nReturned": 51,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -5027,7 +5027,7 @@
       "t": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 56,
+        "nReturned": 51,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -5262,7 +5262,7 @@
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -5284,8 +5284,8 @@
      {
       "$match": {
        "_id": {
-        "$gte": "2026-10-19",
-        "$lt": "2026-12-14"
+        "$gte": "2026-10-26",
+        "$lt": "2026-12-21"
        }
       }
      },
@@ -5456,7 +5456,7 @@
      }
     ],
     "cursor": {},
-    "$db": "fraudshield"
+    "$db": "fs_k4_10_measure"
    },
    "ok": 1
   }
@@ -5481,42 +5481,42 @@
          {
           "_id": {
            "$lt": {
-            "$oid": "6b1f07500000000000000000"
+            "$oid": "6b2841d00000000000000000"
            }
           }
          },
          {
           "_id": {
            "$gte": {
-            "$oid": "6aada6500000000000000000"
+            "$oid": "6ab6e0d00000000000000000"
            }
           }
          },
          {
           "control.max.ts": {
            "$_internalExprGte": {
-            "$date": "2026-10-18T21:00:00Z"
+            "$date": "2026-10-25T21:00:00Z"
            }
           }
          },
          {
           "control.min.ts": {
            "$_internalExprGte": {
-            "$date": "2026-09-18T21:00:00Z"
+            "$date": "2026-09-25T21:00:00Z"
            }
           }
          },
          {
           "control.max.ts": {
            "$_internalExprLt": {
-            "$date": "2027-01-12T21:00:00Z"
+            "$date": "2027-01-19T21:00:00Z"
            }
           }
          },
          {
           "control.min.ts": {
            "$_internalExprLt": {
-            "$date": "2026-12-13T21:00:00Z"
+            "$date": "2026-12-20T21:00:00Z"
            }
           }
          }
@@ -5540,42 +5540,42 @@
           {
            "_id": {
             "$lt": {
-             "$oid": "6b1f07500000000000000000"
+             "$oid": "6b2841d00000000000000000"
             }
            }
           },
           {
            "_id": {
             "$gte": {
-             "$oid": "6aada6500000000000000000"
+             "$oid": "6ab6e0d00000000000000000"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprGte": {
-             "$date": "2026-10-18T21:00:00Z"
+             "$date": "2026-10-25T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprGte": {
-             "$date": "2026-09-18T21:00:00Z"
+             "$date": "2026-09-25T21:00:00Z"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprLt": {
-             "$date": "2027-01-12T21:00:00Z"
+             "$date": "2027-01-19T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprLt": {
-             "$date": "2026-12-13T21:00:00Z"
+             "$date": "2026-12-20T21:00:00Z"
             }
            }
           }
@@ -5583,20 +5583,20 @@
         },
         "direction": "forward",
         "minRecord": {
-         "$oid": "6aada6500000000000000000"
+         "$oid": "6ab6e0d00000000000000000"
         },
         "maxRecord": {
-         "$oid": "6b1f07500000000000000000"
+         "$oid": "6b2841d00000000000000000"
         }
        },
        "rejectedPlans": []
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 313,
-       "executionTimeMillis": 12,
+       "nReturned": 303,
+       "executionTimeMillis": 6,
        "totalKeysExamined": 0,
-       "totalDocsExamined": 710,
+       "totalDocsExamined": 682,
        "executionStages": {
         "stage": "CLUSTERED_IXSCAN",
         "filter": {
@@ -5609,69 +5609,69 @@
           {
            "_id": {
             "$lt": {
-             "$oid": "6b1f07500000000000000000"
+             "$oid": "6b2841d00000000000000000"
             }
            }
           },
           {
            "_id": {
             "$gte": {
-             "$oid": "6aada6500000000000000000"
+             "$oid": "6ab6e0d00000000000000000"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprGte": {
-             "$date": "2026-10-18T21:00:00Z"
+             "$date": "2026-10-25T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprGte": {
-             "$date": "2026-09-18T21:00:00Z"
+             "$date": "2026-09-25T21:00:00Z"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprLt": {
-             "$date": "2027-01-12T21:00:00Z"
+             "$date": "2027-01-19T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprLt": {
-             "$date": "2026-12-13T21:00:00Z"
+             "$date": "2026-12-20T21:00:00Z"
             }
            }
           }
          ]
         },
-        "nReturned": 313,
-        "executionTimeMillisEstimate": 0,
-        "works": 710,
-        "advanced": 313,
-        "needTime": 396,
+        "nReturned": 303,
+        "executionTimeMillisEstimate": 1,
+        "works": 683,
+        "advanced": 303,
+        "needTime": 379,
         "needYield": 0,
         "saveState": 1,
         "restoreState": 1,
         "isEOF": 1,
         "direction": "forward",
         "minRecord": {
-         "$oid": "6aada6500000000000000000"
+         "$oid": "6ab6e0d00000000000000000"
         },
         "maxRecord": {
-         "$oid": "6b1f07500000000000000000"
+         "$oid": "6b2841d00000000000000000"
         },
-        "docsExamined": 710
+        "docsExamined": 682
        }
       }
      },
-     "nReturned": 313,
-     "executionTimeMillisEstimate": 0
+     "nReturned": 303,
+     "executionTimeMillisEstimate": 1
     },
     {
      "$_internalUnpackBucket": {
@@ -5688,14 +5688,14 @@
         {
          "control.min.ts": {
           "$gte": {
-           "$date": "2026-10-18T21:00:00Z"
+           "$date": "2026-10-25T21:00:00Z"
           }
          }
         },
         {
          "control.max.ts": {
           "$lt": {
-           "$date": "2026-12-13T21:00:00Z"
+           "$date": "2026-12-20T21:00:00Z"
           }
          }
         }
@@ -5706,30 +5706,30 @@
         {
          "ts": {
           "$gte": {
-           "$date": "2026-10-18T21:00:00Z"
+           "$date": "2026-10-25T21:00:00Z"
           }
          }
         },
         {
          "ts": {
           "$lt": {
-           "$date": "2026-12-13T21:00:00Z"
+           "$date": "2026-12-20T21:00:00Z"
           }
          }
         }
        ]
       }
      },
-     "nReturned": 2339,
-     "executionTimeMillisEstimate": 0
+     "nReturned": 2146,
+     "executionTimeMillisEstimate": 1
     },
     {
      "$facet": {
       "series": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 2339,
-        "executionTimeMillisEstimate": 0
+        "nReturned": 2146,
+        "executionTimeMillisEstimate": 1
        },
        {
         "$group": {
@@ -5776,7 +5776,7 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 56,
-        "executionTimeMillisEstimate": 8
+        "executionTimeMillisEstimate": 1
        },
        {
         "$group": {
@@ -5802,7 +5802,7 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 8
+        "executionTimeMillisEstimate": 1
        },
        {
         "$sort": {
@@ -5816,7 +5816,7 @@
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 8
+        "executionTimeMillisEstimate": 1
        },
        {
         "$lookup": {
@@ -5842,7 +5842,7 @@
          "slug_1"
         ],
         "nReturned": 7,
-        "executionTimeMillisEstimate": 9
+        "executionTimeMillisEstimate": 6
        },
        {
         "$project": {
@@ -5884,14 +5884,14 @@
           "$map": {
            "input": {
             "$const": [
-             "2026-10-19",
              "2026-10-26",
              "2026-11-02",
              "2026-11-09",
              "2026-11-16",
              "2026-11-23",
              "2026-11-30",
-             "2026-12-07"
+             "2026-12-07",
+             "2026-12-14"
             ]
            },
            "as": "ws",
@@ -5933,12 +5933,12 @@
          "_id": false
         },
         "nReturned": 7,
-        "executionTimeMillisEstimate": 9
+        "executionTimeMillisEstimate": 6
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 9
+     "executionTimeMillisEstimate": 6
     },
     {
      "$project": {
@@ -5948,24 +5948,24 @@
       },
       "weekStarts": {
        "$const": [
-        "2026-10-19",
         "2026-10-26",
         "2026-11-02",
         "2026-11-09",
         "2026-11-16",
         "2026-11-23",
         "2026-11-30",
-        "2026-12-07"
+        "2026-12-07",
+        "2026-12-14"
        ]
       },
       "series": "$series"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 9
+     "executionTimeMillisEstimate": 6
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -5997,10 +5997,10 @@
       "$match": {
        "ts": {
         "$gte": {
-         "$date": "2026-10-18T21:00:00Z"
+         "$date": "2026-10-25T21:00:00Z"
         },
         "$lt": {
-         "$date": "2026-12-13T21:00:00Z"
+         "$date": "2026-12-20T21:00:00Z"
         }
        },
        "meta.label": "fraud"
@@ -6101,14 +6101,14 @@
            "$map": {
             "input": {
              "$literal": [
-              "2026-10-19",
               "2026-10-26",
               "2026-11-02",
               "2026-11-09",
               "2026-11-16",
               "2026-11-23",
               "2026-11-30",
-              "2026-12-07"
+              "2026-12-07",
+              "2026-12-14"
              ]
             },
             "as": "ws",
@@ -6155,14 +6155,14 @@
        },
        "weekStarts": {
         "$literal": [
-         "2026-10-19",
          "2026-10-26",
          "2026-11-02",
          "2026-11-09",
          "2026-11-16",
          "2026-11-23",
          "2026-11-30",
-         "2026-12-07"
+         "2026-12-07",
+         "2026-12-14"
         ]
        },
        "series": "$series"
@@ -6194,42 +6194,42 @@
          {
           "_id": {
            "$lt": {
-            "$oid": "6b1f07500000000000000000"
+            "$oid": "6b2841d00000000000000000"
            }
           }
          },
          {
           "_id": {
            "$gte": {
-            "$oid": "6aada6500000000000000000"
+            "$oid": "6ab6e0d00000000000000000"
            }
           }
          },
          {
           "control.max.ts": {
            "$_internalExprGte": {
-            "$date": "2026-10-18T21:00:00Z"
+            "$date": "2026-10-25T21:00:00Z"
            }
           }
          },
          {
           "control.min.ts": {
            "$_internalExprGte": {
-            "$date": "2026-09-18T21:00:00Z"
+            "$date": "2026-09-25T21:00:00Z"
            }
           }
          },
          {
           "control.max.ts": {
            "$_internalExprLt": {
-            "$date": "2027-01-12T21:00:00Z"
+            "$date": "2027-01-19T21:00:00Z"
            }
           }
          },
          {
           "control.min.ts": {
            "$_internalExprLt": {
-            "$date": "2026-12-13T21:00:00Z"
+            "$date": "2026-12-20T21:00:00Z"
            }
           }
          }
@@ -6253,42 +6253,42 @@
           {
            "_id": {
             "$lt": {
-             "$oid": "6b1f07500000000000000000"
+             "$oid": "6b2841d00000000000000000"
             }
            }
           },
           {
            "_id": {
             "$gte": {
-             "$oid": "6aada6500000000000000000"
+             "$oid": "6ab6e0d00000000000000000"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprGte": {
-             "$date": "2026-10-18T21:00:00Z"
+             "$date": "2026-10-25T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprGte": {
-             "$date": "2026-09-18T21:00:00Z"
+             "$date": "2026-09-25T21:00:00Z"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprLt": {
-             "$date": "2027-01-12T21:00:00Z"
+             "$date": "2027-01-19T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprLt": {
-             "$date": "2026-12-13T21:00:00Z"
+             "$date": "2026-12-20T21:00:00Z"
             }
            }
           }
@@ -6296,20 +6296,20 @@
         },
         "direction": "forward",
         "minRecord": {
-         "$oid": "6aada6500000000000000000"
+         "$oid": "6ab6e0d00000000000000000"
         },
         "maxRecord": {
-         "$oid": "6b1f07500000000000000000"
+         "$oid": "6b2841d00000000000000000"
         }
        },
        "rejectedPlans": []
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 313,
-       "executionTimeMillis": 7,
+       "nReturned": 303,
+       "executionTimeMillis": 9,
        "totalKeysExamined": 0,
-       "totalDocsExamined": 710,
+       "totalDocsExamined": 682,
        "executionStages": {
         "stage": "CLUSTERED_IXSCAN",
         "filter": {
@@ -6322,68 +6322,68 @@
           {
            "_id": {
             "$lt": {
-             "$oid": "6b1f07500000000000000000"
+             "$oid": "6b2841d00000000000000000"
             }
            }
           },
           {
            "_id": {
             "$gte": {
-             "$oid": "6aada6500000000000000000"
+             "$oid": "6ab6e0d00000000000000000"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprGte": {
-             "$date": "2026-10-18T21:00:00Z"
+             "$date": "2026-10-25T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprGte": {
-             "$date": "2026-09-18T21:00:00Z"
+             "$date": "2026-09-25T21:00:00Z"
             }
            }
           },
           {
            "control.max.ts": {
             "$_internalExprLt": {
-             "$date": "2027-01-12T21:00:00Z"
+             "$date": "2027-01-19T21:00:00Z"
             }
            }
           },
           {
            "control.min.ts": {
             "$_internalExprLt": {
-             "$date": "2026-12-13T21:00:00Z"
+             "$date": "2026-12-20T21:00:00Z"
             }
            }
           }
          ]
         },
-        "nReturned": 313,
+        "nReturned": 303,
         "executionTimeMillisEstimate": 0,
-        "works": 710,
-        "advanced": 313,
-        "needTime": 396,
+        "works": 683,
+        "advanced": 303,
+        "needTime": 379,
         "needYield": 0,
         "saveState": 1,
         "restoreState": 1,
         "isEOF": 1,
         "direction": "forward",
         "minRecord": {
-         "$oid": "6aada6500000000000000000"
+         "$oid": "6ab6e0d00000000000000000"
         },
         "maxRecord": {
-         "$oid": "6b1f07500000000000000000"
+         "$oid": "6b2841d00000000000000000"
         },
-        "docsExamined": 710
+        "docsExamined": 682
        }
       }
      },
-     "nReturned": 313,
+     "nReturned": 303,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -6401,14 +6401,14 @@
         {
          "control.min.ts": {
           "$gte": {
-           "$date": "2026-10-18T21:00:00Z"
+           "$date": "2026-10-25T21:00:00Z"
           }
          }
         },
         {
          "control.max.ts": {
           "$lt": {
-           "$date": "2026-12-13T21:00:00Z"
+           "$date": "2026-12-20T21:00:00Z"
           }
          }
         }
@@ -6419,30 +6419,30 @@
         {
          "ts": {
           "$gte": {
-           "$date": "2026-10-18T21:00:00Z"
+           "$date": "2026-10-25T21:00:00Z"
           }
          }
         },
         {
          "ts": {
           "$lt": {
-           "$date": "2026-12-13T21:00:00Z"
+           "$date": "2026-12-20T21:00:00Z"
           }
          }
         }
        ]
       }
      },
-     "nReturned": 2339,
-     "executionTimeMillisEstimate": 0
+     "nReturned": 2146,
+     "executionTimeMillisEstimate": 1
     },
     {
      "$facet": {
       "series": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 2339,
-        "executionTimeMillisEstimate": 0
+        "nReturned": 2146,
+        "executionTimeMillisEstimate": 1
        },
        {
         "$group": {
@@ -6489,7 +6489,7 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 56,
-        "executionTimeMillisEstimate": 4
+        "executionTimeMillisEstimate": 1
        },
        {
         "$group": {
@@ -6515,7 +6515,7 @@
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 4
+        "executionTimeMillisEstimate": 1
        },
        {
         "$sort": {
@@ -6529,7 +6529,7 @@
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 4
+        "executionTimeMillisEstimate": 1
        },
        {
         "$lookup": {
@@ -6597,14 +6597,14 @@
           "$map": {
            "input": {
             "$const": [
-             "2026-10-19",
              "2026-10-26",
              "2026-11-02",
              "2026-11-09",
              "2026-11-16",
              "2026-11-23",
              "2026-11-30",
-             "2026-12-07"
+             "2026-12-07",
+             "2026-12-14"
             ]
            },
            "as": "ws",
@@ -6661,14 +6661,14 @@
       },
       "weekStarts": {
        "$const": [
-        "2026-10-19",
         "2026-10-26",
         "2026-11-02",
         "2026-11-09",
         "2026-11-16",
         "2026-11-23",
         "2026-11-30",
-        "2026-12-07"
+        "2026-12-07",
+        "2026-12-14"
        ]
       },
       "series": "$series"
@@ -6678,7 +6678,7 @@
     }
    ],
    "serverInfo": {
-    "host": "f03600df27bd",
+    "host": "73c04f82868a",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -6710,10 +6710,10 @@
       "$match": {
        "ts": {
         "$gte": {
-         "$date": "2026-10-18T21:00:00Z"
+         "$date": "2026-10-25T21:00:00Z"
         },
         "$lt": {
-         "$date": "2026-12-13T21:00:00Z"
+         "$date": "2026-12-20T21:00:00Z"
         }
        },
        "meta.label": "fraud"
@@ -6814,14 +6814,14 @@
            "$map": {
             "input": {
              "$literal": [
-              "2026-10-19",
               "2026-10-26",
               "2026-11-02",
               "2026-11-09",
               "2026-11-16",
               "2026-11-23",
               "2026-11-30",
-              "2026-12-07"
+              "2026-12-07",
+              "2026-12-14"
              ]
             },
             "as": "ws",
@@ -6868,14 +6868,14 @@
        },
        "weekStarts": {
         "$literal": [
-         "2026-10-19",
          "2026-10-26",
          "2026-11-02",
          "2026-11-09",
          "2026-11-16",
          "2026-11-23",
          "2026-11-30",
-         "2026-12-07"
+         "2026-12-07",
+         "2026-12-14"
         ]
        },
        "series": "$series"
@@ -6886,6 +6886,275 @@
     "collation": {
      "locale": "simple"
     }
+   },
+   "ok": 1
+  }
+ },
+ "S11": {
+  "query": "institution_complaints.find({status: 'IN_REVIEW', updatedAt: {$lte: kesim}}) (updateMany süzgeci; RECEIVED turu aynı biçimde)",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.institution_complaints",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "status": {
+        "$eq": "IN_REVIEW"
+       }
+      },
+      {
+       "updatedAt": {
+        "$lte": {
+         "$date": "2026-12-15T20:36:28Z"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "C317E503",
+    "planCacheKey": "3C76A172",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "status": {
+         "$eq": "IN_REVIEW"
+        }
+       },
+       {
+        "updatedAt": {
+         "$lte": {
+          "$date": "2026-12-15T20:36:28Z"
+         }
+        }
+       }
+      ]
+     },
+     "direction": "forward"
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 1434,
+    "executionStages": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "status": {
+         "$eq": "IN_REVIEW"
+        }
+       },
+       {
+        "updatedAt": {
+         "$lte": {
+          "$date": "2026-12-15T20:36:28Z"
+         }
+        }
+       }
+      ]
+     },
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 1435,
+     "advanced": 0,
+     "needTime": 1434,
+     "needYield": 0,
+     "saveState": 1,
+     "restoreState": 1,
+     "isEOF": 1,
+     "direction": "forward",
+     "docsExamined": 1434
+    }
+   },
+   "command": {
+    "find": "institution_complaints",
+    "filter": {
+     "status": "IN_REVIEW",
+     "updatedAt": {
+      "$lte": {
+       "$date": "2026-12-15T20:36:28Z"
+      }
+     }
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "73c04f82868a",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.institution_complaints",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "status": {
+        "$eq": "IN_REVIEW"
+       }
+      },
+      {
+       "updatedAt": {
+        "$lte": {
+         "$date": "2026-12-15T20:36:28Z"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "C317E503",
+    "planCacheKey": "3C76A172",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "FETCH",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+       "status": 1,
+       "updatedAt": 1
+      },
+      "indexName": "status_updatedAt",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "status": [],
+       "updatedAt": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "status": [
+        "[\"IN_REVIEW\", \"IN_REVIEW\"]"
+       ],
+       "updatedAt": [
+        "[new Date(-9223372036854775808), new Date(1797366988000)]"
+       ]
+      }
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 0,
+    "executionStages": {
+     "stage": "FETCH",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 1,
+     "advanced": 0,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "docsExamined": 0,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 1,
+      "advanced": 0,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "keyPattern": {
+       "status": 1,
+       "updatedAt": 1
+      },
+      "indexName": "status_updatedAt",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "status": [],
+       "updatedAt": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "status": [
+        "[\"IN_REVIEW\", \"IN_REVIEW\"]"
+       ],
+       "updatedAt": [
+        "[new Date(-9223372036854775808), new Date(1797366988000)]"
+       ]
+      },
+      "keysExamined": 0,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0
+     }
+    }
+   },
+   "command": {
+    "find": "institution_complaints",
+    "filter": {
+     "status": "IN_REVIEW",
+     "updatedAt": {
+      "$lte": {
+       "$date": "2026-12-15T20:36:28Z"
+      }
+     }
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "73c04f82868a",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
    },
    "ok": 1
   }

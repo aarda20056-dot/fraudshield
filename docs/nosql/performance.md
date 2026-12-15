@@ -1,9 +1,9 @@
 # Sorgu performansı ve indeksler (NoSQL 8), K4-10
 
-- **İndeks tanımları:** `db/init/02-indexes.js` (9 performans indeksi). Doğruluk için gereken benzersiz, TTL ve servislerin kendi kurduğu indeksler `db/init/01-collections.js`'tedir (K4-03, K4-04).
+- **İndeks tanımları:** `db/init/02-indexes.js` (10 performans indeksi). Doğruluk için gereken benzersiz, TTL ve servislerin kendi kurduğu indeksler `db/init/01-collections.js`'tedir (K4-03, K4-04).
 - **Ölçüm betiği:** `db/evidence/performance.mongosh.js`; hepsini çalıştıran `bash db/evidence/10-performance.sh [çıktı-klasörü]`. Önce `02-indexes.js`'i uygular, bu yüzden var olan bir volume'a indeksleri getirmenin yolu da budur.
-- **Kanıt:** `docs/evidence/mongo/10-performance/` (`NOW=2026-12-13T15:00:00Z`, MongoDB 7.0.50, K4-05 seed'i: 50.083 mesaj, 50.083 analiz sonucu, 7.476 bildirim, 1.500 şikâyet, 1.000 geri bildirim).
-  - `01-apply.txt`: 02-indexes.js çıktısı · `02-getIndexes.txt`: `db.messages.getIndexes()` ve diğerleri · `03-measure.txt`: tüm ölçümler · `explain-raw.json`: S1-S10'un önce/sonra ham `explain('executionStats')` çıktıları.
+- **Kanıt:** `docs/evidence/mongo/10-performance/` (`NOW=2026-12-15T20:36:28Z`, MongoDB 7.0.50, boş bir konteynere aynı gün yüklenen tam K4-05 seed'i: 50.000 mesaj, 50.000 analiz sonucu, 7.526 bildirim, 1.500 şikâyet, 1.434 kurum kaydı, 1.000 geri bildirim).
+  - `01-apply.txt`: 02-indexes.js çıktısı · `02-getIndexes.txt`: `db.messages.getIndexes()` ve diğerleri · `03-measure.txt`: tüm ölçümler · `explain-raw.json`: S1-S11'in önce/sonra ham `explain('executionStats')` çıktıları · `04-safety.txt`: ölçümün `fraudshield`'i değiştirmediğinin sınaması, hata senaryosu dahil (`bash db/evidence/performance-safety.sh`).
 
 ## 1. Yöntem
 
@@ -12,12 +12,13 @@
 | Önce / sonra | "Önce" bu PR'dan önceki `main`'dir: `02-indexes.js`'teki indeksler `collMod {index: {name, hidden: true}}` (hideIndex) ile gizlenir, "sonra" `hidden: false` (unhideIndex). İndeks silinip yeniden kurulmaz; gizli indeksin bakımı sürer, yalnız planlayıcı onu görmez. `collMod` plan önbelleğini de temizler. |
 | Tekrar | Her sorgu her durumda bir kez ısınma için, sonra 3 kez çalışır. Süre 3 ölçümün **ortancasıdır** (duvar saati, mongosh ile mongod aynı makinede). Tek tek ölçümler `03-measure.txt`'te parantez içindedir. |
 | Sayılar | Plan, `totalKeysExamined`, `totalDocsExamined`, `nReturned` aynı sorgunun `explain('executionStats')` çıktısından. Aggregation'larda bu sayılar `$cursor` aşamasınındır: `nReturned` pipeline'a giren belge sayısıdır (yanıt `$facet` yüzünden tek belgedir). |
-| Kullanıcı | S1 ve S2 en çok mesajı olan kullanıcıyla (481 mesaj), S3 en çok uygulama içi bildirimi olan kullanıcıyla (129) çalışır. Betik kullanıcıyı her çalıştırmada aynı kuralla seçer. |
-| Veri | Betik veriyi değiştirmez. Geçici indeksler (`tmp_*`) ve deneme veritabanı sonunda silinir; gizlenen indeksler hata olsa da `finally` içinde açılır. |
+| Kullanıcı | S1 ve S2 en çok mesajı olan kullanıcıyla (476 mesaj), S3 en çok uygulama içi bildirimi olan kullanıcıyla (127) çalışır. Betik kullanıcıyı her çalıştırmada aynı kuralla seçer. |
+| Yalıtım | `fraudshield` yalnız okunur. Gereken koleksiyonlar geçici `fs_k4_10_measure` veritabanına kopyalanır; indeks gizleme, geçici indeksler (`tmp_*`) ve profiler yalnız orada çalışır. Var olan `system.profile` kayıtları ve profiler düzeyi bu yüzden etkilenmez. Kopya ve sunucu genelindeki `slowms` / `sampleRate` ayarı hata olsa da `finally` içinde silinir / geri yüklenir. Tek istisna S10'dur: kopyalamak time-series kovalarını yeniden paketleyeceği için asıl `risk_events` okunur. |
+| Hata senaryosu | `performance-safety.sh` ayrı bir konteynerde, önceden profiler kaydı ve özel ayar varken ölçümü bir kez ortasında hata verdirerek, bir kez hatasız çalıştırır. Belge özetleri (`dbHash`), indeksler, profiler kayıtları ve ayarları, veritabanı listesi iki koşuda da önce = sonra (`04-safety.txt`). |
 
 ## 2. Sorgu envanteri (API'nin çalıştırdığı sorgular)
 
-Kod taranarak çıkarıldı; Kişi 2 (gateway) ve Kişi 3 (notification, complaint) onayı PR'da isteniyor.
+Kod taranarak çıkarıldı; Kişi 2 (gateway) ve Kişi 3 (notification, complaint) onayı PR'da isteniyor. 11-13 Kişi 3'ün incelemesiyle eklendi.
 
 | # | Uç / servis | Koleksiyon | Süzgeç | Sıralama | Kullanılan indeks |
 |---|---|---|---|---|---|
@@ -31,39 +32,47 @@ Kod taranarak çıkarıldı; Kişi 2 (gateway) ve Kişi 3 (notification, complai
 | 8 | link-check kara liste | blacklisted_domains | `{domain, isActive: true, $or: [...source]}` | - | `domain_1_source_1` |
 | 9 | Aktif model (gateway classifierCatalog) | model_versions | `{isActive: true}` | - | `isActive_1_single_active` (**yeni**) |
 | 10 | Şikâyet durum eşitleme (#120), aile grubu, oturum, giriş | complaints, family_groups, sessions, users | `{status: {$in}}` · `members.userId` · `refreshTokenHash` · `email` | `lastSyncedAt, _id` · `createdAt, _id` | 01-collections.js'teki indeksler |
+| 11 | Kurum durumunu ilerletme `advanceDue` (complaint-soap, 60 sn'de bir iki `updateMany`) | institution_complaints | `{status: 'IN_REVIEW' \| 'RECEIVED', updatedAt: {$lte: kesim}}` | - | `status_updatedAt` (**yeni**, S11) |
+| 12 | Yeniden deneme turu `claimDueEmail` (notification) | notifications | `{status: 'queued', nextAttemptAt: {$lte: şimdi}}` | `nextAttemptAt: 1` | `nextAttemptAt_1_queued` (01-collections.js, partial; §7) |
+| 13 | Tümünü okundu yap `markAllRead` (notification, `updateMany`) | notifications | `{userId, channel: 'in_app', readAt: null}` | - | `userId_channel_createdAt` öneki (`userId, channel`); `readAt` belge üzerinde süzülür |
+
+13 için ayrı indeks eklenmedi: önek, taramayı tek kullanıcının bildirimleriyle sınırlar (en çok bildirimi olan kullanıcıda 127 anahtar, 127 belge, 41 eşleşme; `03-measure.txt` §4).
 
 Ek olarak S1 (#46'daki ESR örneği) ve S5 (metin arama) ders isterini göstermek için ölçülmüştür; bugün bu biçimde çalışan bir uç yoktur.
 
-## 3. Önce / sonra tablosu (10 sorgu)
+## 3. Önce / sonra tablosu (11 sorgu)
 
 | Sorgu | Durum | Plan | keys | docs | nReturned | docs / nReturned | süre (ms) |
 |---|---|---|---:|---:|---:|---:|---:|
-| **S1** ESR: `messages.find({userId, 'analysis.label': 'fraud', 'analysis.riskScore': {$gte: 70}}).sort({createdAt: -1})` | önce | `SORT ← COLLSCAN` | 0 | 50.083 | 92 | 544,4 | 24 |
-| | sonra | `FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)` | 93 | 92 | 92 | 1,0 | 2 |
-| **S2** family-alerts kolu: `{userId, riskLevel: 'high', createdAt > katılma}`, `limit 20` | önce | `PROJECTION_SIMPLE ← SORT ← COLLSCAN` | 0 | 50.083 | 20 | 2.504,2 | 26 |
+| **S1** ESR: `messages.find({userId, 'analysis.label': 'fraud', 'analysis.riskScore': {$gte: 70}}).sort({createdAt: -1})` | önce | `SORT ← COLLSCAN` | 0 | 50.000 | 61 | 819,7 | 25 |
+| | sonra | `FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)` | 62 | 61 | 61 | 1,0 | 1 |
+| **S2** family-alerts kolu: `{userId, riskLevel: 'high', createdAt > katılma}`, `limit 20` | önce | `PROJECTION_SIMPLE ← SORT ← COLLSCAN` | 0 | 50.000 | 20 | 2.500 | 24 |
 | | sonra | `LIMIT ← PROJECTION_SIMPLE ← FETCH ← IXSCAN(userId_riskLevel_createdAt)` | 20 | 20 | 20 | 1,0 | 1 |
-| **S3** bildirimler: `{userId, channel: 'in_app'}`, `limit 20` | önce | `SORT ← COLLSCAN` | 0 | 7.476 | 20 | 373,8 | 8 |
-| | sonra | `LIMIT ← FETCH ← IXSCAN(userId_channel_createdAt)` | 20 | 20 | 20 | 1,0 | 2 |
-| **S4** analiz kaydı güncellemesi: `{messageId, userId}` | önce | `COLLSCAN` | 0 | 50.083 | 1 | 50.083 | 28 |
+| **S3** bildirimler: `{userId, channel: 'in_app'}`, `limit 20` | önce | `SORT ← COLLSCAN` | 0 | 7.526 | 20 | 376,3 | 5 |
+| | sonra | `LIMIT ← FETCH ← IXSCAN(userId_channel_createdAt)` | 20 | 20 | 20 | 1,0 | 1 |
+| **S4** analiz kaydı güncellemesi: `{messageId, userId}` | önce | `COLLSCAN` | 0 | 50.000 | 1 | 50.000 | 19 |
 | | sonra | `FETCH ← IXSCAN(messageId_1)` | 1 | 1 | 1 | 1,0 | 1 |
-| **S5** metin: önce `{text: /kargo/i}`, sonra `{$text: {$search: 'kargo'}}` | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50.083 | 7.134 | 7,0 | 69 |
-| | sonra | `TEXT_MATCH ← FETCH ← IXSCAN(text_tr)` | 7.134 | 7.134 | 7.134 | 1,0 | 28 |
-| **S6** geri bildirim kuyruğu: `{status: 'pending'}`, `limit 20` | önce | `SORT ← COLLSCAN` | 0 | 1.000 | 20 | 50,0 | 6 |
+| **S5** metin: önce `{text: /kargo/i}`, sonra `{$text: {$search: 'kargo'}}` | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50.000 | 7.207 | 6,9 | 47 |
+| | sonra | `PROJECTION_SIMPLE ← TEXT_MATCH ← FETCH ← IXSCAN(text_tr)` | 7.207 | 7.207 | 7.207 | 1,0 | 25 |
+| **S6** geri bildirim kuyruğu: `{status: 'pending'}`, `limit 20` | önce | `SORT ← COLLSCAN` | 0 | 1.000 | 20 | 50,0 | 2 |
 | | sonra | `LIMIT ← FETCH ← IXSCAN(status_createdAt_id)` | 20 | 20 | 20 | 1,0 | 1 |
-| **S7** `GET /stats/malicious-domains` | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50.083 | 1.088 | 46,0 | 37 |
-| | sonra | `PROJECTION_SIMPLE ← FETCH ← IXSCAN(links.verdict_createdAt)` | 1.088 | 1.088 | 1.088 | 1,0 | 14 |
-| **S8** `GET /stats/top-reported-numbers` | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 1.500 | 450 | 3,3 | 8 |
-| | sonra | `PROJECTION_COVERED ← IXSCAN(createdAt_reportedNumber)` | 451 | **0** | 450 | 0 | 4 |
-| **S9** `GET /stats/summary` | önce = sonra | `FETCH ← IXSCAN(_id_)` | 56 | 56 | 56 | 1,0 | 4 → 3 |
-| **S10** `GET /stats/weekly-by-category` | önce = sonra | `CLUSTERED_IXSCAN` | 0 | 710 | 313 | 2,3 | 12 → 10 |
+| **S7** `GET /stats/malicious-domains` | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50.000 | 945 | 52,9 | 32 |
+| | sonra | `PROJECTION_SIMPLE ← FETCH ← IXSCAN(links.verdict_createdAt)` | 945 | 945 | 945 | 1,0 | 13 |
+| **S8** `GET /stats/top-reported-numbers` | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 1.500 | 425 | 3,5 | 5 |
+| | sonra | `PROJECTION_COVERED ← IXSCAN(createdAt_reportedNumber)` | 425 | **0** | 425 | 0 | 6 |
+| **S9** `GET /stats/summary` | önce = sonra | `PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)` | 51 | 51 | 51 | 1,0 | 2 → 3 |
+| **S10** `GET /stats/weekly-by-category` | önce = sonra | `CLUSTERED_IXSCAN` | 0 | 682 | 303 | 2,3 | 7 → 8 |
+| **S11** `advanceDue` boş turu: `{status: 'IN_REVIEW', updatedAt: {$lte: kesim}}` | önce | `COLLSCAN` | 0 | 1.434 | 0 | 1.434 / 0 | 2 |
+| | sonra | `FETCH ← IXSCAN(status_updatedAt)` | 0 | **0** | 0 | 0 / 0 | 1 |
 
 **Okuma:**
 
-- S1-S4 ve S6'da okunan belge sayısı döndürülen belge sayısına iner (oran 1,0); bellekte sıralama (`SORT`) kalkar, çünkü indeks sırası istenen sıradır. S2 ve S3'te `limit 20` indeks üzerinden 20 anahtarda durur; önce 50.083 ve 7.476 belgenin hepsi okunup sıralanıyordu.
-- S4 en önemli bulgudur: her mesaj analizinin son adımı (`results.updateOne({messageId, userId})`) bugün 50.083 belgelik tam tarama yapıyor. Koleksiyon büyüdükçe her analiz isteği yavaşlardı.
-- S5'te iki sorgu aynı şey değildir: regex yalnız "kargo" dizesini bulur, text indeks Türkçe kök bulma uygular ve durak kelimelerini atlar. `$search: 'kargonuz'` 7.134 belge döndürür (kök "kargo"), `/kargonuz/i` 0 (`03-measure.txt` §1b). Text indeks olmadan `$text` hiç çalışmaz.
-- S8'de `reportedNumber` de indekste olduğu için `$type` süzgeci ve `$group`'un okuduğu iki alan indeksten gelir: plan **kapsayan** (`PROJECTION_COVERED`) olur, hiç belge okunmaz. 1.500 belgede süre farkı birkaç milisaniyedir; asıl kazanç belge okumasının sıfıra inmesidir ve koleksiyon büyüdükçe büyür.
+- S1-S4 ve S6'da okunan belge sayısı döndürülen belge sayısına iner (oran 1,0); bellekte sıralama (`SORT`) kalkar, çünkü indeks sırası istenen sıradır. S2 ve S3'te `limit 20` indeks üzerinden 20 anahtarda durur; önce 50.000 ve 7.526 belgenin hepsi okunup sıralanıyordu.
+- S4 en önemli bulgudur: her mesaj analizinin son adımı (`results.updateOne({messageId, userId})`) indeks yokken 50.000 belgelik tam tarama yapıyor. Koleksiyon büyüdükçe her analiz isteği yavaşlardı.
+- S5'te iki sorgu aynı şey değildir: regex yalnız "kargo" dizesini bulur, text indeks Türkçe kök bulma uygular ve durak kelimelerini atlar. `$search: 'kargonuz'` 7.207 belge döndürür (kök "kargo"), `/kargonuz/i` 0 (`03-measure.txt` §1b). Text indeks olmadan `$text` hiç çalışmaz.
+- S8'de `reportedNumber` de indekste olduğu için `$type` süzgeci ve `$group`'un okuduğu iki alan indeksten gelir: plan **kapsayan** (`PROJECTION_COVERED`) olur, hiç belge okunmaz. 1.500 belgede süre kazancı yoktur (5 ve 6 ms, ölçüm gürültüsü); kazanç belge okumasının sıfıra inmesidir ve koleksiyon büyüdükçe görünür.
 - S9 ve S10'a yeni indeks gerekmez: summary `daily_stats`'in `_id` (gün) aralığını, weekly-by-category time-series'in kümelenmiş indeksini kullanır. Süre farkları ölçüm gürültüsüdür.
+- S11 kararlı hâli ölçer: vadesi gelen kayıtlar ilerletilmiştir, tur boş döner. Bu tur dakikada bir, iki durum için ayrı çalışır; indeks yokken her seferinde koleksiyonun tamamı iki kez okunur ve kurum kayıtları silinmediği için bu maliyet sürekli artar. Bugünkü 1.434 belgede süre farkı 1 ms'dir; indeksin gerekçesi süre değil, boş turun belge okumamasıdır.
 
 ## 4. İndeks türleri
 
@@ -79,7 +88,7 @@ Ek olarak S1 (#46'daki ESR örneği) ve S5 (metin arama) ders isterini gösterme
 
 Yedi türün yedisi de kullanılıyor (teslim ölçütü en az altı). Partial `notifications` ve multikey `family_groups` indeksleri #46'da 02-indexes.js için yazılmıştı; servisler (#117, #118) onlara dayandığı için K4-04'te 01-collections.js'e girdiler ve orada kaldılar (aynı indeksi iki yerde tanımlamak ad çakışması riskidir).
 
-`text` dili: MongoDB'nin text indeksi `turkish` dilini destekler (kök bulma ve durak kelimeleri). Doğrulama: indeks `default_language: 'turkish'` ile kuruldu (`02-getIndexes.txt`) ve `$search: 'kargonuz'` kök "kargo" üzerinden 7.134 belgeyi buldu; aynı kelime regex'le 0 belge bulur (`03-measure.txt` §1b).
+`text` dili: MongoDB'nin text indeksi `turkish` dilini destekler (kök bulma ve durak kelimeleri). Doğrulama: indeks `default_language: 'turkish'` ile kuruldu (`02-getIndexes.txt`) ve `$search: 'kargonuz'` kök "kargo" üzerinden 7.207 belgeyi buldu; aynı kelime regex'le 0 belge bulur (`03-measure.txt` §1b).
 
 ## 5. ESR kuralı: neden `createdAt` aralık alanından önce
 
@@ -87,10 +96,10 @@ Aynı S1 sorgusu iki indeksle `hint` verilerek çalıştırıldı (`03-measure.t
 
 | İndeks | Plan | keys | docs | Bellekte sıralama |
 |---|---|---:|---:|---|
-| `{userId, label, createdAt: -1, riskScore}` (ESR) | `FETCH ← IXSCAN` | 93 | 92 | yok |
-| `{userId, label, riskScore, createdAt: -1}` (aralık sıralamadan önce) | `FETCH ← SORT ← IXSCAN` | 92 | 92 | **var** |
+| `{userId, label, createdAt: -1, riskScore}` (ESR) | `FETCH ← IXSCAN` | 62 | 61 | yok |
+| `{userId, label, riskScore, createdAt: -1}` (aralık sıralamadan önce) | `FETCH ← SORT ← IXSCAN` | 61 | 61 | **var** |
 
-Aralık alanı (`riskScore`) önce gelince indeks createdAt sırasını korumaz ve sunucu sonucu bellekte sıralar. ESR sırasında indeks zaten createdAt'e göre sıralıdır; aralık süzgeci anahtar üzerinde uygulanır (bir fazla anahtar okunur: 93'e 92). Bu kullanıcıda 92 belge olduğu için süre farkı küçüktür; bellekte sıralama sayfalamada ve 100 MB sıralama sınırında sorun olur.
+Aralık alanı (`riskScore`) önce gelince indeks createdAt sırasını korumaz ve sunucu sonucu bellekte sıralar. ESR sırasında indeks zaten createdAt'e göre sıralıdır; aralık süzgeci anahtar üzerinde uygulanır (bir fazla anahtar okunur: 62'ye 61). Bu kullanıcıda 61 belge olduğu için süre farkı küçüktür; bellekte sıralama sayfalamada ve 100 MB sıralama sınırında sorun olur.
 
 ## 6. Kapsayan sorgu (covered query)
 
@@ -98,12 +107,12 @@ Aralık alanı (`riskScore`) önce gelince indeks createdAt sırasını korumaz 
 
 ## 7. Tam ve partial indeks boyutu
 
-`notifications {nextAttemptAt: 1}` (7.476 belge, `status: 'queued'` olan 0):
+`notifications {nextAttemptAt: 1}` (7.526 belge, `status: 'queued'` olan 0):
 
 | İndeks | Boyut |
 |---|---:|
 | Tam (`tmp_nextAttemptAt_full`, ölçüm için geçici) | 45.056 bayt |
-| Partial (`nextAttemptAt_1_queued`, `status: 'queued'`) | 4.096 bayt |
+| Partial (`nextAttemptAt_1_queued`, `status: 'queued'`) | 8.192 bayt |
 
 Tam indeks `nextAttemptAt: null` olan gönderilmiş bildirimleri de tutar; partial yalnız yeniden denenecekleri tutar. Yeniden deneme sorgusu (`{status: 'queued', nextAttemptAt: {$lte: now}}`) partial indeksi kullanır: `FETCH ← IXSCAN(nextAttemptAt_1_queued)`. Partial indeks yalnız sorgu süzgeci `partialFilterExpression`'ı kapsıyorsa seçilir.
 
@@ -117,29 +126,28 @@ Aynı 8 haftalık özet iki yoldan (`03-measure.txt` §6):
 
 | Kaynak | Okunan belge | Süre (ms, ortanca) |
 |---|---:|---:|
-| `daily_stats` (gün kovası, `summaryPipeline`) | 56 | 3 |
-| Ham `analysis_results` (`crossCheckPipeline`, kanal için `$lookup messages`) | 50.083 (+ 31.784 lookup) | 988 |
+| `daily_stats` (gün kovası, `summaryPipeline`) | 51 | 2 |
+| Ham `analysis_results` (`crossCheckPipeline`, kanal için `$lookup messages`) | 50.000 (+ 29.060 lookup) | 1.022 |
 
-Kova deseni ~900 kat daha az belge okur ve ~330 kat daha hızlıdır. Ham hesap yalnız K4-06'daki sağlama betiğinde çalışır; API her zaman `daily_stats`'i okur. Sağlama yolu için `analysis_results {createdAt}` indeksi eklenmedi: o bir kanıt betiğidir, her analiz yazmasına bir anahtar daha eklemeye değmez.
+Kova deseni ~980 kat daha az belge okur ve ~500 kat daha hızlıdır. Ham hesap yalnız K4-06'daki sağlama betiğinde çalışır; API her zaman `daily_stats`'i okur. Sağlama yolu için `analysis_results {createdAt}` indeksi eklenmedi: o bir kanıt betiğidir, her analiz yazmasına bir anahtar daha eklemeye değmez.
 
 ## 10. Profiler ve `$indexStats`
 
-**Profiler** `db.setProfilingLevel(1, {slowms: 50})` ile ölçüm boyunca açık tutuldu, sonra eski düzeyine döndü. 50 ms'yi aşan işlemler (`03-measure.txt` §7; explain ve geçici indeks komutları hariç):
+**Profiler** `db.setProfilingLevel(1, {slowms: 50})` ile ölçüm boyunca yalnız ölçüm kopyasında açık tutuldu. 50 ms'yi aşan işlemler (`03-measure.txt` §7; explain ve geçici indeks komutları hariç):
 
 | Süre | İşlem | Plan | Ne |
 |---:|---|---|---|
-| 942-1.038 ms (4 kez) | aggregate `analysis_results` | COLLSCAN | §9'daki ham özet (yalnız sağlama betiği) |
-| 51 ms | getMore `messages` | COLLSCAN | S5 önce: regex ile metin arama |
+| 788-1.189 ms (4 kez) | aggregate `analysis_results` | COLLSCAN | §9'daki ham özet (yalnız sağlama betiği) |
 
-İndeksli hâllerin hiçbiri 50 ms'yi aşmadı. Önce hâlindeki S1-S4 tam taramaları sunucu tarafında 50 ms'nin altında kaldı (50.000 belge); koleksiyon büyüdükçe bu eşiği ilk aşacak olanlar onlardır.
+İndeksli hâllerin hiçbiri 50 ms'yi aşmadı. Önce hâlindeki tam taramalar da (en uzunu S5, 47 ms) sunucu tarafında 50 ms'nin altında kaldı (50.000 belge); koleksiyon büyüdükçe bu eşiği ilk aşacak olanlar S1, S2, S4, S5 ve S7'dir.
 
-**`$indexStats`** (konteyner son başladığından beri kullanım sayısı, `03-measure.txt` sonu): yeni dokuz indeksin hepsi ölçümde kullanıldı. Sıfır görünenler yerel konteynerde o yolu çalıştıran istek olmadığı içindir, gereksiz oldukları için değil:
+**`$indexStats`** iki yerde okundu (`03-measure.txt` sonu): ölçüm kopyasında (bu ölçümdeki kullanım) ve `fraudshield`'de (konteyner son başladığından beri). On performans indeksinin hepsi ölçümde kullanıldı. Aşağıdakiler ikisinde de sıfırdır; kanıt yeni açılmış, servis trafiği almamış bir konteynerden alındığı için bu, gereksiz oldukları anlamına gelmez:
 
 | İndeks (ops = 0) | Neden kalıyor |
 |---|---|
-| `notifications.dedupeKey_1`, `link_checks.urlHash_1`, `model_versions.version_1`, `training_samples.textHash_1` | Benzersizlik kuralı; upsert'ler ona dayanır (silinirse tekrar kayıt açılır). |
+| `notifications.dedupeKey_1`, `link_checks.urlHash_1`, `devices.userId_1_deviceKey_1`, `complaints.userId_1_messageId_1`, `user_feedback.userId_1_messageId_1`, `institution_complaints.complaintNo_1` ve `clientReferenceNo_1`, `family_groups.ownerId_1`, `model_versions.version_1`, `training_samples.textHash_1` | Benzersizlik kuralı; upsert'ler ve tekrar denetimi ona dayanır (silinirse tekrar kayıt açılır). |
 | `sessions.expiresAt_1`, `link_checks.expiresAt_1`, `blacklisted_domains.expiresAt_1` | TTL; silme işi sunucunun arka plan görevidir, `$indexStats`'a sorgu olarak yansımaz. |
-| `notifications.nextAttemptAt_1_queued`, `family_groups.invites.token_1` | Servis sorguları (notification yeniden deneme turu, davet kabulü); yerelde o istek gelmedi. |
+| `notifications.nextAttemptAt_1_queued`, `complaints.status_1_lastSyncedAt_1__id_1`, `family_groups.members.userId_1` ve `invites.token_1` | Servis sorguları (yeniden deneme turu, durum eşitleme, grubum, davet kabulü); ölçüm konteynerinde o istek gelmedi. |
 | `blacklisted_domains.domain_1_isActive_1` | Kapsayan sorgu örneği (§6). |
 | `training_samples.label_1_split_1` | Kişi 1'in sınıf × bölme sayımı için tasarımda var (`docs/mongo-design.md` §6, K1-09). |
 
@@ -147,4 +155,4 @@ Sonuç: **kaldırılan indeks yok**; kullanılmayan görünen her indeksin bir d
 
 ## 11. Yazma maliyeti
 
-Her indeks her insert'te bir anahtar daha yazar; text indeks bir mesaj için kelime başına bir anahtar yazar. `messages`'a bu PR'la dört indeks eklendi (toplam beş). Bunların her biri ölçülmüş bir sorguya karşılık gelir; ölçümü olmayan indeks (örneğin `mongo-design.md` §6'daki `audit_logs {actorId, at}`, `reported_numbers {reportCount}`, `risk_events {'meta.category', ts}`) bugün onu kullanan bir sorgu olmadığı için kurulmadı.
+Her indeks her insert'te bir anahtar daha yazar; text indeks bir mesaj için kelime başına bir anahtar yazar. `messages`'a bu PR'la dört indeks eklendi (toplam beş, `_id` dahil). `institution_complaints`'teki `{status, updatedAt}` her durum değişiminde de güncellenir, ama bir kayıt en çok birkaç kez durum değiştirir. Bunların her biri ölçülmüş bir sorguya karşılık gelir; ölçümü olmayan indeks (örneğin `mongo-design.md` §6'daki `audit_logs {actorId, at}`, `reported_numbers {reportCount}`, `risk_events {'meta.category', ts}`) bugün onu kullanan bir sorgu olmadığı için kurulmadı.

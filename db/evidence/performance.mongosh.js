@@ -7,16 +7,22 @@
 //    kurmadan iki durum karşılaştırılır. collMod (hidden) koleksiyonun plan önbelleğini de temizler.
 //  - Her sorgu her durumda önce bir kez ısınma için, sonra 3 kez çalışır; süre 3 ölçümün ortancasıdır
 //    (duvar saati, mongosh → mongod aynı makinede). Aşama/anahtar/belge sayıları explain('executionStats').
-//  - Betik veriyi değiştirmez. Geçici indeksler (tmp_*) ve deneme veritabanı sonunda silinir; profiler
-//    eski düzeyine döner. Gizlenen indeksler hata olsa da finally içinde yeniden açılır.
+//  - Ölçüm yalıtılmıştır: fraudshield yalnız okunur. Gereken koleksiyonlar geçici bir veritabanına
+//    (fs_k4_10_measure) kopyalanır; indeks gizleme, geçici indeksler (tmp_*) ve profiler yalnız kopyada
+//    çalışır. Böylece fraudshield'in indeksleri, profiler düzeyi ve system.profile kayıtları değişmez.
+//  - Kopya, deneme veritabanı ve sunucu genelindeki slowms ayarı, hata olsa da finally içinde
+//    silinir / geri yüklenir. Hata senaryosu: db/evidence/performance-safety.sh (FAIL_AT=esr).
 'use strict';
 
 const REPO = process.env.REPO_DIR || '/repo';
 const fs = require('fs');
 const { pipelines, nowFromEnv } = require(`${REPO}/db/aggregations/common.js`);
+const { INDEXES, SERVICE_INDEXES } = require(`${REPO}/db/init/01-collections.js`);
 const { PERFORMANCE_INDEXES } = require(`${REPO}/db/init/02-indexes.js`);
 
-const target = db.getSiblingDB('fraudshield');
+const source = db.getSiblingDB('fraudshield'); // yalnız okunur
+const target = db.getSiblingDB('fs_k4_10_measure'); // ölçüm kopyası, sonunda silinir
+const scratch = db.getSiblingDB('fs_k4_10_scratch'); // §5 denemesi, sonunda silinir
 const now = nowFromEnv();
 const OUT_DIR = process.env.OUT_DIR || '';
 const RUNS = 3;
@@ -80,102 +86,124 @@ function printRow(id, state, r) {
   print(`${''.padEnd(11)} plan: ${r.plan}`);
 }
 
-// ---------- ölçüm verisi: en çok mesajı olan kullanıcı, en çok uygulama içi bildirimi olan kullanıcı ----------
-const [topUser] = target.messages.aggregate([{ $group: { _id: '$userId', n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } }, { $limit: 1 }]).toArray();
-const [topGuardian] = target.notifications.aggregate([
-  { $match: { channel: 'in_app' } }, { $group: { _id: '$userId', n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } }, { $limit: 1 },
-]).toArray();
-const [lastMessage] = target.messages.find({ userId: topUser._id }).sort({ createdAt: -1 }).limit(1).toArray();
-const since = new Date(lastMessage.createdAt.getTime() - 90 * 24 * 3600 * 1000);
-const sample = target.analysis_results.find({}, { messageId: 1, userId: 1 }).sort({ _id: -1 }).skip(1234).limit(1).toArray()[0];
-const params = { weeks: 8, limit: 10, now };
+// ---------- ölçüm kopyası ----------
+const COPIED = ['messages', 'analysis_results', 'notifications', 'complaints', 'institution_complaints', 'user_feedback',
+  'blacklisted_domains', 'reported_numbers', 'daily_stats', 'settings', 'model_versions', 'scam_categories'];
+/** Koleksiyonları $out ile kopyalar, 01-collections.js ve 02-indexes.js'teki indeksleri kopyada kurar. */
+function copyCollections() {
+  target.dropDatabase(); // yarıda kesilmiş (kill) eski bir koşudan kalmış olabilir
+  for (const coll of COPIED) {
+    source.getCollection(coll).aggregate([{ $out: { db: target.getName(), coll } }]);
+    for (const group of [INDEXES, SERVICE_INDEXES, PERFORMANCE_INDEXES]) {
+      for (const [keys, options] of group[coll] || []) target.getCollection(coll).createIndex(keys, options || {});
+    }
+  }
+  // complaint-soap'un ilk turlarından sonraki hâl: vadesi gelen kurum kaydı kalmamış (S11).
+  target.institution_complaints.updateMany({ status: { $in: ['RECEIVED', 'IN_REVIEW'] } }, { $set: { status: 'RESOLVED' } });
+}
 
-print(`# K4-10 performans ölçümü · MongoDB ${db.version()} · NOW=${now.toISOString()} · weeks=8 limit=10`);
-print(`messages=${target.messages.estimatedDocumentCount()} analysis_results=${target.analysis_results.estimatedDocumentCount()} `
-  + `notifications=${target.notifications.estimatedDocumentCount()} complaints=${target.complaints.estimatedDocumentCount()} `
-  + `user_feedback=${target.user_feedback.estimatedDocumentCount()}`);
-print(`ölçüm kullanıcısı U=${topUser._id} (${topUser.n} mesaj) · bildirim kullanıcısı G=${topGuardian._id} (${topGuardian.n} in_app)`);
-print(`analysis_results.messageId tekrarı: ${target.analysis_results.aggregate([
-  { $group: { _id: '$messageId', n: { $sum: 1 } } }, { $match: { n: { $gt: 1 } } }, { $count: 'n' }]).toArray()[0]?.n ?? 0}`);
-
-// ---------- sorgular ----------
-const aggQuery = (coll, pipeline) => ({
-  run: () => target.getCollection(coll).aggregate(pipeline).toArray(),
-  // nReturned: pipeline'a giren belge sayısı ($cursor aşaması). Yanıt tek belgedir ($facet), oran onunla anlamsız olur.
-  explain: () => target.getCollection(coll).explain('executionStats').aggregate(pipeline),
-});
-const findQuery = (coll, filter, { projection, sort, limit } = {}) => {
-  const cursor = () => {
-    let c = target.getCollection(coll).find(filter, projection);
-    if (sort) c = c.sort(sort);
-    if (limit) c = c.limit(limit);
-    return c;
-  };
-  return { run: () => cursor().toArray(), explain: () => cursor().explain('executionStats') };
-};
-
-const esrFilter = { userId: topUser._id, 'analysis.label': 'fraud', 'analysis.riskScore': { $gte: 70 } };
-const QUERIES = [
-  {
-    id: 'S1', title: 'ESR: kullanıcının yüksek puanlı dolandırıcılık mesajları (#46 örneği)',
-    text: "messages.find({userId: U, 'analysis.label': 'fraud', 'analysis.riskScore': {$gte: 70}}).sort({createdAt: -1})",
-    before: findQuery('messages', esrFilter, { sort: { createdAt: -1 } }),
-  },
-  {
-    id: 'S2', title: 'GET /family-alerts kolu (#154): korunan üyenin yüksek riskli mesajları',
-    text: "messages.find({userId: U, 'analysis.riskLevel': 'high', createdAt: {$gt: katılma}}).sort({createdAt: -1}).limit(20)",
-    before: findQuery('messages', { userId: topUser._id, 'analysis.riskLevel': 'high', createdAt: { $gt: since } },
-      { projection: { userId: 1, text: 1, analysis: 1, createdAt: 1 }, sort: { createdAt: -1 }, limit: 20 }),
-  },
-  {
-    id: 'S3', title: 'GET /notifications (#154): uygulama içi bildirimler, ilk sayfa',
-    text: "notifications.find({userId: G, channel: 'in_app'}).sort({createdAt: -1}).limit(20)",
-    before: findQuery('notifications', { userId: topGuardian._id, channel: 'in_app' }, { sort: { createdAt: -1 }, limit: 20 }),
-  },
-  {
-    id: 'S4', title: 'Analiz kaydının son güncellemesi: results.updateOne({messageId, userId}) süzgeci',
-    text: 'analysis_results.find({messageId: M, userId: U})',
-    before: findQuery('analysis_results', { messageId: sample.messageId, userId: sample.userId }),
-  },
-  {
-    id: 'S5', title: "Metin arama: 'kargo' geçen mesajlar",
-    text: "önce: messages.find({text: /kargo/i}) · sonra: messages.find({$text: {$search: 'kargo'}})",
-    before: findQuery('messages', { text: /kargo/i }, { projection: { _id: 1 } }),
-    after: findQuery('messages', { $text: { $search: 'kargo' } }, { projection: { _id: 1 } }),
-  },
-  {
-    id: 'S6', title: 'Yönetici geri bildirim kuyruğu (K4-09): bekleyenler, ilk sayfa',
-    text: "user_feedback.find({status: 'pending'}).sort({createdAt: 1, _id: 1}).limit(20)",
-    before: findQuery('user_feedback', { status: 'pending' }, { sort: { createdAt: 1, _id: 1 }, limit: 20 }),
-  },
-  {
-    id: 'S7', title: 'GET /stats/malicious-domains (weeks=8, limit=10)',
-    text: "messages.aggregate(maliciousDomainsPipeline): $match {createdAt aralığı, 'links.verdict': 'malicious'}",
-    before: aggQuery('messages', pipelines.STATS['malicious-domains'].build(params)),
-  },
-  {
-    id: 'S8', title: 'GET /stats/top-reported-numbers (weeks=8, limit=10)',
-    text: "complaints.aggregate(topReportedNumbersPipeline): $match {createdAt aralığı, reportedNumber: {$type: 'string'}}",
-    before: aggQuery('complaints', pipelines.STATS['top-reported-numbers'].build(params)),
-  },
-  {
-    id: 'S9', title: 'GET /stats/summary (weeks=8): daily_stats kovası, _id aralığı',
-    text: 'daily_stats.aggregate(summaryPipeline)',
-    before: aggQuery('daily_stats', pipelines.STATS.summary.build(params)),
-  },
-  {
-    id: 'S10', title: 'GET /stats/weekly-by-category (weeks=8): risk_events (time-series)',
-    text: 'risk_events.aggregate(weeklyByCategoryPipeline)',
-    before: aggQuery('risk_events', pipelines.STATS['weekly-by-category'].build(params)),
-  },
-];
-
-const profileBefore = target.getProfilingStatus();
-const results = {};
+const profilerBefore = source.getProfilingStatus();
 try {
-  // Profiler: 50 ms'den uzun süren her işlem system.profile'a yazılır (önceki kayıtlar silinir).
-  target.setProfilingLevel(0);
-  target.system.profile.drop();
+  copyCollections();
+
+  // ---------- ölçüm verisi: en çok mesajı olan kullanıcı, en çok uygulama içi bildirimi olan kullanıcı ----------
+  const [topUser] = target.messages.aggregate([{ $group: { _id: '$userId', n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } }, { $limit: 1 }]).toArray();
+  const [topGuardian] = target.notifications.aggregate([
+    { $match: { channel: 'in_app' } }, { $group: { _id: '$userId', n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } }, { $limit: 1 },
+  ]).toArray();
+  const [lastMessage] = target.messages.find({ userId: topUser._id }).sort({ createdAt: -1 }).limit(1).toArray();
+  const since = new Date(lastMessage.createdAt.getTime() - 90 * 24 * 3600 * 1000);
+  const sample = target.analysis_results.find({}, { messageId: 1, userId: 1 }).sort({ _id: -1 }).skip(1234).limit(1).toArray()[0];
+  const params = { weeks: 8, limit: 10, now };
+
+  print(`# K4-10 performans ölçümü · MongoDB ${db.version()} · NOW=${now.toISOString()} · weeks=8 limit=10`);
+  print(`messages=${target.messages.estimatedDocumentCount()} analysis_results=${target.analysis_results.estimatedDocumentCount()} `
+    + `notifications=${target.notifications.estimatedDocumentCount()} complaints=${target.complaints.estimatedDocumentCount()} `
+    + `user_feedback=${target.user_feedback.estimatedDocumentCount()}`);
+  print(`ölçüm kullanıcısı U=${topUser._id} (${topUser.n} mesaj) · bildirim kullanıcısı G=${topGuardian._id} (${topGuardian.n} in_app)`);
+  print(`analysis_results.messageId tekrarı: ${target.analysis_results.aggregate([
+    { $group: { _id: '$messageId', n: { $sum: 1 } } }, { $match: { n: { $gt: 1 } } }, { $count: 'n' }]).toArray()[0]?.n ?? 0}`);
+
+  // ---------- sorgular ----------
+  const aggQuery = (coll, pipeline, from = target) => ({
+    run: () => from.getCollection(coll).aggregate(pipeline).toArray(),
+    // nReturned: pipeline'a giren belge sayısı ($cursor aşaması). Yanıt tek belgedir ($facet), oran onunla anlamsız olur.
+    explain: () => from.getCollection(coll).explain('executionStats').aggregate(pipeline),
+  });
+  const findQuery = (coll, filter, { projection, sort, limit } = {}) => {
+    const cursor = () => {
+      let c = target.getCollection(coll).find(filter, projection);
+      if (sort) c = c.sort(sort);
+      if (limit) c = c.limit(limit);
+      return c;
+    };
+    return { run: () => cursor().toArray(), explain: () => cursor().explain('executionStats') };
+  };
+
+  const esrFilter = { userId: topUser._id, 'analysis.label': 'fraud', 'analysis.riskScore': { $gte: 70 } };
+  const QUERIES = [
+    {
+      id: 'S1', title: 'ESR: kullanıcının yüksek puanlı dolandırıcılık mesajları (#46 örneği)',
+      text: "messages.find({userId: U, 'analysis.label': 'fraud', 'analysis.riskScore': {$gte: 70}}).sort({createdAt: -1})",
+      before: findQuery('messages', esrFilter, { sort: { createdAt: -1 } }),
+    },
+    {
+      id: 'S2', title: 'GET /family-alerts kolu (#154): korunan üyenin yüksek riskli mesajları',
+      text: "messages.find({userId: U, 'analysis.riskLevel': 'high', createdAt: {$gt: katılma}}).sort({createdAt: -1}).limit(20)",
+      before: findQuery('messages', { userId: topUser._id, 'analysis.riskLevel': 'high', createdAt: { $gt: since } },
+        { projection: { userId: 1, text: 1, analysis: 1, createdAt: 1 }, sort: { createdAt: -1 }, limit: 20 }),
+    },
+    {
+      id: 'S3', title: 'GET /notifications (#154): uygulama içi bildirimler, ilk sayfa',
+      text: "notifications.find({userId: G, channel: 'in_app'}).sort({createdAt: -1}).limit(20)",
+      before: findQuery('notifications', { userId: topGuardian._id, channel: 'in_app' }, { sort: { createdAt: -1 }, limit: 20 }),
+    },
+    {
+      id: 'S4', title: 'Analiz kaydının son güncellemesi: results.updateOne({messageId, userId}) süzgeci',
+      text: 'analysis_results.find({messageId: M, userId: U})',
+      before: findQuery('analysis_results', { messageId: sample.messageId, userId: sample.userId }),
+    },
+    {
+      id: 'S5', title: "Metin arama: 'kargo' geçen mesajlar",
+      text: "önce: messages.find({text: /kargo/i}) · sonra: messages.find({$text: {$search: 'kargo'}})",
+      before: findQuery('messages', { text: /kargo/i }, { projection: { _id: 1 } }),
+      after: findQuery('messages', { $text: { $search: 'kargo' } }, { projection: { _id: 1 } }),
+    },
+    {
+      id: 'S6', title: 'Yönetici geri bildirim kuyruğu (K4-09): bekleyenler, ilk sayfa',
+      text: "user_feedback.find({status: 'pending'}).sort({createdAt: 1, _id: 1}).limit(20)",
+      before: findQuery('user_feedback', { status: 'pending' }, { sort: { createdAt: 1, _id: 1 }, limit: 20 }),
+    },
+    {
+      id: 'S7', title: 'GET /stats/malicious-domains (weeks=8, limit=10)',
+      text: "messages.aggregate(maliciousDomainsPipeline): $match {createdAt aralığı, 'links.verdict': 'malicious'}",
+      before: aggQuery('messages', pipelines.STATS['malicious-domains'].build(params)),
+    },
+    {
+      id: 'S8', title: 'GET /stats/top-reported-numbers (weeks=8, limit=10)',
+      text: "complaints.aggregate(topReportedNumbersPipeline): $match {createdAt aralığı, reportedNumber: {$type: 'string'}}",
+      before: aggQuery('complaints', pipelines.STATS['top-reported-numbers'].build(params)),
+    },
+    {
+      id: 'S9', title: 'GET /stats/summary (weeks=8): daily_stats kovası, _id aralığı',
+      text: 'daily_stats.aggregate(summaryPipeline)',
+      before: aggQuery('daily_stats', pipelines.STATS.summary.build(params)),
+    },
+    {
+      id: 'S10', title: 'GET /stats/weekly-by-category (weeks=8): risk_events (time-series)',
+      text: 'risk_events.aggregate(weeklyByCategoryPipeline)',
+      // Kopyalamak time-series kovalarını yeniden paketler, sayılar değişirdi; asıl koleksiyon okunur (yeni indeks yok).
+    before: aggQuery('risk_events', pipelines.STATS['weekly-by-category'].build(params), source),
+    },
+    {
+      id: 'S11', title: 'complaint-soap advanceDue (60 sn\'de bir): vadesi gelen kurum kayıtları, boş tur',
+      text: "institution_complaints.find({status: 'IN_REVIEW', updatedAt: {$lte: kesim}}) (updateMany süzgeci; RECEIVED turu aynı biçimde)",
+      before: findQuery('institution_complaints', { status: 'IN_REVIEW', updatedAt: { $lte: now } }),
+    },
+  ];
+
+  const results = {};
+  // Profiler (yalnız kopyada): 50 ms'den uzun süren her işlem kopyanın system.profile'ına yazılır.
   target.setProfilingLevel(1, { slowms: 50 });
 
   print('\n## 1) Önce / sonra (önce = 02-indexes.js indeksleri gizli)');
@@ -209,6 +237,7 @@ try {
   // ---------- 2) ESR kuralını bozan sıra: aralık alanı sıralamadan önce ----------
   print('\n## 2) ESR karşılaştırması (aynı S1 sorgusu, hint ile)');
   target.messages.createIndex({ userId: 1, 'analysis.label': 1, 'analysis.riskScore': 1, createdAt: -1 }, { name: 'tmp_esr_violation' });
+  if (process.env.FAIL_AT === 'esr') throw new Error('FAIL_AT=esr: hata senaryosu');
   for (const name of ['userId_label_createdAt_riskScore_esr', 'tmp_esr_violation']) {
     const r = measure({
       run: () => target.messages.find(esrFilter).sort({ createdAt: -1 }).hint(name).toArray(),
@@ -218,7 +247,7 @@ try {
     print(`${name.padEnd(38)} keys=${r.keys} docs=${r.docs} nReturned=${r.n} süre=${r.ms} ms SORT aşaması: ${sortStage}`);
     print(`${''.padEnd(38)} plan: ${r.plan}`);
   }
-  target.messages.dropIndex('tmp_esr_violation');
+  target.messages.dropIndex('tmp_esr_violation'); // sonraki ölçümlerde seçilmesin
 
   // ---------- 3) Kapsayan sorgu (covered query) ----------
   print('\n## 3) Kapsayan sorgu: blacklisted_domains {domain: 1, isActive: 1}');
@@ -238,13 +267,15 @@ try {
   print(`belge=${target.notifications.countDocuments({})} status:'queued'=${queued}`);
   print(`tam     tmp_nextAttemptAt_full  ${sizes.tmp_nextAttemptAt_full} bayt (her belge bir anahtar; null değerler de girer)`);
   print(`partial nextAttemptAt_1_queued  ${sizes.nextAttemptAt_1_queued} bayt (yalnız status: 'queued')`);
-  const qEx = target.notifications.find({ status: 'queued', nextAttemptAt: { $lte: now } }).sort({ nextAttemptAt: 1 }).explain('executionStats');
-  print(`yeniden deneme turu sorgusu plan: ${planStages(qEx.queryPlanner.winningPlan).join(' ← ')}`);
   target.notifications.dropIndex('tmp_nextAttemptAt_full');
+  const claimEx = target.notifications.find({ status: 'queued', nextAttemptAt: { $lte: now } }).sort({ nextAttemptAt: 1 }).explain('executionStats');
+  print(`claimDueEmail (notification, yeniden deneme turu) plan: ${planStages(claimEx.queryPlanner.winningPlan).join(' ← ')}`);
+  const readAllEx = target.notifications.find({ userId: topGuardian._id, channel: 'in_app', readAt: null }).explain('executionStats');
+  print(`markAllRead (notification, tümünü okundu yap) plan: ${planStages(readAllEx.queryPlanner.winningPlan).join(' ← ')} `
+    + `keys=${readAllEx.executionStats.totalKeysExamined} docs=${readAllEx.executionStats.totalDocsExamined} nReturned=${readAllEx.executionStats.nReturned}`);
 
   // ---------- 5) Benzersiz + partial: tek aktif model (deneme veritabanında) ----------
   print('\n## 5) model_versions {isActive: 1} benzersiz + partial (deneme veritabanı)');
-  const scratch = db.getSiblingDB('fs_k4_10_scratch');
   scratch.dropDatabase();
   const [[mvKeys, mvOptions]] = PERFORMANCE_INDEXES.model_versions;
   scratch.model_versions.createIndex(mvKeys, mvOptions);
@@ -258,7 +289,6 @@ try {
   }
   const mvEx = scratch.model_versions.find({ isActive: true }).explain('executionStats');
   print(`findOne({isActive: true}) plan: ${planStages(mvEx.queryPlanner.winningPlan).join(' ← ')}`);
-  scratch.dropDatabase();
 
   // ---------- 6) Kova kazancı: summary daily_stats'ten ve ham analysis_results'tan ----------
   print('\n## 6) Kova (bucket) kazancı: aynı 8 haftalık özet');
@@ -268,40 +298,49 @@ try {
   print(`daily_stats (gün kovası)     docs=${bucket.docs} süre=${bucket.ms} ms (${bucket.runs.join(', ')}) plan: ${bucket.plan}`);
   print(`analysis_results (ham kayıt) docs=${rawQ.docs} süre=${rawQ.ms} ms (${rawQ.runs.join(', ')}) plan: ${rawQ.plan}`);
   print(`kazanç: ${(rawQ.docs / bucket.docs).toFixed(0)}x daha az belge, ${(rawQ.ms / Math.max(bucket.ms, 1)).toFixed(1)}x daha hızlı`);
-} finally {
-  setHidden(false);
-  target.setProfilingLevel(0);
-}
 
-// ---------- 7) Profiler ve $indexStats ----------
-print('\n## 7) Profiler (slowms: 50): yakalanan yavaş işlemler');
-// explain ve createIndex/dropIndex komutları ölçümün kendisidir, listeden çıkarılır.
-const slow = target.system.profile.find({
-  ns: { $not: /system\.profile$/ }, 'command.explain': { $exists: false },
-  'command.createIndexes': { $exists: false }, 'command.dropIndexes': { $exists: false },
-}).sort({ millis: -1 }).toArray();
-if (!slow.length) print('yavaş işlem yok');
-for (const p of slow) {
-  const cmd = p.command ? Object.keys(p.command)[0] : p.op;
-  print(`${String(p.millis).padStart(4)} ms ${cmd.padEnd(10)} ${p.ns.padEnd(32)} ${String(p.planSummary || '-').slice(0, 50).padEnd(50)} `
-    + `keys=${p.keysExamined ?? '-'} docs=${p.docsExamined ?? '-'} n=${p.nreturned ?? '-'}`);
-}
-target.setProfilingLevel(profileBefore.was, { slowms: profileBefore.slowms });
-
-print('\n## $indexStats: konteyner başladığından beri her indeksin kullanım sayısı');
-const COLLS = ['messages', 'analysis_results', 'notifications', 'complaints', 'user_feedback', 'blacklisted_domains', 'family_groups',
-  'model_versions', 'training_samples', 'users', 'sessions', 'devices', 'link_checks', 'reported_numbers'];
-const unused = [];
-for (const coll of COLLS) {
-  for (const s of target.getCollection(coll).aggregate([{ $indexStats: {} }, { $sort: { name: 1 } }]).toArray()) {
-    const ops = Number(s.accesses.ops);
-    if (ops === 0 && s.name !== '_id_') unused.push(`${coll}.${s.name}`);
-    print(`${coll.padEnd(20)} ${s.name.padEnd(40)} ops=${ops}`);
+  // ---------- 7) Profiler ve $indexStats ----------
+  print('\n## 7) Profiler (slowms: 50): yakalanan yavaş işlemler');
+  // explain ve createIndex/dropIndex komutları ölçümün kendisidir, listeden çıkarılır.
+  const slow = target.system.profile.find({
+    ns: { $not: /system\.profile$/ }, 'command.explain': { $exists: false },
+    'command.createIndexes': { $exists: false }, 'command.dropIndexes': { $exists: false },
+  }).sort({ millis: -1 }).toArray();
+  if (!slow.length) print('yavaş işlem yok');
+  for (const p of slow) {
+    const cmd = p.command ? Object.keys(p.command)[0] : p.op;
+    print(`${String(p.millis).padStart(4)} ms ${cmd.padEnd(10)} ${p.ns.padEnd(32)} ${String(p.planSummary || '-').slice(0, 50).padEnd(50)} `
+      + `keys=${p.keysExamined ?? '-'} docs=${p.docsExamined ?? '-'} n=${p.nreturned ?? '-'}`);
   }
-}
-print(`\nhiç kullanılmamış (_id_ hariç): ${unused.length ? unused.join(', ') : 'yok'}`);
+  target.setProfilingLevel(0);
+
+  const unusedIn = (d, colls) => {
+    const unused = [];
+    for (const coll of colls) {
+      for (const x of d.getCollection(coll).aggregate([{ $indexStats: {} }, { $sort: { name: 1 } }]).toArray()) {
+        const ops = Number(x.accesses.ops);
+        if (ops === 0 && x.name !== '_id_') unused.push(`${coll}.${x.name}`);
+        print(`${coll.padEnd(23)} ${x.name.padEnd(40)} ops=${ops}`);
+      }
+    }
+    return unused;
+  };
+  print('\n## $indexStats (ölçüm kopyası): her indeksin bu ölçümdeki kullanım sayısı');
+  const idle = unusedIn(target, COPIED);
+  print(`\nölçümde kullanılmamış (_id_ hariç): ${idle.length ? idle.join(', ') : 'yok'}`);
+
+  print("\n## $indexStats (fraudshield): konteyner başladığından beri kullanım sayısı");
+const idleReal = unusedIn(source, [...new Set([...Object.keys(INDEXES), ...Object.keys(SERVICE_INDEXES), ...Object.keys(PERFORMANCE_INDEXES)])]);
+const both = idleReal.filter((x) => idle.includes(x) || !COPIED.includes(x.split('.')[0]));
+print(`\nne ölçümde ne de fraudshield'de kullanılmış (_id_ hariç): ${both.length ? both.join(', ') : 'yok'}`);
 
 if (OUT_DIR) {
-  fs.writeFileSync(`${OUT_DIR}/explain-raw.json`, EJSON.stringify(raw, null, 1, { relaxed: true }));
-  print(`\nham explain çıktıları: explain-raw.json`);
+    fs.writeFileSync(`${OUT_DIR}/explain-raw.json`, EJSON.stringify(raw, null, 1, { relaxed: true }));
+    print('\nham explain çıktıları: explain-raw.json');
+  }
+} finally {
+  // slowms ve sampleRate sunucu geneldir; düzey (was) veritabanına özeldir ve fraudshield'de hiç değişmedi.
+  source.setProfilingLevel(profilerBefore.was, { slowms: profilerBefore.slowms, sampleRate: profilerBefore.sampleRate });
+  target.dropDatabase();
+  scratch.dropDatabase();
 }
