@@ -14,7 +14,7 @@ SAMPLES="${2:-}"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 NOW="${NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 mkdir -p "$OUT"
-set -a; . "$ROOT/.env"; set +a
+. "$ROOT/db/evidence/lib/load-env.sh"; load_env "$ROOT/.env" || exit 1
 
 # Windows Git Bash yol dönüştürmesini kapat (03-collections.sh'deki açıklama).
 export MSYS_NO_PATHCONV=1
