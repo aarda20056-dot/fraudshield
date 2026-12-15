@@ -161,13 +161,15 @@ test('MongoDB rolleri (03-roles.js)', { skip: !URI && 'TEST_MONGO_URI verilmedi'
   await t.test('analyst_ro: v_users_masked e-postayı maskeler, ad ve parola özeti yok', async () => {
     await admin.collection('users').insertOne({
       email: 'ayse.demo@example.com', passwordHash: `$2b$10$${'a'.repeat(53)}`, fullName: 'Ayşe Demir',
-      role: 'user', createdAt: new Date(),
+      role: 'user', preferences: { notifications: { email: true, inApp: true }, shareMessageText: false },
+      createdAt: new Date(),
     });
     const row = await dbs.analyst_ro.collection(MASKED_USERS_VIEW.name).findOne({});
     assert.equal(row.emailMasked, 'a***@example.com');
     assert.equal(row.fullName, undefined);
     assert.equal(row.passwordHash, undefined);
     assert.equal(row.email, undefined);
+    assert.equal(row.preferences.shareMessageText, false);
   });
 
   await t.test('servisler açılışta kendi indekslerini kurabilir (createIndexes)', async () => {
