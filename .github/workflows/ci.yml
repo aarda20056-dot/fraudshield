@@ -157,24 +157,40 @@ jobs:
   e2e:
     name: tests/e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Senaryo 4'ün durum eşitlemesi 90 sn'ye dek yoklanır; tüm yığın ve tam seed ile 10 dk dar.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          cache: npm
+      - name: Install (root lockfile)
+        # db/seed workspace'inin mongodb sürücüsü için. No lifecycle scripts.
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Dependency classification unit tests (no stack)
+        run: npm run test:e2e:unit
       - name: Write a throwaway .env
         run: node .github/scripts/ci-env.mjs
-      - name: Start Gateway and MongoDB
-        run: docker compose up -d --build --wait --wait-timeout 180 mongo gateway
+      # Senaryolar (K3-09) gerçek servislere bağlıdır: Mailpit davet ve uyarı e-postaları,
+      # notification in_app kayıtları, complaint-soap ihbar, ml-service analiz için.
+      # stack işiyle aynı liste. E2E_ALLOW_MISSING bilerek verilmez: hazır olmayan bir
+      # bağımlılık senaryoyu başarısız eder; yalnız kanıtlanmış sahte modül atlanır.
+      - name: Start the whole stack
+        run: docker compose up -d --build --wait --wait-timeout 180 mongo mailpit gateway ml-service link-check notification complaint-soap
+      - name: Seed (roles, blacklisted_domains, templates)
+        run: npm run seed -- --reset
       - name: Seed the test role
         run: |
           docker compose exec -T mongo sh -c '
             mongosh --quiet --username="$MONGO_INITDB_ROOT_USERNAME" --password="$MONGO_INITDB_ROOT_PASSWORD" \
               --authenticationDatabase admin fraudshield --file /dev/stdin
           ' < tests/e2e/seed-auth.mongosh.js
+      # Senaryo 6 servis durdurur; bu tek kullanımlık yığında güvenle koşar.
       - name: Run end-to-end tests
-        run: node --test "tests/e2e/*.test.mjs"
+        env:
+          E2E_DESTRUCTIVE: '1'
+        run: npm run test:e2e
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color --tail 100
