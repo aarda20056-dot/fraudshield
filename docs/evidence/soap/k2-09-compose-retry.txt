@@ -32,3 +32,9 @@ Sorgulanan kayıtlar yalnız bu doğrulama için oluşturulan izole volume'dadı
    değil, gerçek SOAP istemcisinin izole ağdaki ölçümleridir.
    Sonuç: DNS yanıtı gecikmesi 504 bulgusunu yeniden üretiyor; çözüm,
    DNS erişilemezliğini gerçek SOAP yanıt zaman aşımından ayırmalıdır.
+
+5. Düzeltme sonrası aynı izole ağda, güncel istemci Docker gateway imajına
+   bağlanarak yeniden denendi: 5.060 ms sonunda ECONNABORTED nedeni
+   ComplaintServiceUnavailableError olarak sınıflandı. Gerçek HTTP yanıtı
+   doğrulanmadı; odak testte DNS tamamlandıktan sonra yanıt vermeyen servis
+   ComplaintTimeoutError olarak kaldı.
