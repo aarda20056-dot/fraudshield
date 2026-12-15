@@ -1,0 +1,40 @@
+# K2-09: izole Compose ortamında SOAP yeniden denemesi
+# 2026-12-15; gateway, MongoDB ve complaint-soap ayrı konteynerlerde.
+# Geçici test veritabanı ve örnek numara kullanıldı.
+
+1. complaint-soap durduruldu; POST /api/v1/complaints gönderildi.
+   HTTP 504 COMPLAINT_SERVICE_TIMEOUT; complaints.status = failed.
+   Beklenen teslim ölçütü: servis kapalıyken HTTP 502
+   COMPLAINT_SERVICE_UNAVAILABLE. Bu fark henüz çözülmedi.
+
+2. complaint-soap yeniden başlatıldı; aynı messageId tekrar gönderildi.
+   HTTP 200; aynı clientReferenceNo ile durum received oldu.
+   Durum geçmişi: pending -> failed -> pending -> received.
+   Ham SOAP istek ve yanıt zarfları mevcut; reported_numbers sayacı 1.
+   Sonraki tekrar: HTTP 409, sayaç yine 1.
+
+3. MongoDB mongosh sorgusu (aynı clientReferenceNo ile):
+   complaints.clientReferenceNo:             676000000000000000000002
+   institution_complaints.clientReferenceNo: 676000000000000000000002
+   complaints.complaintNo:                   CMP-2026-68JMJZKF
+   institution_complaints.complaintNo:       CMP-2026-68JMJZKF
+   matched: true
+
+Sorgulanan kayıtlar yalnız bu doğrulama için oluşturulan izole volume'dadır.
+
+4. DNS kaynaklı zaman aşımı incelemesi (izole Docker ağı, veritabanı olmadan):
+   SOAP istemcisi, ağda complaint-soap adı yokken 5.039 ms sonra
+   ECONNABORTED / ComplaintTimeoutError verdi. Aynı çağrının DNS lookup
+   işlemi 8.004 ms sonra EAI_AGAIN döndü; 5 sn sınırı önce dolmuştu.
+   Proxy ortam değişkenleri tanımlı değildi. DNS timeout:1 ve attempts:1
+   ile lookup 1.002 ms sonra EAI_AGAIN döndü; istemci 1.033 ms içinde
+   ComplaintServiceUnavailableError verdi. Bunlar HTTP uçtan uca testi
+   değil, gerçek SOAP istemcisinin izole ağdaki ölçümleridir.
+   Sonuç: DNS yanıtı gecikmesi 504 bulgusunu yeniden üretiyor; çözüm,
+   DNS erişilemezliğini gerçek SOAP yanıt zaman aşımından ayırmalıdır.
+
+5. Düzeltme sonrası aynı izole ağda, güncel istemci Docker gateway imajına
+   bağlanarak yeniden denendi: 5.060 ms sonunda ECONNABORTED nedeni
+   ComplaintServiceUnavailableError olarak sınıflandı. Gerçek HTTP yanıtı
+   doğrulanmadı; odak testte DNS tamamlandıktan sonra yanıt vermeyen servis
+   ComplaintTimeoutError olarak kaldı.

@@ -1,0 +1,30 @@
+# K4-06 explain özeti · NOW=2026-12-13T15:00:00.000Z · weeks=8 limit=10
+
+## explain (executionStats)
+summary               daily_stats  plan: PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)
+                      nReturned=56 keysExamined=56 docsExamined=56 süre=1 ms  $function/$accumulator: yok
+weekly-by-category    risk_events  plan: CLUSTERED_IXSCAN
+                      nReturned=527 keysExamined=0 docsExamined=1183 süre=7 ms  $function/$accumulator: yok
+top-reported-numbers  complaints   plan: PROJECTION_SIMPLE ← COLLSCAN
+                      nReturned=470 keysExamined=0 docsExamined=1500 süre=3 ms  $function/$accumulator: yok
+malicious-domains     messages     plan: PROJECTION_SIMPLE ← COLLSCAN
+                      nReturned=1041 keysExamined=0 docsExamined=50000 süre=27 ms  $function/$accumulator: yok
+
+## Aşama kullanım tablosu (x = kullanıldı; $facet/$lookup alt pipeline'ları dahil)
+aşama             summary               weekly-by-category    top-reported-numbers  malicious-domains     sağlama               kategori ağacı        hareketli ort.        yeniden hesap         
+$match            x                     x                     x                     x                     x                     x                     x                     ·                     
+$group            x                     x                     x                     x                     x                     ·                     ·                     x                     
+$lookup           x                     x                     x                     x                     x                     x                     ·                     x                     
+$unwind           ·                     ·                     ·                     x                     ·                     ·                     ·                     ·                     
+$facet            x                     x                     x                     x                     x                     ·                     ·                     ·                     
+$bucket           ·                     ·                     ·                     ·                     x                     ·                     ·                     ·                     
+$graphLookup      ·                     ·                     ·                     ·                     ·                     x                     ·                     ·                     
+$setWindowFields  ·                     ·                     ·                     ·                     ·                     ·                     x                     ·                     
+$merge            ·                     ·                     ·                     ·                     ·                     ·                     ·                     x                     
+$set              x                     ·                     ·                     ·                     ·                     ·                     ·                     x                     
+$project          x                     x                     x                     x                     x                     x                     x                     x                     
+$limit            x                     ·                     x                     x                     ·                     ·                     x                     ·                     
+$sort             ·                     x                     x                     x                     ·                     x                     x                     ·                     
+$count            ·                     ·                     ·                     ·                     x                     x                     ·                     ·                     
+
+zorunlu 9 aşamadan eksik: yok · stats pipeline'larında $function/$accumulator: yok

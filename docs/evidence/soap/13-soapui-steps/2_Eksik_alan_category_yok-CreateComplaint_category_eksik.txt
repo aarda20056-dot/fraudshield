@@ -1,0 +1,57 @@
+Status: OK
+Time Taken: 81
+Size: 493
+Timestamp: Mon Dec 14 23:50:09 TRT 2026
+TestStep: CreateComplaint - category eksik
+
+----------------- Messages ------------------------------
+
+----------------- Properties ------------------------------
+Endpoint: http://localhost:8001/complaint
+Encoding: UTF-8
+
+---------------- Request ---------------------------
+Request Headers: SOAPAction : "urn:fraudshield:complaint:v1/CreateComplaint"
+Connection : Keep-Alive
+User-Agent : Apache-HttpClient/4.5.5 (Java/17.0.12)
+Host : localhost:8001
+Accept-Encoding : gzip,deflate
+Content-Length : 591
+Content-Type : text/xml;charset=UTF-8
+
+
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:urn="urn:fraudshield:complaint:v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <urn:CreateComplaint>
+         <urn:clientReferenceNo>9d0b291777264d7292bef920</urn:clientReferenceNo>
+         <urn:reportedNumber>+905550000123</urn:reportedNumber>
+         <urn:messageText>Sayýn müþterimiz, hesabýnýz askýya alýnmýþtýr. Þifrenizi giriniz. Acil!</urn:messageText>
+         <urn:reporterId>6650a0000000000000000001</urn:reporterId>
+      </urn:CreateComplaint>
+   </soapenv:Body>
+</soapenv:Envelope>
+
+---------------- Response --------------------------
+Response Headers: Keep-Alive : timeout=5
+Transfer-Encoding : chunked
+Connection : keep-alive
+#status# : HTTP/1.1 500 Internal Server Error
+Date : Mon, 14 Dec 2026 20:50:09 GMT
+Content-Type : text/xml;charset=UTF-8
+
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="urn:fraudshield:complaint:v1">
+   <soap:Body>
+      <soap:Fault>
+         <faultcode>soap:Client</faultcode>
+         <faultstring>Ýhbar doðrulanamadý: category: zorunlu.</faultstring>
+         <detail>
+            <ComplaintFault xmlns="urn:fraudshield:complaint:v1">
+               <code>INVALID_REQUEST</code>
+               <message>Ýhbar doðrulanamadý: category: zorunlu.</message>
+            </ComplaintFault>
+         </detail>
+      </soap:Fault>
+   </soap:Body>
+</soap:Envelope>

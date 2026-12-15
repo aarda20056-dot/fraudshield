@@ -34,6 +34,12 @@ services:
         VITE_USE_MOCKS: ${VITE_USE_MOCKS:-true}
     ports:
       - "127.0.0.1:5173:5173"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
 
   gateway:
@@ -53,6 +59,7 @@ services:
       # No depends_on for link-check: when it is down the analysis goes on with
       # verdict "unknown" (docs/api-conventions.md §6).
       LINK_CHECK_URL: http://link-check:3001
+      NOTIFICATION_URL: ${NOTIFICATION_URL:-http://notification:3002}
       ML_SERVICE_ADDRESS: ${ML_SERVICE_ADDRESS:-ml-service:50051}
       COMPLAINT_SOAP_URL: ${COMPLAINT_SOAP_URL:-http://complaint-soap:8001}
     depends_on:

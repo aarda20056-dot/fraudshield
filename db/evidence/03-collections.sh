@@ -16,7 +16,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${1:-${TMPDIR:-/tmp}/fraudshield-evidence/03-collections}"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 mkdir -p "$OUT"
-set -a; . "$ROOT/.env"; set +a
+. "$ROOT/db/evidence/lib/load-env.sh"; load_env "$ROOT/.env" || exit 1
 
 # Windows Git Bash (MSYS) "/d/...:/repo" ve "/repo/..." değerlerini Windows yoluna çevirip bozar;
 # o zaman konteynerde /repo boş kalır (ENOENT). Dönüştürmeyi kapatıp bağlamaya Windows yolunu

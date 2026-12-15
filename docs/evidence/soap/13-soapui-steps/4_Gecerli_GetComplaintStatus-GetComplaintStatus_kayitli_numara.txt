@@ -1,0 +1,48 @@
+Status: OK
+Time Taken: 37
+Size: 351
+Timestamp: Mon Dec 14 23:50:09 TRT 2026
+TestStep: GetComplaintStatus - kayýtlý numara
+
+----------------- Messages ------------------------------
+
+----------------- Properties ------------------------------
+Endpoint: http://localhost:8001/complaint
+Encoding: UTF-8
+
+---------------- Request ---------------------------
+Request Headers: SOAPAction : "urn:fraudshield:complaint:v1/GetComplaintStatus"
+Connection : Keep-Alive
+User-Agent : Apache-HttpClient/4.5.5 (Java/17.0.12)
+Host : localhost:8001
+Accept-Encoding : gzip,deflate
+Content-Length : 320
+Content-Type : text/xml;charset=UTF-8
+
+
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:urn="urn:fraudshield:complaint:v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <urn:GetComplaintStatus>
+         <urn:complaintNo>CMP-2026-LZTQAS9A</urn:complaintNo>
+      </urn:GetComplaintStatus>
+   </soapenv:Body>
+</soapenv:Envelope>
+
+---------------- Response --------------------------
+Response Headers: Keep-Alive : timeout=5
+Transfer-Encoding : chunked
+Connection : keep-alive
+#status# : HTTP/1.1 200 OK
+Date : Mon, 14 Dec 2026 20:50:09 GMT
+Content-Type : text/xml;charset=UTF-8
+
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="urn:fraudshield:complaint:v1">
+   <soap:Body>
+      <GetComplaintStatusResponse xmlns="urn:fraudshield:complaint:v1">
+         <status>RECEIVED</status>
+         <updatedAt>2026-12-14T20:50:09Z</updatedAt>
+      </GetComplaintStatusResponse>
+   </soap:Body>
+</soap:Envelope>

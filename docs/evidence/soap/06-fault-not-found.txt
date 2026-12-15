@@ -1,0 +1,37 @@
+# ComplaintFault COMPLAINT_NOT_FOUND: bilinmeyen numara
+# tarih: 2026-12-14T20:27:49Z
+# komut: curl -v -X POST http://localhost:8001/complaint (SOAPAction GetComplaintStatus)
+
+## İstek zarfı (curl --data-binary ile gönderilen bayt bayt)
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetComplaintStatus xmlns="urn:fraudshield:complaint:v1">
+      <complaintNo>CMP-2026-00000000</complaintNo>
+    </GetComplaintStatus>
+  </soap:Body>
+</soap:Envelope>
+
+## HTTP başlıkları (curl -v)
+> POST /complaint HTTP/1.1
+> Host: localhost:8001
+> User-Agent: curl/8.7.1
+> Accept: */*
+> Content-Type: text/xml; charset=utf-8
+> SOAPAction: "urn:fraudshield:complaint:v1/GetComplaintStatus"
+> X-Request-Id: k3-10-20261214T202747Z-fault-not-found
+> Content-Length: 295
+> 
+< HTTP/1.1 500 Internal Server Error
+< Content-Type: text/xml; charset=utf-8
+< Date: Mon, 14 Dec 2026 20:27:50 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+< 
+
+## Ham yanıt zarfı
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><soap:Fault><faultcode>soap:Client</faultcode><faultstring>Bu numarayla kayıtlı ihbar yok.</faultstring><detail><ComplaintFault xmlns="urn:fraudshield:complaint:v1"><code>COMPLAINT_NOT_FOUND</code><message>Bu numarayla kayıtlı ihbar yok.</message></ComplaintFault></detail></soap:Fault></soap:Body></soap:Envelope>
+
+## Özet: HTTP 500, süre 0.223576 sn, X-Request-Id k3-10-20261214T202747Z-fault-not-found
+## faultcode soap:Client, ComplaintFault.code COMPLAINT_NOT_FOUND
