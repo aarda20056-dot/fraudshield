@@ -1,0 +1,2 @@
+# Ham Protobuf örnekleri ikili dosyadır; satır sonu dönüşümü uygulanmaz.
+*.pb binary

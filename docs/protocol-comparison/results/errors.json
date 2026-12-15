@@ -1,0 +1,25 @@
+{
+  "machine": {
+    "takenAt": "2026-12-14T20:24:09.433Z",
+    "os": "Windows_NT 10.0.26200 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logicalCores": 20,
+    "totalMemGiB": 31.7,
+    "node": "v24.16.0",
+    "docker": "29.5.2"
+  },
+  "scenario": "mesaj metni boş",
+  "rest": {
+    "status": 400,
+    "code": "VALIDATION_ERROR"
+  },
+  "soap": {
+    "status": 500,
+    "code": "INVALID_REQUEST"
+  },
+  "grpc": {
+    "code": 3,
+    "codeName": "INVALID_ARGUMENT",
+    "details": "text boş olamaz"
+  }
+}

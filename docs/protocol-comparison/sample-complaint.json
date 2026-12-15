@@ -1,0 +1,14 @@
+{
+  "request": {
+    "clientReferenceNo": "ffff0000000000000000b311",
+    "reportedNumber": "+905550000123",
+    "messageText": "Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi http://guvenli-giris.example/dogrula adresinden giriniz. Acil!",
+    "category": "credential-request",
+    "reporterId": "6650a0000000000000000001"
+  },
+  "response": {
+    "complaintNo": "CMP-2026-7K2Q9XHB",
+    "status": "RECEIVED",
+    "receivedAt": "2026-12-09T09:20:01Z"
+  }
+}

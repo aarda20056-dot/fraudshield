@@ -1,0 +1,47 @@
+{
+  "machine": {
+    "takenAt": "2026-12-14T20:22:41.939Z",
+    "os": "Windows_NT 10.0.26200 (x64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logicalCores": 20,
+    "totalMemGiB": 31.7,
+    "node": "v24.16.0",
+    "docker": "29.5.2"
+  },
+  "conditions": {
+    "payload": "sample-complaint.json (5 alanlı ihbar isteği, 3 alanlı alındı yanıtı)",
+    "messageTextChars": 119,
+    "messageTextUtf8Bytes": 130,
+    "soapEndpoint": "http://localhost:8001/complaint",
+    "soapError": null,
+    "note": "Yalnızca gövde; HTTP başlıkları ve HTTP/2 çerçeveleri dahil değil."
+  },
+  "request": {
+    "json": {
+      "bytes": 300,
+      "gzipBytes": 242
+    },
+    "soap": {
+      "bytes": 669,
+      "gzipBytes": 409
+    },
+    "protobuf": {
+      "bytes": 220,
+      "gzipBytes": 195
+    }
+  },
+  "response": {
+    "json": {
+      "bytes": 92,
+      "gzipBytes": 109
+    },
+    "soap": {
+      "bytes": 392,
+      "gzipBytes": 252
+    },
+    "protobuf": {
+      "bytes": 52,
+      "gzipBytes": 69
+    }
+  }
+}

@@ -1,0 +1,2 @@
+
+ffff0000000000000000b311+905550000123�Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi http://guvenli-giris.example/dogrula adresinden giriniz. Acil!"credential-request*6650a0000000000000000001
