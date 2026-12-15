@@ -1,0 +1,9 @@
+# Servislerin bağlantı dizesindeki DB kullanıcısı (parola maskeli)
+# tarih: 2026-12-14T20:25:37Z
+# komut: docker exec <konteyner> printenv MONGO_URI
+
+complaint-soap  mongodb://complaint_soap_rw:***@mongo:27017/fraudshield?authSource=fraudshield
+notification    mongodb://notification_rw:***@mongo:27017/fraudshield?authSource=fraudshield
+gateway         mongodb://gateway_rw:***@mongo:27017/fraudshield?authSource=fraudshield
+
+Beklenen (docker-compose.yml + .env.example): complaint-soap → complaint_soap_rw, notification → notification_rw, gateway → gateway_rw.

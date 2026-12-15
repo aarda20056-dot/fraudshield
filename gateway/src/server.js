@@ -5,10 +5,15 @@ import dbModels from '@fraudshield/db-models';
 import { createClassifierClient } from './clients/classifierClient.js';
 import { createLinkCheckClient } from './clients/linkCheckClient.js';
 import { createAnalyzer } from './modules/messages/analysis.js';
+import { createHistory } from './modules/messages/history.js';
+import { createComplaintReader } from './modules/complaints/reader.js';
+import { createComplaintWriter } from './modules/complaints/writer.js';
+import { serviceUnavailable } from './lib/errors.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
 import { createAdminService } from './modules/admin/service.js';
 import { createEducationService } from './modules/education/service.js';
+import { createStatsService } from './modules/stats/service.js';
 import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
 import { createNotificationClient } from './clients/notificationServiceClient.js';
 import { createComplaintStatusSync } from './jobs/complaintStatusSync.js';
@@ -92,18 +97,25 @@ function main() {
       }
     },
   });
-  // Without MONGO_URI the education and admin endpoints answer 503, never a mock body.
+  const history = createHistory(mongo?.client.db());
+  const complaintReader = createComplaintReader(store);
+  const complaintWriter = mongo && complaintSoapClient
+    ? createComplaintWriter(mongo.client.db(), complaintSoapClient, store)
+    : async () => { throw serviceUnavailable(); };
+  // Without MONGO_URI the stats, education and admin endpoints answer 503, never a mock body.
+  const stats = createStatsService(mongo?.client.db());
   const education = createEducationService(mongo?.client.db());
   const admin = createAdminService(mongo?.client.db());
   const app = createApp({
-    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, analyze, notificationClient, complaintSoapClient,
-    education, admin,
+    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, analyze, history,
+    complaintReader, complaintWriter, stats, education, admin, notificationClient, complaintSoapClient,
   });
   const statusSync = complaintSoapClient && mongo
     ? createComplaintStatusSync({ store, complaintSoapClient, notificationClient, logger })
     : null;
   if (statusSync) statusSync.start();
   else logger.warn('complaint status sync is off: it needs COMPLAINT_SOAP_URL and MONGO_URI');
+
   // Express 5 calls the listen callback for a failed listen too, with the
   // error as its argument (port in use, no permission): only a call without
   // one means the port is open.

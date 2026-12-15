@@ -1,0 +1,19 @@
+# Rol ve ayrıcalıklar (her kullanıcı kendi bağlantısıyla)
+# tarih: 2026-12-14T20:25:38Z
+# komut: db.runCommand({connectionStatus:1, showPrivileges:true})
+
+## complaint_soap_rw
+roller: [{"role":"readWrite","db":"fraudshield"}]
+  (tüm koleksiyonlar): find,insert,remove,update
+  system.js: find,insert,remove,update
+
+## notification_rw
+roller: [{"role":"readWrite","db":"fraudshield"}]
+  (tüm koleksiyonlar): find,insert,remove,update
+  system.js: find,insert,remove,update
+
+## gateway_rw
+roller: [{"role":"readWrite","db":"fraudshield"}]
+  (tüm koleksiyonlar): find,insert,remove,update
+  system.js: find,insert,remove,update
+

@@ -1,0 +1,40 @@
+# CreateComplaint: yeni ihbar
+# tarih: 2026-12-14T20:27:47Z
+# komut: curl -v -X POST http://localhost:8001/complaint (SOAPAction CreateComplaint)
+
+## İstek zarfı (curl --data-binary ile gönderilen bayt bayt)
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <CreateComplaint xmlns="urn:fraudshield:complaint:v1">
+      <clientReferenceNo>1a1cd787fe9a4ec50adbd3af</clientReferenceNo>
+      <reportedNumber>+905550000123</reportedNumber>
+      <messageText>Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi giriniz. Acil!</messageText>
+      <category>credential-request</category>
+      <reporterId>6650a0000000000000000001</reporterId>
+    </CreateComplaint>
+  </soap:Body>
+</soap:Envelope>
+
+## HTTP başlıkları (curl -v)
+> POST /complaint HTTP/1.1
+> Host: localhost:8001
+> User-Agent: curl/8.7.1
+> Accept: */*
+> Content-Type: text/xml; charset=utf-8
+> SOAPAction: "urn:fraudshield:complaint:v1/CreateComplaint"
+> X-Request-Id: k3-10-20261214T202747Z-create
+> Content-Length: 579
+> 
+< HTTP/1.1 200 OK
+< Content-Type: text/xml; charset=utf-8
+< Date: Mon, 14 Dec 2026 20:27:48 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+< 
+
+## Ham yanıt zarfı
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><CreateComplaintResponse xmlns="urn:fraudshield:complaint:v1"><complaintNo>CMP-2026-RG47B417</complaintNo><status>RECEIVED</status><receivedAt>2026-12-14T20:27:48Z</receivedAt></CreateComplaintResponse></soap:Body></soap:Envelope>
+
+## Özet: HTTP 200, süre 0.215986 sn, X-Request-Id k3-10-20261214T202747Z-create

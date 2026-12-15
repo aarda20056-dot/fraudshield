@@ -34,6 +34,12 @@ services:
         VITE_USE_MOCKS: ${VITE_USE_MOCKS:-true}
     ports:
       - "127.0.0.1:5173:5173"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped
 
   gateway:

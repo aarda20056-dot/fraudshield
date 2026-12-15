@@ -1,0 +1,40 @@
+# K4-08 stats uçları ↔ mongosh pipeline çıktısı · NOW≈2026-12-13T18:27:10Z · seed verisi
+
+## Yetki ve doğrulama (aynı gateway)
+/stats/summary: belirteçsiz 401 · user 403 · weeks=27 400 · admin 200
+/stats/weekly-by-category: belirteçsiz 401 · user 403 · weeks=27 400 · admin 200
+/stats/top-reported-numbers: belirteçsiz 401 · user 403 · weeks=27 400 · admin 200
+/stats/malicious-domains: belirteçsiz 401 · user 403 · weeks=27 400 · admin 200
+
+## Swagger UI (/api/v1/docs) sözleşmesindeki stats yolları
+/stats/summary: görünüyor
+/stats/weekly-by-category: görünüyor
+/stats/top-reported-numbers: görünüyor
+/stats/malicious-domains: görünüyor
+
+## weeks=8 limit=10
+EŞİT  GET /stats/summary?weeks=8  (HTTP 200, 15730)
+EŞİT  GET /stats/weekly-by-category?weeks=8  (HTTP 200, 7 seri)
+EŞİT  GET /stats/top-reported-numbers?weeks=8&limit=10  (HTTP 200, 10 öğe)
+EŞİT  GET /stats/malicious-domains?weeks=8&limit=10  (HTTP 200, 10 öğe)
+SONUÇ: 4/4 uç mongosh çıktısıyla birebir aynı
+
+## weeks=1 limit=1
+EŞİT  GET /stats/summary?weeks=1  (HTTP 200, 1802)
+EŞİT  GET /stats/weekly-by-category?weeks=1  (HTTP 200, 7 seri)
+EŞİT  GET /stats/top-reported-numbers?weeks=1&limit=1  (HTTP 200, 1 öğe)
+EŞİT  GET /stats/malicious-domains?weeks=1&limit=1  (HTTP 200, 1 öğe)
+SONUÇ: 4/4 uç mongosh çıktısıyla birebir aynı
+
+## weeks=26 limit=50
+EŞİT  GET /stats/summary?weeks=26  (HTTP 200, 50000)
+EŞİT  GET /stats/weekly-by-category?weeks=26  (HTTP 200, 7 seri)
+EŞİT  GET /stats/top-reported-numbers?weeks=26&limit=50  (HTTP 200, 50 öğe)
+EŞİT  GET /stats/malicious-domains?weeks=26&limit=50  (HTTP 200, 50 öğe)
+SONUÇ: 4/4 uç mongosh çıktısıyla birebir aynı
+
+## Parametresiz çağrı = weeks=8&limit=10
+/stats/summary: aynı
+/stats/weekly-by-category: aynı
+/stats/top-reported-numbers: aynı
+/stats/malicious-domains: aynı

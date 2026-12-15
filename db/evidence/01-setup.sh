@@ -12,8 +12,7 @@ OUT="${1:-${TMPDIR:-/tmp}/fraudshield-evidence/01-setup}"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 mkdir -p "$OUT"
 
-if [ ! -f "$ROOT/.env" ]; then echo ".env yok (cp .env.example .env)"; exit 1; fi
-set -a; . "$ROOT/.env"; set +a
+. "$ROOT/db/evidence/lib/load-env.sh"; load_env "$ROOT/.env" || exit 1
 
 msh() { docker exec "$CONTAINER" mongosh --quiet "$@" 2>&1; }
 header() { printf '# %s\n# tarih: %s\n# komut: %s\n\n' "$1" "$(date -u +%FT%TZ)" "$2"; }

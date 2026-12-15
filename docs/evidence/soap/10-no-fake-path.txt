@@ -1,0 +1,18 @@
+# SOAP yolunda sahte ya da kısa devre yol taraması
+# tarih: 2026-12-14T20:27:56Z
+# komut: git grep -nIiE 'mock|stub|fake|sahte' -- <SOAP yolundaki dosyalar>
+
+Taranan: services/complaint-soap/{src,scripts}, gateway/src/clients/complaintSoapClient.js, gateway/src/jobs/complaintStatusSync.js, gateway/src/modules/complaints
+Commit: 942d7b1
+
+gateway/src/clients/complaintSoapClient.js:4:// HTTP to COMPLAINT_SOAP_URL + /complaint. There is no fake path.
+gateway/src/modules/complaints/handlers.js:3:// (mocks/<operationId>.json). The ownership check, the complaints record, the
+gateway/src/modules/complaints/handlers.js:6:import createComplaintMock from './mocks/createComplaint.json' with { type: 'json' };
+gateway/src/modules/complaints/handlers.js:7:import getComplaintMock from './mocks/getComplaint.json' with { type: 'json' };
+gateway/src/modules/complaints/handlers.js:8:import listComplaintsMock from './mocks/listComplaints.json' with { type: 'json' };
+gateway/src/modules/complaints/handlers.js:15:    // apart, so the mock always answers as a new complaint, with the 201
+gateway/src/modules/complaints/handlers.js:18:      res.status(201).json(createComplaintMock);
+gateway/src/modules/complaints/handlers.js:22:      const { items, total } = listComplaintsMock;
+gateway/src/modules/complaints/handlers.js:27:      res.status(200).json(getComplaintMock);
+gateway/src/modules/complaints/index.js:4:// handlers in handlers.js, request schemas in schemas.js and one mock per
+gateway/src/modules/complaints/index.js:5:// operationId under mocks/.

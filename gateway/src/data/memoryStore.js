@@ -11,9 +11,9 @@ export function createMemoryStore() {
   let users = new Map();
   let sessions = new Map();
   let devices = new Map();
+  let complaints = new Map();
   let auditLogs = [];
   let familyGroups = new Map();
-  let complaints = new Map();
 
   const isOpenInvite = (invite, now) => invite.acceptedAt === null && invite.expiresAt > now;
   const isMember = (group, userId) => group.members.some((member) => member.userId === userId);
@@ -27,6 +27,7 @@ export function createMemoryStore() {
       users = new Map();
       sessions = new Map();
       devices = new Map();
+      complaints = new Map();
       auditLogs = [];
       familyGroups = new Map();
       complaints = new Map();
@@ -175,6 +176,43 @@ export function createMemoryStore() {
     },
 
     complaints: {
+      async list(userId, { page, limit }) {
+        const mine = [...complaints.values()]
+          .filter((complaint) => complaint.userId === userId)
+          .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
+        const items = mine.slice((page - 1) * limit, page * limit).map((complaint) => {
+          const item = { ...complaint };
+          delete item.rawSoapEnvelope;
+          return copy(item);
+        });
+        return { items, total: mine.length };
+      },
+      async get(userId, id) {
+        const complaint = complaints.get(id.toLowerCase());
+        return complaint?.userId === userId ? copy(complaint) : null;
+      },
+      async reserve(userId, messageId, fields, at) {
+        const existing = [...complaints.values()].find((complaint) => complaint.userId === userId && complaint.messageId === messageId);
+        const pending = { status: 'pending', at, note: null };
+        if (existing) {
+          if (existing.status !== 'failed') return { conflict: copy(existing) };
+          Object.assign(existing, { status: 'pending', updatedAt: at, statusHistory: [...(existing.statusHistory ?? []), pending] });
+          return { complaint: copy(existing), created: false };
+        }
+        const id = newId();
+        const complaint = copy({ id, userId, messageId, ...fields, status: 'pending', statusHistory: [pending], createdAt: at, updatedAt: at });
+        complaints.set(id, complaint);
+        return { complaint: copy(complaint), created: true };
+      },
+      async finishSubmission(id, { status, at, note, complaintNo, rawSoapEnvelope }) {
+        const complaint = complaints.get(id);
+        if (complaint?.status !== 'pending') return null;
+        Object.assign(complaint, copy({
+          status, updatedAt: at, rawSoapEnvelope, ...(complaintNo && { complaintNo }),
+          statusHistory: [...(complaint.statusHistory ?? []), { status, at, note }],
+        }));
+        return copy(complaint);
+      },
       async listOpenForSync({ limit }) {
         return [...complaints.values()]
           .filter((c) => ['received', 'in_review'].includes(c.status) && typeof c.complaintNo === 'string')
@@ -205,6 +243,7 @@ export function createMemoryStore() {
       async insert({ id = newId(), ...fields }) {
         complaints.set(id, { id, ...copy(fields) });
         return copy(complaints.get(id));
+
       },
     },
 

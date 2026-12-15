@@ -64,6 +64,7 @@ function docsAssetGuard(req, res, next) {
  * @param {object} options.rolesRepository  { getPermissions(roleName) -> string[] | null }
  * @param {Function} [options.mongoStatus]  () => 'up' | 'down' | null (may be async)
  * @param {object} [options.store]          data store (src/data); in memory by default
+ * @param {object} [options.stats]          stats service (modules/stats/service.js); mocks without it
  * @param {object} [options.logger]         pino logger
  * @param {object} [options.notificationClient] { send(event, {requestId}) }; HTTP to NOTIFICATION_URL by default
  * @param {object|null} [options.complaintSoapClient] SOAP client of complaint-soap; built from COMPLAINT_SOAP_URL by default, null without it
@@ -77,9 +78,13 @@ export function createApp({
   mongoStatus = () => null,
   classifier,
   catalog,
+  stats,
   education,
   admin,
   analyze,
+  history,
+  complaintReader,
+  complaintWriter,
   store = createMemoryStore(),
   logger = createLogger({ level: config.logLevel }),
   notificationClient = createNotificationClient({ baseUrl: config.notificationUrl }),
@@ -129,10 +134,14 @@ export function createApp({
       paginate,
       parsePagination,
       analyze,
+      history,
+      complaintReader,
+      complaintWriter,
       notificationClient,
       complaintSoapClient,
       classifier,
       catalog,
+      stats,
       education,
       admin,
       config,
