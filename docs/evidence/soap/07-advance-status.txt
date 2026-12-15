@@ -1,0 +1,30 @@
+# Elle ilerletme (scripts/advance-status.js) ve GetComplaintStatus ile durum değişimi
+# tarih: 2026-12-14T20:27:50Z
+# komut: docker exec fraudshield-complaint-soap-1 node scripts/advance-status.js <complaintNo> [REJECTED]
+
+Konteynerdeki STATUS_STEP_SECONDS: 5
+Zamanlayıcı da çalıştığından adımlar art arda, bekleme olmadan atılır; her adımın sonucu GetComplaintStatus ile okunur.
+
+## 0) Yeni ihbar: CMP-2026-YPHO9VHF (RECEIVED, receivedAt 2026-12-14T20:27:51Z)
+
+GetComplaintStatus yanıtı:
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><GetComplaintStatusResponse xmlns="urn:fraudshield:complaint:v1"><status>RECEIVED</status><updatedAt>2026-12-14T20:27:51Z</updatedAt></GetComplaintStatusResponse></soap:Body></soap:Envelope>
+→ status RECEIVED, updatedAt 2026-12-14T20:27:51Z
+
+## 1) $ node scripts/advance-status.js CMP-2026-YPHO9VHF
+CMP-2026-YPHO9VHF: RECEIVED → IN_REVIEW (2026-12-14T20:27:52Z)
+(çıkış kodu 0)
+GetComplaintStatus yanıtı:
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><GetComplaintStatusResponse xmlns="urn:fraudshield:complaint:v1"><status>IN_REVIEW</status><updatedAt>2026-12-14T20:27:52Z</updatedAt></GetComplaintStatusResponse></soap:Body></soap:Envelope>
+→ status IN_REVIEW, updatedAt 2026-12-14T20:27:52Z
+
+## 2) $ node scripts/advance-status.js CMP-2026-YPHO9VHF REJECTED
+CMP-2026-YPHO9VHF: IN_REVIEW → REJECTED (2026-12-14T20:27:53Z)
+(çıkış kodu 0)
+GetComplaintStatus yanıtı:
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><GetComplaintStatusResponse xmlns="urn:fraudshield:complaint:v1"><status>REJECTED</status><updatedAt>2026-12-14T20:27:53Z</updatedAt></GetComplaintStatusResponse></soap:Body></soap:Envelope>
+→ status REJECTED, updatedAt 2026-12-14T20:27:53Z
+
+## 3) Son durumdan değişiklik reddedilir: $ node scripts/advance-status.js CMP-2026-YPHO9VHF
+Değiştirilmedi: REJECTED son durumdur, değiştirilemez
+(çıkış kodu 1)

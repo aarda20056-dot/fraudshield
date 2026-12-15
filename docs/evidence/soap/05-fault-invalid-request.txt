@@ -1,0 +1,40 @@
+# ComplaintFault INVALID_REQUEST: category alanı eksik
+# tarih: 2026-12-14T20:27:49Z
+# komut: curl -v -X POST http://localhost:8001/complaint (SOAPAction CreateComplaint)
+
+## İstek zarfı (curl --data-binary ile gönderilen bayt bayt)
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <CreateComplaint xmlns="urn:fraudshield:complaint:v1">
+      <clientReferenceNo>2231b7fed31c531c3d51b256</clientReferenceNo>
+      <reportedNumber>+905550000123</reportedNumber>
+      <messageText>Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi giriniz. Acil!</messageText>
+      <reporterId>6650a0000000000000000001</reporterId>
+    </CreateComplaint>
+  </soap:Body>
+</soap:Envelope>
+
+## HTTP başlıkları (curl -v)
+> POST /complaint HTTP/1.1
+> Host: localhost:8001
+> User-Agent: curl/8.7.1
+> Accept: */*
+> Content-Type: text/xml; charset=utf-8
+> SOAPAction: "urn:fraudshield:complaint:v1/CreateComplaint"
+> X-Request-Id: k3-10-20261214T202747Z-fault-invalid
+> Content-Length: 533
+> 
+< HTTP/1.1 500 Internal Server Error
+< Content-Type: text/xml; charset=utf-8
+< Date: Mon, 14 Dec 2026 20:27:49 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+< 
+
+## Ham yanıt zarfı
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><soap:Fault><faultcode>soap:Client</faultcode><faultstring>İhbar doğrulanamadı: category: zorunlu.</faultstring><detail><ComplaintFault xmlns="urn:fraudshield:complaint:v1"><code>INVALID_REQUEST</code><message>İhbar doğrulanamadı: category: zorunlu.</message></ComplaintFault></detail></soap:Fault></soap:Body></soap:Envelope>
+
+## Özet: HTTP 500, süre 0.209772 sn, X-Request-Id k3-10-20261214T202747Z-fault-invalid
+## faultcode soap:Client, ComplaintFault.code INVALID_REQUEST

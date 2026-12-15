@@ -1,0 +1,32 @@
+# Yazma yetkisi denemesi (eşleşmeyen updateOne + deleteOne; veri değişmez)
+# tarih: 2026-12-14T20:25:41Z
+# komut: mongosh <kullanıcı> --eval PROBE_JS
+
+## complaint_soap_rw: yalnız institution_complaints'e yazabilmeli
+kullanıcı: [{"user":"complaint_soap_rw","db":"fraudshield"}] | roller: [{"role":"readWrite","db":"fraudshield"}]
+izin var  institution_complaints   beklenen: izin var  UYUMLU
+izin var  complaints               beklenen: izin yok  AYKIRI
+izin var  notifications            beklenen: izin yok  AYKIRI
+izin var  messages                 beklenen: izin yok  AYKIRI
+izin var  users                    beklenen: izin yok  AYKIRI
+
+SONUÇ: 4 AYKIRI satır: kullanıcının rolü bu yazmalara izin veriyor (rolün kaynağı db/init/00-users.js)
+
+## gateway_rw: notifications'a yazamamalı (readAt'i notification servisi yazar, §13.3)
+kullanıcı: [{"user":"gateway_rw","db":"fraudshield"}] | roller: [{"role":"readWrite","db":"fraudshield"}]
+izin var  complaints               beklenen: izin var  UYUMLU
+izin var  messages                 beklenen: izin var  UYUMLU
+izin var  notifications            beklenen: izin yok  AYKIRI
+izin var  institution_complaints   beklenen: izin yok  AYKIRI
+
+SONUÇ: 2 AYKIRI satır: kullanıcının rolü bu yazmalara izin veriyor (rolün kaynağı db/init/00-users.js)
+
+## notification_rw: yalnız notifications'a yazabilmeli (fs_notification, #117)
+kullanıcı: [{"user":"notification_rw","db":"fraudshield"}] | roller: [{"role":"readWrite","db":"fraudshield"}]
+izin var  notifications            beklenen: izin var  UYUMLU
+izin var  notification_templates   beklenen: izin yok  AYKIRI
+izin var  users                    beklenen: izin yok  AYKIRI
+izin var  complaints               beklenen: izin yok  AYKIRI
+izin var  institution_complaints   beklenen: izin yok  AYKIRI
+
+SONUÇ: 4 AYKIRI satır: kullanıcının rolü bu yazmalara izin veriyor (rolün kaynağı db/init/00-users.js)
