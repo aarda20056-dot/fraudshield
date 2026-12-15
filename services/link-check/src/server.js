@@ -23,7 +23,7 @@ function main() {
     })
     : null;
   let closing = false;
-  if (mongo) keepConnecting(mongo, logger, { stopped: () => closing });
+  if (mongo) void keepConnecting(mongo, logger, { stopped: () => closing });
   const app = createApp({ config, logger, db: mongo?.db() });
   const server = app.listen(config.port, (err) => {
     if (err) {

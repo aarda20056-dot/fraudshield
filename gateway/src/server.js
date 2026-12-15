@@ -63,7 +63,7 @@ function main() {
   if (config.mongoUri) {
     mongo = connectMongo(config);
     ({ rolesRepository, mongoStatus, store } = mongo);
-    keepConnecting(mongo.client, logger, { stopped: () => closing });
+    void keepConnecting(mongo.client, logger, { stopped: () => closing });
   } else {
     // Development only (config rejects a missing MONGO_URI in production).
     logger.warn(
