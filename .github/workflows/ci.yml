@@ -163,7 +163,7 @@ jobs:
   e2e:
     name: tests/e2e
     runs-on: ubuntu-latest
-    # Senaryo 4'ün durum eşitlemesi 90 sn'ye dek yoklanır; tüm yığın ve tam seed ile 10 dk dar.
+    # Senaryo 4'ün durum eşitlemesi 90 sn'ye dek yoklanır; tüm yığınla 10 dk dar.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -184,8 +184,11 @@ jobs:
       # bağımlılık senaryoyu başarısız eder; yalnız kanıtlanmış sahte modül atlanır.
       - name: Start the whole stack
         run: docker compose up -d --build --wait --wait-timeout 180 mongo mailpit gateway ml-service link-check notification complaint-soap
-      - name: Seed (roles, blacklisted_domains, templates)
-        run: npm run seed -- --reset
+      # Yalnız referans veri (roles, blacklisted_domains, şablonlar, settings). Tam seed yüklenmez:
+      # durum eşitleme turda en çok 100 açık ihbarı, hiç sorulmamış olanlar önce, _id sırasıyla sorar;
+      # seed'in açık ihbarları senaryo 4'ün yeni ihbarının önüne geçer ve 90 sn'de sıra gelmez.
+      - name: Seed (reference data only)
+        run: npm run seed -- --reference-only
       - name: Seed the test role
         run: |
           docker compose exec -T mongo sh -c '
