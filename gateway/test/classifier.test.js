@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import net from 'node:net';
 import { after, before, test } from 'node:test';
 import * as grpc from '@grpc/grpc-js';
 import { ClassifierService, createClassifierClient } from '../src/clients/classifierClient.js';
@@ -34,6 +36,7 @@ before(async () => {
   server.addService(ClassifierService.service, {
     classifyMessage(call, callback) {
       received = call.request;
+      if (call.request.sender === 'silent') return; // never answers
       const code = grpc.status[call.request.sender];
       if (typeof code === 'number') return callback({ code, details: 'test' });
       callback(null, {
@@ -71,3 +74,25 @@ for (const [sender, status, code] of [
     await assert.rejects(classifier.classifyMessage({ ...input, sender }), { status, code });
   });
 }
+
+test('a connected service that stays silent until the deadline is a 504', async () => {
+  await assert.rejects(classifier.classifyMessage({ ...input, sender: 'silent' }), { status: 504, code: 'ML_TIMEOUT' });
+});
+
+test('no connection by the deadline is a 503, as with a stopped container', async () => {
+  // Accepts TCP but never speaks HTTP/2: the channel stays in CONNECTING.
+  const sockets = new Set();
+  const blackHole = net.createServer((socket) => { sockets.add(socket); socket.on('error', () => {}); });
+  blackHole.listen(0, '127.0.0.1');
+  await once(blackHole, 'listening');
+  const unreachable = createClassifierClient({
+    address: '127.0.0.1:' + blackHole.address().port, logger: createMemoryLogger().logger, catalog: {},
+  });
+  try {
+    await assert.rejects(unreachable.classifyMessage(input), { status: 503, code: 'ML_UNAVAILABLE' });
+  } finally {
+    unreachable.close();
+    for (const socket of sockets) socket.destroy();
+    blackHole.close();
+  }
+});
