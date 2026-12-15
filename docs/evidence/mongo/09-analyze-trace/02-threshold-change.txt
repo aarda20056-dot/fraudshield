@@ -1,0 +1,48 @@
+# K4-09 / ORT-04: eşik değişikliğinin riskLevel'e yansıması (puan 55 sabit)
+# tarih: 2026-12-14T22:17:22Z
+
+## PUT /admin/settings {risk.mediumThreshold: 60, risk.highThreshold: 80}
+{"risk.mediumThreshold":60,"risk.highThreshold":80}
+
++  0s  POST /messages/analyze → riskScore 55, riskLevel medium
++ 11s  POST /messages/analyze → riskScore 55, riskLevel medium
++ 22s  POST /messages/analyze → riskScore 55, riskLevel medium
++ 31s  POST /messages/analyze → riskScore 55, riskLevel medium
++ 41s  POST /messages/analyze → riskScore 55, riskLevel medium
++ 51s  POST /messages/analyze → riskScore 55, riskLevel medium
++ 58s  POST /messages/analyze → riskScore 55, riskLevel low
+(23 istek atıldı)
+SONUÇ: yeni eşik ilk kez PUT'tan 59.1 sn sonraki istekte görüldü (önbellek 60 sn + en çok bir 2 sn'lik yoklama aralığı)
+
+## son mesajın izi (riskLevel yeni eşiklerle hesaplanmış olmalı)
+# analyze izi · mesaj 6b206b2c5cec3f9be79ed8e3 · 2026-12-14T22:18:20.623Z · İstanbul günü 2026-12-15
+
+## 1) messages
+db.messages.findOne({_id: ObjectId('6b206b2c5cec3f9be79ed8e3')}, {analysis: 1, channel: 1})
+{"channel":"sms","analysis":{"label":"fraud","modelVersion":"k4-09-fake-classifier","riskScore":55,"riskLevel":"low"}}
+  TAMAM  mesajda analysis {label, riskScore, riskLevel, modelVersion} var
+
+## 2) analysis_results
+db.analysis_results.findOne({messageId: ObjectId('6b206b2c5cec3f9be79ed8e3')})
+{"label":"fraud","riskScore":55,"riskLevel":"low","modelVersion":"k4-09-fake-classifier","triggers":1}
+  TAMAM  mesaja bağlı tek analiz sonucu var
+  TAMAM  label, riskScore ve riskLevel mesajdaki kopyayla aynı
+
+## 3) risk_level ↔ settings eşikleri
+db.settings.find() → medium 60, high 80; riskScore 55 → low
+  TAMAM  riskLevel (low) şu anki eşiklerle aynı (eşik değişikliğinden sonraki 60 sn içinde eski eşik görülebilir)
+
+## 4) daily_stats (recordAnalysisStats, $inc)
+db.daily_stats.findOne({_id: '2026-12-15'}, {totals: 1})
+{"count":96,"riskScoreSum":4807,"label":{"normal":5,"advertisement":7,"fraud":84},"riskLevel":{"low":18,"medium":77,"high":1},"channel":{"sms":92,"whatsapp":0,"email":4}}
+  TAMAM  gün belgesi var ve fraud sayacı ≥ 1
+
+## 5) risk_events (recordAnalysisStats, time-series)
+db.risk_events.findOne({ts: ±5 sn, 'meta.label': 'fraud', 'meta.channel': 'sms', 'meta.riskLevel': 'low', riskScore: 55})
+{"ts":"2026-12-14T22:18:20.623Z","meta":{"category":"urgency","channel":"sms","label":"fraud","riskLevel":"low"},"riskScore":55}
+  TAMAM  mesajla aynı anda, aynı etiket/kanal/puan/bantta bir olay var
+
+SONUÇ: 4 koleksiyonda (messages, analysis_results, daily_stats, risk_events) beklenen kayıt var
+
+## PUT /admin/settings {40, 70} (geri alındı)
+{"risk.mediumThreshold":40,"risk.highThreshold":70}

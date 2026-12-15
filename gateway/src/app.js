@@ -68,6 +68,8 @@ function docsAssetGuard(req, res, next) {
  * @param {object} [options.logger]         pino logger
  * @param {object} [options.notificationClient] { send(event, {requestId}) }; HTTP to NOTIFICATION_URL by default
  * @param {object|null} [options.complaintSoapClient] SOAP client of complaint-soap; built from COMPLAINT_SOAP_URL by default, null without it
+ * @param {object} [options.education]      education service (modules/education/service.js); mocks without it
+ * @param {object} [options.admin]          admin service (modules/admin/service.js); mocks without it
  * @param {Array}  [options.modules]        module list; defaults to the registry
  */
 export function createApp({
@@ -77,6 +79,8 @@ export function createApp({
   classifier,
   catalog,
   stats,
+  education,
+  admin,
   analyze,
   history,
   complaintReader,
@@ -138,6 +142,8 @@ export function createApp({
       classifier,
       catalog,
       stats,
+      education,
+      admin,
       config,
       store,
     },
