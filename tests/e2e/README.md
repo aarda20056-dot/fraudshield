@@ -107,7 +107,7 @@ Gateway imajı main'den yeniden derlenince senaryo 1, 2 ve 4'ün analiz adımlar
 `.github/workflows/ci.yml` → `tests/e2e` işi (#141'de açıldı, #155'te genişletildi):
 
 1. `npm run test:e2e:unit`: sınıflandırma birim testleri (yığın gerekmez).
-2. Bütün yığın: `docker compose up -d --build --wait mongo mailpit gateway ml-service link-check notification complaint-soap` (stack işiyle aynı liste).
+2. Bütün yığın: `docker compose up -d --build --wait mongo mailpit gateway ml-service link-check notification complaint-soap` (stack işinin listesi, frontend hariç).
 3. Tam seed: `npm run seed -- --reset` (`roles`, `blacklisted_domains`, bildirim şablonları), ardından #141'in `seed-auth.mongosh.js` adımı.
 4. `E2E_DESTRUCTIVE=1 npm run test:e2e`: tek kullanımlık yığın olduğu için senaryo 6 da koşar.
 

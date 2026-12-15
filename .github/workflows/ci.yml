@@ -174,7 +174,7 @@ jobs:
         run: node .github/scripts/ci-env.mjs
       # Senaryolar (K3-09) gerçek servislere bağlıdır: Mailpit davet ve uyarı e-postaları,
       # notification in_app kayıtları, complaint-soap ihbar, ml-service analiz için.
-      # stack işiyle aynı liste. E2E_ALLOW_MISSING bilerek verilmez: hazır olmayan bir
+      # stack işinin listesi, frontend hariç. E2E_ALLOW_MISSING bilerek verilmez: hazır olmayan bir
       # bağımlılık senaryoyu başarısız eder; yalnız kanıtlanmış sahte modül atlanır.
       - name: Start the whole stack
         run: docker compose up -d --build --wait --wait-timeout 180 mongo mailpit gateway ml-service link-check notification complaint-soap
