@@ -21,3 +21,14 @@
    matched: true
 
 Sorgulanan kayıtlar yalnız bu doğrulama için oluşturulan izole volume'dadır.
+
+4. DNS kaynaklı zaman aşımı incelemesi (izole Docker ağı, veritabanı olmadan):
+   SOAP istemcisi, ağda complaint-soap adı yokken 5.039 ms sonra
+   ECONNABORTED / ComplaintTimeoutError verdi. Aynı çağrının DNS lookup
+   işlemi 8.004 ms sonra EAI_AGAIN döndü; 5 sn sınırı önce dolmuştu.
+   Proxy ortam değişkenleri tanımlı değildi. DNS timeout:1 ve attempts:1
+   ile lookup 1.002 ms sonra EAI_AGAIN döndü; istemci 1.033 ms içinde
+   ComplaintServiceUnavailableError verdi. Bunlar HTTP uçtan uca testi
+   değil, gerçek SOAP istemcisinin izole ağdaki ölçümleridir.
+   Sonuç: DNS yanıtı gecikmesi 504 bulgusunu yeniden üretiyor; çözüm,
+   DNS erişilemezliğini gerçek SOAP yanıt zaman aşımından ayırmalıdır.
