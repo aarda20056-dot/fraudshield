@@ -117,8 +117,8 @@ Bütün hatalar aynı gövdeyle döner:
 | `COMPLAINT_FAULT` | 502 | Kurum servisi `ComplaintFault` döndürdü | `{complaintId, faultCode}` |
 | `NOTIFICATION_SERVICE_UNAVAILABLE` | 502 | Davet ya da okundu isteğinde notification servisine ulaşılamadı (analiz akışında bu kod dönmez, bkz. §6) | `null` |
 | `SERVICE_UNAVAILABLE` | 503 | Gateway izinleri okuyamadı: MongoDB'ye ulaşılamıyor (korumalı bütün uçlar) | `null` |
-| `ML_UNAVAILABLE` | 503 | ml-service kapalı ya da model yüklenmedi (gRPC `UNAVAILABLE`) | `null` |
-| `ML_TIMEOUT` | 504 | ml-service 2 sn içinde yanıt vermedi (gRPC `DEADLINE_EXCEEDED`) | `null` |
+| `ML_UNAVAILABLE` | 503 | ml-service kapalı ya da model yüklenmedi (gRPC `UNAVAILABLE` ya da 2 sn içinde bağlantı kurulamadı) | `null` |
+| `ML_TIMEOUT` | 504 | ml-service bağlı ama 2 sn içinde yanıt vermedi (gRPC `DEADLINE_EXCEEDED`) | `null` |
 | `COMPLAINT_SERVICE_TIMEOUT` | 504 | SOAP çağrısı zaman aşımına uğradı | `{complaintId}` |
 
 stats, education ve admin modülleri yeni bir kod gerektirirse kodu bu tabloya ve sözleşmeye aynı PR'da ekler. `test:contracts`, sözleşme örneklerinde geçen her kodun bu tabloda aynı HTTP durumuyla bulunduğunu denetler.
@@ -129,8 +129,8 @@ Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini göst
 
 | Durum | Gateway yanıtı | Kayıt |
 |---|---|---|
-| ml-service kapalı ya da model yüklenmedi (`UNAVAILABLE`) | 503 `ML_UNAVAILABLE` | Hiçbir koleksiyona yazılmaz |
-| gRPC 2 sn deadline aşıldı (`DEADLINE_EXCEEDED`) | 504 `ML_TIMEOUT` | Yazılmaz |
+| ml-service kapalı ya da model yüklenmedi (`UNAVAILABLE` ya da 2 sn içinde bağlantı kurulamadı) | 503 `ML_UNAVAILABLE` | Hiçbir koleksiyona yazılmaz |
+| Bağlantı varken gRPC 2 sn deadline aşıldı (`DEADLINE_EXCEEDED`) | 504 `ML_TIMEOUT` | Yazılmaz |
 | gRPC `INVALID_ARGUMENT` | 400 `VALIDATION_ERROR` | Yazılmaz |
 | gRPC `INTERNAL`, diğer kodlar ya da `LABEL_UNSPECIFIED` | 502 `ML_BAD_RESPONSE` | Yazılmaz |
 | link-check kapalı ya da 3 sn zaman aşımı | 200; her link `verdict: unknown`, `source: null` | Analiz yazılır |
