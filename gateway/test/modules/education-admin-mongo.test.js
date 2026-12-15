@@ -163,6 +163,36 @@ function slowFirstRead(db, ms) {
   };
 }
 
+/**
+ * A db that calls `hook(key, value)` before each write of a threshold value,
+ * and `hook(THRESHOLDS_LOCK)` before each later write of the lease document
+ * (not its acquisition). A hook that waits is a gateway that was paused there;
+ * a hook that throws is a failed write.
+ */
+function interceptWrites(db, hook) {
+  return {
+    collection(name) {
+      const target = db.collection(name);
+      if (name !== 'settings') return target;
+      return new Proxy(target, {
+        get(collection, prop) {
+          if (prop === 'updateOne') {
+            return async (filter, update, options) => {
+              const value = update.$set?.value;
+              if (filter._id === THRESHOLDS_LOCK) {
+                if (!options?.upsert) await hook(THRESHOLDS_LOCK);
+              } else if (value !== undefined) await hook(filter._id, value);
+              return collection.updateOne(filter, update, options);
+            };
+          }
+          const member = collection[prop];
+          return typeof member === 'function' ? member.bind(collection) : member;
+        },
+      });
+    },
+  };
+}
+
 const settled = async (promise) => {
   try {
     return { ok: true, value: await promise };
@@ -469,6 +499,131 @@ describe('education and admin endpoints on MongoDB', { skip: !TEST_MONGO_URI && 
     const [first, second] = await race({ 'risk.highThreshold': 66 }, { 'risk.mediumThreshold': 68, 'risk.highThreshold': 90 });
     assert.ok(first.ok && second.ok, 'valid one after the other');
     assert.deepEqual(await storedPair(), [68, 90]);
+  });
+
+  // The lease owner is paused for longer than its lease (event loop, network),
+  // another admin takes the expired lease and finishes, then the old owner
+  // goes on. None of its late writes may reach the settings (#150).
+  const MEDIUM = 'risk.mediumThreshold';
+  const HIGH = 'risk.highThreshold';
+
+  /** Another gateway whose clock is past the paused owner's lease. */
+  const takeOver = (patch) =>
+    createAdminService(db, { now: () => new Date(Date.now() + 6_000) }).updateSettings(patch, { actorId: ADMIN_ID });
+
+  test('PUT /admin/settings: an owner whose lease ran out cannot write its threshold (#150)', async () => {
+    for (const [late, other, stored] of [
+      [{ [MEDIUM]: 65 }, { [HIGH]: 50 }, [40, 50]],
+      [{ [HIGH]: 50 }, { [MEDIUM]: 65 }, [65, 70]],
+    ]) {
+      await resetSettings();
+      let paused = false;
+      const slow = interceptWrites(db, async (key) => {
+        if (paused || key === THRESHOLDS_LOCK) return;
+        paused = true;
+        await takeOver(other);
+      });
+      const result = await settled(createAdminService(slow).updateSettings(late, { actorId: ADMIN_ID }));
+      assert.ok(paused);
+      assert.deepEqual(await storedPair(), stored, 'only the new owner is stored');
+      assert.deepEqual([result.ok, result.status], [false, 503]);
+    }
+  });
+
+  test('PUT /admin/settings: a two-key change paused between its writes is undone by the next owner (#150)', async () => {
+    await resetSettings();
+    let writes = 0;
+    const slow = interceptWrites(db, async (key) => {
+      if (key === THRESHOLDS_LOCK) return;
+      writes += 1;
+      if (writes === 2) {
+        assert.deepEqual(await storedPair(), [40, 90], 'half of the change is stored');
+        const { changes } = await takeOver({ [HIGH]: 60 });
+        assert.deepEqual(changes, [{ key: HIGH, before: 70, after: 60 }], 'the half change is not the base');
+      }
+    });
+    const result = await settled(createAdminService(slow).updateSettings({ [MEDIUM]: 68, [HIGH]: 90 }, { actorId: ADMIN_ID }));
+    assert.deepEqual(await storedPair(), [40, 60]);
+    assert.deepEqual([result.ok, result.status], [false, 503]);
+  });
+
+  test('PUT /admin/settings: a late rollback cannot overwrite the next owner (#150)', async () => {
+    await resetSettings();
+    let rollback = false;
+    const failing = interceptWrites(db, async (key, value) => {
+      if (key === MEDIUM && value === 68) throw new Error('write failed');
+      if (key === HIGH && value === 70 && !rollback) {
+        rollback = true;
+        await takeOver({ [MEDIUM]: 80, [HIGH]: 95 });
+      }
+    });
+    const result = await settled(createAdminService(failing).updateSettings({ [MEDIUM]: 68, [HIGH]: 90 }, { actorId: ADMIN_ID }));
+    assert.ok(rollback, 'the rollback was paused');
+    assert.equal(result.ok, false);
+    assert.deepEqual(await storedPair(), [80, 95]);
+  });
+
+  test('PUT /admin/settings: a failed second write puts the first one back, and frees the lease (#150)', async () => {
+    await resetSettings();
+    const before = await db.collection('settings').findOne({ _id: HIGH });
+    const failing = interceptWrites(db, async (key, value) => {
+      if (key === MEDIUM && value === 68) throw new Error('write failed');
+    });
+    const result = await settled(createAdminService(failing).updateSettings({ [MEDIUM]: 68, [HIGH]: 90 }, { actorId: ADMIN_ID }));
+    assert.equal(result.ok, false);
+    assert.deepEqual(await storedPair(), [40, 70]);
+    const after = await db.collection('settings').findOne({ _id: HIGH });
+    assert.deepEqual([after.updatedBy, after.updatedAt], [before.updatedBy, before.updatedAt], 'as if it was never written');
+    await createAdminService(db).updateSettings({ [MEDIUM]: 45 }, { actorId: ADMIN_ID });
+    assert.deepEqual(await storedPair(), [45, 70]);
+  });
+
+  test('PUT /admin/settings: an owner paused before its commit answers 503 and is not audited (#150)', async () => {
+    await resetSettings();
+    let written = false;
+    let paused = false;
+    const slow = interceptWrites(db, async (key) => {
+      if (key !== THRESHOLDS_LOCK) {
+        written = true;
+      } else if (written && !paused) {
+        paused = true;
+        const { changes } = await takeOver({ [HIGH]: 50 });
+        assert.deepEqual(changes, [{ key: HIGH, before: 70, after: 50 }]);
+      }
+    });
+    const { app: slowApp } = validatedApp({ store: createMongoStore(db), admin: createAdminService(slow) });
+    const res = await request(slowApp).put('/api/v1/admin/settings').set(bearer('admin')).send({ [MEDIUM]: 65 });
+    assert.ok(paused);
+    assert.deepEqual([res.status, res.body.code], [503, 'SERVICE_UNAVAILABLE']);
+    assert.deepEqual(await storedPair(), [40, 50], 'the uncommitted 65 is undone');
+    assert.equal((await auditLogs()).length, 0);
+  });
+
+  test('PUT /admin/settings: the rollback after a lost commit answer can also be taken over (#150)', async () => {
+    await resetSettings();
+    let step = 'write';
+    let half;
+    let next;
+    const slow = interceptWrites(db, async (key, value) => {
+      if (key === MEDIUM && value === 68) step = 'commit';
+      else if (key === THRESHOLDS_LOCK && step === 'commit') {
+        // The commit reaches MongoDB, but its answer is lost.
+        step = 'rollback';
+        await db.collection('settings').updateOne({ _id: key }, { $set: { 'value.undo': null, 'value.until': new Date(0) } });
+        throw new Error('connection lost');
+      } else if (key === HIGH && value === 70 && step === 'rollback') {
+        step = 'done';
+        // Checked below: the rollback swallows what is thrown here.
+        half = await storedPair();
+        next = await takeOver({ [HIGH]: 60 });
+      }
+    });
+    const result = await settled(createAdminService(slow).updateSettings({ [MEDIUM]: 68, [HIGH]: 90 }, { actorId: ADMIN_ID }));
+    assert.equal(step, 'done');
+    assert.deepEqual(half, [40, 90], 'half of the rollback was stored');
+    assert.deepEqual(next.changes, [{ key: HIGH, before: 70, after: 60 }]);
+    assert.equal(result.ok, false);
+    assert.deepEqual(await storedPair(), [40, 60]);
   });
 
   test('PUT /admin/settings: a lease left by a dead gateway runs out, and is released after each request', async () => {
