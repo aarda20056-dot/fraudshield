@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { createServer } from 'node:net';
+import { connect, createServer } from 'node:net';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { signAccessToken } from '../src/lib/tokens.js';
@@ -146,5 +146,43 @@ test('the gateway listens on PORT and serves /health, Swagger UI and the API', {
   } finally {
     child.kill();
     await exited;
+  }
+});
+
+// The first connection attempt fails here (nothing listens on the port yet),
+// then MongoDB becomes reachable through a local TCP proxy.
+test('a service started before MongoDB connects once it is up', { skip: !process.env.TEST_MONGO_URI && 'TEST_MONGO_URI is not set', timeout: 60_000 }, async () => {
+  const target = new URL(process.env.TEST_MONGO_URI);
+  const mongoPort = await freePort();
+  const uri = new URL(target);
+  uri.host = `127.0.0.1:${mongoPort}`;
+  const port = await freePort();
+  const { child, exited } = start({ JWT_SECRET: SECRET, PORT: String(port), MONGO_URI: uri.href });
+  const proxy = createServer((socket) => {
+    const upstream = connect(Number(target.port || 27017), target.hostname);
+    socket.on('error', () => upstream.destroy());
+    upstream.on('error', () => socket.destroy());
+    socket.pipe(upstream).pipe(socket);
+  });
+  const mongoState = async () => {
+    const response = await fetch(`http://127.0.0.1:${port}/health`).catch(() => null);
+    return (await response?.json())?.services.mongo;
+  };
+  const until = async (expected) => {
+    for (let i = 0; i < 60; i++) {
+      if (await mongoState() === expected) return;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    assert.fail(`mongo never became ${expected}`);
+  };
+  try {
+    await until('down');
+    await new Promise((resolve) => setTimeout(resolve, 2_500));
+    proxy.listen(mongoPort, '127.0.0.1');
+    await until('up');
+  } finally {
+    child.kill();
+    await exited;
+    proxy.close();
   }
 });

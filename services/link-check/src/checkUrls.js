@@ -18,8 +18,9 @@ export function normalize(raw) {
 const unknown = { verdict: 'unknown', source: 'safe_browsing' };
 const endpoint = 'https://safebrowsing.googleapis.com/v4/threatMatches:find';
 
-async function lookup(urls, config, fetchImpl) {
+async function lookup(urls, config, fetchImpl, log) {
   if (!config.apiKey) return new Map();
+  const started = performance.now();
   try {
     const response = await fetchImpl(endpoint, {
       method: 'POST', signal: AbortSignal.timeout(3000), redirect: 'error',
@@ -32,6 +33,12 @@ async function lookup(urls, config, fetchImpl) {
         },
       }),
     });
+    // One line per call to Google: no line means the answer came from MongoDB.
+    // Only counts, never the URLs or the key.
+    log?.[response.ok ? 'info' : 'warn'](
+      { urlCount: urls.length, httpStatus: response.status, durationMs: Math.round(performance.now() - started) },
+      'safe browsing queried',
+    );
     if (!response.ok) { await response.body?.cancel(); return new Map(); }
     const body = await response.json();
     if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((key) => key !== 'matches')) return new Map();
@@ -43,7 +50,10 @@ async function lookup(urls, config, fetchImpl) {
       results.set(url, { verdict: 'malicious', ttl: Math.min(ttl, results.get(url).verdict === 'malicious' ? results.get(url).ttl : Infinity) });
     }
     return results;
-  } catch { return new Map(); }
+  } catch (error) {
+    log?.warn({ reason: error.name }, 'safe browsing query failed');
+    return new Map();
+  }
 }
 
 async function readStored(db, collection, filter, log) {
@@ -111,7 +121,7 @@ export async function checkUrls(rawUrls, { config, db, fetchImpl = fetch, log })
   )));
   const misses = unique.filter((item) => !results.get(item.url));
   if (misses.length) {
-    const answers = await lookup(misses.map((item) => item.url), config, fetchImpl);
+    const answers = await lookup(misses.map((item) => item.url), config, fetchImpl, log);
     await saveAnswers(db, misses, answers, now, log);
     for (const [url, answer] of answers) results.set(url, { verdict: answer.verdict, source: 'safe_browsing' });
   }

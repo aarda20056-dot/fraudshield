@@ -1,0 +1,154 @@
+# Gerçek Safe Browsing eşleşmesi, 2026-12-15T17:05:40.527Z
+
+GET /health
+{
+  "status": "ok",
+  "modes": {
+    "modelBackend": "stub",
+    "safeBrowsingMode": "live"
+  },
+  "modelVersion": "stub-0.1",
+  "services": {
+    "mongo": "up",
+    "mlService": "up",
+    "linkCheck": "up",
+    "notification": "up",
+    "complaintSoap": "up"
+  }
+}
+
+## 1. analiz: Google sorulur
+
+POST /api/v1/messages/analyze
+{
+  "text": "Paketiniz teslim edilemedi, adresinizi dogrulayin: http://testsafebrowsing.appspot.com/s/phishing.html",
+  "channel": "sms",
+  "sender": "+905321112233"
+}
+
+HTTP 200  X-Request-Id: ad2151e7-3ffb-48b7-8289-f213ca3264b1  (567 ms)
+{
+  "id": "6b2173670e5cf8b689e839b5",
+  "label": "normal",
+  "modelVersion": "stub-0.1",
+  "riskScore": 70,
+  "riskLevel": "high",
+  "triggers": [],
+  "links": [
+    {
+      "url": "http://testsafebrowsing.appspot.com/s/phishing.html",
+      "verdict": "malicious",
+      "source": "safe_browsing"
+    }
+  ],
+  "recommendations": [
+    "Bağlantıları açmayın. Şifre veya doğrulama kodu paylaşmayın.",
+    "Bu gönderen daha önce ihbar edilmiş."
+  ],
+  "familyNotified": true,
+  "steps": [
+    {
+      "name": "classify",
+      "durationMs": 3
+    },
+    {
+      "name": "link_check",
+      "durationMs": 481
+    },
+    {
+      "name": "reported_number",
+      "durationMs": 1
+    },
+    {
+      "name": "persist",
+      "durationMs": 7
+    },
+    {
+      "name": "notify",
+      "durationMs": 14
+    }
+  ],
+  "createdAt": "2026-12-15T17:05:43.831Z"
+}
+
+link-check logu (aynı requestId):
+{"level":30,"time":1797354343820,"pid":1,"hostname":"de8e78d478c3","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","urlCount":1,"httpStatus":200,"durationMs":462,"msg":"safe browsing queried"}
+{"level":30,"time":1797354343828,"pid":1,"hostname":"de8e78d478c3","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","host":"testsafebrowsing.appspot.com","verdict":"malicious","source":"safe_browsing","mode":"live","durationMs":476,"msg":"link checked"}
+{"level":30,"time":1797354343829,"pid":1,"hostname":"de8e78d478c3","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","req":{"method":"POST","url":"/internal/link-check"},"res":{"statusCode":200},"responseTime":478,"msg":"request completed"}
+
+blacklisted_domains içindeki yeni kayıt (mongosh):
+{
+  "_id": {
+    "$oid": "6b2173670b7452c9546a98c1"
+  },
+  "source": "safe_browsing",
+  "domain": "testsafebrowsing.appspot.com",
+  "addedAt": {
+    "$date": "2026-12-15T17:05:43.353Z"
+  },
+  "expiresAt": {
+    "$date": "2026-12-15T17:10:43.353Z"
+  },
+  "isActive": true,
+  "note": "Google Safe Browsing URL match",
+  "urlHash": "18cbc0402ac1b6748a2c958af3c6c8a0ef1ea080c339f35cbd66dc563ec8fa57"
+}
+
+## 2. analiz, aynı mesaj: Google sorulmaz
+
+POST /api/v1/messages/analyze
+{
+  "text": "Paketiniz teslim edilemedi, adresinizi dogrulayin: http://testsafebrowsing.appspot.com/s/phishing.html",
+  "channel": "sms",
+  "sender": "+905321112233"
+}
+
+HTTP 200  X-Request-Id: a85744d2-a1bc-45d9-a0ac-72036f14c2ee  (97 ms)
+{
+  "id": "6b2173680e5cf8b689e839b9",
+  "label": "normal",
+  "modelVersion": "stub-0.1",
+  "riskScore": 70,
+  "riskLevel": "high",
+  "triggers": [],
+  "links": [
+    {
+      "url": "http://testsafebrowsing.appspot.com/s/phishing.html",
+      "verdict": "malicious",
+      "source": "blacklist"
+    }
+  ],
+  "recommendations": [
+    "Bağlantıları açmayın. Şifre veya doğrulama kodu paylaşmayın.",
+    "Bu gönderen daha önce ihbar edilmiş."
+  ],
+  "familyNotified": true,
+  "steps": [
+    {
+      "name": "classify",
+      "durationMs": 3
+    },
+    {
+      "name": "link_check",
+      "durationMs": 7
+    },
+    {
+      "name": "reported_number",
+      "durationMs": 2
+    },
+    {
+      "name": "persist",
+      "durationMs": 7
+    },
+    {
+      "name": "notify",
+      "durationMs": 23
+    }
+  ],
+  "createdAt": "2026-12-15T17:05:44.779Z"
+}
+
+link-check logu (aynı requestId):
+{"level":30,"time":1797354344776,"pid":1,"hostname":"de8e78d478c3","requestId":"a85744d2-a1bc-45d9-a0ac-72036f14c2ee","host":"testsafebrowsing.appspot.com","verdict":"malicious","source":"blacklist","mode":"live","durationMs":3,"msg":"link checked"}
+{"level":30,"time":1797354344777,"pid":1,"hostname":"de8e78d478c3","requestId":"a85744d2-a1bc-45d9-a0ac-72036f14c2ee","req":{"method":"POST","url":"/internal/link-check"},"res":{"statusCode":200},"responseTime":5,"msg":"request completed"}
+

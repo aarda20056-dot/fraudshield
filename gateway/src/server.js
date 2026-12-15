@@ -17,14 +17,15 @@ import { createNotificationClient } from './clients/notificationServiceClient.js
 import { createComplaintStatusSync } from './jobs/complaintStatusSync.js';
 import { createMemoryStore } from './data/memoryStore.js';
 import { createMongoStore } from './data/mongoStore.js';
+import { keepConnecting } from './data/keepConnecting.js';
 import { getConfig } from './config/index.js';
 import { createLogger } from './lib/logger.js';
 import { loadOpenapiDocument, permissionsByRoleFromContract } from './lib/openapi.js';
 import { createMongoRolesRepository, createStaticRolesRepository } from './lib/rolesRepository.js';
 
 function connectMongo(config) {
-  // The driver connects lazily, so the gateway starts (and /health answers)
-  // even while MongoDB is still coming up.
+  // main() connects in the background (keepConnecting), so the gateway starts
+  // (and /health answers) even while MongoDB is still coming up.
   //
   // Every wait on MongoDB is bounded here, because the driver's per-operation
   // `timeoutMS` is a no-op in this version: finding a server, opening a
@@ -55,12 +56,14 @@ function main() {
   const logger = createLogger({ level: config.logLevel });
 
   let mongo = null;
+  let closing = false;
   let rolesRepository;
   let mongoStatus = () => null;
   let store;
   if (config.mongoUri) {
     mongo = connectMongo(config);
     ({ rolesRepository, mongoStatus, store } = mongo);
+    void keepConnecting(mongo.client, logger, { stopped: () => closing });
   } else {
     // Development only (config rejects a missing MONGO_URI in production).
     logger.warn(
@@ -127,7 +130,6 @@ function main() {
     );
   });
 
-  let closing = false;
   const shutdown = (signal) => {
     if (closing) return;
     closing = true;

@@ -63,7 +63,7 @@ test('database read and write failures preserve the live verdict and try both wr
     };
   } };
   const fetchImpl = async () => Response.json({ matches: [{ threat: { url: bad }, cacheDuration: '120s' }] });
-  const results = await checkUrls([clean, bad, bad], { config, db, fetchImpl, log: { warn: (fields) => warnings.push(fields) } });
+  const results = await checkUrls([clean, bad, bad], { config, db, fetchImpl, log: { info() {}, warn: (fields) => warnings.push(fields) } });
   assert.deepEqual(results, [
     { url: clean, verdict: 'clean', source: 'safe_browsing' },
     { url: bad, verdict: 'malicious', source: 'safe_browsing' },
@@ -71,4 +71,19 @@ test('database read and write failures preserve the live verdict and try both wr
   ]);
   assert.deepEqual(writes, ['link_checks', 'blacklisted_domains']);
   assert.equal(warnings.length, 6);
+});
+
+test('each call to Google leaves one log line with counts only', async () => {
+  const lines = [];
+  const log = { info: (fields, msg) => lines.push(['info', msg, fields]), warn: (fields, msg) => lines.push(['warn', msg, fields]) };
+  const outcomes = [
+    () => Response.json({}), () => new Response(null, { status: 403 }), () => { throw new TypeError('offline'); },
+  ];
+  for (const fetchImpl of outcomes) await checkUrls([clean], { config, fetchImpl, log });
+  assert.deepEqual(lines.map(([level, msg, fields]) => [level, msg, fields.httpStatus ?? fields.reason]), [
+    ['info', 'safe browsing queried', 200],
+    ['warn', 'safe browsing queried', 403],
+    ['warn', 'safe browsing query failed', 'TypeError'],
+  ]);
+  assert.doesNotMatch(JSON.stringify(lines), /example\.org|test-key/);
 });
