@@ -4,7 +4,8 @@
 #   2) Aşağıdaki "mongo" servisini ve "mongo_data" volume'unu kopyalayıp yolları ./db/init yaparak.
 # Tek başına çalıştırma (depo kökünden):
 #   docker compose --env-file .env -f db/docker-compose.mongo.yml up -d mongo
-# Init betikleri yalnızca volume boşken çalışır; init değişince: ... down -v
+# Init betikleri yalnızca volume boşken çalışır; init değişince: ... down -v (veriyi siler)
+# ya da veriyi silmeden: bash db/apply-users.sh (00-users.js), bash db/evidence/03-collections.sh (01-collections.js)
 name: fraudshield
 
 services:

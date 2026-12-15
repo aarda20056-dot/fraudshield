@@ -49,7 +49,11 @@ const labelOptions = [
 ]
 
 async function sendCorrectFeedback() {
-  await props.onSubmitFeedback(props.result.id, { isCorrect: true })
+  try {
+    await props.onSubmitFeedback(props.result.id, { isCorrect: true })
+  } catch {
+    // Hata mesajı üst bileşen tarafından feedbackError prop'u ile gösterilir.
+  }
 }
 
 function openWrongDialog() {
@@ -59,12 +63,16 @@ function openWrongDialog() {
 }
 
 async function sendWrongFeedback() {
-  await props.onSubmitFeedback(props.result.id, {
-    isCorrect: false,
-    suggestedLabel: suggestedLabel.value,
-    ...(feedbackNote.value.trim() ? { note: feedbackNote.value.trim() } : {}),
-  })
-  feedbackDialogOpen.value = false
+  try {
+    await props.onSubmitFeedback(props.result.id, {
+      isCorrect: false,
+      suggestedLabel: suggestedLabel.value,
+      ...(feedbackNote.value.trim() ? { note: feedbackNote.value.trim() } : {}),
+    })
+    feedbackDialogOpen.value = false
+  } catch {
+    // Hata diyaloğun içinde görünür kalsın diye pencereyi açık bırak.
+  }
 }
 </script>
 
@@ -125,7 +133,7 @@ async function sendWrongFeedback() {
     </div>
 
     <ErrorBox
-      v-if="feedbackError"
+      v-if="feedbackError && !feedbackDialogOpen"
       :message="feedbackError.message"
       :request-id="feedbackError.requestId || ''"
       :show-retry="false"
@@ -190,6 +198,13 @@ async function sendWrongFeedback() {
       <v-card class="pa-3">
         <v-card-title class="text-h6 font-weight-bold">Sonucu Düzelt</v-card-title>
         <v-card-text>
+          <ErrorBox
+            v-if="feedbackError"
+            :message="feedbackError.message"
+            :request-id="feedbackError.requestId || ''"
+            :show-retry="false"
+            class="mb-4"
+          />
           <div class="mb-4">
             <label for="fb-label" class="d-block font-weight-bold mb-2"> Sizce bu mesaj ne? </label>
             <v-select

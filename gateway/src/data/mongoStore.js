@@ -76,9 +76,9 @@ export function createMongoStore(db) {
   const users = db.collection('users');
   const sessions = db.collection('sessions');
   const devices = db.collection('devices');
+  const complaints = db.collection('complaints');
   const auditLogs = db.collection('audit_logs');
   const familyGroups = db.collection('family_groups');
-  const complaints = db.collection('complaints');
   const notifications = db.collection('notifications');
   const messages = db.collection('messages');
   const MAX_TIME_MS = 2_000;
@@ -305,6 +305,42 @@ export function createMongoStore(db) {
     // their status changes. Creating and listing complaints is Kişi 2's
     // complaints module (K2-09), which adds its functions here.
     complaints: {
+      async list(userId, { page, limit }) {
+        const filter = { userId: oid(userId) };
+        const [docs, total] = await Promise.all([
+          complaints.find(filter, { projection: { rawSoapEnvelope: 0 }, maxTimeMS: MAX_TIME_MS })
+            .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
+          complaints.countDocuments(filter, { maxTimeMS: MAX_TIME_MS }),
+        ]);
+        return { items: docs.map(toComplaint), total };
+      },
+      async get(userId, id) {
+        return toComplaint(await complaints.findOne({ _id: oid(id), userId: oid(userId) }, { maxTimeMS: MAX_TIME_MS }));
+      },
+      async reserve(userId, messageId, fields, at) {
+        const key = { userId: oid(userId), messageId: oid(messageId) };
+        const pending = { status: 'pending', at, note: null };
+        const doc = { ...key, ...fields, status: 'pending', statusHistory: [pending], createdAt: at, updatedAt: at };
+        try {
+          const { insertedId } = await complaints.insertOne(doc);
+          return { complaint: toComplaint({ ...doc, _id: insertedId }), created: true };
+        } catch (error) {
+          if (error.code !== DUPLICATE_KEY) throw error;
+          const retried = await complaints.findOneAndUpdate({ ...key, status: 'failed' }, {
+            $set: { status: 'pending', updatedAt: at }, $push: { statusHistory: pending },
+          }, { returnDocument: 'after', maxTimeMS: MAX_TIME_MS });
+          if (retried) return { complaint: toComplaint(retried), created: false };
+          const existing = await complaints.findOne(key, { maxTimeMS: MAX_TIME_MS });
+          if (!existing) throw error;
+          return { conflict: toComplaint(existing) };
+        }
+      },
+      async finishSubmission(id, { status, at, note, complaintNo, rawSoapEnvelope }) {
+        return toComplaint(await complaints.findOneAndUpdate({ _id: oid(id), status: 'pending' }, {
+          $set: { status, updatedAt: at, rawSoapEnvelope, ...(complaintNo && { complaintNo }) },
+          $push: { statusHistory: { status, at, note } },
+        }, { returnDocument: 'after', maxTimeMS: MAX_TIME_MS }));
+      },
       // Complaints the institution still works on: received or in_review,
       // with a complaintNo. Oldest change first, so that every complaint gets
       // its turn when there are more than `limit`.
@@ -346,6 +382,7 @@ export function createMongoStore(db) {
         const doc = { ...(id && { _id: oid(id) }), userId: oid(userId), messageId: oid(messageId), ...fields };
         const { insertedId } = await complaints.insertOne(doc);
         return toComplaint({ ...doc, _id: insertedId });
+
       },
     },
 

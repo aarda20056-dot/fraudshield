@@ -1,0 +1,274 @@
+# WSDL çalışan servisten (gerçek HTTP)
+# tarih: 2026-12-14T20:27:47Z
+# komut: curl -v "http://localhost:8001/complaint?wsdl"
+
+> GET /complaint?wsdl HTTP/1.1
+> Host: localhost:8001
+> User-Agent: curl/8.7.1
+> Accept: */*
+> X-Request-Id: k3-10-20261214T202747Z-wsdl
+> 
+< HTTP/1.1 200 OK
+< Content-Type: application/xml
+< Date: Mon, 14 Dec 2026 20:27:47 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+< 
+
+## Yayımlanan WSDL contracts/wsdl/complaint.wsdl ile bayt bayt aynı (satır sonları hariç)
+
+## Gövde
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ComplaintService: kurum ihbar servisinin sözleşmesi (K3-01, sahibi Kişi 3).
+
+  Biçem   : document/literal wrapped, SOAP 1.1 (HTTP üzerinden).
+  Ad alanı: urn:fraudshield:complaint:v1
+  Adlar ve alanlar docs/decisions.md §5 ve §13 ile aynıdır; değişiklik o dosyanın
+  başındaki kurala tabidir (PR + etkilenen kişilerin onayı).
+
+  Sarmalayıcı öğe adları operasyon adlarıyla harfi harfine aynıdır:
+  CreateComplaint / CreateComplaintResponse, GetComplaintStatus / GetComplaintStatusResponse.
+-->
+<wsdl:definitions
+    name="ComplaintService"
+    targetNamespace="urn:fraudshield:complaint:v1"
+    xmlns:tns="urn:fraudshield:complaint:v1"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <wsdl:documentation>
+    Dolandırıcılık Kalkanı kurum ihbar servisi. Kurum tarafı ekipçe simüle edilir; sözleşme,
+    SOAP zarfı ve HTTP taşıması gerçektir.
+
+    Tekrar kuralı (idempotency): clientReferenceNo çift ihbarı önleyen anahtardır. Aynı
+    clientReferenceNo ile gelen ikinci CreateComplaint isteği yeni kayıt açmaz; ilk kaydın
+    complaintNo, status ve receivedAt değerlerini döndürür. Böylece çağıran taraf yanıtını
+    alamadığı bir isteği aynı referansla güvenle yeniden deneyebilir.
+  </wsdl:documentation>
+
+  <wsdl:types>
+    <xsd:schema
+        targetNamespace="urn:fraudshield:complaint:v1"
+        elementFormDefault="qualified">
+
+      <!-- Yalın tipler ................................................................. -->
+
+      <xsd:simpleType name="ComplaintNo">
+        <xsd:annotation>
+          <xsd:documentation>Kurumun ürettiği ihbar numarası: CMP-&lt;yıl&gt;-&lt;8 karakter&gt;, ör. CMP-2026-7K2Q9XHB.</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:pattern value="CMP-[0-9]{4}-[A-Z0-9]{8}"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:simpleType name="ComplaintStatus">
+        <xsd:annotation>
+          <xsd:documentation>Kurum tarafı durumları. Zamanlayıcı RECEIVED → IN_REVIEW → RESOLVED sırasıyla ilerletir; REJECTED yalnızca elle verilir.</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="RECEIVED"/>
+          <xsd:enumeration value="IN_REVIEW"/>
+          <xsd:enumeration value="RESOLVED"/>
+          <xsd:enumeration value="REJECTED"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:simpleType name="ClientReferenceNo">
+        <xsd:annotation>
+          <xsd:documentation>Çağıranın ürettiği tekrar anahtarı: çağıran sistemdeki mesaj kaydının kimliği, 24 karakterlik küçük harfli onaltılık metin. Aynı değer aynı complaintNo'yu döndürür, yeni kayıt açılmaz.</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:pattern value="[a-f0-9]{24}"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:simpleType name="ReportedNumber">
+        <xsd:annotation>
+          <xsd:documentation>İhbar edilen gönderen: telefon numarası, SMS başlığı ya da e-posta adresi (mesajın sender alanı).</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:minLength value="1"/>
+          <xsd:maxLength value="254"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:simpleType name="MessageText">
+        <xsd:annotation>
+          <xsd:documentation>İhbar edilen mesajın metni. Sınır gateway'deki mesaj sınırıyla aynıdır (2.000 karakter).</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:minLength value="1"/>
+          <xsd:maxLength value="2000"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:simpleType name="Category">
+        <xsd:annotation>
+          <xsd:documentation>scam_categories slug değeri (ör. credential-request): küçük harf, rakam ve tire. Çağıran en yüksek ağırlıklı tetikleyicinin categorySlug değerini, tetikleyici yoksa other gönderir. Liste kurum tarafında sabitlenmez.</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:pattern value="[a-z0-9]+(-[a-z0-9]+)*"/>
+          <xsd:maxLength value="64"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:simpleType name="ReporterId">
+        <xsd:annotation>
+          <xsd:documentation>İhbar edenin çağıran sistemdeki kimliği. Kişisel veri (ad, e-posta, telefon) içermez.</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:minLength value="1"/>
+          <xsd:maxLength value="64"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <xsd:simpleType name="FaultCode">
+        <xsd:annotation>
+          <xsd:documentation>INVALID_REQUEST ve COMPLAINT_NOT_FOUND soap:Client, INTERNAL_ERROR soap:Server faultcode ile döner.</xsd:documentation>
+        </xsd:annotation>
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="INVALID_REQUEST"/>
+          <xsd:enumeration value="COMPLAINT_NOT_FOUND"/>
+          <xsd:enumeration value="INTERNAL_ERROR"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+
+      <!-- Sarmalayıcı öğeler (document/literal wrapped) ................................ -->
+
+      <xsd:element name="CreateComplaint">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="clientReferenceNo" type="tns:ClientReferenceNo" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="reportedNumber" type="tns:ReportedNumber" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="messageText" type="tns:MessageText" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="category" type="tns:Category" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="reporterId" type="tns:ReporterId" minOccurs="1" maxOccurs="1"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="CreateComplaintResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="complaintNo" type="tns:ComplaintNo" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="status" type="tns:ComplaintStatus" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="receivedAt" type="xsd:dateTime" minOccurs="1" maxOccurs="1"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="GetComplaintStatus">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="complaintNo" type="tns:ComplaintNo" minOccurs="1" maxOccurs="1"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="GetComplaintStatusResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="status" type="tns:ComplaintStatus" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="updatedAt" type="xsd:dateTime" minOccurs="1" maxOccurs="1"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Hata ayrıntısı: soap:Fault/detail altında taşınır ............................. -->
+
+      <xsd:element name="ComplaintFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="code" type="tns:FaultCode" minOccurs="1" maxOccurs="1"/>
+            <xsd:element name="message" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+    </xsd:schema>
+  </wsdl:types>
+
+  <!-- İletiler: her biri tek parçalı, parça adı "parameters" (wrapped biçeminin kuralı) -->
+
+  <wsdl:message name="CreateComplaintInput">
+    <wsdl:part name="parameters" element="tns:CreateComplaint"/>
+  </wsdl:message>
+  <wsdl:message name="CreateComplaintOutput">
+    <wsdl:part name="parameters" element="tns:CreateComplaintResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetComplaintStatusInput">
+    <wsdl:part name="parameters" element="tns:GetComplaintStatus"/>
+  </wsdl:message>
+  <wsdl:message name="GetComplaintStatusOutput">
+    <wsdl:part name="parameters" element="tns:GetComplaintStatusResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ComplaintFaultMessage">
+    <wsdl:part name="fault" element="tns:ComplaintFault"/>
+  </wsdl:message>
+
+  <wsdl:portType name="ComplaintPortType">
+    <wsdl:operation name="CreateComplaint">
+      <wsdl:documentation>
+        Yeni ihbar kaydı açar ve complaintNo üretir. Aynı clientReferenceNo ile yinelenen istek
+        yeni kayıt açmaz, ilk kaydın complaintNo, status ve receivedAt değerlerini döndürür.
+        Hatalar: INVALID_REQUEST (eksik ya da kısıta uymayan alan), INTERNAL_ERROR.
+      </wsdl:documentation>
+      <wsdl:input message="tns:CreateComplaintInput"/>
+      <wsdl:output message="tns:CreateComplaintOutput"/>
+      <wsdl:fault name="ComplaintFault" message="tns:ComplaintFaultMessage"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetComplaintStatus">
+      <wsdl:documentation>
+        İhbarın güncel durumunu ve son değişim zamanını döndürür.
+        Hatalar: COMPLAINT_NOT_FOUND (kayıt yok), INVALID_REQUEST (complaintNo biçimi hatalı), INTERNAL_ERROR.
+      </wsdl:documentation>
+      <wsdl:input message="tns:GetComplaintStatusInput"/>
+      <wsdl:output message="tns:GetComplaintStatusOutput"/>
+      <wsdl:fault name="ComplaintFault" message="tns:ComplaintFaultMessage"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="ComplaintSoapBinding" type="tns:ComplaintPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateComplaint">
+      <soap:operation soapAction="urn:fraudshield:complaint:v1/CreateComplaint" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ComplaintFault">
+        <soap:fault name="ComplaintFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetComplaintStatus">
+      <soap:operation soapAction="urn:fraudshield:complaint:v1/GetComplaintStatus" style="document"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="ComplaintFault">
+        <soap:fault name="ComplaintFault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="ComplaintService">
+    <wsdl:documentation>
+      Adres ortama göre değişir: geliştirmede http://localhost:8001/complaint, compose ağı içinde
+      http://complaint-soap:8001/complaint. İstemci WSDL'deki adrese güvenmez, uç adresini ortam
+      değişkeninden okuyup kendisi ayarlar (setEndpoint).
+    </wsdl:documentation>
+    <wsdl:port name="ComplaintPort" binding="tns:ComplaintSoapBinding">
+      <soap:address location="http://localhost:8001/complaint"/>
+    </wsdl:port>
+  </wsdl:service>
+
+</wsdl:definitions>

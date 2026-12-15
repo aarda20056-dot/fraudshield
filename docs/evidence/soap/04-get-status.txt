@@ -1,0 +1,36 @@
+# GetComplaintStatus: kayıtlı numara
+# tarih: 2026-12-14T20:27:48Z
+# komut: curl -v -X POST http://localhost:8001/complaint (SOAPAction GetComplaintStatus)
+
+## İstek zarfı (curl --data-binary ile gönderilen bayt bayt)
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetComplaintStatus xmlns="urn:fraudshield:complaint:v1">
+      <complaintNo>CMP-2026-RG47B417</complaintNo>
+    </GetComplaintStatus>
+  </soap:Body>
+</soap:Envelope>
+
+## HTTP başlıkları (curl -v)
+> POST /complaint HTTP/1.1
+> Host: localhost:8001
+> User-Agent: curl/8.7.1
+> Accept: */*
+> Content-Type: text/xml; charset=utf-8
+> SOAPAction: "urn:fraudshield:complaint:v1/GetComplaintStatus"
+> X-Request-Id: k3-10-20261214T202747Z-status
+> Content-Length: 295
+> 
+< HTTP/1.1 200 OK
+< Content-Type: text/xml; charset=utf-8
+< Date: Mon, 14 Dec 2026 20:27:49 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+< 
+
+## Ham yanıt zarfı
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><GetComplaintStatusResponse xmlns="urn:fraudshield:complaint:v1"><status>RECEIVED</status><updatedAt>2026-12-14T20:27:48Z</updatedAt></GetComplaintStatusResponse></soap:Body></soap:Envelope>
+
+## Özet: HTTP 200, süre 0.207931 sn, X-Request-Id k3-10-20261214T202747Z-status

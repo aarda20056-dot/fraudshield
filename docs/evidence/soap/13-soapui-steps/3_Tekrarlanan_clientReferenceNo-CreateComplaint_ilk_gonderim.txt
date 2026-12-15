@@ -1,0 +1,53 @@
+Status: OK
+Time Taken: 41
+Size: 391
+Timestamp: Mon Dec 14 23:50:09 TRT 2026
+TestStep: CreateComplaint - ilk gönderim
+
+----------------- Messages ------------------------------
+
+----------------- Properties ------------------------------
+Endpoint: http://localhost:8001/complaint
+Encoding: UTF-8
+
+---------------- Request ---------------------------
+Request Headers: SOAPAction : "urn:fraudshield:complaint:v1/CreateComplaint"
+Connection : Keep-Alive
+User-Agent : Apache-HttpClient/4.5.5 (Java/17.0.12)
+Host : localhost:8001
+Accept-Encoding : gzip,deflate
+Content-Length : 648
+Content-Type : text/xml;charset=UTF-8
+
+
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:urn="urn:fraudshield:complaint:v1">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <urn:CreateComplaint>
+         <urn:clientReferenceNo>ca55f9c7a13d4d08b591d18c</urn:clientReferenceNo>
+         <urn:reportedNumber>+905550000123</urn:reportedNumber>
+         <urn:messageText>Sayýn müþterimiz, hesabýnýz askýya alýnmýþtýr. Þifrenizi giriniz. Acil!</urn:messageText>
+         <urn:category>credential-request</urn:category>
+         <urn:reporterId>6650a0000000000000000001</urn:reporterId>
+      </urn:CreateComplaint>
+   </soapenv:Body>
+</soapenv:Envelope>
+
+---------------- Response --------------------------
+Response Headers: Keep-Alive : timeout=5
+Transfer-Encoding : chunked
+Connection : keep-alive
+#status# : HTTP/1.1 200 OK
+Date : Mon, 14 Dec 2026 20:50:09 GMT
+Content-Type : text/xml;charset=UTF-8
+
+
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="urn:fraudshield:complaint:v1">
+   <soap:Body>
+      <CreateComplaintResponse xmlns="urn:fraudshield:complaint:v1">
+         <complaintNo>CMP-2026-2OMMZJ3P</complaintNo>
+         <status>RECEIVED</status>
+         <receivedAt>2026-12-14T20:50:09Z</receivedAt>
+      </CreateComplaintResponse>
+   </soap:Body>
+</soap:Envelope>

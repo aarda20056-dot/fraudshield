@@ -1,0 +1,15 @@
+# complaint-soap logları: bu koşunun X-Request-Id değerleri (k3-10-20261214T202747Z-*)
+# tarih: 2026-12-14T20:27:55Z
+# komut: docker logs --since 2026-12-14T20:27:47Z fraudshield-complaint-soap-1 | grep k3-10-20261214T202747Z
+
+Gateway tarafı yok: gateway'in complaints modülü main'de henüz SOAP çağırmıyor (bkz. README).
+
+{"level":30,"time":1797280068081,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-create","operation":"CreateComplaint","clientReferenceNo":"1a1cd787fe9a4ec50adbd3af","complaintNo":"CMP-2026-RG47B417","msg":"ihbar kaydedildi"}
+{"level":30,"time":1797280068636,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-create-retry","operation":"CreateComplaint","clientReferenceNo":"1a1cd787fe9a4ec50adbd3af","complaintNo":"CMP-2026-RG47B417","msg":"tekrarlanan referans, var olan kayıt dönüyor"}
+{"level":30,"time":1797280069164,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-status","operation":"GetComplaintStatus","complaintNo":"CMP-2026-RG47B417","status":"RECEIVED","msg":"durum sorgulandı"}
+{"level":40,"time":1797280069626,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-fault-invalid","operation":"CreateComplaint","issues":[{"field":"category","message":"zorunlu"}],"msg":"geçersiz ihbar"}
+{"level":30,"time":1797280070174,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-fault-not-found","operation":"GetComplaintStatus","complaintNo":"CMP-2026-00000000","msg":"ihbar bulunamadı"}
+{"level":30,"time":1797280071162,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-advance-create","operation":"CreateComplaint","clientReferenceNo":"afef50c88fc9440cf2bb2ee3","complaintNo":"CMP-2026-YPHO9VHF","msg":"ihbar kaydedildi"}
+{"level":30,"time":1797280071595,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-advance-status-1","operation":"GetComplaintStatus","complaintNo":"CMP-2026-YPHO9VHF","status":"RECEIVED","msg":"durum sorgulandı"}
+{"level":30,"time":1797280072510,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-advance-status-2","operation":"GetComplaintStatus","complaintNo":"CMP-2026-YPHO9VHF","status":"IN_REVIEW","msg":"durum sorgulandı"}
+{"level":30,"time":1797280073480,"pid":1,"hostname":"8a1438bf809d","name":"complaint-soap","requestId":"k3-10-20261214T202747Z-advance-status-3","operation":"GetComplaintStatus","complaintNo":"CMP-2026-YPHO9VHF","status":"REJECTED","msg":"durum sorgulandı"}

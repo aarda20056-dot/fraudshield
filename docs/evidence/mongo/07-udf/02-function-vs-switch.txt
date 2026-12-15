@@ -1,0 +1,24 @@
+udf.js yüklendi: fraudshieldUdf, fraudshield.userSummary(email), fraudshield.weeklyReport(weekStart)
+# K4-07 $function / $switch süre karşılaştırması · MongoDB 7.0.50 · 50000 belge · 3 ölçüm, ortanca
+[
+  {
+    _id: 'high',
+    n: 7482
+  },
+  {
+    _id: 'low',
+    n: 42084
+  },
+  {
+    _id: 'medium',
+    n: 434
+  }
+]
+iki yöntemin sonucu aynı: evet
+
+| Yöntem | Plan | tarama + $project (explain executionTimeMillis) | $group dahil (explain tahmini) | istemci süresi | ölçümler (istemci) |
+|---|---|---|---|---|---|
+| `$function` | PROJECTION_DEFAULT ← COLLSCAN | 109 ms | 108 ms | 111 ms | 113, 111, 110 |
+| `$switch` | PROJECTION_DEFAULT ← COLLSCAN | 34 ms | 33 ms | 33 ms | 33, 34, 33 |
+
+$function, $switch'ten 3.2 kat yavaş (explain, tarama + $project); istemci süresinde 3.4 kat.

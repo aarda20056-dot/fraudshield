@@ -34,7 +34,7 @@ Herkes ilk PR'ında kendi satırını doldurur.
 |---|---|---|---|
 | Kişi 1 | Hüseyin Kocagöz | @huseyin-python | Veri seti, ML modeli, gRPC ml-service |
 | Kişi 2 | Hasan Recep Müslim | @HasanMuslim | Gateway çekirdeği, link-check, compose ve CI |
-| Kişi 3 | | | complaint-soap, notification, family ve notifications modülleri |
+| Kişi 3 | Ahmet Arda Öztürk | @aarda20056-dot| complaint-soap, notification, family ve notifications modülleri |
 | Kişi 4 | Erdem Murat | @ERDMRT | MongoDB, stats, education ve admin modülleri |
 | Kişi 5 | Muhammet Mücahit Aydın | @Mucahit7288 | Vue ön yüz |
 
