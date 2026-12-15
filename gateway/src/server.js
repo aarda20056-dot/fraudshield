@@ -7,6 +7,7 @@ import { createLinkCheckClient } from './clients/linkCheckClient.js';
 import { createAnalyzer } from './modules/messages/analysis.js';
 import { createClassifierCatalog } from './lib/classifierCatalog.js';
 import { createApp } from './app.js';
+import { createStatsService } from './modules/stats/service.js';
 import { createComplaintSoapClient, endpointFor } from './clients/complaintSoapClient.js';
 import { createNotificationClient } from './clients/notificationServiceClient.js';
 import { createComplaintStatusSync } from './jobs/complaintStatusSync.js';
@@ -90,8 +91,10 @@ function main() {
       }
     },
   });
+  // Without MONGO_URI the stats endpoints answer 503, never a mock body.
+  const stats = createStatsService(mongo?.client.db());
   const app = createApp({
-    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, analyze, notificationClient, complaintSoapClient,
+    config, rolesRepository, mongoStatus, store, logger, classifier, catalog, analyze, stats, notificationClient, complaintSoapClient,
   });
   const statusSync = complaintSoapClient && mongo
     ? createComplaintStatusSync({ store, complaintSoapClient, notificationClient, logger })
