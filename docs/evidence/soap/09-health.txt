@@ -1,0 +1,38 @@
+# Sağlık uçları
+# tarih: 2026-12-14T20:27:55Z
+# komut: curl http://localhost:8080/health; curl http://localhost:8001/health; notification konteyner içinden
+
+## Gateway GET /health (kök)
+HTTP/1.1 200 OK
+X-Request-Id: b2162f89-6972-457d-a695-4507020e25f9
+Content-Security-Policy: default-src 'none';frame-ancestors 'none'
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Origin-Agent-Cluster: ?1
+Referrer-Policy: no-referrer
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+X-DNS-Prefetch-Control: off
+X-Download-Options: noopen
+X-Frame-Options: SAMEORIGIN
+X-Permitted-Cross-Domain-Policies: none
+X-XSS-Protection: 0
+Access-Control-Allow-Origin: http://localhost:5173
+Vary: Origin
+Access-Control-Expose-Headers: X-Request-Id
+Content-Type: application/json; charset=utf-8
+Content-Length: 192
+
+{"status":"ok","modes":{"modelBackend":"stub","safeBrowsingMode":null},"modelVersion":null,"services":{"mongo":"up","mlService":"up","linkCheck":null,"notification":null,"complaintSoap":"up"}}
+
+
+## complaint-soap GET /health
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 55
+
+{"status":"ok","service":"complaint-soap","mongo":"up"}
+
+
+## notification GET /health (port ana makineye açık değil; konteyner içinden)
+200 {"status":"ok","service":"notification"}

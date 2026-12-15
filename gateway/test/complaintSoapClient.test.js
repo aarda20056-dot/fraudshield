@@ -134,6 +134,35 @@ describe('complaintSoapClient when complaint-soap is not there', () => {
     }
   });
 
+  test('a DNS lookup that outlasts the timeout is unavailable, not a service response timeout', async () => {
+    const client = createComplaintSoapClient({
+      endpoint: 'http://soap-test.invalid:8001/complaint',
+      timeoutMs: 100,
+      lookup: (_hostname, _options, callback) => {
+        setTimeout(() => callback(Object.assign(new Error('DNS unavailable'), { code: 'EAI_AGAIN' })), 200);
+      },
+    });
+    const err = await client.getComplaintStatus('CMP-2026-00000000').catch((e) => e);
+    assert.ok(err instanceof ComplaintServiceUnavailableError, err?.stack);
+    assert.equal(err.cause?.code, 'ECONNABORTED');
+  });
+
+  test('a resolved hostname whose service does not answer remains a timeout', async () => {
+    const silent = await rawServer(() => {});
+    try {
+      const endpoint = silent.endpoint.replace('127.0.0.1', 'soap-test.invalid');
+      const client = createComplaintSoapClient({
+        endpoint,
+        timeoutMs: 100,
+        lookup: (_hostname, options, callback) => callback(null, options.all ? [{ address: '127.0.0.1', family: 4 }] : '127.0.0.1', 4),
+      });
+      const err = await client.getComplaintStatus('CMP-2026-00000000').catch((e) => e);
+      assert.ok(err instanceof ComplaintTimeoutError, err?.stack);
+    } finally {
+      await silent.close();
+    }
+  });
+
   test('an HTTP answer that is not SOAP (a proxy 503) is ComplaintServiceUnavailableError', async () => {
     const proxy = await rawServer((req, res) => {
       res.writeHead(503, { 'Content-Type': 'text/html' });
