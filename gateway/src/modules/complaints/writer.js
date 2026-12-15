@@ -28,7 +28,11 @@ export function createComplaintWriter(db, soap, store) {
     const message = await db.collection('messages').findOne({ _id: messageId, userId });
     if (!message) throw notFound();
     const sender = message.sender;
-    if (!sender?.trim()) throw new AppError(400, 'MESSAGE_HAS_NO_SENDER', 'Göndereni olmayan mesaj ihbar edilemez.');
+    if (!sender?.trim()) {
+      throw new AppError(400, 'MESSAGE_HAS_NO_SENDER', 'Gönderen bilgisi olmayan mesaj ihbar edilemez.', {
+        messageId: messageId.toHexString(),
+      });
+    }
 
     const analysis = await db.collection('analysis_results').findOne(key, { projection: { triggers: 1 } });
     const category = categoryFor(analysis?.triggers ?? []);

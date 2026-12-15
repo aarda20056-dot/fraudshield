@@ -12,6 +12,29 @@ import { createComplaintRepository } from '../../services/complaint-soap/src/rep
 import { bearer, buildApp, USER_ID } from './helpers.js';
 import { openTestDatabase, TEST_MONGO_URI } from './mongo.js';
 
+test('a message without a sender returns the contract error without submitting a complaint', async () => {
+  const messageId = new ObjectId();
+  let soapCalls = 0;
+  const db = { collection(name) {
+    assert.equal(name, 'messages');
+    return { async findOne(filter) {
+      assert.equal(filter.messageId, undefined);
+      assert.equal(filter._id.toHexString(), messageId.toHexString());
+      assert.equal(filter.userId.toHexString(), USER_ID);
+      return { sender: null };
+    } };
+  } };
+  const soap = { async createComplaint() { soapCalls += 1; } };
+  const store = createMemoryStore();
+  const app = buildApp({ complaintWriter: createComplaintWriter(db, soap, store) });
+  const response = await request(app).post('/api/v1/complaints').set(bearer('user')).send({ messageId: messageId.toHexString() });
+  assert.equal(response.status, 400);
+  assert.equal(response.body.code, 'MESSAGE_HAS_NO_SENDER');
+  assert.equal(response.body.message, 'Gönderen bilgisi olmayan mesaj ihbar edilemez.');
+  assert.deepEqual(response.body.details, { messageId: messageId.toHexString() });
+  assert.equal(soapCalls, 0);
+});
+
 test('real SOAP service: unavailable submission retries with the same reference', async (t) => {
   const service = await startComplaintSoap();
   let listening = true;
