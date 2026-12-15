@@ -60,6 +60,7 @@ export function createClassifierClient({ address, catalog, logger }) {
       logger.info({ message_id: messageId, requestId, modelVersion: lastVersion, durationMs: Math.round(performance.now() - start) }, 'message classified');
       return {
         label, riskScore: reply.risk_score, modelVersion: reply.model_version,
+        probabilities: reply.probabilities,
         triggers: reply.triggers.map(({ term, category, weight }) => ({ term, category, weight })),
         matchedPatternIds: [...matched],
       };

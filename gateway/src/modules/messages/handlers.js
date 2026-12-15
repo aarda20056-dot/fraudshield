@@ -1,19 +1,13 @@
-// Phase 1 handlers of the messages module: no ML service, no link-check, no
-// database. Each handler answers with the contract's success status and
-// example body (mocks/<operationId>.json). The real orchestration (classify,
-// link check, reported number, persist, notify) replaces these bodies in
-// phase 2 without changing the routes.
-import analyzeMessageMock from './mocks/analyzeMessage.json' with { type: 'json' };
+// History and feedback use contract fixtures until K2-09.
 import getMessageMock from './mocks/getMessage.json' with { type: 'json' };
 import listMessagesMock from './mocks/listMessages.json' with { type: 'json' };
 import submitMessageFeedbackMock from './mocks/submitMessageFeedback.json' with { type: 'json' };
 
 /** Handlers keyed by operationId. */
-export function createHandlers({ paginate }) {
+export function createHandlers({ paginate, analyze }) {
   return {
-    // Always the fraud / high example, whatever the message says.
-    analyzeMessage(req, res) {
-      res.status(200).json(analyzeMessageMock);
+    async analyzeMessage(req, res) {
+      res.status(200).json(await analyze(req));
     },
 
     // The filters (label, riskLevel, from, to, q) are validated but not
