@@ -73,34 +73,22 @@ Yalnız `mongo` ve `gateway` açan bir ortamda bilerek eksik bırakılanlar beli
 
 ## Senaryolar ve neye bağlı oldukları
 
-| Senaryo | Dosya | Bugün (main yığını) | Bağımlılık | Nasıl koşulur |
-|---|---|---|---|---|
-| Aile akışı: grup kur → davet → Mailpit'ten token → kabul → guardian; aynı token 409, üye olmayanın daveti 404 | `s2-family-high-risk.test.mjs` (1. alt test) | **Koşar, geçer** | family modülü, notification, Mailpit (main'de gerçek) | `npm run test:e2e` |
-| 1. Normal mesaj → `low`, `familyNotified: false`, notify adımı yok, guardian'a e-posta/in_app yok | `s1-normal-message.test.mjs` | Atlanır | K2-08 (#110) analiz; in_app denetimi ayrıca #154 | #110 birleşip gateway imajı yenilenince `npm run test:e2e` |
-| 2. Kara listedeki alan adı → `high`, `familyNotified: true`, notify adımı, guardian'a e-posta; in_app kayıt | `s2-family-high-risk.test.mjs` (2-4. alt testler) | Atlanır | K2-08 (#110); in_app alt testi ayrıca K3-09 (#154) | #110 (+#154) sonrası `npm run test:e2e` |
-| 3. `shareMessageText` kapalı → family-alerts metinsiz, açık → metinli, grup dışı göremez | `s3-family-alerts-sharing.test.mjs` | Atlanır | K3-09 (#154) family-alerts ve tercihler; K2-08 (#110) | #154 ve #110 sonrası `npm run test:e2e` |
-| 4. `POST /complaints` → complaintNo, aynı messageId 409, rawSoapEnvelope dolu; elle ilerletme → `in_review` (≤90 sn) ve sahibine `COMPLAINT_STATUS_CHANGED` | `s4-complaint-status.test.mjs` | Atlanır | K2-08 (#110), K2-09 (#137); bildirim alt adımı ayrıca #154; `docker` CLI (elle ilerletme `docker exec ... scripts/advance-status.js`) | #110 ve #137 (+#154) sonrası `npm run test:e2e` |
-| 5. E-posta kanalı kapalı guardian'a e-posta gitmez, in_app gider | `s5-email-channel-off.test.mjs` | Atlanır | K3-09 (#154) tercih ve bildirim uçları; K2-08 (#110) | #154 ve #110 sonrası `npm run test:e2e` |
-| 6a. complaint-soap durdurulunca ihbar 502 `COMPLAINT_SERVICE_UNAVAILABLE`, kayıt `failed`, analiz etkilenmez; servis açılınca aynı ihbar 200 ile `received` | `s6-service-outages.test.mjs` | Atlanır | `E2E_DESTRUCTIVE=1`, `docker`, K2-08 (#110), K2-09 (#137) | Yığını tek başına kullanırken `E2E_DESTRUCTIVE=1 npm run test:e2e` |
-| 6b. ml-service durdurulunca analiz 503 `ML_UNAVAILABLE` | `s6-service-outages.test.mjs` | Atlanır | `E2E_DESTRUCTIVE=1`, `docker`, K2-08 (#110) | Aynı |
+Senaryoların kullandığı modüllerin hepsi main'de gerçektir (#110, #137, #154). Bu yüzden tam yığında hiçbiri sahte modül nedeniyle atlanmamalıdır; atlanırsa yığındaki gateway imajı eskidir (`docker compose up -d --build gateway`).
+
+| Senaryo | Dosya | Bağımlılık |
+|---|---|---|
+| Aile akışı: grup kur → davet → Mailpit'ten token → kabul → guardian; aynı token 409, üye olmayanın daveti 404 | `s2-family-high-risk.test.mjs` (1. alt test) | family, notification, Mailpit |
+| 1. Normal mesaj → `low`, `familyNotified: false`, notify adımı yok, guardian'a e-posta/in_app yok | `s1-normal-message.test.mjs` | Analiz, bildirim uçları, Mailpit |
+| 2. Kara listedeki alan adı → `high`, `familyNotified: true`, notify adımı, guardian'a e-posta; in_app kayıt | `s2-family-high-risk.test.mjs` (2-4. alt testler) | Analiz, bildirim uçları, Mailpit |
+| 3. `shareMessageText` kapalı → family-alerts metinsiz, açık → metinli, grup dışı göremez | `s3-family-alerts-sharing.test.mjs` | Analiz, family-alerts, tercihler |
+| 4. `POST /complaints` → complaintNo, aynı messageId 409, rawSoapEnvelope dolu; elle ilerletme → `in_review` (≤90 sn) ve sahibine `COMPLAINT_STATUS_CHANGED` | `s4-complaint-status.test.mjs` | Analiz, ihbar, bildirim uçları; `docker` CLI (elle ilerletme `docker exec ... scripts/advance-status.js`) |
+| 5. E-posta kanalı kapalı guardian'a e-posta gitmez, in_app gider | `s5-email-channel-off.test.mjs` | Analiz, tercihler, bildirim uçları, Mailpit |
+| 6a. complaint-soap durdurulunca ihbar 502 `COMPLAINT_SERVICE_UNAVAILABLE`, kayıt `failed`, analiz etkilenmez; servis açılınca aynı ihbar 200 ile `received` | `s6-service-outages.test.mjs` | `E2E_DESTRUCTIVE=1`, `docker`, analiz, ihbar |
+| 6b. ml-service durdurulunca analiz 503 `ML_UNAVAILABLE` (#170) | `s6-service-outages.test.mjs` | `E2E_DESTRUCTIVE=1`, `docker`, analiz |
 
 Senaryo 6 durdurduğu servisi `finally` içinde yeniden başlatır ve gateway `/health`'inde yeniden `up` görünene dek bekler. Paylaşılan bir yığında (başka oturumlar kullanırken) koşturulmamalı.
 
-## Son koşu
-
-2026-12-15, açık paylaşılan yığın. #110 main'e birleşti ama yığındaki gateway imajı daha eski (yeniden derlenmedi): analiz ucu hâlâ sahte imzayla yanıt veriyor. complaints ve notifications da sahte; family, auth, notification servisi, complaint-soap ve ml-service gerçek; `MODEL_BACKEND=stub`. Sonuç (2026-12-14'teki iki koşuyla aynı):
-
-```
-npm run test:e2e        tests 11 · pass 2 · fail 0 · skipped 9
-✔ senaryo 2 / grup kur → davet → Mailpit'ten token → kabul → guardian
-﹣ senaryo 1, 2 (analiz/e-posta/in_app), 4    # K2-08 (#110) bekleniyor: sahte imza (eski imaj)
-﹣ senaryo 3                                   # K3-09 (#154) bekleniyor: GET /family-alerts sahte
-﹣ senaryo 5                                   # K3-09 (#154) bekleniyor: GET /notifications sahte
-﹣ senaryo 6a, 6b                              # E2E_DESTRUCTIVE=1 ile koşar
-npm run test:e2e:unit   tests 47 · pass 47 · fail 0
-```
-
-Gateway imajı main'den yeniden derlenince senaryo 1, 2 ve 4'ün analiz adımları koşmaya başlar; ihbar kısmı #137'yi bekler.
+**Senaryo 4 ve tam seed.** Durum eşitleme işi 60 sn'de bir en çok 100 açık ihbar sorar (`SYNC_BATCH_SIZE`); hiç sorulmamış olanlar önce, `_id` sırasıyla gelir. Tam seed'den (`npm run seed -- --reset`) hemen sonra seed'in açık ihbarları testin yeni ihbarından önce sıraya girer ve 90 sn yetmez. Böyle bir veritabanında seed'in açık ihbarları birer kez sorulana dek beklenmeli ya da `E2E_COMPLAINT_SYNC_TIMEOUT_MS` büyütülmelidir. CI bu yüzden yalnız referans veri yükler.
 
 ## CI
 
@@ -108,9 +96,7 @@ Gateway imajı main'den yeniden derlenince senaryo 1, 2 ve 4'ün analiz adımlar
 
 1. `npm run test:e2e:unit`: sınıflandırma birim testleri (yığın gerekmez).
 2. Bütün yığın: `docker compose up -d --build --wait mongo mailpit gateway ml-service link-check notification complaint-soap` (stack işinin listesi, frontend hariç).
-3. Tam seed: `npm run seed -- --reset` (`roles`, `blacklisted_domains`, bildirim şablonları), ardından #141'in `seed-auth.mongosh.js` adımı.
+3. Referans seed: `npm run seed -- --reference-only` (`roles`, `blacklisted_domains`, bildirim şablonları, `settings`), ardından #141'in `seed-auth.mongosh.js` adımı.
 4. `E2E_DESTRUCTIVE=1 npm run test:e2e`: tek kullanımlık yığın olduğu için senaryo 6 da koşar.
 
-`E2E_ALLOW_MISSING` CI'da **verilmez**: hazır olmayan bir bağımlılık (Mailpit, docker, 5xx/401/403, bağlantı hatası) senaryoyu başarısız eder. Atlanan tek şey sahte modül imzası kanıtlanan uçlardır; birleşmemiş kartların (ör. #137) senaryoları bu yüzden "… bekleniyor" nedeniyle atlanır ve kart birleşince kendiliğinden koşmaya başlar.
-
-Bu dal K3-09'un #154'ü (`k3/K3-09-notifications-api`) üzerine kuruldu; #154 birleşince main'e göre güncellenmeli.
+`E2E_ALLOW_MISSING` CI'da **verilmez**: hazır olmayan bir bağımlılık (Mailpit, docker, 5xx/401/403, bağlantı hatası) senaryoyu başarısız eder.
