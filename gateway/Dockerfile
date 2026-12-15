@@ -7,6 +7,7 @@
 #   /app/package.json, /app/package-lock.json   npm workspace root
 #   /app/node_modules                           production dependencies (hoisted)
 #   /app/gateway                                the service
+#   /app/packages/db-models/pipelines           Kişi 4's stats pipelines (K4-08), a workspace dependency
 #   /app/contracts/openapi/gateway.yaml         served by Swagger UI at /api/v1/docs
 #   /app/contracts/wsdl/complaint.wsdl          the SOAP client's contract (K3-08)
 FROM node:24-bookworm-slim
@@ -27,6 +28,8 @@ RUN npm ci --workspace gateway --omit=dev --ignore-scripts --no-audit --no-fund 
 COPY gateway/src gateway/src
 COPY packages/db-models/index.js packages/db-models/enums.js packages/db-models/
 COPY packages/db-models/src packages/db-models/src
+# The stats module (K4-08) imports @fraudshield/db-models/pipelines.
+COPY packages/db-models/pipelines packages/db-models/pipelines
 COPY contracts/openapi/gateway.yaml contracts/openapi/gateway.yaml
 COPY contracts/proto/classifier.proto contracts/proto/classifier.proto
 # The SOAP client of complaint-soap is generated from this file (K3-08).

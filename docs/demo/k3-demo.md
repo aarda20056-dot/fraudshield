@@ -1,0 +1,194 @@
+# Demo girdisi: Kişi 3 adımları, kontrol listesi ve soru notları (K3-12)
+
+Kart: K3-12 (#36). Yazan Kişi 3. Demo senaryosunun ve kontrol listesinin sahibi ORT-07'dir (Kişi 5; `docs/demo-script.md`, `docs/demo-checklist.md`). Bu dosya o iki belgeye girdi verir: Kişi 3 halkasının adımları, demo öncesi denetimleri ve hoca sorularına kısa yanıtlar.
+
+Kurallar ([`decisions.md`](../decisions.md) §11, §13.6; #36):
+
+- Demo gerçek kiplerle yapılır: `MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`, `VITE_USE_MOCKS=false`. SOAP gerçek HTTP ve WSDL üzerinden çalışır.
+- Sorun çıkarsa sahte kipe geçilmez. Düşen servis yeniden başlatılır (§3).
+- `STATUS_STEP_SECONDS` varsayılan 60'ta kalır. Durum değişimi sahnede elle ilerletme betiğiyle tetiklenir.
+- Demo "aile daveti → kabul" adımıyla başlar. Bu yüzden demo hesapları arasında önceden aile grubu olmamalıdır.
+
+Süreler bir provadan ölçülmedi, tahmindir **(öneri)**. Prova 1'de ölçülüp güncellenir.
+
+## 1. Ana dalda henüz olmayanlar
+
+Bu dosya `main`'e göre yazıldı. Aşağıdaki adımlar ilgili PR birleşmeden sahnede çalışmaz:
+
+| Adım | Gerekli PR | `main`'deki durum |
+|---|---|---|
+| Guardian'ın bildirim zili ve bildirim merkezi (A5, A8) | #154 (K3-09) | Gateway `GET /notifications` sahte yanıt döner |
+| Guardian'ın "Yakınlarımın uyarıları" listesi (A5) | #154 (K3-09) | `GET /family-alerts` sahte yanıt döner |
+| İhbar ve `rawSoapEnvelope` paneli (A6) | #137 (K2-09) | `POST /complaints` sahte yanıt döner |
+| `/health` içinde `services.notification`, `services.linkCheck`, `modes.safeBrowsingMode` (K5) | #161 (K2-10) | Üç alan `null` |
+
+Mailpit'teki e-postalar (davet, yüksek risk uyarısı) ve SOAP servisi `main`'de gerçektir.
+
+## 2. Kişi 3 adımları (ORT-07 senaryosuna)
+
+### 2.1 Ön koşullar
+
+- §3'teki kontrol listesinin bütün maddeleri geçti.
+- Ekranda dört pencere hazır:
+  - **Tarayıcı 1:** korunan kişi, `demo.korunan@example.com` ile girişli, `/family` açık.
+  - **Tarayıcı 2** (ayrı profil): yakın, `demo.yakin@example.com` ile girişli. Daveti kabul eden kişi davetin gönderildiği adresle girmiş olmalı, yoksa 403 `FAMILY_INVITE_EMAIL_MISMATCH` alınır (`gateway/src/modules/family/handlers.js`).
+  - **Mailpit:** http://localhost:8025, gelen kutusu boş.
+  - **Terminal:** depo kökünde, elle ilerletme komutu yazılmış, yalnız ihbar numarası eksik.
+- Demo hesaplarının giriş bilgileri `db/seed/README.md` "Demo hesapları" bölümündedir. Burada tekrarlanmaz.
+- Örnek mesaj metni yazılmaz, yapıştırılır. Metinler ORT-07'nin girdi dosyasındadır (Kişi 1); entegrasyon senaryosundaki M1 aynı amaçlıdır ([`integration-scenario.md`](../integration-scenario.md)).
+
+### 2.2 Adımlar
+
+| # | Kim / nerede | Adım | Beklenen | Süre (öneri) |
+|---|---|---|---|---|
+| A1 | Korunan, Tarayıcı 1 | Ailem → grup kur (`POST /family-groups {name}`) | 201; korunan kişi `protected` üye | 20 sn |
+| A2 | Korunan, Tarayıcı 1 | `demo.yakin@example.com` adresine davet (`POST /family-groups/:id/invites {email}`) | 201; bekleyen davet listede; yanıtta token yok | 20 sn |
+| A3 | Yakın, Mailpit → Tarayıcı 2 | Davet e-postasını açar, `/family/invites/<token>` bağlantısına tıklar, kabul eder (`POST /family-invites/:token/accept`) | Mailpit'te Türkçe davet e-postası; kabulde 200, yakın `guardian` olur | 40 sn |
+| A4 | Korunan, Tarayıcı 1 | Analiz ekranına fraud mesajını yapıştırır (`POST /messages/analyze`) | `label = fraud`, `riskLevel = high`; Teknik ayrıntı panelinde `steps[]` içinde `notify`; `familyNotified = true` | 40 sn |
+| A5 | Yakın, Tarayıcı 2 ve Mailpit | Uyarıyı gösterir | Mailpit'te yakına "Yakınınıza şüpheli bir mesaj geldi" e-postası, mesaj metni ve link **yok**; bildirim zili en geç 30 sn içinde (ön yüz 30 sn'de bir yoklar) ve "Yakınlarımın uyarıları" listesinde uyarı (#154) | 40 sn |
+| A6 | Korunan, Tarayıcı 1 | Analiz sonucundan "İhbar et" (`POST /complaints {messageId}`) | 201; `complaintNo` `CMP-<yıl>-<8 karakter>`, durum `received`; ihbar detayında Teknik ayrıntı panelinde ham SOAP isteği ve yanıtı (#137) | 30 sn |
+| A7 | Terminal | Kurum durumunu elle ilerletir (§2.3) | `CMP-…: RECEIVED → IN_REVIEW (…)` | 10 sn |
+| A8 | Anlatım, sonra Tarayıcı 1 ve Mailpit | Eşitleme turu için **en çok 60 sn** beklenir; bu sırada SOAP ve eşitleme işi anlatılır (§2.4) | Korunan kişiye "İhbarınızın durumu değişti" e-postası; bildirim zilinde aynı bildirim (+ en çok 30 sn yoklama); ihbar detayında durum `in_review` | 60-90 sn |
+
+Toplam: yaklaşık 4-5 dk **(öneri)**. ORT-07'nin 6-8 dakikalık hedefinde admin panosu gibi öteki halkalara yer kalır.
+
+### 2.3 Durum değişimini tetikleme
+
+```bash
+docker compose exec complaint-soap node scripts/advance-status.js CMP-2026-XXXXXXXX
+```
+
+Komut `services/complaint-soap/README.md` "Durum zamanlayıcısı" bölümündendir. Betik kaydı bir sonraki duruma geçirir ve sonucu tek satırla basar. Kayıt yoksa ya da son durumdaysa çıkış kodu 1 olur.
+
+- `complaintNo` A6'da ekranda görünür. Ekrandan okunamazsa son ihbar §3'teki mongosh komutuyla (K6/K7 bloğundaki bağlantıyla) şöyle bulunur:
+
+  ```js
+  db.complaints.find({}, { complaintNo: 1, status: 1 }).sort({ createdAt: -1 }).limit(1)
+  ```
+
+- **Zamanlayıcıyla yarış.** `STATUS_STEP_SECONDS=60` olduğu için kurum zamanlayıcısı kaydı ihbardan 60-70 sn sonra kendisi de `IN_REVIEW` yapar (`services/complaint-soap/src/scheduler.js`). Betiği A6'dan hemen sonra çalıştırın. Geç kalınırsa betiğin çıktısı `IN_REVIEW → RESOLVED` olur; bu da geçerli bir gösterimdir. Eşitleme turu kurumu `RESOLVED` görürse `complaints.status` doğrudan `resolved` olur, `statusHistory[]` bir satır büyür ve bildirim "sonuçlandı" der (`gateway/src/jobs/complaintStatusSync.js`).
+- `REJECTED` göstermek istenirse: `docker compose exec complaint-soap node scripts/advance-status.js CMP-2026-XXXXXXXX REJECTED`.
+
+### 2.4 60 sn'lik bekleme için anlatım notu
+
+Gateway'deki eşitleme işi 60 sn'de bir açık ihbarlar için `GetComplaintStatus` çağırır (`SYNC_INTERVAL_MS`). Bekleme en çok 60 sn'dir. Bu sürede şunlar gösterilebilir **(öneri)**:
+
+1. `http://localhost:8001/complaint?wsdl`: `ComplaintService`, iki operasyon, `ComplaintFault`.
+2. İhbar detayındaki ham SOAP zarfı: `CreateComplaint` isteği ve `CreateComplaintResponse` yanıtı (#137).
+3. `clientReferenceNo` = ihbar edilen mesajın kimliği; aynı mesaj ikinci kez ihbar edilince kurumda ikinci kayıt açılmaz.
+4. Tur bitince: `complaints.statusHistory[]` yeni satır, `COMPLAINT_STATUS_CHANGED` bildirimi ihbarı yapana (yakına değil).
+
+### 2.5 Sahnede sorun çıkarsa
+
+Sahte kipe geçilmez. Servis yeniden başlatılır, `/health` yeniden denetlenir:
+
+| Belirti | Komut |
+|---|---|
+| İhbar 502 `COMPLAINT_SERVICE_UNAVAILABLE` ya da `services.complaintSoap = down` | `docker compose restart complaint-soap`, sonra ihbar "Tekrar gönder" ile yeniden denenir. Aynı `clientReferenceNo` kurumda ikinci kayıt açmaz |
+| Davet 502 `NOTIFICATION_SERVICE_UNAVAILABLE`; e-posta gelmiyor | `docker compose restart notification`; davet geri alındığı için yeniden gönderilir |
+| E-posta Mailpit'e düşmüyor ama davet 201 döndü | `docker compose restart mailpit`; kayıt `queued` kalır, notification 30 sn'lik turda yeniden dener (+1 dk, +5 dk) |
+| Durum değişmiyor | `docker compose logs gateway \| grep "complaint status sync"`: açılışta `complaint status sync is off` uyarısı varsa iş hiç başlamamıştır (`COMPLAINT_SOAP_URL` ya da `MONGO_URI` yok, `gateway/src/server.js`). Tur yalnız değişiklik ya da Fault olunca log yazar; `institution_complaints` kaydının durumu betikle değiştiyse bir sonraki turu bekleyin |
+
+Her yeniden başlatmadan sonra: `docker compose ps` ile `healthy`, sonra §3 K5.
+
+## 3. Demo öncesi kontrol listesi
+
+#36'daki maddeler. Her madde bir komutla doğrulanır. Tek madde eksikse demo başlamaz (ORT-07). Komutlar depo kökünde, yığın açıkken çalışır.
+
+Komutlardaki `<parola>` `.env` içindeki değerdir; buraya yazılmaz. mongosh komutları kök kullanıcının parolasını mongo konteynerinin kendi ortam değişkeninden (`MONGO_INITDB_ROOT_PASSWORD`, `db/docker-compose.mongo.yml`) okur, parola komut satırına girmez.
+
+| # | Madde | Doğrulama komutu | Beklenen |
+|---|---|---|---|
+| K1 | Yığın ayakta | `docker compose ps` | frontend, gateway, ml-service, link-check, notification, complaint-soap, mongo, mailpit çalışıyor; sağlık denetimi olanlar `healthy` |
+| K2 | `?wsdl` açılıyor | `curl -s "http://localhost:8001/complaint?wsdl" \| grep -c 'wsdl:service name="ComplaintService"'` | `1` |
+| K3 | complaint-soap sağlıklı | `curl -s http://localhost:8001/health` | `{"status":"ok","service":"complaint-soap","mongo":"up"}` |
+| K4 | Mailpit temiz | `curl -s http://localhost:8025/api/v1/info` | `"Messages":0` |
+| K5 | `/health` kipleri canlı, servisler dolu | `curl -s http://localhost:8080/health` | `modes.modelBackend = "real"`, `modes.safeBrowsingMode = "live"`; `services` altında `mongo`, `mlService`, `linkCheck`, `notification`, `complaintSoap` hepsi `"up"` (üç alan #161 ile dolar) |
+| K6 | Tam seed (`--reference-only` değil) | `npm run seed:check` ve aşağıdaki mongosh denetimi | `SONUÇ: 0 yetim, 0 uyumsuzluk`; `messages` 50.000 (`db/seed/README.md`) |
+| K7 | Demo hesapları hazır, aralarında aile grubu yok | Aşağıdaki mongosh denetimi | `demoHesap: 2`, `aileGrubu: 0` |
+| K8 | `STATUS_STEP_SECONDS` varsayılanda | `docker compose exec complaint-soap printenv STATUS_STEP_SECONDS` | `60` |
+| K9 | Elle ilerletme betiği konteynerde | `docker compose exec complaint-soap node scripts/advance-status.js` | Kullanım satırı, çıkış kodu 2 (argüman yok) |
+
+**K6 ve K7 için mongosh denetimi** (yalnız okur):
+
+```bash
+docker compose exec -T mongo sh -c 'mongosh --quiet -u admin -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin fraudshield' <<'JS'
+const emails = ['demo.korunan@example.com', 'demo.yakin@example.com'];
+const ids = db.users.find({ email: { $in: emails } }).toArray().map((u) => u._id);
+printjson({
+  demoHesap: ids.length,
+  aileGrubu: db.family_groups.countDocuments({ $or: [{ 'members.userId': { $in: ids } }, { 'invites.email': { $in: emails } }] }),
+  mesaj: db.messages.estimatedDocumentCount(),
+  sablon: db.notification_templates.countDocuments(),
+});
+JS
+```
+
+Beklenen (tam seed'den hemen sonra): `demoHesap: 2`, `aileGrubu: 0`, `mesaj: 50000`, `sablon: 6`. Bu blok 2026-12-15'te çalışan bir yığında denendi; bağlantı ve sözdizimi doğru, o veritabanı tam seed'li olmadığı için sayılar beklenenden farklıydı.
+
+K2, K3, K8 ve K9 komutları da aynı gün aynı yığında denendi. O yığında `STATUS_STEP_SECONDS` `5` çıktı; K8'in neden listede olduğunu gösterir.
+
+**Bir madde tutmazsa:**
+
+| Madde | Düzeltme |
+|---|---|
+| K4 Mailpit dolu | Mailpit arayüzünde (8025) bütün iletileri silin. (öneri) API ile: `curl -s -X DELETE http://localhost:8025/api/v1/messages`; bu uç depoda denenmedi, kullanmadan önce provada doğrulayın |
+| K5 kip `stub` / `mock` | `.env` içinde `MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`, `VITE_USE_MOCKS=false`; sonra `docker compose up -d --build --wait` |
+| K6 seed eksik ya da K7'de aile grubu var | `npm run seed -- --reset` (tam seed; `db/seed/README.md`), sonra `npm run seed:check` ve K7 yeniden. `--reset` 22 koleksiyonu boşaltır; demo hesapları yeniden oluşur ve seed onları hiçbir gruba koymaz |
+| K8 değer farklı | `.env` içindeki `STATUS_STEP_SECONDS` satırını silin ya da `60` yapın, `docker compose up -d complaint-soap` |
+| Herhangi bir servis `down` | §2.5'teki yeniden başlatma komutu |
+
+## 4. Olası hoca soruları ve kısa yanıt notları
+
+Kaynaklar parantez içindedir. Yanıtlar kısa tutuldu; ayrıntı [`docs/report/soa-k3.md`](../report/soa-k3.md) içindedir.
+
+**Neden SOAP?**
+SOA isteri SOAP ile iletişim istiyor ([`instructor-answers.md`](../instructor-answers.md), soru 3). Kurum ihbar sistemleri çoğunlukla WSDL ile tanımlı SOAP servisleridir; benzetim bu biçimi taklit eder ([`soa-layers.md`](../soa-layers.md) §6). WSDL operasyonları, alan kısıtlarını ve hata sözleşmesini tek, makinece okunur dosyada verir. İhbar seyrek bir işlem olduğu için SOAP zarfının ek boyutu önemsizdir; ölçümler PR #157 ile gelen `docs/protocol-comparison.md` §3-§4'tedir.
+
+**SOAP gerçek mi, yoksa sahte mi?**
+Gerçek. Gateway istemciyi WSDL dosyasından üretir ve HTTP üzerinden `POST /complaint` çağırır (`gateway/src/clients/complaintSoapClient.js`). Sahte yol yoktur. SoapUI aynı WSDL'yi içe aktarıp servisi çağırır (`services/complaint-soap/soapui/`).
+
+**Simülasyonun sınırı ne?**
+Benzetim yalnızca kurumun iç işleyişindedir: ihbarı inceleyen bir insan yok, durum zamanlayıcıyla (60 sn) ya da elle ilerletme betiğiyle ilerler. Sözleşme, zarf, HTTP taşıması, hata modeli ve veritabanı kaydı gerçektir. Kurum gerçek bir kuruma bağlı değildir; kendi koleksiyonu (`institution_complaints`) ve kendi DB kullanıcısı (`complaint_soap_rw`) vardır, gateway'in koleksiyonlarına dokunmaz (`decisions.md` §13.7). Hocanın cevabına göre simülasyon kabul ([`instructor-answers.md`](../instructor-answers.md), soru 3).
+
+**clientReferenceNo ne işe yarıyor?**
+İhbar edilen mesajın kimliğidir ve tekrar anahtarıdır. Aynı değerle ikinci `CreateComplaint` yeni kayıt açmaz, ilk kaydın numarasını döndürür (WSDL `wsdl:documentation`). Gateway yanıt alamadığı ya da `failed` olan bir ihbarı güvenle yeniden gönderebilir. Kural benzersiz indeksle korunur; eşzamanlı 10 istekte tek kayıt kaldığı testle gösterildi (`services/complaint-soap/test/mongo.integration.test.js`).
+
+**WSDL-first ne demek, neden?**
+Önce WSDL yazıldı (K3-01), servis ve istemci ondan çalışır. Servis aynı dosyayı `?wsdl` adresinde yayımlar, gateway istemcisi aynı dosyadan üretilir, SoapUI aynı dosyayı içe aktarır. Sözleşme tek yerde durduğu için iki taraf ayrışmaz. `clientReferenceNo` ve `category` desenleri WSDL, servis doğrulaması ve veritabanı doğrulayıcısında aynıdır; bir test WSDL ile servis desenlerinin eşit kaldığını denetler (`docs/soap-examples.md`, §1 notu).
+
+**Fault nasıl görünüyor?**
+`ComplaintFault {code, message}`; kodlar `INVALID_REQUEST`, `COMPLAINT_NOT_FOUND` (`soap:Client`) ve `INTERNAL_ERROR` (`soap:Server`). HTTP 500 ile döner (SOAP 1.1). İç ayrıntı yanıta girmez, yalnız loga yazılır (`services/complaint-soap/src/fault.js`). Örnek: [`docs/soap-examples.md`](../soap-examples.md) §3.
+
+**Durum değişikliğini kurum neden itmiyor, gateway neden soruyor?**
+SOAP 1.1 istek-yanıttır; kurumun gateway'i çağıracağı bir geri çağırma sözleşmesi yok. Gateway 60 sn'de bir açık ihbarları `GetComplaintStatus` ile sorar ve değişikliği `statusHistory[]` ile bildirime çevirir (`gateway/src/jobs/complaintStatusSync.js`).
+
+**Kurum kapalıysa ne olur?**
+İhbar 502 `COMPLAINT_SERVICE_UNAVAILABLE` döner, kayıt `failed` olur ve aynı `clientReferenceNo` ile yeniden denenebilir (`decisions.md` §13.3, §13.5). Eşitleme turu kuruma ulaşamazsa durur ve loglanır; hiçbir ihbarı `failed` yapmaz, sonraki tur yeniden dener.
+
+**Neden ayrı bir notification servisi?**
+Bildirimi üç süreç tetikliyor (analiz, aile daveti, ihbar durumu). Alıcı bulma, kanal tercihi, şablon, tekrar koruması ve yeniden deneme tek serviste durur; `notifications` kaydını yalnız o yazar (`soa-layers.md` §6; `decisions.md` §6). E-posta yavaş ve hataya açık olduğu için servis kaydı yazıp hemen 202 döner, e-postayı arkadan gönderir; analiz e-postayı beklemez. Servis 4. Altyapı hizmetleri katmanındadır.
+
+**Yeniden deneme nasıl çalışıyor, kuyruk var mı?**
+Ayrı kuyruk yok; durum kaydın üstünde: `status`, `attempts`, `nextAttemptAt`, `lastError`. İlk deneme hemen; başarısızsa +1 dk, sonra +5 dk; 3. başarısız denemede `failed`. 30 sn'lik tur zamanı gelen kaydı alırken `nextAttemptAt`'i 2 dk ileri iterek kilitler; aynı e-posta iki kez gitmez (`services/notification/src/delivery.js`).
+
+**Aynı olay iki kez gelirse?**
+`dedupeKey = <eventType>:<olay anahtarı>:<alıcı>:<channel>` benzersiz indekslidir. Kayıt `upsert` + `$setOnInsert` ile yazılır; ikinci olay yeni kayıt açmaz, e-posta yeniden gitmez (`services/notification/src/repository.js`).
+
+**Guardian mesajın metnini görüyor mu?**
+Varsayılan olarak hayır. Bildirim kaydı ve e-posta metni hiç taşımaz. Metin yalnızca korunan kişi `shareMessageText` tercihini açarsa `GET /family-alerts` yanıtına eklenir (`decisions.md` §4, §13.3).
+
+**Davet kabulü iki kez yapılırsa?**
+Kabul tek atomik güncellemedir: süzgeç token'ın açık olmasını ve kullanıcının üye olmamasını ister, güncelleme `acceptedAt` yazar ve üyeyi ekler. İkinci istek eşleşmez, 409 `FAMILY_INVITE_ALREADY_ACCEPTED` alır (`gateway/src/data/mongoStore.js`, `acceptInvite`). Sorgu [`docs/nosql/k3-input.md`](../nosql/k3-input.md) §1.3'tedir.
+
+**Bu bileşen 6 katmanın hangisinde?**
+
+| Bileşen | Katman |
+|---|---|
+| İhbar ve aile uyarısı süreçleri, eşitleme işi | 2. İş prosesi |
+| ComplaintService, family REST hizmeti | 3. İş hizmeti |
+| notification gönderimi | 4. Altyapı hizmetleri |
+| complaint-soap ve notification kodu, gateway istemcileri | 5. Bileşen gerçekleme |
+| Mailpit, kurum sistemi (`institution_complaints`) | 6. Operasyonel bileşenler |
+
+Kaynak: [`soa-layers.md`](../soa-layers.md) §1-§2, [`decisions.md`](../decisions.md) §13.1.

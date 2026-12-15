@@ -8,7 +8,7 @@ import { createApp } from '../../../services/complaint-soap/src/app.js';
 import { createMemoryRepository } from '../../../services/complaint-soap/test/helpers/memory-repository.js';
 
 /** Starts complaint-soap: { endpoint, port, repository, logLines, stop(), start() }. */
-export async function startComplaintSoap({ port = 0 } = {}) {
+export async function startComplaintSoap({ port = 0, repository = createMemoryRepository() } = {}) {
   const logLines = [];
   const destination = new Writable({
     write(chunk, encoding, done) {
@@ -16,7 +16,6 @@ export async function startComplaintSoap({ port = 0 } = {}) {
       done();
     },
   });
-  const repository = createMemoryRepository();
   const { app } = createApp({ logger: pino({ level: 'info' }, destination), repository });
 
   let server = null;
