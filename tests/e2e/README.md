@@ -69,7 +69,7 @@ Gateway'de bir modülün sahte olduğu (`gateway/src/modules/index.js` → `serv
 
 Sınıflandırmanın birim testleri yığın gerektirmez (sahte yanıt ve sahte `fetch` ile): `npm run test:e2e:unit` (`tests/e2e/lib/*.test.mjs`; `test:e2e`'nin `tests/e2e/*.test.mjs` desenine girmez).
 
-Yalnız `mongo` ve `gateway` açan bir ortamda (ör. #141'in CI işi) bilerek eksik bırakılanlar belirtilmeli, yoksa takım başarısız olur: `E2E_ALLOW_MISSING=mailpit,docker`.
+Yalnız `mongo` ve `gateway` açan bir ortamda bilerek eksik bırakılanlar belirtilmeli, yoksa takım başarısız olur: `E2E_ALLOW_MISSING=mailpit,docker`. CI işi bütün yığını açtığı için bunu kullanmaz (aşağıda **CI**).
 
 ## Senaryolar ve neye bağlı oldukları
 
@@ -104,6 +104,13 @@ Gateway imajı main'den yeniden derlenince senaryo 1, 2 ve 4'ün analiz adımlar
 
 ## CI
 
-CI'ya bağlanması Kişi 2'nin #141'i ("Gateway uçtan uca CI işi") birleştikten sonradır: o iş `node --test "tests/e2e/*.test.mjs"` koşuyor ve yalnız `mongo` ile `gateway`'i açıyor; orada Mailpit ve docker olmadığı için `E2E_ALLOW_MISSING=mailpit,docker` verilmeli (yoksa senaryolar bilerek başarısız olur). Tam koşu için işin compose adımına `notification`, `mailpit`, `complaint-soap` ve `ml-service` eklenmeli, tam seed (`npm run seed`, `roles` ve `blacklisted_domains` için) çalıştırılmalı ve komut `npm run test:e2e` olmalı.
+`.github/workflows/ci.yml` → `tests/e2e` işi (#141'de açıldı, #155'te genişletildi):
+
+1. `npm run test:e2e:unit`: sınıflandırma birim testleri (yığın gerekmez).
+2. Bütün yığın: `docker compose up -d --build --wait mongo mailpit gateway ml-service link-check notification complaint-soap` (stack işiyle aynı liste).
+3. Tam seed: `npm run seed -- --reset` (`roles`, `blacklisted_domains`, bildirim şablonları), ardından #141'in `seed-auth.mongosh.js` adımı.
+4. `E2E_DESTRUCTIVE=1 npm run test:e2e`: tek kullanımlık yığın olduğu için senaryo 6 da koşar.
+
+`E2E_ALLOW_MISSING` CI'da **verilmez**: hazır olmayan bir bağımlılık (Mailpit, docker, 5xx/401/403, bağlantı hatası) senaryoyu başarısız eder. Atlanan tek şey sahte modül imzası kanıtlanan uçlardır; birleşmemiş kartların (ör. #137) senaryoları bu yüzden "… bekleniyor" nedeniyle atlanır ve kart birleşince kendiliğinden koşmaya başlar.
 
 Bu dal K3-09'un #154'ü (`k3/K3-09-notifications-api`) üzerine kuruldu; #154 birleşince main'e göre güncellenmeli.
