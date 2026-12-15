@@ -25,6 +25,7 @@
 //              matched by a per-call exchangeId (client.lastRequest is shared
 //              between concurrent calls and is not used)
 import { randomUUID } from 'node:crypto';
+import { lookup as dnsLookup } from 'node:dns';
 import { fileURLToPath } from 'node:url';
 import soap from 'soap';
 
@@ -70,7 +71,7 @@ export class ComplaintTimeoutError extends ComplaintSoapError {
 export const endpointFor = (baseUrl) => new URL(SOAP_PATH, baseUrl).toString();
 
 /** Turns whatever the soap package threw into one of the typed errors above. */
-function toTypedError(err, rawSoapEnvelope, timeoutMs) {
+function toTypedError(err, rawSoapEnvelope, timeoutMs, resolvingHost) {
   const fault = err?.root?.Envelope?.Body?.Fault;
   if (fault) {
     // A Fault without ComplaintFault detail (the package's own "Invalid XML"
@@ -79,7 +80,10 @@ function toTypedError(err, rawSoapEnvelope, timeoutMs) {
     const code = FAULT_CODES.has(detail?.code) ? detail.code : 'INTERNAL_ERROR';
     return new ComplaintFaultError(code, detail?.message ?? String(fault.faultstring ?? ''), { rawSoapEnvelope, cause: err });
   }
-  if (TIMEOUT_CODES.has(err?.code)) return new ComplaintTimeoutError(timeoutMs, { rawSoapEnvelope, cause: err });
+  if (TIMEOUT_CODES.has(err?.code)) {
+    if (resolvingHost) return new ComplaintServiceUnavailableError('DNS lookup timed out', { rawSoapEnvelope, cause: err });
+    return new ComplaintTimeoutError(timeoutMs, { rawSoapEnvelope, cause: err });
+  }
   if (err?.response) {
     return new ComplaintServiceUnavailableError(`HTTP ${err.response.status} without a SOAP answer`, { rawSoapEnvelope, cause: err });
   }
@@ -98,6 +102,7 @@ export function createComplaintSoapClient({
   wsdlPath = DEFAULT_WSDL_PATH,
   timeoutMs = SOAP_TIMEOUT_MS,
   createClient = soap.createClientAsync,
+  lookup = dnsLookup,
 }) {
   if (!endpoint) throw new Error('createComplaintSoapClient: endpoint is required');
 
@@ -131,11 +136,19 @@ export function createComplaintSoapClient({
     }
     const exchangeId = randomUUID();
     requests.set(exchangeId, null);
+    let resolvingHost = false;
+    const trackedLookup = (hostname, options, callback) => {
+      resolvingHost = true;
+      lookup(hostname, options, (err, address, family) => {
+        resolvingHost = false;
+        callback(err, address, family);
+      });
+    };
     const headers = requestId ? { 'X-Request-Id': requestId } : {};
     try {
       const [result, rawResponse, , rawRequest] = await client[`${operation}Async`](
         args,
-        { timeout: timeoutMs, exchangeId },
+        { timeout: timeoutMs, exchangeId, lookup: trackedLookup },
         headers,
       );
       return { result, rawSoapEnvelope: { request: rawRequest ?? requests.get(exchangeId), response: rawResponse ?? null } };
@@ -144,7 +157,7 @@ export function createComplaintSoapClient({
         request: requests.get(exchangeId) ?? null,
         response: typeof err?.body === 'string' ? err.body : null,
       };
-      throw toTypedError(err, rawSoapEnvelope, timeoutMs);
+      throw toTypedError(err, rawSoapEnvelope, timeoutMs, resolvingHost);
     } finally {
       requests.delete(exchangeId);
     }

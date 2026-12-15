@@ -131,6 +131,16 @@ test('the gateway listens on PORT and serves /health, Swagger UI and the API', {
     const asAdmin = await fetch(`${base}/api/v1/stats/summary`, { headers: bearer('admin') });
     assert.equal(asAdmin.status, 503);
     assert.equal((await asAdmin.json()).code, 'SERVICE_UNAVAILABLE');
+
+    // A real process without MongoDB must not return the phase-1 mock as a
+    // successful complaint, even though contract tests can use mocks.
+    const complaint = await fetch(`${base}/api/v1/complaints`, {
+      method: 'POST',
+      headers: { ...bearer('user'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messageId: '507f1f77bcf86cd799439011' }),
+    });
+    assert.equal(complaint.status, 503);
+    assert.equal((await complaint.json()).code, 'SERVICE_UNAVAILABLE');
   } finally {
     child.kill();
     await exited;
