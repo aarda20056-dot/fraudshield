@@ -5,7 +5,7 @@
 1. complaint-soap durduruldu; POST /api/v1/complaints gönderildi.
    HTTP 504 COMPLAINT_SERVICE_TIMEOUT; complaints.status = failed.
    Beklenen teslim ölçütü: servis kapalıyken HTTP 502
-   COMPLAINT_SERVICE_UNAVAILABLE. Bu fark henüz çözülmedi.
+   COMPLAINT_SERVICE_UNAVAILABLE. Bu fark 6. adımda çözüldü.
 
 2. complaint-soap yeniden başlatıldı; aynı messageId tekrar gönderildi.
    HTTP 200; aynı clientReferenceNo ile durum received oldu.
@@ -38,3 +38,10 @@ Sorgulanan kayıtlar yalnız bu doğrulama için oluşturulan izole volume'dadı
    ComplaintServiceUnavailableError olarak sınıflandı. Gerçek HTTP yanıtı
    doğrulanmadı; odak testte DNS tamamlandıktan sonra yanıt vermeyen servis
    ComplaintTimeoutError olarak kaldı.
+
+6. Düzeltme sonrası tam Compose yığınında gerçek HTTP yanıtı (K2-10):
+   complaint-soap durdurulmuşken HTTP 502 COMPLAINT_SERVICE_UNAVAILABLE,
+   complaints.status = failed; yeniden başlatılınca aynı mesaj HTTP 200 ve
+   received; sonraki tekrar HTTP 409. Dondurulmuşken (docker pause) HTTP 504
+   COMPLAINT_SERVICE_TIMEOUT.
+   Kayıt: docs/evidence/gateway/10-error-mapping/error-mapping.md

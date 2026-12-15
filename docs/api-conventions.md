@@ -125,7 +125,7 @@ stats, education ve admin modülleri yeni bir kod gerektirirse kodu bu tabloya v
 
 ## 6. Alt servis hataları ve HTTP karşılıkları
 
-Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini gösterir. Satırlar K2-06, K2-08 ve K2-09'da kodlanır. K2-10'da her satır elle denenir (servis satırları `docker compose stop <servis>` ile) ve sonuç bu tabloya yazılır.
+Aşağıdaki tablo gateway'in alt servis hatalarını nasıl çevirdiğini gösterir. Satırlar K2-06, K2-08 ve K2-09'da kodlanır. Servis satırları K2-10'da `docker compose stop` ve `pause` ile elle denendi: [error-mapping.md](evidence/gateway/10-error-mapping/error-mapping.md). `ComplaintFault` satırı sahte SOAP istemcisiyle, otomatik testlerde denenir.
 
 | Durum | Gateway yanıtı | Kayıt |
 |---|---|---|

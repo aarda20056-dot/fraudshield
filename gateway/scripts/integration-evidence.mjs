@@ -54,17 +54,22 @@ const save = (file, parts) => {
   process.stdout.write(`${target}\n`);
 };
 
-async function healthy(service) {
-  compose(['up', '-d', '--no-deps', '--no-build', '--wait', '--wait-timeout', '60', service]);
-  await sleep(1_000);
+// GET /health answers "ok" only when every service behind the gateway is up.
+async function allHealthy() {
+  for (let i = 0; i < 60; i++) {
+    const { body } = await call('GET', '/health');
+    if (body.status === 'ok') return;
+    await sleep(1_000);
+  }
+  throw new Error('the stack did not become healthy again');
 }
 async function whileStopped(service, action) {
   compose(['stop', service]);
-  try { return await action(); } finally { await healthy(service); }
+  try { return await action(); } finally { compose(['start', service]); await allHealthy(); }
 }
 async function whilePaused(service, action) {
   compose(['pause', service]);
-  try { return await action(); } finally { compose(['unpause', service]); await healthy(service); }
+  try { return await action(); } finally { compose(['unpause', service]); await allHealthy(); }
 }
 
 async function safeBrowsing(health) {
@@ -148,14 +153,30 @@ async function tracing(analysis, secrets) {
   ]);
 }
 
-const credentials = { email: `kanit.${Date.now()}@example.com`, password: `Kanit-${randomBytes(9).toString('hex')}` };
-await call('POST', '/api/v1/auth/register', { ...credentials, fullName: 'Kanit Kullanicisi' });
-const session = await call('POST', '/api/v1/auth/login', credentials);
-accessToken = session.body.accessToken;
+// A family with one guardian, so that a high-risk analysis has somebody to notify.
+async function signUp(fullName) {
+  const credentials = { email: `kanit.${randomBytes(4).toString('hex')}@example.com`, password: `Kanit-${randomBytes(9).toString('hex')}` };
+  await call('POST', '/api/v1/auth/register', { ...credentials, fullName });
+  const { body } = await call('POST', '/api/v1/auth/login', credentials);
+  return { ...credentials, ...body };
+}
+const guardian = await signUp('Kanit Yakini');
+const user = await signUp('Kanit Kullanicisi');
+accessToken = user.accessToken;
+const group = await call('POST', '/api/v1/family-groups', { name: 'Kanit Ailesi' });
+await call('POST', `/api/v1/family-groups/${group.body.id}/invites`, { email: guardian.email });
+// The invite token is only in the e-mail; here it is read from the database.
+const inviteToken = mongosh(`print(db.family_groups.findOne({_id: ObjectId('${group.body.id}')}).invites[0].token)`);
+accessToken = guardian.accessToken;
+const accepted = await call('POST', `/api/v1/family-invites/${inviteToken}/accept`);
+if (accepted.status !== 200) throw new Error(`family invite was not accepted: ${accepted.status}`);
+accessToken = user.accessToken;
 const health = await call('GET', '/health');
 const analysis = await safeBrowsing(health);
+await allHealthy();
+await errorMapping();
+// Last, so that the scan for secrets also covers the failures above.
 await tracing(analysis, {
-  parola: credentials.password, 'erişim belirteci': accessToken, 'yenileme belirteci': session.body.refreshToken,
+  parola: user.password, 'erişim belirteci': user.accessToken, 'yenileme belirteci': user.refreshToken, 'aile daveti belirteci': inviteToken,
   'mesaj metni': LINK_TEXT, 'mesajdaki tam adres': TEST_URL,
 });
-await errorMapping();

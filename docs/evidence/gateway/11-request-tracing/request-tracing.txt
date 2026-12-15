@@ -1,0 +1,39 @@
+# Tek isteğin servis loglarında izlenmesi, 2026-12-15T17:05:40.527Z
+
+## Analiz: requestId ad2151e7-3ffb-48b7-8289-f213ca3264b1
+
+gateway:
+{"level":30,"time":1797354343349,"pid":1,"hostname":"3e08e90d5bb9","message_id":"6b2173670e5cf8b689e839b5","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","modelVersion":"stub-0.1","durationMs":2,"msg":"message classified"}
+{"level":30,"time":1797354343894,"pid":1,"hostname":"3e08e90d5bb9","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","req":{"method":"POST","url":"/api/v1/messages/analyze"},"res":{"statusCode":200},"responseTime":549,"msg":"request completed"}
+
+link-check:
+{"level":30,"time":1797354343820,"pid":1,"hostname":"de8e78d478c3","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","urlCount":1,"httpStatus":200,"durationMs":462,"msg":"safe browsing queried"}
+{"level":30,"time":1797354343828,"pid":1,"hostname":"de8e78d478c3","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","host":"testsafebrowsing.appspot.com","verdict":"malicious","source":"safe_browsing","mode":"live","durationMs":476,"msg":"link checked"}
+{"level":30,"time":1797354343829,"pid":1,"hostname":"de8e78d478c3","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","req":{"method":"POST","url":"/internal/link-check"},"res":{"statusCode":200},"responseTime":478,"msg":"request completed"}
+
+notification:
+{"level":30,"time":1797354343839,"pid":1,"hostname":"4f7a424867dd","name":"notification","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","eventType":"HIGH_RISK_DETECTED","userId":"6b2173640e5cf8b689e839b2","payload":{"messageId":"6b2173670e5cf8b689e839b5","label":"normal","riskScore":70,"riskLevel":"high"},"msg":"bildirim isteği alındı"}
+{"level":30,"time":1797354343850,"pid":1,"hostname":"4f7a424867dd","name":"notification","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","eventType":"HIGH_RISK_DETECTED","recipients":1,"recipientCount":1,"notificationIds":["6b2173670b7452c9546a98cd","6b2173670b7452c9546a98d0"],"msg":"bildirim kayıtları yazıldı"}
+{"level":30,"time":1797354343868,"pid":1,"hostname":"4f7a424867dd","name":"notification","requestId":"ad2151e7-3ffb-48b7-8289-f213ca3264b1","notificationId":"6b2173670b7452c9546a98cd","eventType":"HIGH_RISK_DETECTED","attempts":1,"smtpMessageId":"<d3cc3714-7da6-1d4c-b121-29212ef67d3f@fraudshield.local>","msg":"e-posta gönderildi"}
+
+## Aynı analiz ml-service'te: message_id 6b2173670e5cf8b689e839b5
+
+ml-service:
+{"event": "classify", "message_id": "6b2173670e5cf8b689e839b5", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 5, "model_version": "stub-0.1", "triggers": 0, "truncated": false, "duration_ms": 0.2}
+
+## İhbar: HTTP 201, requestId b2ff9f22-3e8a-43e7-8200-d58b10bcba61
+
+gateway:
+{"level":30,"time":1797354386873,"pid":1,"hostname":"3e08e90d5bb9","requestId":"b2ff9f22-3e8a-43e7-8200-d58b10bcba61","req":{"method":"POST","url":"/api/v1/complaints"},"res":{"statusCode":201},"responseTime":78,"msg":"request completed"}
+
+complaint-soap:
+{"level":30,"time":1797354386863,"pid":1,"hostname":"033349e05e93","name":"complaint-soap","requestId":"b2ff9f22-3e8a-43e7-8200-d58b10bcba61","operation":"CreateComplaint","clientReferenceNo":"6b2173670e5cf8b689e839b5","complaintNo":"CMP-2026-R9AFTNK7","msg":"ihbar kaydedildi"}
+
+## Gizli değer taraması (gateway 155, link-check 9, notification 299, ml-service 8, complaint-soap 107 satır)
+
+parola: yok
+erişim belirteci: yok
+yenileme belirteci: yok
+aile daveti belirteci: yok
+mesaj metni: yok
+mesajdaki tam adres: yok
