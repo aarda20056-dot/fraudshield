@@ -28,6 +28,9 @@ const PERFORMANCE_INDEXES = {
     // GET /family-alerts (#154, Erdem'in kararı): korunan üye başına {userId, riskLevel: 'high',
     // createdAt: {$gt: katılma}} ve createdAt'e göre yeni → eski. $or'un her kolu bu indeksi kullanır.
     [{ userId: 1, 'analysis.riskLevel': 1, createdAt: -1 }, { name: 'userId_riskLevel_createdAt' }],
+    // GET /messages (#167 incelemesi): kullanıcının geçmişi, {createdAt: -1, _id: -1} sırasıyla sayfalanır.
+    // _id sıralamadaki eşitlik bozucudur; indekste olunca SORT olmaz, sayfa kadar belge okunur.
+    [{ userId: 1, createdAt: -1, _id: -1 }, { name: 'userId_createdAt_id' }],
     // Stats malicious-domains: {createdAt aralığı, 'links.verdict': 'malicious'}. links bir dizi olduğu için
     // indeks multikey'dir; eşitlik alanı (verdict) önde, aralık (createdAt) arkada.
     [{ 'links.verdict': 1, createdAt: -1 }, { name: 'links.verdict_createdAt' }],

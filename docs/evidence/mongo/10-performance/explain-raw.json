@@ -16,7 +16,7 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2233a3a100000000000076"
+         "$oid": "6a295794a100000000000031"
         }
        }
       },
@@ -28,7 +28,7 @@
      ]
     },
     "queryHash": "78BC571E",
-    "planCacheKey": "7423D923",
+    "planCacheKey": "EE3478EB",
     "optimizationTimeMillis": 0,
     "maxIndexedOrSolutionsReached": false,
     "maxIndexedAndSolutionsReached": false,
@@ -52,7 +52,7 @@
         {
          "userId": {
           "$eq": {
-           "$oid": "6a2233a3a100000000000076"
+           "$oid": "6a295794a100000000000031"
           }
          }
         },
@@ -70,16 +70,16 @@
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 61,
+    "nReturned": 69,
     "executionTimeMillis": 21,
     "totalKeysExamined": 0,
     "totalDocsExamined": 50000,
     "executionStages": {
      "stage": "SORT",
-     "nReturned": 61,
-     "executionTimeMillisEstimate": 1,
-     "works": 50063,
-     "advanced": 61,
+     "nReturned": 69,
+     "executionTimeMillisEstimate": 2,
+     "works": 50071,
+     "advanced": 69,
      "needTime": 50001,
      "needYield": 0,
      "saveState": 50,
@@ -90,7 +90,7 @@
      },
      "memLimit": 104857600,
      "type": "simple",
-     "totalDataSizeSorted": 28637,
+     "totalDataSizeSorted": 32556,
      "usedDisk": false,
      "spills": 0,
      "spilledDataStorageSize": 0,
@@ -106,7 +106,7 @@
         {
          "userId": {
           "$eq": {
-           "$oid": "6a2233a3a100000000000076"
+           "$oid": "6a295794a100000000000031"
           }
          }
         },
@@ -117,11 +117,11 @@
         }
        ]
       },
-      "nReturned": 61,
-      "executionTimeMillisEstimate": 1,
+      "nReturned": 69,
+      "executionTimeMillisEstimate": 2,
       "works": 50001,
-      "advanced": 61,
-      "needTime": 49939,
+      "advanced": 69,
+      "needTime": 49931,
       "needYield": 0,
       "saveState": 50,
       "restoreState": 50,
@@ -135,7 +135,7 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a2233a3a100000000000076"
+      "$oid": "6a295794a100000000000031"
      },
      "analysis.label": "fraud",
      "analysis.riskScore": {
@@ -148,7 +148,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -181,7 +181,7 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2233a3a100000000000076"
+         "$oid": "6a295794a100000000000031"
         }
        }
       },
@@ -193,8 +193,8 @@
      ]
     },
     "queryHash": "78BC571E",
-    "planCacheKey": "7423D923",
-    "optimizationTimeMillis": 0,
+    "planCacheKey": "EE3478EB",
+    "optimizationTimeMillis": 1,
     "maxIndexedOrSolutionsReached": false,
     "maxIndexedAndSolutionsReached": false,
     "maxScansToExplodeReached": false,
@@ -223,7 +223,7 @@
       "direction": "forward",
       "indexBounds": {
        "userId": [
-        "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
+        "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
        ],
        "analysis.label": [
         "[\"fraud\", \"fraud\"]"
@@ -282,7 +282,7 @@
         "direction": "forward",
         "indexBounds": {
          "userId": [
-          "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
          ],
          "analysis.riskLevel": [
           "[MinKey, MaxKey]"
@@ -293,34 +293,82 @@
         }
        }
       }
+     },
+     {
+      "stage": "FETCH",
+      "filter": {
+       "$and": [
+        {
+         "analysis.label": {
+          "$eq": "fraud"
+         }
+        },
+        {
+         "analysis.riskScore": {
+          "$gte": 70
+         }
+        }
+       ]
+      },
+      "inputStage": {
+       "stage": "IXSCAN",
+       "keyPattern": {
+        "userId": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "userId_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ],
+        "_id": [
+         "[MaxKey, MinKey]"
+        ]
+       }
+      }
      }
     ]
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 61,
-    "executionTimeMillis": 0,
-    "totalKeysExamined": 62,
-    "totalDocsExamined": 61,
+    "nReturned": 69,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 70,
+    "totalDocsExamined": 69,
     "executionStages": {
      "stage": "FETCH",
-     "nReturned": 61,
+     "nReturned": 69,
      "executionTimeMillisEstimate": 0,
-     "works": 63,
-     "advanced": 61,
+     "works": 71,
+     "advanced": 69,
      "needTime": 0,
      "needYield": 0,
      "saveState": 0,
      "restoreState": 0,
      "isEOF": 1,
-     "docsExamined": 61,
+     "docsExamined": 69,
      "alreadyHasObj": 0,
      "inputStage": {
       "stage": "IXSCAN",
-      "nReturned": 61,
+      "nReturned": 69,
       "executionTimeMillisEstimate": 0,
-      "works": 62,
-      "advanced": 61,
+      "works": 70,
+      "advanced": 69,
       "needTime": 0,
       "needYield": 0,
       "saveState": 0,
@@ -347,7 +395,7 @@
       "direction": "forward",
       "indexBounds": {
        "userId": [
-        "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
+        "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
        ],
        "analysis.label": [
         "[\"fraud\", \"fraud\"]"
@@ -359,7 +407,7 @@
         "[70, inf.0]"
        ]
       },
-      "keysExamined": 62,
+      "keysExamined": 70,
       "seeks": 1,
       "dupsTested": 0,
       "dupsDropped": 0
@@ -370,7 +418,7 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a2233a3a100000000000076"
+      "$oid": "6a295794a100000000000031"
      },
      "analysis.label": "fraud",
      "analysis.riskScore": {
@@ -383,7 +431,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -419,21 +467,21 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2233a3a100000000000076"
+         "$oid": "6a295794a100000000000031"
         }
        }
       },
       {
        "createdAt": {
         "$gt": {
-         "$date": "2026-09-15T13:00:07.237Z"
+         "$date": "2026-09-16T14:46:32.072Z"
         }
        }
       }
      ]
     },
     "queryHash": "6515D99C",
-    "planCacheKey": "B5BEADEC",
+    "planCacheKey": "3865FA3C",
     "optimizationTimeMillis": 0,
     "maxIndexedOrSolutionsReached": false,
     "maxIndexedAndSolutionsReached": false,
@@ -466,14 +514,14 @@
          {
           "userId": {
            "$eq": {
-            "$oid": "6a2233a3a100000000000076"
+            "$oid": "6a295794a100000000000031"
            }
           }
          },
          {
           "createdAt": {
            "$gt": {
-            "$date": "2026-09-15T13:00:07.237Z"
+            "$date": "2026-09-16T14:46:32.072Z"
            }
           }
          }
@@ -494,7 +542,7 @@
     "executionStages": {
      "stage": "PROJECTION_SIMPLE",
      "nReturned": 20,
-     "executionTimeMillisEstimate": 1,
+     "executionTimeMillisEstimate": 0,
      "works": 50022,
      "advanced": 20,
      "needTime": 50001,
@@ -511,7 +559,7 @@
      "inputStage": {
       "stage": "SORT",
       "nReturned": 20,
-      "executionTimeMillisEstimate": 1,
+      "executionTimeMillisEstimate": 0,
       "works": 50022,
       "advanced": 20,
       "needTime": 50001,
@@ -525,7 +573,7 @@
       "memLimit": 104857600,
       "limitAmount": 20,
       "type": "simple",
-      "totalDataSizeSorted": 9199,
+      "totalDataSizeSorted": 9526,
       "usedDisk": false,
       "spills": 0,
       "spilledDataStorageSize": 0,
@@ -541,24 +589,24 @@
          {
           "userId": {
            "$eq": {
-            "$oid": "6a2233a3a100000000000076"
+            "$oid": "6a295794a100000000000031"
            }
           }
          },
          {
           "createdAt": {
            "$gt": {
-            "$date": "2026-09-15T13:00:07.237Z"
+            "$date": "2026-09-16T14:46:32.072Z"
            }
           }
          }
         ]
        },
-       "nReturned": 27,
-       "executionTimeMillisEstimate": 1,
+       "nReturned": 32,
+       "executionTimeMillisEstimate": 0,
        "works": 50001,
-       "advanced": 27,
-       "needTime": 49973,
+       "advanced": 32,
+       "needTime": 49968,
        "needYield": 0,
        "saveState": 50,
        "restoreState": 50,
@@ -573,12 +621,12 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a2233a3a100000000000076"
+      "$oid": "6a295794a100000000000031"
      },
      "analysis.riskLevel": "high",
      "createdAt": {
       "$gt": {
-       "$date": "2026-09-15T13:00:07.237Z"
+       "$date": "2026-09-16T14:46:32.072Z"
       }
      }
     },
@@ -595,7 +643,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -628,21 +676,21 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2233a3a100000000000076"
+         "$oid": "6a295794a100000000000031"
         }
        }
       },
       {
        "createdAt": {
         "$gt": {
-         "$date": "2026-09-15T13:00:07.237Z"
+         "$date": "2026-09-16T14:46:32.072Z"
         }
        }
       }
      ]
     },
     "queryHash": "6515D99C",
-    "planCacheKey": "B5BEADEC",
+    "planCacheKey": "3865FA3C",
     "optimizationTimeMillis": 0,
     "maxIndexedOrSolutionsReached": false,
     "maxIndexedAndSolutionsReached": false,
@@ -681,13 +729,13 @@
         "direction": "forward",
         "indexBounds": {
          "userId": [
-          "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
          ],
          "analysis.riskLevel": [
           "[\"high\", \"high\"]"
          ],
          "createdAt": [
-          "[new Date(9223372036854775807), new Date(1789477207237))"
+          "[new Date(9223372036854775807), new Date(1789569992072))"
          ]
         }
        }
@@ -741,16 +789,68 @@
          "direction": "forward",
          "indexBounds": {
           "userId": [
-           "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
+           "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
           ],
           "analysis.label": [
            "[MinKey, MaxKey]"
           ],
           "createdAt": [
-           "[new Date(9223372036854775807), new Date(1789477207237))"
+           "[new Date(9223372036854775807), new Date(1789569992072))"
           ],
           "analysis.riskScore": [
            "[MinKey, MaxKey]"
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "stage": "LIMIT",
+      "limitAmount": 20,
+      "inputStage": {
+       "stage": "PROJECTION_SIMPLE",
+       "transformBy": {
+        "userId": 1,
+        "text": 1,
+        "analysis": 1,
+        "createdAt": 1
+       },
+       "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+         "analysis.riskLevel": {
+          "$eq": "high"
+         }
+        },
+        "inputStage": {
+         "stage": "IXSCAN",
+         "keyPattern": {
+          "userId": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "userId_createdAt_id",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "userId": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "indexBounds": {
+          "userId": [
+           "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+          ],
+          "createdAt": [
+           "[new Date(9223372036854775807), new Date(1789569992072))"
+          ],
+          "_id": [
+           "[MaxKey, MinKey]"
           ]
          }
         }
@@ -837,13 +937,13 @@
         "direction": "forward",
         "indexBounds": {
          "userId": [
-          "[ObjectId('6a2233a3a100000000000076'), ObjectId('6a2233a3a100000000000076')]"
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
          ],
          "analysis.riskLevel": [
           "[\"high\", \"high\"]"
          ],
          "createdAt": [
-          "[new Date(9223372036854775807), new Date(1789477207237))"
+          "[new Date(9223372036854775807), new Date(1789569992072))"
          ]
         },
         "keysExamined": 20,
@@ -859,12 +959,12 @@
     "find": "messages",
     "filter": {
      "userId": {
-      "$oid": "6a2233a3a100000000000076"
+      "$oid": "6a295794a100000000000031"
      },
      "analysis.riskLevel": "high",
      "createdAt": {
       "$gt": {
-       "$date": "2026-09-15T13:00:07.237Z"
+       "$date": "2026-09-16T14:46:32.072Z"
       }
      }
     },
@@ -881,7 +981,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -917,7 +1017,7 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a29a0a8a100000000000056"
+         "$oid": "6a2af228a100000000000056"
         }
        }
       }
@@ -949,7 +1049,7 @@
         {
          "userId": {
           "$eq": {
-           "$oid": "6a29a0a8a100000000000056"
+           "$oid": "6a2af228a100000000000056"
           }
          }
         }
@@ -965,14 +1065,14 @@
     "nReturned": 20,
     "executionTimeMillis": 3,
     "totalKeysExamined": 0,
-    "totalDocsExamined": 7526,
+    "totalDocsExamined": 7378,
     "executionStages": {
      "stage": "SORT",
      "nReturned": 20,
      "executionTimeMillisEstimate": 0,
-     "works": 7548,
+     "works": 7400,
      "advanced": 20,
-     "needTime": 7527,
+     "needTime": 7379,
      "needYield": 0,
      "saveState": 7,
      "restoreState": 7,
@@ -983,7 +1083,7 @@
      "memLimit": 104857600,
      "limitAmount": 20,
      "type": "simple",
-     "totalDataSizeSorted": 11891,
+     "totalDataSizeSorted": 11971,
      "usedDisk": false,
      "spills": 0,
      "spilledDataStorageSize": 0,
@@ -999,23 +1099,23 @@
         {
          "userId": {
           "$eq": {
-           "$oid": "6a29a0a8a100000000000056"
+           "$oid": "6a2af228a100000000000056"
           }
          }
         }
        ]
       },
-      "nReturned": 127,
+      "nReturned": 116,
       "executionTimeMillisEstimate": 0,
-      "works": 7527,
-      "advanced": 127,
-      "needTime": 7399,
+      "works": 7379,
+      "advanced": 116,
+      "needTime": 7262,
       "needYield": 0,
       "saveState": 7,
       "restoreState": 7,
       "isEOF": 1,
       "direction": "forward",
-      "docsExamined": 7526
+      "docsExamined": 7378
      }
     }
    },
@@ -1023,7 +1123,7 @@
     "find": "notifications",
     "filter": {
      "userId": {
-      "$oid": "6a29a0a8a100000000000056"
+      "$oid": "6a2af228a100000000000056"
      },
      "channel": "in_app"
     },
@@ -1034,7 +1134,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1067,7 +1167,7 @@
       {
        "userId": {
         "$eq": {
-         "$oid": "6a29a0a8a100000000000056"
+         "$oid": "6a2af228a100000000000056"
         }
        }
       }
@@ -1105,7 +1205,7 @@
        "direction": "forward",
        "indexBounds": {
         "userId": [
-         "[ObjectId('6a29a0a8a100000000000056'), ObjectId('6a29a0a8a100000000000056')]"
+         "[ObjectId('6a2af228a100000000000056'), ObjectId('6a2af228a100000000000056')]"
         ],
         "channel": [
          "[\"in_app\", \"in_app\"]"
@@ -1122,7 +1222,7 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 20,
-    "executionTimeMillis": 0,
+    "executionTimeMillis": 1,
     "totalKeysExamined": 20,
     "totalDocsExamined": 20,
     "executionStages": {
@@ -1180,7 +1280,7 @@
        "direction": "forward",
        "indexBounds": {
         "userId": [
-         "[ObjectId('6a29a0a8a100000000000056'), ObjectId('6a29a0a8a100000000000056')]"
+         "[ObjectId('6a2af228a100000000000056'), ObjectId('6a2af228a100000000000056')]"
         ],
         "channel": [
          "[\"in_app\", \"in_app\"]"
@@ -1201,7 +1301,7 @@
     "find": "notifications",
     "filter": {
      "userId": {
-      "$oid": "6a29a0a8a100000000000056"
+      "$oid": "6a2af228a100000000000056"
      },
      "channel": "in_app"
     },
@@ -1212,7 +1312,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1243,14 +1343,14 @@
       {
        "messageId": {
         "$eq": {
-         "$oid": "6b1c0dedb10000000000429a"
+         "$oid": "6b1c2daeb1000000000092de"
         }
        }
       },
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2f4d20a100000000000009"
+         "$oid": "6a21f670a10000000000008f"
         }
        }
       }
@@ -1269,14 +1369,14 @@
        {
         "messageId": {
          "$eq": {
-          "$oid": "6b1c0dedb10000000000429a"
+          "$oid": "6b1c2daeb1000000000092de"
          }
         }
        },
        {
         "userId": {
          "$eq": {
-          "$oid": "6a2f4d20a100000000000009"
+          "$oid": "6a21f670a10000000000008f"
          }
         }
        }
@@ -1289,7 +1389,7 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 1,
-    "executionTimeMillis": 17,
+    "executionTimeMillis": 19,
     "totalKeysExamined": 0,
     "totalDocsExamined": 50000,
     "executionStages": {
@@ -1299,21 +1399,21 @@
        {
         "messageId": {
          "$eq": {
-          "$oid": "6b1c0dedb10000000000429a"
+          "$oid": "6b1c2daeb1000000000092de"
          }
         }
        },
        {
         "userId": {
          "$eq": {
-          "$oid": "6a2f4d20a100000000000009"
+          "$oid": "6a21f670a10000000000008f"
          }
         }
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 1,
+     "executionTimeMillisEstimate": 2,
      "works": 50001,
      "advanced": 1,
      "needTime": 49999,
@@ -1329,16 +1429,16 @@
     "find": "analysis_results",
     "filter": {
      "messageId": {
-      "$oid": "6b1c0dedb10000000000429a"
+      "$oid": "6b1c2daeb1000000000092de"
      },
      "userId": {
-      "$oid": "6a2f4d20a100000000000009"
+      "$oid": "6a21f670a10000000000008f"
      }
     },
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1366,14 +1466,14 @@
       {
        "messageId": {
         "$eq": {
-         "$oid": "6b1c0dedb10000000000429a"
+         "$oid": "6b1c2daeb1000000000092de"
         }
        }
       },
       {
        "userId": {
         "$eq": {
-         "$oid": "6a2f4d20a100000000000009"
+         "$oid": "6a21f670a10000000000008f"
         }
        }
       }
@@ -1390,7 +1490,7 @@
      "filter": {
       "userId": {
        "$eq": {
-        "$oid": "6a2f4d20a100000000000009"
+        "$oid": "6a21f670a10000000000008f"
        }
       }
      },
@@ -1411,7 +1511,7 @@
       "direction": "forward",
       "indexBounds": {
        "messageId": [
-        "[ObjectId('6b1c0dedb10000000000429a'), ObjectId('6b1c0dedb10000000000429a')]"
+        "[ObjectId('6b1c2daeb1000000000092de'), ObjectId('6b1c2daeb1000000000092de')]"
        ]
       }
      }
@@ -1421,7 +1521,7 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 1,
-    "executionTimeMillis": 0,
+    "executionTimeMillis": 1,
     "totalKeysExamined": 1,
     "totalDocsExamined": 1,
     "executionStages": {
@@ -1429,7 +1529,7 @@
      "filter": {
       "userId": {
        "$eq": {
-        "$oid": "6a2f4d20a100000000000009"
+        "$oid": "6a21f670a10000000000008f"
        }
       }
      },
@@ -1470,7 +1570,7 @@
       "direction": "forward",
       "indexBounds": {
        "messageId": [
-        "[ObjectId('6b1c0dedb10000000000429a'), ObjectId('6b1c0dedb10000000000429a')]"
+        "[ObjectId('6b1c2daeb1000000000092de'), ObjectId('6b1c2daeb1000000000092de')]"
        ]
       },
       "keysExamined": 1,
@@ -1484,16 +1584,16 @@
     "find": "analysis_results",
     "filter": {
      "messageId": {
-      "$oid": "6b1c0dedb10000000000429a"
+      "$oid": "6b1c2daeb1000000000092de"
      },
      "userId": {
-      "$oid": "6a2f4d20a100000000000009"
+      "$oid": "6a21f670a10000000000008f"
      }
     },
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1551,17 +1651,17 @@
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 7207,
-    "executionTimeMillis": 37,
+    "nReturned": 7168,
+    "executionTimeMillis": 39,
     "totalKeysExamined": 0,
     "totalDocsExamined": 50000,
     "executionStages": {
      "stage": "PROJECTION_SIMPLE",
-     "nReturned": 7207,
-     "executionTimeMillisEstimate": 5,
+     "nReturned": 7168,
+     "executionTimeMillisEstimate": 4,
      "works": 50001,
-     "advanced": 7207,
-     "needTime": 42793,
+     "advanced": 7168,
+     "needTime": 42832,
      "needYield": 0,
      "saveState": 50,
      "restoreState": 50,
@@ -1577,11 +1677,11 @@
         "$options": "i"
        }
       },
-      "nReturned": 7207,
-      "executionTimeMillisEstimate": 5,
+      "nReturned": 7168,
+      "executionTimeMillisEstimate": 3,
       "works": 50001,
-      "advanced": 7207,
-      "needTime": 42793,
+      "advanced": 7168,
+      "needTime": 42832,
       "needYield": 0,
       "saveState": 50,
       "restoreState": 50,
@@ -1607,7 +1707,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1686,16 +1786,16 @@
    },
    "executionStats": {
     "executionSuccess": true,
-    "nReturned": 7207,
-    "executionTimeMillis": 14,
-    "totalKeysExamined": 7207,
-    "totalDocsExamined": 7207,
+    "nReturned": 7168,
+    "executionTimeMillis": 24,
+    "totalKeysExamined": 7168,
+    "totalDocsExamined": 7168,
     "executionStages": {
      "stage": "PROJECTION_SIMPLE",
-     "nReturned": 7207,
-     "executionTimeMillisEstimate": 2,
-     "works": 7208,
-     "advanced": 7207,
+     "nReturned": 7168,
+     "executionTimeMillisEstimate": 10,
+     "works": 7169,
+     "advanced": 7168,
      "needTime": 0,
      "needYield": 0,
      "saveState": 7,
@@ -1706,10 +1806,10 @@
      },
      "inputStage": {
       "stage": "TEXT_MATCH",
-      "nReturned": 7207,
-      "executionTimeMillisEstimate": 2,
-      "works": 7208,
-      "advanced": 7207,
+      "nReturned": 7168,
+      "executionTimeMillisEstimate": 10,
+      "works": 7169,
+      "advanced": 7168,
       "needTime": 0,
       "needYield": 0,
       "saveState": 7,
@@ -1729,23 +1829,23 @@
       "docsRejected": 0,
       "inputStage": {
        "stage": "FETCH",
-       "nReturned": 7207,
-       "executionTimeMillisEstimate": 2,
-       "works": 7208,
-       "advanced": 7207,
+       "nReturned": 7168,
+       "executionTimeMillisEstimate": 10,
+       "works": 7169,
+       "advanced": 7168,
        "needTime": 0,
        "needYield": 0,
        "saveState": 7,
        "restoreState": 7,
        "isEOF": 1,
-       "docsExamined": 7207,
+       "docsExamined": 7168,
        "alreadyHasObj": 0,
        "inputStage": {
         "stage": "IXSCAN",
-        "nReturned": 7207,
-        "executionTimeMillisEstimate": 2,
-        "works": 7208,
-        "advanced": 7207,
+        "nReturned": 7168,
+        "executionTimeMillisEstimate": 7,
+        "works": 7169,
+        "advanced": 7168,
         "needTime": 0,
         "needYield": 0,
         "saveState": 7,
@@ -1763,9 +1863,9 @@
         "indexVersion": 2,
         "direction": "backward",
         "indexBounds": {},
-        "keysExamined": 7207,
+        "keysExamined": 7168,
         "seeks": 1,
-        "dupsTested": 7207,
+        "dupsTested": 7168,
         "dupsDropped": 0
        }
       }
@@ -1785,7 +1885,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1867,7 +1967,7 @@
      "memLimit": 104857600,
      "limitAmount": 20,
      "type": "simple",
-     "totalDataSizeSorted": 8318,
+     "totalDataSizeSorted": 7713,
      "usedDisk": false,
      "spills": 0,
      "spilledDataStorageSize": 0,
@@ -1878,11 +1978,11 @@
         "$eq": "pending"
        }
       },
-      "nReturned": 498,
+      "nReturned": 496,
       "executionTimeMillisEstimate": 0,
       "works": 1001,
-      "advanced": 498,
-      "needTime": 502,
+      "advanced": 496,
+      "needTime": 504,
       "needYield": 0,
       "saveState": 1,
       "restoreState": 1,
@@ -1905,7 +2005,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -1982,7 +2082,7 @@
    "executionStats": {
     "executionSuccess": true,
     "nReturned": 20,
-    "executionTimeMillis": 1,
+    "executionTimeMillis": 0,
     "totalKeysExamined": 20,
     "totalDocsExamined": 20,
     "executionStages": {
@@ -2070,7 +2170,7 @@
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -2123,7 +2223,7 @@
         ]
        },
        "queryHash": "55359C51",
-       "planCacheKey": "3AAA1706",
+       "planCacheKey": "3137FF58",
        "optimizationTimeMillis": 0,
        "maxIndexedOrSolutionsReached": false,
        "maxIndexedAndSolutionsReached": false,
@@ -2166,17 +2266,17 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 945,
+       "nReturned": 969,
        "executionTimeMillis": 31,
        "totalKeysExamined": 0,
        "totalDocsExamined": 50000,
        "executionStages": {
         "stage": "PROJECTION_SIMPLE",
-        "nReturned": 945,
-        "executionTimeMillisEstimate": 1,
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 2,
         "works": 50001,
-        "advanced": 945,
-        "needTime": 49055,
+        "advanced": 969,
+        "needTime": 49031,
         "needYield": 0,
         "saveState": 51,
         "restoreState": 51,
@@ -2210,11 +2310,11 @@
            }
           ]
          },
-         "nReturned": 945,
-         "executionTimeMillisEstimate": 1,
+         "nReturned": 969,
+         "executionTimeMillisEstimate": 2,
          "works": 50001,
-         "advanced": 945,
-         "needTime": 49055,
+         "advanced": 969,
+         "needTime": 49031,
          "needYield": 0,
          "saveState": 51,
          "restoreState": 51,
@@ -2225,23 +2325,23 @@
        }
       }
      },
-     "nReturned": 945,
-     "executionTimeMillisEstimate": 24
+     "nReturned": 969,
+     "executionTimeMillisEstimate": 23
     },
     {
      "$facet": {
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 945,
-        "executionTimeMillisEstimate": 24
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 23
        },
        {
         "$unwind": {
          "path": "$links"
         },
-        "nReturned": 945,
-        "executionTimeMillisEstimate": 24
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 23
        },
        {
         "$match": {
@@ -2249,8 +2349,8 @@
           "$eq": "malicious"
          }
         },
-        "nReturned": 945,
-        "executionTimeMillisEstimate": 24
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 23
        },
        {
         "$project": {
@@ -2291,7 +2391,7 @@
          },
          "_id": false
         },
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 24
        },
        {
@@ -2313,7 +2413,7 @@
           }
          ]
         },
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 24
        },
        {
@@ -2326,16 +2426,16 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 17088
+         "count": 18240
         },
-        "totalOutputDataSizeBytes": 48675,
+        "totalOutputDataSizeBytes": 51752,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 178,
-        "executionTimeMillisEstimate": 25
+        "nReturned": 190,
+        "executionTimeMillisEstimate": 24
        },
        {
         "$sort": {
@@ -2345,12 +2445,12 @@
          },
          "limit": 10
         },
-        "totalDataSizeSortedBytesEstimate": 3928,
+        "totalDataSizeSortedBytesEstimate": 3938,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 10,
-        "executionTimeMillisEstimate": 25
+        "executionTimeMillisEstimate": 24
        },
        {
         "$lookup": {
@@ -2388,7 +2488,7 @@
          "domain_1_source_1"
         ],
         "nReturned": 10,
-        "executionTimeMillisEstimate": 32
+        "executionTimeMillisEstimate": 31
        },
        {
         "$project": {
@@ -2421,12 +2521,12 @@
          "_id": false
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 32
+        "executionTimeMillisEstimate": 31
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 32
+     "executionTimeMillisEstimate": 31
     },
     {
      "$project": {
@@ -2440,11 +2540,11 @@
       "items": "$items"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 32
+     "executionTimeMillisEstimate": 31
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -2644,7 +2744,7 @@
         ]
        },
        "queryHash": "55359C51",
-       "planCacheKey": "3AAA1706",
+       "planCacheKey": "3137FF58",
        "optimizationTimeMillis": 0,
        "maxIndexedOrSolutionsReached": false,
        "maxIndexedAndSolutionsReached": false,
@@ -2691,16 +2791,16 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 945,
-       "executionTimeMillis": 12,
-       "totalKeysExamined": 945,
-       "totalDocsExamined": 945,
+       "nReturned": 969,
+       "executionTimeMillis": 10,
+       "totalKeysExamined": 969,
+       "totalDocsExamined": 969,
        "executionStages": {
         "stage": "PROJECTION_SIMPLE",
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 0,
-        "works": 946,
-        "advanced": 945,
+        "works": 970,
+        "advanced": 969,
         "needTime": 0,
         "needYield": 0,
         "saveState": 1,
@@ -2712,23 +2812,23 @@
         },
         "inputStage": {
          "stage": "FETCH",
-         "nReturned": 945,
+         "nReturned": 969,
          "executionTimeMillisEstimate": 0,
-         "works": 946,
-         "advanced": 945,
+         "works": 970,
+         "advanced": 969,
          "needTime": 0,
          "needYield": 0,
          "saveState": 1,
          "restoreState": 1,
          "isEOF": 1,
-         "docsExamined": 945,
+         "docsExamined": 969,
          "alreadyHasObj": 0,
          "inputStage": {
           "stage": "IXSCAN",
-          "nReturned": 945,
+          "nReturned": 969,
           "executionTimeMillisEstimate": 0,
-          "works": 946,
-          "advanced": 945,
+          "works": 970,
+          "advanced": 969,
           "needTime": 0,
           "needYield": 0,
           "saveState": 1,
@@ -2759,16 +2859,16 @@
             "(new Date(1797800400000), new Date(1792962000000)]"
            ]
           },
-          "keysExamined": 945,
+          "keysExamined": 969,
           "seeks": 1,
-          "dupsTested": 945,
+          "dupsTested": 969,
           "dupsDropped": 0
          }
         }
        }
       }
      },
-     "nReturned": 945,
+     "nReturned": 969,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -2776,14 +2876,14 @@
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 0
        },
        {
         "$unwind": {
          "path": "$links"
         },
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -2792,7 +2892,7 @@
           "$eq": "malicious"
          }
         },
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -2834,7 +2934,7 @@
          },
          "_id": false
         },
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 8
        },
        {
@@ -2856,7 +2956,7 @@
           }
          ]
         },
-        "nReturned": 945,
+        "nReturned": 969,
         "executionTimeMillisEstimate": 8
        },
        {
@@ -2869,15 +2969,15 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 17088
+         "count": 18240
         },
-        "totalOutputDataSizeBytes": 48675,
+        "totalOutputDataSizeBytes": 51752,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 178,
+        "nReturned": 190,
         "executionTimeMillisEstimate": 8
        },
        {
@@ -2888,7 +2988,7 @@
          },
          "limit": 10
         },
-        "totalDataSizeSortedBytesEstimate": 3928,
+        "totalDataSizeSortedBytesEstimate": 3938,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
@@ -2931,7 +3031,7 @@
          "domain_1_source_1"
         ],
         "nReturned": 10,
-        "executionTimeMillisEstimate": 12
+        "executionTimeMillisEstimate": 11
        },
        {
         "$project": {
@@ -2964,12 +3064,12 @@
          "_id": false
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 12
+        "executionTimeMillisEstimate": 11
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 12
+     "executionTimeMillisEstimate": 11
     },
     {
      "$project": {
@@ -2983,11 +3083,11 @@
       "items": "$items"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 12
+     "executionTimeMillisEstimate": 11
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -3238,17 +3338,17 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 425,
+       "nReturned": 444,
        "executionTimeMillis": 4,
        "totalKeysExamined": 0,
        "totalDocsExamined": 1500,
        "executionStages": {
         "stage": "PROJECTION_SIMPLE",
-        "nReturned": 425,
+        "nReturned": 444,
         "executionTimeMillisEstimate": 0,
         "works": 1501,
-        "advanced": 425,
-        "needTime": 1075,
+        "advanced": 444,
+        "needTime": 1056,
         "needYield": 0,
         "saveState": 2,
         "restoreState": 2,
@@ -3285,11 +3385,11 @@
            }
           ]
          },
-         "nReturned": 425,
+         "nReturned": 444,
          "executionTimeMillisEstimate": 0,
          "works": 1501,
-         "advanced": 425,
-         "needTime": 1075,
+         "advanced": 444,
+         "needTime": 1056,
          "needYield": 0,
          "saveState": 2,
          "restoreState": 2,
@@ -3300,7 +3400,7 @@
        }
       }
      },
-     "nReturned": 425,
+     "nReturned": 444,
      "executionTimeMillisEstimate": 1
     },
     {
@@ -3308,7 +3408,7 @@
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 425,
+        "nReturned": 444,
         "executionTimeMillisEstimate": 1
        },
        {
@@ -3347,16 +3447,16 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 28608
+         "count": 30912
         },
-        "totalOutputDataSizeBytes": 154662,
+        "totalOutputDataSizeBytes": 167118,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 298,
-        "executionTimeMillisEstimate": 1
+        "nReturned": 322,
+        "executionTimeMillisEstimate": 2
        },
        {
         "$sort": {
@@ -3364,12 +3464,12 @@
           "_id.week": 1
          }
         },
-        "totalDataSizeSortedBytesEstimate": 157046,
+        "totalDataSizeSortedBytesEstimate": 169694,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
-        "nReturned": 298,
-        "executionTimeMillisEstimate": 1
+        "nReturned": 322,
+        "executionTimeMillisEstimate": 2
        },
        {
         "$group": {
@@ -3385,17 +3485,17 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "total": 16992,
-         "weeks": 90522
+         "total": 17760,
+         "weeks": 97362
         },
-        "totalOutputDataSizeBytes": 139020,
+        "totalOutputDataSizeBytes": 148052,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 177,
-        "executionTimeMillisEstimate": 1
+        "nReturned": 185,
+        "executionTimeMillisEstimate": 2
        },
        {
         "$sort": {
@@ -3410,7 +3510,7 @@
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 10,
-        "executionTimeMillisEstimate": 1
+        "executionTimeMillisEstimate": 2
        },
        {
         "$lookup": {
@@ -3540,7 +3640,7 @@
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -3807,16 +3907,16 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 425,
-       "executionTimeMillis": 4,
-       "totalKeysExamined": 425,
+       "nReturned": 444,
+       "executionTimeMillis": 3,
+       "totalKeysExamined": 444,
        "totalDocsExamined": 0,
        "executionStages": {
         "stage": "PROJECTION_COVERED",
-        "nReturned": 425,
+        "nReturned": 444,
         "executionTimeMillisEstimate": 0,
-        "works": 426,
-        "advanced": 425,
+        "works": 445,
+        "advanced": 444,
         "needTime": 0,
         "needYield": 0,
         "saveState": 1,
@@ -3836,10 +3936,10 @@
            ]
           }
          },
-         "nReturned": 425,
+         "nReturned": 444,
          "executionTimeMillisEstimate": 0,
-         "works": 426,
-         "advanced": 425,
+         "works": 445,
+         "advanced": 444,
          "needTime": 0,
          "needYield": 0,
          "saveState": 1,
@@ -3868,7 +3968,7 @@
            "[\"\", {})"
           ]
          },
-         "keysExamined": 425,
+         "keysExamined": 444,
          "seeks": 1,
          "dupsTested": 0,
          "dupsDropped": 0
@@ -3876,7 +3976,7 @@
        }
       }
      },
-     "nReturned": 425,
+     "nReturned": 444,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -3884,7 +3984,7 @@
       "items": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 425,
+        "nReturned": 444,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -3923,15 +4023,15 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 28608
+         "count": 30912
         },
-        "totalOutputDataSizeBytes": 154662,
+        "totalOutputDataSizeBytes": 167118,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 298,
+        "nReturned": 322,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -3940,11 +4040,11 @@
           "_id.week": 1
          }
         },
-        "totalDataSizeSortedBytesEstimate": 157046,
+        "totalDataSizeSortedBytesEstimate": 169694,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
-        "nReturned": 298,
+        "nReturned": 322,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -3961,16 +4061,16 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "total": 16992,
-         "weeks": 90522
+         "total": 17760,
+         "weeks": 97362
         },
-        "totalOutputDataSizeBytes": 139020,
+        "totalOutputDataSizeBytes": 148052,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 177,
+        "nReturned": 185,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -4012,7 +4112,7 @@
          "number_1"
         ],
         "nReturned": 10,
-        "executionTimeMillisEstimate": 4
+        "executionTimeMillisEstimate": 3
        },
        {
         "$project": {
@@ -4093,12 +4193,12 @@
          "_id": false
         },
         "nReturned": 10,
-        "executionTimeMillisEstimate": 4
+        "executionTimeMillisEstimate": 3
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 4
+     "executionTimeMillisEstimate": 3
     },
     {
      "$project": {
@@ -4112,11 +4212,11 @@
       "items": "$items"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 4
+     "executionTimeMillisEstimate": 3
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -4368,16 +4468,16 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 51,
+       "nReturned": 52,
        "executionTimeMillis": 0,
-       "totalKeysExamined": 51,
-       "totalDocsExamined": 51,
+       "totalKeysExamined": 52,
+       "totalDocsExamined": 52,
        "executionStages": {
         "stage": "PROJECTION_DEFAULT",
-        "nReturned": 51,
+        "nReturned": 52,
         "executionTimeMillisEstimate": 0,
-        "works": 52,
-        "advanced": 51,
+        "works": 53,
+        "advanced": 52,
         "needTime": 0,
         "needYield": 0,
         "saveState": 1,
@@ -4395,23 +4495,23 @@
         },
         "inputStage": {
          "stage": "FETCH",
-         "nReturned": 51,
+         "nReturned": 52,
          "executionTimeMillisEstimate": 0,
-         "works": 52,
-         "advanced": 51,
+         "works": 53,
+         "advanced": 52,
          "needTime": 0,
          "needYield": 0,
          "saveState": 1,
          "restoreState": 1,
          "isEOF": 1,
-         "docsExamined": 51,
+         "docsExamined": 52,
          "alreadyHasObj": 0,
          "inputStage": {
           "stage": "IXSCAN",
-          "nReturned": 51,
+          "nReturned": 52,
           "executionTimeMillisEstimate": 0,
-          "works": 52,
-          "advanced": 51,
+          "works": 53,
+          "advanced": 52,
           "needTime": 0,
           "needYield": 0,
           "saveState": 1,
@@ -4432,7 +4532,7 @@
             "[\"2026-10-26\", \"2026-12-21\")"
            ]
           },
-          "keysExamined": 51,
+          "keysExamined": 52,
           "seeks": 1,
           "dupsTested": 0,
           "dupsDropped": 0
@@ -4441,7 +4541,7 @@
        }
       }
      },
-     "nReturned": 51,
+     "nReturned": 52,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -4449,7 +4549,7 @@
       "t": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 51,
+        "nReturned": 52,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -4547,7 +4647,7 @@
      "collectionScans": 1,
      "indexesUsed": [],
      "nReturned": 1,
-     "executionTimeMillisEstimate": 0
+     "executionTimeMillisEstimate": 1
     },
     {
      "$project": {
@@ -4678,11 +4778,11 @@
       "_id": false
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 0
+     "executionTimeMillisEstimate": 1
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -4946,16 +5046,16 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 51,
+       "nReturned": 52,
        "executionTimeMillis": 0,
-       "totalKeysExamined": 51,
-       "totalDocsExamined": 51,
+       "totalKeysExamined": 52,
+       "totalDocsExamined": 52,
        "executionStages": {
         "stage": "PROJECTION_DEFAULT",
-        "nReturned": 51,
+        "nReturned": 52,
         "executionTimeMillisEstimate": 0,
-        "works": 52,
-        "advanced": 51,
+        "works": 53,
+        "advanced": 52,
         "needTime": 0,
         "needYield": 0,
         "saveState": 1,
@@ -4973,23 +5073,23 @@
         },
         "inputStage": {
          "stage": "FETCH",
-         "nReturned": 51,
+         "nReturned": 52,
          "executionTimeMillisEstimate": 0,
-         "works": 52,
-         "advanced": 51,
+         "works": 53,
+         "advanced": 52,
          "needTime": 0,
          "needYield": 0,
          "saveState": 1,
          "restoreState": 1,
          "isEOF": 1,
-         "docsExamined": 51,
+         "docsExamined": 52,
          "alreadyHasObj": 0,
          "inputStage": {
           "stage": "IXSCAN",
-          "nReturned": 51,
+          "nReturned": 52,
           "executionTimeMillisEstimate": 0,
-          "works": 52,
-          "advanced": 51,
+          "works": 53,
+          "advanced": 52,
           "needTime": 0,
           "needYield": 0,
           "saveState": 1,
@@ -5010,7 +5110,7 @@
             "[\"2026-10-26\", \"2026-12-21\")"
            ]
           },
-          "keysExamined": 51,
+          "keysExamined": 52,
           "seeks": 1,
           "dupsTested": 0,
           "dupsDropped": 0
@@ -5019,7 +5119,7 @@
        }
       }
      },
-     "nReturned": 51,
+     "nReturned": 52,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -5027,7 +5127,7 @@
       "t": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 51,
+        "nReturned": 52,
         "executionTimeMillisEstimate": 0
        },
        {
@@ -5262,7 +5362,7 @@
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -5593,10 +5693,10 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 303,
-       "executionTimeMillis": 6,
+       "nReturned": 318,
+       "executionTimeMillis": 7,
        "totalKeysExamined": 0,
-       "totalDocsExamined": 682,
+       "totalDocsExamined": 684,
        "executionStages": {
         "stage": "CLUSTERED_IXSCAN",
         "filter": {
@@ -5650,11 +5750,11 @@
           }
          ]
         },
-        "nReturned": 303,
-        "executionTimeMillisEstimate": 1,
-        "works": 683,
-        "advanced": 303,
-        "needTime": 379,
+        "nReturned": 318,
+        "executionTimeMillisEstimate": 0,
+        "works": 685,
+        "advanced": 318,
+        "needTime": 366,
         "needYield": 0,
         "saveState": 1,
         "restoreState": 1,
@@ -5666,12 +5766,12 @@
         "maxRecord": {
          "$oid": "6b2841d00000000000000000"
         },
-        "docsExamined": 682
+        "docsExamined": 684
        }
       }
      },
-     "nReturned": 303,
-     "executionTimeMillisEstimate": 1
+     "nReturned": 318,
+     "executionTimeMillisEstimate": 0
     },
     {
      "$_internalUnpackBucket": {
@@ -5720,16 +5820,16 @@
        ]
       }
      },
-     "nReturned": 2146,
-     "executionTimeMillisEstimate": 1
+     "nReturned": 2136,
+     "executionTimeMillisEstimate": 0
     },
     {
      "$facet": {
       "series": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 2146,
-        "executionTimeMillisEstimate": 1
+        "nReturned": 2136,
+        "executionTimeMillisEstimate": 0
        },
        {
         "$group": {
@@ -5767,16 +5867,16 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 5376
+         "count": 5280
         },
-        "totalOutputDataSizeBytes": 28528,
+        "totalOutputDataSizeBytes": 28038,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 56,
-        "executionTimeMillisEstimate": 1
+        "nReturned": 55,
+        "executionTimeMillisEstimate": 0
        },
        {
         "$group": {
@@ -5792,17 +5892,17 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "weeks": 15120,
+         "weeks": 14859,
          "total": 672
         },
-        "totalOutputDataSizeBytes": 16971,
+        "totalOutputDataSizeBytes": 16710,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 1
+        "executionTimeMillisEstimate": 0
        },
        {
         "$sort": {
@@ -5811,12 +5911,12 @@
           "_id": 1
          }
         },
-        "totalDataSizeSortedBytesEstimate": 17667,
+        "totalDataSizeSortedBytesEstimate": 17406,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 1
+        "executionTimeMillisEstimate": 0
        },
        {
         "$lookup": {
@@ -5965,7 +6065,7 @@
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -6306,10 +6406,10 @@
       },
       "executionStats": {
        "executionSuccess": true,
-       "nReturned": 303,
-       "executionTimeMillis": 9,
+       "nReturned": 318,
+       "executionTimeMillis": 7,
        "totalKeysExamined": 0,
-       "totalDocsExamined": 682,
+       "totalDocsExamined": 684,
        "executionStages": {
         "stage": "CLUSTERED_IXSCAN",
         "filter": {
@@ -6363,11 +6463,11 @@
           }
          ]
         },
-        "nReturned": 303,
+        "nReturned": 318,
         "executionTimeMillisEstimate": 0,
-        "works": 683,
-        "advanced": 303,
-        "needTime": 379,
+        "works": 685,
+        "advanced": 318,
+        "needTime": 366,
         "needYield": 0,
         "saveState": 1,
         "restoreState": 1,
@@ -6379,11 +6479,11 @@
         "maxRecord": {
          "$oid": "6b2841d00000000000000000"
         },
-        "docsExamined": 682
+        "docsExamined": 684
        }
       }
      },
-     "nReturned": 303,
+     "nReturned": 318,
      "executionTimeMillisEstimate": 0
     },
     {
@@ -6433,16 +6533,16 @@
        ]
       }
      },
-     "nReturned": 2146,
-     "executionTimeMillisEstimate": 1
+     "nReturned": 2136,
+     "executionTimeMillisEstimate": 0
     },
     {
      "$facet": {
       "series": [
        {
         "$internalFacetTeeConsumer": {},
-        "nReturned": 2146,
-        "executionTimeMillisEstimate": 1
+        "nReturned": 2136,
+        "executionTimeMillisEstimate": 0
        },
        {
         "$group": {
@@ -6480,16 +6580,16 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "count": 5376
+         "count": 5280
         },
-        "totalOutputDataSizeBytes": 28528,
+        "totalOutputDataSizeBytes": 28038,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
-        "nReturned": 56,
-        "executionTimeMillisEstimate": 1
+        "nReturned": 55,
+        "executionTimeMillisEstimate": 4
        },
        {
         "$group": {
@@ -6505,17 +6605,17 @@
          }
         },
         "maxAccumulatorMemoryUsageBytes": {
-         "weeks": 15120,
+         "weeks": 14859,
          "total": 672
         },
-        "totalOutputDataSizeBytes": 16971,
+        "totalOutputDataSizeBytes": 16710,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "numBytesSpilledEstimate": 0,
         "spilledRecords": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 1
+        "executionTimeMillisEstimate": 4
        },
        {
         "$sort": {
@@ -6524,12 +6624,12 @@
           "_id": 1
          }
         },
-        "totalDataSizeSortedBytesEstimate": 17667,
+        "totalDataSizeSortedBytesEstimate": 17406,
         "usedDisk": false,
         "spills": 0,
         "spilledDataStorageSize": 0,
         "nReturned": 7,
-        "executionTimeMillisEstimate": 1
+        "executionTimeMillisEstimate": 4
        },
        {
         "$lookup": {
@@ -6555,7 +6655,7 @@
          "slug_1"
         ],
         "nReturned": 7,
-        "executionTimeMillisEstimate": 8
+        "executionTimeMillisEstimate": 6
        },
        {
         "$project": {
@@ -6646,12 +6746,12 @@
          "_id": false
         },
         "nReturned": 7,
-        "executionTimeMillisEstimate": 8
+        "executionTimeMillisEstimate": 6
        }
       ]
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 8
+     "executionTimeMillisEstimate": 6
     },
     {
      "$project": {
@@ -6674,11 +6774,11 @@
       "series": "$series"
      },
      "nReturned": 1,
-     "executionTimeMillisEstimate": 8
+     "executionTimeMillisEstimate": 6
     }
    ],
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -6907,7 +7007,7 @@
       {
        "updatedAt": {
         "$lte": {
-         "$date": "2026-12-15T20:36:28Z"
+         "$date": "2026-12-15T21:38:15Z"
         }
        }
       }
@@ -6931,7 +7031,7 @@
        {
         "updatedAt": {
          "$lte": {
-          "$date": "2026-12-15T20:36:28Z"
+          "$date": "2026-12-15T21:38:15Z"
          }
         }
        }
@@ -6946,7 +7046,7 @@
     "nReturned": 0,
     "executionTimeMillis": 0,
     "totalKeysExamined": 0,
-    "totalDocsExamined": 1434,
+    "totalDocsExamined": 1443,
     "executionStages": {
      "stage": "COLLSCAN",
      "filter": {
@@ -6959,7 +7059,7 @@
        {
         "updatedAt": {
          "$lte": {
-          "$date": "2026-12-15T20:36:28Z"
+          "$date": "2026-12-15T21:38:15Z"
          }
         }
        }
@@ -6967,15 +7067,15 @@
      },
      "nReturned": 0,
      "executionTimeMillisEstimate": 0,
-     "works": 1435,
+     "works": 1444,
      "advanced": 0,
-     "needTime": 1434,
+     "needTime": 1443,
      "needYield": 0,
      "saveState": 1,
      "restoreState": 1,
      "isEOF": 1,
      "direction": "forward",
-     "docsExamined": 1434
+     "docsExamined": 1443
     }
    },
    "command": {
@@ -6984,14 +7084,14 @@
      "status": "IN_REVIEW",
      "updatedAt": {
       "$lte": {
-       "$date": "2026-12-15T20:36:28Z"
+       "$date": "2026-12-15T21:38:15Z"
       }
      }
     },
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
@@ -7024,7 +7124,7 @@
       {
        "updatedAt": {
         "$lte": {
-         "$date": "2026-12-15T20:36:28Z"
+         "$date": "2026-12-15T21:38:15Z"
         }
        }
       }
@@ -7060,7 +7160,7 @@
         "[\"IN_REVIEW\", \"IN_REVIEW\"]"
        ],
        "updatedAt": [
-        "[new Date(-9223372036854775808), new Date(1797366988000)]"
+        "[new Date(-9223372036854775808), new Date(1797370695000)]"
        ]
       }
      }
@@ -7117,7 +7217,7 @@
         "[\"IN_REVIEW\", \"IN_REVIEW\"]"
        ],
        "updatedAt": [
-        "[new Date(-9223372036854775808), new Date(1797366988000)]"
+        "[new Date(-9223372036854775808), new Date(1797370695000)]"
        ]
       },
       "keysExamined": 0,
@@ -7133,14 +7233,405 @@
      "status": "IN_REVIEW",
      "updatedAt": {
       "$lte": {
-       "$date": "2026-12-15T20:36:28Z"
+       "$date": "2026-12-15T21:38:15Z"
       }
      }
     },
     "$db": "fs_k4_10_measure"
    },
    "serverInfo": {
-    "host": "73c04f82868a",
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S12": {
+  "query": "messages.find({userId: U}).sort({createdAt: -1, _id: -1}).limit(20)",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "userId": {
+      "$eq": {
+       "$oid": "6a295794a100000000000031"
+      }
+     }
+    },
+    "queryHash": "1F5C9CE8",
+    "planCacheKey": "99F45551",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "SORT",
+     "sortPattern": {
+      "createdAt": -1,
+      "_id": -1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      "direction": "forward"
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 19,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 50000,
+    "executionStages": {
+     "stage": "SORT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 2,
+     "works": 50022,
+     "advanced": 20,
+     "needTime": 50001,
+     "needYield": 0,
+     "saveState": 50,
+     "restoreState": 50,
+     "isEOF": 1,
+     "sortPattern": {
+      "createdAt": -1,
+      "_id": -1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "totalDataSizeSorted": 9278,
+     "usedDisk": false,
+     "spills": 0,
+     "spilledDataStorageSize": 0,
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      "nReturned": 472,
+      "executionTimeMillisEstimate": 2,
+      "works": 50001,
+      "advanced": 472,
+      "needTime": 49528,
+      "needYield": 0,
+      "saveState": 50,
+      "restoreState": 50,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 50000
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     }
+    },
+    "sort": {
+     "createdAt": -1,
+     "_id": -1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "userId": {
+      "$eq": {
+       "$oid": "6a295794a100000000000031"
+      }
+     }
+    },
+    "queryHash": "1F5C9CE8",
+    "planCacheKey": "99F45551",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "LIMIT",
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "keyPattern": {
+        "userId": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "userId_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ],
+        "_id": [
+         "[MaxKey, MinKey]"
+        ]
+       }
+      }
+     }
+    },
+    "rejectedPlans": [
+     {
+      "stage": "SORT",
+      "sortPattern": {
+       "createdAt": -1,
+       "_id": -1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 20,
+      "type": "simple",
+      "inputStage": {
+       "stage": "FETCH",
+       "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+         "userId": 1,
+         "analysis.riskLevel": 1,
+         "createdAt": -1
+        },
+        "indexName": "userId_riskLevel_createdAt",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "userId": [],
+         "analysis.riskLevel": [],
+         "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+         "userId": [
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+         ],
+         "analysis.riskLevel": [
+          "[MinKey, MaxKey]"
+         ],
+         "createdAt": [
+          "[MaxKey, MinKey]"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "stage": "SORT",
+      "sortPattern": {
+       "createdAt": -1,
+       "_id": -1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 20,
+      "type": "simple",
+      "inputStage": {
+       "stage": "FETCH",
+       "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+         "userId": 1,
+         "analysis.label": 1,
+         "createdAt": -1,
+         "analysis.riskScore": 1
+        },
+        "indexName": "userId_label_createdAt_riskScore_esr",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "userId": [],
+         "analysis.label": [],
+         "createdAt": [],
+         "analysis.riskScore": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+         "userId": [
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+         ],
+         "analysis.label": [
+          "[MinKey, MaxKey]"
+         ],
+         "createdAt": [
+          "[MaxKey, MinKey]"
+         ],
+         "analysis.riskScore": [
+          "[MinKey, MaxKey]"
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "stage": "LIMIT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 21,
+     "advanced": 20,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 20,
+      "advanced": 20,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 0,
+      "docsExamined": 20,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 20,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 0,
+       "keyPattern": {
+        "userId": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "userId_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ],
+        "_id": [
+         "[MaxKey, MinKey]"
+        ]
+       },
+       "keysExamined": 20,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0
+      }
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     }
+    },
+    "sort": {
+     "createdAt": -1,
+     "_id": -1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
     "port": 27017,
     "version": "7.0.50",
     "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"

@@ -11,6 +11,15 @@
     v: 2,
     key: {
       userId: 1,
+      'analysis.riskLevel': 1,
+      createdAt: -1
+    },
+    name: 'userId_riskLevel_createdAt'
+  },
+  {
+    v: 2,
+    key: {
+      userId: 1,
       'analysis.label': 1,
       createdAt: -1,
       'analysis.riskScore': 1
@@ -21,10 +30,10 @@
     v: 2,
     key: {
       userId: 1,
-      'analysis.riskLevel': 1,
-      createdAt: -1
+      createdAt: -1,
+      _id: -1
     },
-    name: 'userId_riskLevel_createdAt'
+    name: 'userId_createdAt_id'
   },
   {
     v: 2,
@@ -69,21 +78,21 @@
   {
     v: 2,
     key: {
+      userId: 1,
+      channel: 1,
+      createdAt: -1
+    },
+    name: 'userId_channel_createdAt'
+  },
+  {
+    v: 2,
+    key: {
       nextAttemptAt: 1
     },
     name: 'nextAttemptAt_1_queued',
     partialFilterExpression: {
       status: 'queued'
     }
-  },
-  {
-    v: 2,
-    key: {
-      userId: 1,
-      channel: 1,
-      createdAt: -1
-    },
-    name: 'userId_channel_createdAt'
   }
 ]
 ## db.analysis_results.getIndexes()
@@ -243,6 +252,14 @@
   {
     v: 2,
     key: {
+      expiresAt: 1
+    },
+    name: 'expiresAt_1',
+    expireAfterSeconds: 0
+  },
+  {
+    v: 2,
+    key: {
       domain: 1,
       source: 1
     },
@@ -256,13 +273,5 @@
       isActive: 1
     },
     name: 'domain_1_isActive_1'
-  },
-  {
-    v: 2,
-    key: {
-      expiresAt: 1
-    },
-    name: 'expiresAt_1',
-    expireAfterSeconds: 0
   }
 ]

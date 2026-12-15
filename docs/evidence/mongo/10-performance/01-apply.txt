@@ -1,6 +1,7 @@
 # 02-indexes.js → fraudshield
 messages           userId_label_createdAt_riskScore_esr
 messages           userId_riskLevel_createdAt
+messages           userId_createdAt_id
 messages           links.verdict_createdAt
 messages           text_tr
 notifications      userId_channel_createdAt
@@ -9,4 +10,4 @@ complaints         createdAt_reportedNumber
 institution_complaints status_updatedAt
 user_feedback      status_createdAt_id
 model_versions     isActive_1_single_active
-toplam: 10 performans indeksi
+toplam: 11 performans indeksi

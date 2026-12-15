@@ -200,6 +200,11 @@ try {
       text: "institution_complaints.find({status: 'IN_REVIEW', updatedAt: {$lte: kesim}}) (updateMany süzgeci; RECEIVED turu aynı biçimde)",
       before: findQuery('institution_complaints', { status: 'IN_REVIEW', updatedAt: { $lte: now } }),
     },
+    {
+      id: 'S12', title: 'GET /messages: kullanıcının mesaj geçmişi, süzgeçsiz ilk sayfa',
+      text: 'messages.find({userId: U}).sort({createdAt: -1, _id: -1}).limit(20)',
+      before: findQuery('messages', { userId: topUser._id }, { sort: { createdAt: -1, _id: -1 }, limit: 20 }),
+    },
   ];
 
   const results = {};
@@ -233,6 +238,36 @@ try {
   print("\n## 1b) text_tr kök bulma: 'kargonuz' araması");
   print(`$text {$search: 'kargonuz'}: ${target.messages.countDocuments({ $text: { $search: 'kargonuz' } })} belge `
     + `(kök 'kargo') · regex /kargonuz/i: ${target.messages.countDocuments({ text: /kargonuz/i })} belge`);
+
+  // ---------- 1c) Liste uçları: yeni indeks öteki indekslerin üstüne ne kazandırıyor ----------
+  print('\n## 1c) Liste uçları: GET /messages ve GET /complaints, ilk sayfa (limit 20), öteki bütün indeksler açık');
+  const PAGE = { sort: { createdAt: -1, _id: -1 }, limit: 20 };
+  const printPage = (label, coll, filter) => {
+    const page = findQuery(coll, filter, PAGE);
+    page.run(); // explain $indexStats'a yansımaz; gizleme de sayacı sıfırlar
+    const ex = page.explain();
+    const s = ex.executionStats;
+    print(`${label.padEnd(44)} keys=${s.totalKeysExamined} docs=${s.totalDocsExamined} nReturned=${s.nReturned} `
+      + `plan: ${planStages(findKey(ex, 'winningPlan')).join(' ← ')}`);
+  };
+  const PAGES = [
+    ['süzgeçsiz', {}],
+    ["analysis.label: 'fraud'", { 'analysis.label': 'fraud' }],
+    ["analysis.riskLevel: 'high'", { 'analysis.riskLevel': 'high' }],
+    ['createdAt: son 90 gün', { createdAt: { $gte: since } }],
+    ['text: /kargo/i', { text: /kargo/i }],
+  ];
+  for (const [state, hidden] of [['userId_createdAt_id yokken', true], ['userId_createdAt_id varken', false]]) {
+    target.runCommand({ collMod: 'messages', index: { name: 'userId_createdAt_id', hidden } });
+    print(`messages, ${state}:`);
+    for (const [label, filter] of PAGES) printPage(`  ${label}`, 'messages', { userId: topUser._id, ...filter });
+  }
+  const [topReporter] = target.complaints.aggregate([{ $group: { _id: '$userId', n: { $sum: 1 } } }, { $sort: { n: -1, _id: 1 } }, { $limit: 1 }]).toArray();
+  print(`complaints, en çok ihbarı olan kullanıcı (${topReporter.n} ihbar):`);
+  printPage('  bugünkü indekslerle', 'complaints', { userId: topReporter._id });
+  target.complaints.createIndex({ userId: 1, createdAt: -1, _id: -1 }, { name: 'tmp_userId_createdAt_id' });
+  printPage('  deneme {userId, createdAt: -1, _id: -1}', 'complaints', { userId: topReporter._id });
+  target.complaints.dropIndex('tmp_userId_createdAt_id'); // eklenmedi: docs/nosql/performance.md §2
 
   // ---------- 2) ESR kuralını bozan sıra: aralık alanı sıralamadan önce ----------
   print('\n## 2) ESR karşılaştırması (aynı S1 sorgusu, hint ile)');

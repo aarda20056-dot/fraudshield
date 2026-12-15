@@ -23,9 +23,9 @@
  },
  "profilKaydi": {
   "sayi": 5,
-  "ozet": "5ea269c01e84c001316c67aeb6b16d1d"
+  "ozet": "9ab674378f9bbf08c79feb643f06174b"
  },
- "belgeOzeti": "5d0336338abb2a5a66c1361f224021e9"
+ "belgeOzeti": "f6c2703f07a75105144adf6dac855a2a"
 }
 
 SONUÇ: iki koşuda da fraudshield değişmedi

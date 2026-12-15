@@ -59,7 +59,7 @@ Betik konteynerin içinde ve konteynerin kendi ortam değişkenleriyle çalış�
 
 ## Performans indeksleri (K4-10)
 
-`db/init/02-indexes.js`, 01-collections.js'ten sonra 10 performans indeksi kurar (ESR bileşik, Türkçe text, multikey, kapsayan, benzersiz + partial). Var olan bir volume'a getirmek ve ölçümü tekrarlamak için `bash db/evidence/10-performance.sh` (önce 02-indexes.js'i uygular, sonra hideIndex/unhideIndex ile önce/sonra ölçer; veriyi değiştirmez). Sonuçlar: [`performance.md`](performance.md). Ölçüm geçici bir kopyada yapılır; `fraudshield` verisi, profiler kayıtları ve ayarları değişmez (`bash db/evidence/performance-safety.sh` bunu hata senaryosuyla birlikte sınar).
+`db/init/02-indexes.js`, 01-collections.js'ten sonra 11 performans indeksi kurar (ESR bileşik, Türkçe text, multikey, kapsayan, benzersiz + partial). Var olan bir volume'a getirmek ve ölçümü tekrarlamak için `bash db/evidence/10-performance.sh` (önce 02-indexes.js'i uygular, sonra hideIndex/unhideIndex ile önce/sonra ölçer; veriyi değiştirmez). Sonuçlar: [`performance.md`](performance.md). Ölçüm geçici bir kopyada yapılır; `fraudshield` verisi, profiler kayıtları ve ayarları değişmez (`bash db/evidence/performance-safety.sh` bunu hata senaryosuyla birlikte sınar).
 
 ## Seed (K4-05)
 

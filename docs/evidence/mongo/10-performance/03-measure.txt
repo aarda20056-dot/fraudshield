@@ -1,120 +1,146 @@
-# K4-10 performans ölçümü · MongoDB 7.0.50 · NOW=2026-12-15T20:36:28.000Z · weeks=8 limit=10
-messages=50000 analysis_results=50000 notifications=7526 complaints=1500 user_feedback=1000
-ölçüm kullanıcısı U=6a2233a3a100000000000076 (476 mesaj) · bildirim kullanıcısı G=6a29a0a8a100000000000056 (127 in_app)
+# K4-10 performans ölçümü · MongoDB 7.0.50 · NOW=2026-12-15T21:38:15.000Z · weeks=8 limit=10
+messages=50000 analysis_results=50000 notifications=7378 complaints=1500 user_feedback=1000
+ölçüm kullanıcısı U=6a295794a100000000000031 (472 mesaj) · bildirim kullanıcısı G=6a2af228a100000000000056 (116 in_app)
 analysis_results.messageId tekrarı: 0
 
 ## 1) Önce / sonra (önce = 02-indexes.js indeksleri gizli)
 
 ### S1 ESR: kullanıcının yüksek puanlı dolandırıcılık mesajları (#46 örneği)
 messages.find({userId: U, 'analysis.label': 'fraud', 'analysis.riskScore': {$gte: 70}}).sort({createdAt: -1})
-S1   önce   keys=     0 docs= 50000 nReturned=   61 docs/nReturned=  819.7 süre=  25 ms (27, 25, 25)
+S1   önce   keys=     0 docs= 50000 nReturned=   69 docs/nReturned=  724.6 süre=  27 ms (24, 40, 27)
             plan: SORT ← COLLSCAN
-S1   sonra  keys=    62 docs=    61 nReturned=   61 docs/nReturned=    1.0 süre=   1 ms (1, 2, 1)
+S1   sonra  keys=    70 docs=    69 nReturned=   69 docs/nReturned=    1.0 süre=   2 ms (3, 2, 2)
             plan: FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)
 
 ### S2 GET /family-alerts kolu (#154): korunan üyenin yüksek riskli mesajları
 messages.find({userId: U, 'analysis.riskLevel': 'high', createdAt: {$gt: katılma}}).sort({createdAt: -1}).limit(20)
-S2   önce   keys=     0 docs= 50000 nReturned=   20 docs/nReturned= 2500.0 süre=  24 ms (24, 24, 24)
+S2   önce   keys=     0 docs= 50000 nReturned=   20 docs/nReturned= 2500.0 süre=  24 ms (25, 24, 24)
             plan: PROJECTION_SIMPLE ← SORT ← COLLSCAN
 S2   sonra  keys=    20 docs=    20 nReturned=   20 docs/nReturned=    1.0 süre=   1 ms (2, 1, 1)
             plan: LIMIT ← PROJECTION_SIMPLE ← FETCH ← IXSCAN(userId_riskLevel_createdAt)
 
 ### S3 GET /notifications (#154): uygulama içi bildirimler, ilk sayfa
 notifications.find({userId: G, channel: 'in_app'}).sort({createdAt: -1}).limit(20)
-S3   önce   keys=     0 docs=  7526 nReturned=   20 docs/nReturned=  376.3 süre=   5 ms (5, 5, 4)
+S3   önce   keys=     0 docs=  7378 nReturned=   20 docs/nReturned=  368.9 süre=   5 ms (5, 6, 5)
             plan: SORT ← COLLSCAN
-S3   sonra  keys=    20 docs=    20 nReturned=   20 docs/nReturned=    1.0 süre=   1 ms (1, 1, 0)
+S3   sonra  keys=    20 docs=    20 nReturned=   20 docs/nReturned=    1.0 süre=   1 ms (1, 2, 1)
             plan: LIMIT ← FETCH ← IXSCAN(userId_channel_createdAt)
 
 ### S4 Analiz kaydının son güncellemesi: results.updateOne({messageId, userId}) süzgeci
 analysis_results.find({messageId: M, userId: U})
-S4   önce   keys=     0 docs= 50000 nReturned=    1 docs/nReturned=50000.0 süre=  19 ms (20, 19, 19)
+S4   önce   keys=     0 docs= 50000 nReturned=    1 docs/nReturned=50000.0 süre=  23 ms (23, 23, 24)
             plan: COLLSCAN
-S4   sonra  keys=     1 docs=     1 nReturned=    1 docs/nReturned=    1.0 süre=   1 ms (1, 1, 1)
+S4   sonra  keys=     1 docs=     1 nReturned=    1 docs/nReturned=    1.0 süre=   1 ms (0, 1, 1)
             plan: FETCH ← IXSCAN(messageId_1)
 
 ### S5 Metin arama: 'kargo' geçen mesajlar
 önce: messages.find({text: /kargo/i}) · sonra: messages.find({$text: {$search: 'kargo'}})
-S5   önce   keys=     0 docs= 50000 nReturned= 7207 docs/nReturned=    6.9 süre=  47 ms (47, 51, 46)
+S5   önce   keys=     0 docs= 50000 nReturned= 7168 docs/nReturned=    7.0 süre=  54 ms (54, 54, 48)
             plan: PROJECTION_SIMPLE ← COLLSCAN
-S5   sonra  keys=  7207 docs=  7207 nReturned= 7207 docs/nReturned=    1.0 süre=  25 ms (24, 25, 26)
+S5   sonra  keys=  7168 docs=  7168 nReturned= 7168 docs/nReturned=    1.0 süre=  32 ms (41, 32, 24)
             plan: PROJECTION_SIMPLE ← TEXT_MATCH(text_tr) ← FETCH ← IXSCAN(text_tr)
 
 ### S6 Yönetici geri bildirim kuyruğu (K4-09): bekleyenler, ilk sayfa
 user_feedback.find({status: 'pending'}).sort({createdAt: 1, _id: 1}).limit(20)
-S6   önce   keys=     0 docs=  1000 nReturned=   20 docs/nReturned=   50.0 süre=   2 ms (2, 2, 2)
+S6   önce   keys=     0 docs=  1000 nReturned=   20 docs/nReturned=   50.0 süre=   2 ms (3, 2, 2)
             plan: SORT ← COLLSCAN
-S6   sonra  keys=    20 docs=    20 nReturned=   20 docs/nReturned=    1.0 süre=   1 ms (1, 2, 1)
+S6   sonra  keys=    20 docs=    20 nReturned=   20 docs/nReturned=    1.0 süre=   2 ms (1, 3, 2)
             plan: LIMIT ← FETCH ← IXSCAN(status_createdAt_id)
 
 ### S7 GET /stats/malicious-domains (weeks=8, limit=10)
 messages.aggregate(maliciousDomainsPipeline): $match {createdAt aralığı, 'links.verdict': 'malicious'}
-S7   önce   keys=     0 docs= 50000 nReturned=  945 docs/nReturned=   52.9 süre=  32 ms (33, 32, 31)
+S7   önce   keys=     0 docs= 50000 nReturned=  969 docs/nReturned=   51.6 süre=  31 ms (31, 31, 31)
             plan: PROJECTION_SIMPLE ← COLLSCAN
-S7   sonra  keys=   945 docs=   945 nReturned=  945 docs/nReturned=    1.0 süre=  13 ms (13, 12, 13)
+S7   sonra  keys=   969 docs=   969 nReturned=  969 docs/nReturned=    1.0 süre=  13 ms (13, 13, 12)
             plan: PROJECTION_SIMPLE ← FETCH ← IXSCAN(links.verdict_createdAt)
 
 ### S8 GET /stats/top-reported-numbers (weeks=8, limit=10)
 complaints.aggregate(topReportedNumbersPipeline): $match {createdAt aralığı, reportedNumber: {$type: 'string'}}
-S8   önce   keys=     0 docs=  1500 nReturned=  425 docs/nReturned=    3.5 süre=   5 ms (5, 4, 5)
+S8   önce   keys=     0 docs=  1500 nReturned=  444 docs/nReturned=    3.4 süre=   5 ms (5, 5, 5)
             plan: PROJECTION_SIMPLE ← COLLSCAN
-S8   sonra  keys=   425 docs=     0 nReturned=  425 docs/nReturned=    0.0 süre=   6 ms (6, 6, 7)
+S8   sonra  keys=   444 docs=     0 nReturned=  444 docs/nReturned=    0.0 süre=   5 ms (5, 6, 4)
             plan: PROJECTION_COVERED ← IXSCAN(createdAt_reportedNumber)
 
 ### S9 GET /stats/summary (weeks=8): daily_stats kovası, _id aralığı
 daily_stats.aggregate(summaryPipeline)
-S9   önce   keys=    51 docs=    51 nReturned=   51 docs/nReturned=    1.0 süre=   2 ms (3, 2, 2)
+S9   önce   keys=    52 docs=    52 nReturned=   52 docs/nReturned=    1.0 süre=   3 ms (3, 3, 2)
             plan: PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)
-S9   sonra  keys=    51 docs=    51 nReturned=   51 docs/nReturned=    1.0 süre=   3 ms (3, 3, 3)
+S9   sonra  keys=    52 docs=    52 nReturned=   52 docs/nReturned=    1.0 süre=   3 ms (4, 3, 3)
             plan: PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)
 
 ### S10 GET /stats/weekly-by-category (weeks=8): risk_events (time-series)
 risk_events.aggregate(weeklyByCategoryPipeline)
-S10  önce   keys=     0 docs=   682 nReturned=  303 docs/nReturned=    2.3 süre=   7 ms (6, 7, 8)
+S10  önce   keys=     0 docs=   684 nReturned=  318 docs/nReturned=    2.2 süre=   9 ms (9, 10, 8)
             plan: CLUSTERED_IXSCAN
-S10  sonra  keys=     0 docs=   682 nReturned=  303 docs/nReturned=    2.3 süre=   8 ms (9, 8, 8)
+S10  sonra  keys=     0 docs=   684 nReturned=  318 docs/nReturned=    2.2 süre=   8 ms (7, 8, 8)
             plan: CLUSTERED_IXSCAN
 
 ### S11 complaint-soap advanceDue (60 sn'de bir): vadesi gelen kurum kayıtları, boş tur
 institution_complaints.find({status: 'IN_REVIEW', updatedAt: {$lte: kesim}}) (updateMany süzgeci; RECEIVED turu aynı biçimde)
-S11  önce   keys=     0 docs=  1434 nReturned=    0 docs/nReturned= 1434/0 süre=   2 ms (2, 2, 1)
+S11  önce   keys=     0 docs=  1443 nReturned=    0 docs/nReturned= 1443/0 süre=   3 ms (3, 1, 3)
             plan: COLLSCAN
-S11  sonra  keys=     0 docs=     0 nReturned=    0 docs/nReturned=    0/0 süre=   1 ms (2, 0, 1)
+S11  sonra  keys=     0 docs=     0 nReturned=    0 docs/nReturned=    0/0 süre=   1 ms (2, 1, 0)
             plan: FETCH ← IXSCAN(status_updatedAt)
+
+### S12 GET /messages: kullanıcının mesaj geçmişi, süzgeçsiz ilk sayfa
+messages.find({userId: U}).sort({createdAt: -1, _id: -1}).limit(20)
+S12  önce   keys=     0 docs= 50000 nReturned=   20 docs/nReturned= 2500.0 süre=  23 ms (22, 33, 23)
+            plan: SORT ← COLLSCAN
+S12  sonra  keys=    20 docs=    20 nReturned=   20 docs/nReturned=    1.0 süre=   1 ms (1, 1, 1)
+            plan: LIMIT ← FETCH ← IXSCAN(userId_createdAt_id)
 
 ## Özet tablosu (Markdown)
 | Sorgu | Durum | Plan | keys | docs | nReturned | docs/nReturned | süre (ms, ortanca) |
 |---|---|---|---:|---:|---:|---:|---:|
-| S1 | önce | `SORT ← COLLSCAN` | 0 | 50000 | 61 | 819.7 | 25 |
-| S1 | sonra | `FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)` | 62 | 61 | 61 | 1.0 | 1 |
+| S1 | önce | `SORT ← COLLSCAN` | 0 | 50000 | 69 | 724.6 | 27 |
+| S1 | sonra | `FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)` | 70 | 69 | 69 | 1.0 | 2 |
 | S2 | önce | `PROJECTION_SIMPLE ← SORT ← COLLSCAN` | 0 | 50000 | 20 | 2500.0 | 24 |
 | S2 | sonra | `LIMIT ← PROJECTION_SIMPLE ← FETCH ← IXSCAN(userId_riskLevel_createdAt)` | 20 | 20 | 20 | 1.0 | 1 |
-| S3 | önce | `SORT ← COLLSCAN` | 0 | 7526 | 20 | 376.3 | 5 |
+| S3 | önce | `SORT ← COLLSCAN` | 0 | 7378 | 20 | 368.9 | 5 |
 | S3 | sonra | `LIMIT ← FETCH ← IXSCAN(userId_channel_createdAt)` | 20 | 20 | 20 | 1.0 | 1 |
-| S4 | önce | `COLLSCAN` | 0 | 50000 | 1 | 50000.0 | 19 |
+| S4 | önce | `COLLSCAN` | 0 | 50000 | 1 | 50000.0 | 23 |
 | S4 | sonra | `FETCH ← IXSCAN(messageId_1)` | 1 | 1 | 1 | 1.0 | 1 |
-| S5 | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50000 | 7207 | 6.9 | 47 |
-| S5 | sonra | `PROJECTION_SIMPLE ← TEXT_MATCH(text_tr) ← FETCH ← IXSCAN(text_tr)` | 7207 | 7207 | 7207 | 1.0 | 25 |
+| S5 | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50000 | 7168 | 7.0 | 54 |
+| S5 | sonra | `PROJECTION_SIMPLE ← TEXT_MATCH(text_tr) ← FETCH ← IXSCAN(text_tr)` | 7168 | 7168 | 7168 | 1.0 | 32 |
 | S6 | önce | `SORT ← COLLSCAN` | 0 | 1000 | 20 | 50.0 | 2 |
-| S6 | sonra | `LIMIT ← FETCH ← IXSCAN(status_createdAt_id)` | 20 | 20 | 20 | 1.0 | 1 |
-| S7 | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50000 | 945 | 52.9 | 32 |
-| S7 | sonra | `PROJECTION_SIMPLE ← FETCH ← IXSCAN(links.verdict_createdAt)` | 945 | 945 | 945 | 1.0 | 13 |
-| S8 | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 1500 | 425 | 3.5 | 5 |
-| S8 | sonra | `PROJECTION_COVERED ← IXSCAN(createdAt_reportedNumber)` | 425 | 0 | 425 | 0.0 | 6 |
-| S9 | önce | `PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)` | 51 | 51 | 51 | 1.0 | 2 |
-| S9 | sonra | `PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)` | 51 | 51 | 51 | 1.0 | 3 |
-| S10 | önce | `CLUSTERED_IXSCAN` | 0 | 682 | 303 | 2.3 | 7 |
-| S10 | sonra | `CLUSTERED_IXSCAN` | 0 | 682 | 303 | 2.3 | 8 |
-| S11 | önce | `COLLSCAN` | 0 | 1434 | 0 | 1434/0 | 2 |
+| S6 | sonra | `LIMIT ← FETCH ← IXSCAN(status_createdAt_id)` | 20 | 20 | 20 | 1.0 | 2 |
+| S7 | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 50000 | 969 | 51.6 | 31 |
+| S7 | sonra | `PROJECTION_SIMPLE ← FETCH ← IXSCAN(links.verdict_createdAt)` | 969 | 969 | 969 | 1.0 | 13 |
+| S8 | önce | `PROJECTION_SIMPLE ← COLLSCAN` | 0 | 1500 | 444 | 3.4 | 5 |
+| S8 | sonra | `PROJECTION_COVERED ← IXSCAN(createdAt_reportedNumber)` | 444 | 0 | 444 | 0.0 | 5 |
+| S9 | önce | `PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)` | 52 | 52 | 52 | 1.0 | 3 |
+| S9 | sonra | `PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)` | 52 | 52 | 52 | 1.0 | 3 |
+| S10 | önce | `CLUSTERED_IXSCAN` | 0 | 684 | 318 | 2.2 | 9 |
+| S10 | sonra | `CLUSTERED_IXSCAN` | 0 | 684 | 318 | 2.2 | 8 |
+| S11 | önce | `COLLSCAN` | 0 | 1443 | 0 | 1443/0 | 3 |
 | S11 | sonra | `FETCH ← IXSCAN(status_updatedAt)` | 0 | 0 | 0 | 0/0 | 1 |
+| S12 | önce | `SORT ← COLLSCAN` | 0 | 50000 | 20 | 2500.0 | 23 |
+| S12 | sonra | `LIMIT ← FETCH ← IXSCAN(userId_createdAt_id)` | 20 | 20 | 20 | 1.0 | 1 |
 
 ## 1b) text_tr kök bulma: 'kargonuz' araması
-$text {$search: 'kargonuz'}: 7207 belge (kök 'kargo') · regex /kargonuz/i: 0 belge
+$text {$search: 'kargonuz'}: 7168 belge (kök 'kargo') · regex /kargonuz/i: 0 belge
+
+## 1c) Liste uçları: GET /messages ve GET /complaints, ilk sayfa (limit 20), öteki bütün indeksler açık
+messages, userId_createdAt_id yokken:
+  süzgeçsiz                                  keys=472 docs=472 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_riskLevel_createdAt)
+  analysis.label: 'fraud'                    keys=69 docs=69 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)
+  analysis.riskLevel: 'high'                 keys=69 docs=69 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_riskLevel_createdAt)
+  createdAt: son 90 gün                      keys=239 docs=235 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_riskLevel_createdAt)
+  text: /kargo/i                             keys=472 docs=472 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_riskLevel_createdAt)
+messages, userId_createdAt_id varken:
+  süzgeçsiz                                  keys=20 docs=20 nReturned=20 plan: LIMIT ← FETCH ← IXSCAN(userId_createdAt_id)
+  analysis.label: 'fraud'                    keys=69 docs=69 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)
+  analysis.riskLevel: 'high'                 keys=69 docs=69 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_riskLevel_createdAt)
+  createdAt: son 90 gün                      keys=20 docs=20 nReturned=20 plan: LIMIT ← FETCH ← IXSCAN(userId_createdAt_id)
+  text: /kargo/i                             keys=125 docs=125 nReturned=20 plan: LIMIT ← FETCH ← IXSCAN(userId_createdAt_id)
+complaints, en çok ihbarı olan kullanıcı (25 ihbar):
+  bugünkü indekslerle                        keys=25 docs=25 nReturned=20 plan: SORT ← FETCH ← IXSCAN(userId_1_messageId_1)
+  deneme {userId, createdAt: -1, _id: -1}    keys=20 docs=20 nReturned=20 plan: LIMIT ← FETCH ← IXSCAN(tmp_userId_createdAt_id)
 
 ## 2) ESR karşılaştırması (aynı S1 sorgusu, hint ile)
-userId_label_createdAt_riskScore_esr   keys=62 docs=61 nReturned=61 süre=2 ms SORT aşaması: yok (indeks sırası)
+userId_label_createdAt_riskScore_esr   keys=70 docs=69 nReturned=69 süre=2 ms SORT aşaması: yok (indeks sırası)
                                        plan: FETCH ← IXSCAN(userId_label_createdAt_riskScore_esr)
-tmp_esr_violation                      keys=61 docs=61 nReturned=61 süre=2 ms SORT aşaması: VAR (bellekte sıralama)
+tmp_esr_violation                      keys=69 docs=69 nReturned=69 süre=1 ms SORT aşaması: VAR (bellekte sıralama)
                                        plan: FETCH ← SORT ← IXSCAN(tmp_esr_violation)
 
 ## 3) Kapsayan sorgu: blacklisted_domains {domain: 1, isActive: 1}
@@ -122,11 +148,11 @@ projeksiyon {_id:0, domain:1, isActive:1}  plan: PROJECTION_COVERED ← IXSCAN(d
 projeksiyonsuz (tüm belge)                 plan: FETCH ← IXSCAN(domain_1_isActive_1) keys=1 docs=1 nReturned=1
 
 ## 4) Tam ve partial indeks boyutu: notifications {nextAttemptAt: 1}
-belge=7526 status:'queued'=0
+belge=7378 status:'queued'=0
 tam     tmp_nextAttemptAt_full  45056 bayt (her belge bir anahtar; null değerler de girer)
 partial nextAttemptAt_1_queued  8192 bayt (yalnız status: 'queued')
 claimDueEmail (notification, yeniden deneme turu) plan: FETCH ← IXSCAN(nextAttemptAt_1_queued)
-markAllRead (notification, tümünü okundu yap) plan: FETCH ← IXSCAN(userId_channel_createdAt) keys=127 docs=127 nReturned=41
+markAllRead (notification, tümünü okundu yap) plan: FETCH ← IXSCAN(userId_channel_createdAt) keys=116 docs=116 nReturned=34
 
 ## 5) model_versions {isActive: 1} benzersiz + partial (deneme veritabanı)
 iki pasif + bir aktif sürüm eklendi: tamam
@@ -134,22 +160,24 @@ ikinci aktif sürüm: reddedildi, kod 11000 (DuplicateKey)
 findOne({isActive: true}) plan: FETCH ← IXSCAN(isActive_1_single_active)
 
 ## 6) Kova (bucket) kazancı: aynı 8 haftalık özet
-daily_stats (gün kovası)     docs=51 süre=2 ms (2, 1, 2) plan: PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)
-analysis_results (ham kayıt) docs=50000 süre=1022 ms (860, 1195, 1022) plan: PROJECTION_SIMPLE ← COLLSCAN
-kazanç: 980x daha az belge, 511.0x daha hızlı
+daily_stats (gün kovası)     docs=52 süre=3 ms (3, 3, 1) plan: PROJECTION_DEFAULT ← FETCH ← IXSCAN(_id_)
+analysis_results (ham kayıt) docs=50000 süre=839 ms (839, 881, 790) plan: PROJECTION_SIMPLE ← COLLSCAN
+kazanç: 962x daha az belge, 279.7x daha hızlı
 
 ## 7) Profiler (slowms: 50): yakalanan yavaş işlemler
-1189 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29060 docs=79060 n=1
-1016 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29060 docs=79060 n=1
- 857 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29060 docs=79060 n=1
- 788 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29060 docs=79060 n=1
+ 877 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29132 docs=79132 n=1
+ 836 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29132 docs=79132 n=1
+ 802 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29132 docs=79132 n=1
+ 787 ms aggregate  fs_k4_10_measure.analysis_results COLLSCAN                                           keys=29132 docs=79132 n=1
+  63 ms getMore    fs_k4_10_measure.messages        COLLSCAN                                           keys=0 docs=49327 n=7067
 
 ## $indexStats (ölçüm kopyası): her indeksin bu ölçümdeki kullanım sayısı
-messages                _id_                                     ops=72650
+messages                _id_                                     ops=72830
 messages                links.verdict_createdAt                  ops=5
 messages                text_tr                                  ops=5
-messages                userId_label_createdAt_riskScore_esr     ops=8
-messages                userId_riskLevel_createdAt               ops=4
+messages                userId_createdAt_id                      ops=3
+messages                userId_label_createdAt_riskScore_esr     ops=10
+messages                userId_riskLevel_createdAt               ops=9
 analysis_results        _id_                                     ops=1
 analysis_results        messageId_1                              ops=4
 notifications           _id_                                     ops=0
@@ -159,7 +187,7 @@ notifications           userId_channel_createdAt                 ops=4
 complaints              _id_                                     ops=0
 complaints              createdAt_reportedNumber                 ops=5
 complaints              status_1_lastSyncedAt_1__id_1            ops=0
-complaints              userId_1_messageId_1                     ops=0
+complaints              userId_1_messageId_1                     ops=1
 institution_complaints  _id_                                     ops=0
 institution_complaints  clientReferenceNo_1                      ops=0
 institution_complaints  complaintNo_1                            ops=0
@@ -181,7 +209,7 @@ model_versions          version_1                                ops=0
 scam_categories         _id_                                     ops=0
 scam_categories         slug_1                                   ops=0
 
-ölçümde kullanılmamış (_id_ hariç): notifications.dedupeKey_1, notifications.nextAttemptAt_1_queued, complaints.status_1_lastSyncedAt_1__id_1, complaints.userId_1_messageId_1, institution_complaints.clientReferenceNo_1, institution_complaints.complaintNo_1, user_feedback.userId_1_messageId_1, blacklisted_domains.domain_1_isActive_1, blacklisted_domains.expiresAt_1, model_versions.version_1, scam_categories.slug_1
+ölçümde kullanılmamış (_id_ hariç): notifications.dedupeKey_1, notifications.nextAttemptAt_1_queued, complaints.status_1_lastSyncedAt_1__id_1, institution_complaints.clientReferenceNo_1, institution_complaints.complaintNo_1, user_feedback.userId_1_messageId_1, blacklisted_domains.domain_1_isActive_1, blacklisted_domains.expiresAt_1, model_versions.version_1, scam_categories.slug_1
 
 ## $indexStats (fraudshield): konteyner başladığından beri kullanım sayısı
 users                   _id_                                     ops=0
@@ -218,7 +246,7 @@ training_samples        _id_                                     ops=0
 training_samples        label_1_split_1                          ops=0
 training_samples        textHash_1                               ops=0
 model_versions          _id_                                     ops=0
-model_versions          isActive_1_single_active                 ops=0
+model_versions          isActive_1_single_active                 ops=1
 model_versions          version_1                                ops=0
 blacklisted_domains     _id_                                     ops=0
 blacklisted_domains     domain_1_isActive_1                      ops=0
@@ -233,11 +261,12 @@ family_groups           ownerId_1                                ops=0
 messages                _id_                                     ops=0
 messages                links.verdict_createdAt                  ops=0
 messages                text_tr                                  ops=0
+messages                userId_createdAt_id                      ops=0
 messages                userId_label_createdAt_riskScore_esr     ops=0
 messages                userId_riskLevel_createdAt               ops=0
 analysis_results        _id_                                     ops=0
 analysis_results        messageId_1                              ops=0
 
-ne ölçümde ne de fraudshield'de kullanılmış (_id_ hariç): devices.userId_1_deviceKey_1, sessions.expiresAt_1, link_checks.expiresAt_1, link_checks.urlHash_1, complaints.status_1_lastSyncedAt_1__id_1, complaints.userId_1_messageId_1, user_feedback.userId_1_messageId_1, institution_complaints.clientReferenceNo_1, institution_complaints.complaintNo_1, notifications.dedupeKey_1, notifications.nextAttemptAt_1_queued, training_samples.label_1_split_1, training_samples.textHash_1, model_versions.version_1, blacklisted_domains.domain_1_isActive_1, blacklisted_domains.expiresAt_1, family_groups.invites.token_1, family_groups.members.userId_1, family_groups.ownerId_1
+ne ölçümde ne de fraudshield'de kullanılmış (_id_ hariç): devices.userId_1_deviceKey_1, sessions.expiresAt_1, link_checks.expiresAt_1, link_checks.urlHash_1, complaints.status_1_lastSyncedAt_1__id_1, user_feedback.userId_1_messageId_1, institution_complaints.clientReferenceNo_1, institution_complaints.complaintNo_1, notifications.dedupeKey_1, notifications.nextAttemptAt_1_queued, training_samples.label_1_split_1, training_samples.textHash_1, model_versions.version_1, blacklisted_domains.domain_1_isActive_1, blacklisted_domains.expiresAt_1, family_groups.invites.token_1, family_groups.members.userId_1, family_groups.ownerId_1
 
 ham explain çıktıları: explain-raw.json
