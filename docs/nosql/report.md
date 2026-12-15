@@ -33,7 +33,7 @@ Dolandırıcılık Kalkanı, Türkçe SMS, WhatsApp ve e-posta mesajlarındaki d
 Veritabanı 24 koleksiyondan oluşur ve dokuz ayrı modelleme biçimi kullanır. Çalışmalar 50.000 mesajlık yapay veriyle sınandı. Öne çıkan sonuçlar şunlardır:
 
 - Her mesaj analizinde çalışan bir güncellemenin 50.000 belgeyi taradığı ölçümle bulundu. İndeks eklenince okunan belge sayısı 1'e indi (§10.2).
-- Günlük özet belgeleri sayesinde 8 haftalık istatistik 1.022 ms yerine 2 ms'de hesaplandı (§10.3).
+- Günlük özet belgeleri sayesinde 8 haftalık istatistik 839 ms yerine 3 ms'de hesaplandı (§10.3).
 - Aynı işi yapan kullanıcı tanımlı JavaScript fonksiyonu, yerleşik operatörden 3,2 kat yavaş çıktı. Bu yüzden uygulama uçlarında kullanılmadı (§9.3).
 - Veritabanı yetkileri 22 senaryoyla sınandı. Yasak olan 13 işlemin hepsi sunucu tarafından reddedildi (§11.2).
 
@@ -50,7 +50,7 @@ Raporun sırası ders isterlerinin sırasını izler. "Kanıt" sütunundaki dosy
 | 5 | CRUD | 39 mongosh örneği ve aynı işlemlerin REST API üzerinden izi | §6 | [03-crud.txt](../evidence/mongo/05-crud/03-crud.txt), [01-api-crud-trace.txt](../evidence/mongo/09-api-crud/01-api-crud-trace.txt) |
 | 6 | Kümeleme ve fonksiyonlar | Uygulamada kullanılan 4 ve ek 4 aggregation pipeline | §8 | [06-aggregation](../evidence/mongo/06-aggregation/01-stats.txt) |
 | 7 | Kullanıcı tanımlı fonksiyon | 2 `$function`, 1 `$accumulator`, 2 kabuk fonksiyonu | §9 | [01-udf-demo.txt](../evidence/mongo/07-udf/01-udf-demo.txt) |
-| 8 | Sorgu performansı | 10 performans indeksi, 11 sorguda önce/sonra ölçümü | §10 | [03-measure.txt](../evidence/mongo/10-performance/03-measure.txt) |
+| 8 | Sorgu performansı | 11 performans indeksi, 12 sorguda önce/sonra ölçümü | §10 | [03-measure.txt](../evidence/mongo/10-performance/03-measure.txt) |
 | 9 | Yetkilendirme | 7 veritabanı kullanıcısı, 6 özel rol, 22 senaryo | §11 | [01-authz-test.txt](../evidence/mongo/11-authz/01-authz-test.txt) |
 | 10 | Ön yüz | 4 grafik, 4 uç, 4 pipeline; değerler birebir aynı | §12 | [10-stats-mapping](../evidence/mongo/10-stats-mapping/README.md) |
 
@@ -435,30 +435,32 @@ Kanıt: [01-udf-demo.txt](../evidence/mongo/07-udf/01-udf-demo.txt), [02-functio
 
 ### 10.1 Yöntem
 
-Önce uygulamanın çalıştırdığı sorgular koddan çıkarıldı, sonra bunlara göre indeksler tasarlandı. Bileşik indeks kuralını (S1) ve metin indeksini (S5) göstermek için iki sorgu daha eklendi; bugün bu ikisini kullanan bir uç yoktur. Toplam 10 performans indeksi vardır. Aynı sorgu önce indeks gizlenmişken (`hideIndex`), sonra görünürken `explain('executionStats')` ile ölçüldü. Ölçümler verinin geçici bir kopyasında yapıldı. Tek istisna zaman serisi sorgusudur; o, asıl koleksiyon yalnız okunarak ölçüldü.
+Önce uygulamanın çalıştırdığı sorgular koddan çıkarıldı, sonra bunlara göre indeksler tasarlandı. Bileşik indeks kuralını (S1) ve metin indeksini (S5) göstermek için iki sorgu daha eklendi; bugün bu ikisini kullanan bir uç yoktur. Toplam 11 performans indeksi vardır. Aynı sorgu önce indeks gizlenmişken (`hideIndex`), sonra görünürken `explain('executionStats')` ile ölçüldü. Ölçümler verinin geçici bir kopyasında yapıldı. Tek istisna zaman serisi sorgusudur; o, asıl koleksiyon yalnız okunarak ölçüldü.
 
 ### 10.2 Önce ve sonra
 
 | Sorgu | Okunan belge (önce) | Okunan belge (sonra) | Dönen | Süre, ms (önce → sonra) |
 |---|---:|---:|---:|---:|
-| S1. Kullanıcının yüksek puanlı dolandırıcılık mesajları | 50.000 | 61 | 61 | 25 → 1 |
+| S1. Kullanıcının yüksek puanlı dolandırıcılık mesajları | 50.000 | 69 | 69 | 27 → 2 |
 | S2. Aile uyarıları, ilk 20 | 50.000 | 20 | 20 | 24 → 1 |
-| S3. Kullanıcının bildirimleri, ilk 20 | 7.526 | 20 | 20 | 5 → 1 |
-| S4. Analiz kaydını bulma | 50.000 | 1 | 1 | 19 → 1 |
-| S5. Metinde "kargo" arama | 50.000 | 7.207 | 7.207 | 47 → 25 |
-| S6. Bekleyen geri bildirimler, ilk 20 | 1.000 | 20 | 20 | 2 → 1 |
-| S7. Zararlı alan adları grafiği | 50.000 | 945 | 945 | 32 → 13 |
-| S8. İhbar edilen numaralar grafiği | 1.500 | 0 | 425 | 5 → 6 |
-| S9. Özet kutucukları | 51 | 51 | 51 | 2 → 3 |
-| S10. Haftalık kategori grafiği | 682 | 682 | 303 | 7 → 8 |
-| S11. Kurumdaki ihbarların durum ilerletme turu | 1.434 | 0 | 0 | 2 → 1 |
+| S3. Kullanıcının bildirimleri, ilk 20 | 7.378 | 20 | 20 | 5 → 1 |
+| S4. Analiz kaydını bulma | 50.000 | 1 | 1 | 23 → 1 |
+| S5. Metinde "kargo" arama | 50.000 | 7.168 | 7.168 | 54 → 32 |
+| S6. Bekleyen geri bildirimler, ilk 20 | 1.000 | 20 | 20 | 2 → 2 |
+| S7. Zararlı alan adları grafiği | 50.000 | 969 | 969 | 31 → 13 |
+| S8. İhbar edilen numaralar grafiği | 1.500 | 0 | 444 | 5 → 5 |
+| S9. Özet kutucukları | 52 | 52 | 52 | 3 → 3 |
+| S10. Haftalık kategori grafiği | 684 | 684 | 318 | 9 → 8 |
+| S11. Kurumdaki ihbarların durum ilerletme turu | 1.443 | 0 | 0 | 3 → 1 |
+| S12. Mesaj geçmişi, ilk 20 | 50.000 | 20 | 20 | 23 → 1 |
 
 Tablodan çıkardıklarımız:
 
 - **En önemli bulgu S4'tür.** Her mesaj analizinin son adımı, indeks yokken 50.000 belgenin hepsini tarıyordu. Mesaj sayısı arttıkça her analiz yavaşlayacaktı.
 - **S8'de süre iyileşmedi.** İndeks sorguyu tümüyle karşıladığı için hiç belge okunmuyor, ama 1.500 belgede bunun süreye etkisi görünmüyor. Yararı koleksiyon büyüdükçe beklenir.
-- **S9 ve S10'a indeks eklenmedi.** Biri `_id` aralığını, öteki zaman serisinin kümelenmiş indeksini zaten kullanıyor. 1 ms'lik farklar ölçüm gürültüsüdür.
-- **S5'te iki sorgu eşdeğer değildir.** Önceki düzenli ifade yalnız "kargo" dizisini arar. Metin indeksi Türkçe kökü bulur: "kargonuz" araması 7.207 belge döndürür, aynı sözcük düzenli ifadeyle 0 belge bulur.
+- **S9 ve S10'a indeks eklenmedi.** Biri `_id` aralığını, öteki zaman serisinin kümelenmiş indeksini zaten kullanıyor. 1 ms'lik fark ölçüm gürültüsüdür.
+- **Her sorguya indeks eklenmedi.** İhbar listesinde aynı indeks denendi: en çok ihbarı olan kullanıcıda 25 yerine 20 belge okundu. Bu kazanç, her ihbar yazmasındaki ek işe değmediği için indeks kurulmadı.
+- **S5'te iki sorgu eşdeğer değildir.** Önceki düzenli ifade yalnız "kargo" dizisini arar. Metin indeksi Türkçe kökü bulur: "kargonuz" araması 7.168 belge döndürür, aynı sözcük düzenli ifadeyle 0 belge bulur.
 
 ### 10.3 Kullanılan teknikler
 
@@ -466,8 +468,8 @@ Tablodan çıkardıklarımız:
 
 | İndeks | Okunan anahtar | Bellekte sıralama |
 |---|---:|---|
-| `{userId, label, createdAt, riskScore}` (ESR) | 62 | Yok |
-| `{userId, label, riskScore, createdAt}` | 61 | Var |
+| `{userId, label, createdAt, riskScore}` (ESR) | 70 | Yok |
+| `{userId, label, riskScore, createdAt}` | 69 | Var |
 
 İkinci indeks bir anahtar az okur, ama sonucu bellekte sıralamak zorunda kalır. Bu, büyük sonuç kümelerinde ve sayfalamada pahalıdır.
 
@@ -477,8 +479,8 @@ Tablodan çıkardıklarımız:
 
 | Kaynak | Okunan belge | Süre |
 |---|---:|---:|
-| `daily_stats` (günlük kova) | 51 | 2 ms |
-| `analysis_results` (ham kayıt) | 50.000 | 1.022 ms |
+| `daily_stats` (günlük kova) | 52 | 3 ms |
+| `analysis_results` (ham kayıt) | 50.000 | 839 ms |
 
 **İndeks türleri.** Projede yedi tür kullanıldı: benzersiz, bileşik, metin, TTL, kısmi, çok anahtarlı (multikey) ve sorguyu kapsayan.
 
@@ -571,7 +573,7 @@ Bu uçlara yalnız yönetici erişebilir. Oturumsuz istek 401, normal kullanıc�
 Proje ders isterlerinin onunu da çalışan bir uygulama içinde ele aldı ve her birini komut çıktısıyla destekledi. Çalışmadan üç sonuç çıkardık:
 
 1. **Şema esnekliği kuralsızlık değildir.** Alanları değişen mesajları tek koleksiyonda tutabildik, ama veriyi güvenilir kılan şema doğrulayıcıları, benzersiz indeksler ve denetim betiği oldu.
-2. **Modelleme, sorgudan başlar.** En büyük hız kazancı, veriyi okunacağı biçimde saklamaktan geldi. Günlük kova, 50.000 belge yerine 51 belge okunmasını sağladı.
+2. **Modelleme, sorgudan başlar.** En büyük hız kazancı, veriyi okunacağı biçimde saklamaktan geldi. Günlük kova, 50.000 belge yerine 52 belge okunmasını sağladı.
 3. **Ölçmeden karar verilmemeli.** Her analizde yapılan tam taramayı ve kullanıcı tanımlı fonksiyonun yavaşlığını ancak ölçünce gördük. Bir indeksin küçük veride süreyi iyileştirmediğini de böyle öğrendik.
 
 Gelecekte çoğaltma kümesine geçilmesi çok belgeli transaction'ı da mümkün kılar ve §13'teki ikinci ve üçüncü sınırlılığı giderir.
