@@ -3,7 +3,7 @@
 # yalnızca imajın ihtiyaç duyduğu dosyalar içeride. .env, .git ve ham veri hiç girmez.
 *
 !contracts/proto/
-!services/ml-service/requirements.txt
+!services/ml-service/requirements.lock
 !services/ml-service/scripts/gen_proto.sh
 !services/ml-service/app/
 !services/ml-service/patterns/
