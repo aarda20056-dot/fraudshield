@@ -22,12 +22,12 @@ Katman adları [`decisions.md`](../decisions.md) §13.1 ve [`soa-layers.md`](../
 
 | Modül | Sorumlu Uçlar | Kaynak |
 |---|---|---|
-| Kimlik ve oturum | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/users/me` | [`authService.js`](../../frontend/src/services/authService.js) |
+| Kimlik ve oturum | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET`/`PATCH /users/me`, `GET /users/me/devices` | [`authService.js`](../../frontend/src/services/authService.js) |
 | Mesaj analizi ve geçmiş | `POST /messages/analyze`, `GET /messages`, `GET /messages/:id`, `POST /messages/:id/feedback` | [`messageService.js`](../../frontend/src/services/messageService.js) |
-| Kurum ihbarları | `POST /complaints`, `GET /complaints`, `GET /complaints/:id`, `POST /complaints/:id/retry` | [`complaintService.js`](../../frontend/src/services/complaintService.js) |
-| Aile grupları ve uyarılar | `/family-groups`, `/invites`, `/family-invites/:token/accept`, `/family-alerts` | [`familyService.js`](../../frontend/src/services/familyService.js) |
-| Bildirim merkezi | `GET /notifications`, `/notifications/:id/read`, `/notifications/read-all`, tercihler | [`notificationService.js`](../../frontend/src/services/notificationService.js) |
-| Eğitim ve yönetim | `GET /education`, `/stats/*`, `/admin/feedback*`, `/admin/settings` | [`educationService.js`](../../frontend/src/services/educationService.js), [`statsService.js`](../../frontend/src/services/statsService.js), [`adminService.js`](../../frontend/src/services/adminService.js) |
+| Kurum ihbarları | `POST /complaints` (`failed` ihbarı aynı `messageId` ile yeniden gönderme dahil), `GET /complaints`, `GET /complaints/:id` | [`complaintService.js`](../../frontend/src/services/complaintService.js) |
+| Aile grupları ve uyarılar | `POST /family-groups`, `GET /family-groups/mine`, `POST /family-groups/:groupId/invites`, `POST /family-invites/:token/accept`, `DELETE /family-groups/:groupId/members/:userId`, `GET /family-alerts` | [`familyService.js`](../../frontend/src/services/familyService.js) |
+| Bildirim merkezi | `GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `GET`/`PUT /users/me/notification-preferences` | [`notificationService.js`](../../frontend/src/services/notificationService.js) |
+| Eğitim ve yönetim | `GET /education-contents`, `GET /education-contents/:slug`, `GET /stats/*`, `GET /admin/feedback`, `PATCH /admin/feedback/:id`, `GET`/`PUT /admin/settings` | [`educationService.js`](../../frontend/src/services/educationService.js), [`statsService.js`](../../frontend/src/services/statsService.js), [`adminService.js`](../../frontend/src/services/adminService.js) |
 
 ---
 
