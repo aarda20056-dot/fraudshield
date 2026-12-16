@@ -448,6 +448,13 @@ function generateVolume(ctx) {
       _id: id.complaint(createdAt), userId: user._id, messageId: message._id, reportedNumber: message.sender, category,
       clientReferenceNo, complaintNo, status: last.status, statusHistory: history, rawSoapEnvelope, createdAt, updatedAt: last.at,
     };
+    // Eşitleme işi (gateway, K3-08) açık ihbarları turda 100'er sorar, hiç sorulmamış (lastSyncedAt yok)
+    // olanlar önce. Seed'in yüzlerce açık ihbarı sorulmuş sayılmazsa seed'den sonra açılan ihbarın önüne
+    // geçer ve durumu dakikalarca ilerlemez. Açık olan bir dakika önce, kapanan son değişiminde sorulmuştur.
+    if (complaintNo) {
+      const open = last.status === 'received' || last.status === 'in_review';
+      complaint.lastSyncedAt = open ? new Date(Math.max(last.at.getTime(), nowMs - MINUTE)) : last.at;
+    }
     out.complaints.push(complaint);
     audit(createdAt, 'complaints.create', user, { type: 'complaints', id: complaint._id.toHexString() }, { category });
 

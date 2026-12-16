@@ -140,7 +140,11 @@ test('hacim üreticisi (--small): oranlar, bantlar, gün toplamları, bildirim y
   for (const c of v.complaints) {
     if (c.complaintNo) assert.match(c.complaintNo, /^CMP-\d{4}-[A-Z0-9]{8}$/);
     if (c.rawSoapEnvelope) assert.match(c.rawSoapEnvelope.request, /<CreateComplaint xmlns="urn:fraudshield:complaint:v1">/);
+    // Durum eşitleme hiç sorulmamış ihbarı önce alır: seed'inkiler sorulmuş olmalı ki yeni ihbar beklemesin.
+    if (c.complaintNo) assert.ok(c.lastSyncedAt >= c.updatedAt && c.lastSyncedAt <= now, `${c.status} lastSyncedAt`);
+    else assert.equal('lastSyncedAt' in c, false, 'kuruma ulaşmayan ihbar sorulmaz');
   }
+  assert.ok(v.complaints.some((c) => ['received', 'in_review'].includes(c.status)), 'açık ihbar var');
   const memberIds = new Set(v.family_groups.flatMap((g) => g.members.map((m) => m.userId.toHexString())));
   for (const demo of ['p@example.com', 'g@example.com']) {
     assert.equal(v.family_groups.some((g) => g.invites.some((i) => i.email === demo)), false);
