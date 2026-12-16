@@ -1,13 +1,12 @@
 // notifications module: in-app notification list, read marks and the
 // notification/sharing preferences of the signed-in user.
 // Follows the module pattern (docs/api-conventions.md): routes here, handlers
-// in handlers.js, request schemas in schemas.js and one mock per operationId
-// under mocks/.
+// in handlers.js, request schemas in schemas.js.
 import { Router } from 'express';
 import { createHandlers } from './handlers.js';
 import { notificationIdParams, notificationPreferencesBody } from './schemas.js';
 
-/** The handlers answer from the store and the notification service, not from mocks/ (K3-09). */
+/** The handlers answer from the store and the notification service, so the contract test does not compare bodies with the examples. */
 export const servesMocks = false;
 
 export function createRouter(deps) {
