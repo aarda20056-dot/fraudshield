@@ -13,9 +13,16 @@
 /* eslint-disable no-console -- komut satırı betiği, çıktısı kanıt dosyasıdır */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const base = 'http://127.0.0.1:8080';
+// PATH'te aranmaz; yalnız bilinen kurulum yolları (Linux, Docker Desktop macOS ve Windows).
+const docker = [
+  '/usr/bin/docker',
+  '/usr/local/bin/docker',
+  String.raw`C:\Program Files\Docker\Docker\resources\bin\docker.exe`,
+].find((path) => existsSync(path));
 const container = (service) => `fraudshield-${service}-1`;
 const password = process.env.EVIDENCE_PASSWORD ?? randomBytes(12).toString('hex');
 const email = `k3-10-${randomBytes(4).toString('hex')}@example.test`;
@@ -40,7 +47,7 @@ async function call(method, path, { token, body } = {}) {
 
 /** Konteynerin `since`ten beri yazdığı, verilen metni içeren log satırları. */
 function logs(service, since, needle) {
-  const { stdout, stderr } = spawnSync('docker', ['logs', '--since', since, container(service)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const { stdout, stderr } = spawnSync(docker, ['logs', '--since', since, container(service)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return `${stdout}${stderr}`.split('\n').map((line) => line.trim()).filter((line) => line.includes(needle));
 }
 
@@ -56,6 +63,7 @@ function printLogs(services, since, requestId) {
 }
 
 async function main() {
+  must(docker, 'docker bilinen kurulum yollarında bulunamadı (betiğin başındaki liste)');
   const since = new Date().toISOString();
   print(`# K3-10: gerçek ihbarın gateway ve complaint-soap'taki izi, ${since}`);
   print('# komut: node services/complaint-soap/scripts/evidence-complaint-flow.mjs');
@@ -64,7 +72,7 @@ async function main() {
   const health = await call('GET', '/health');
   print('## Yığın: GET /health');
   print(json(health.body));
-  const step = execFileSync('docker', ['exec', container('complaint-soap'), 'printenv', 'STATUS_STEP_SECONDS'], { encoding: 'utf8' }).trim();
+  const step = execFileSync(docker, ['exec', container('complaint-soap'), 'printenv', 'STATUS_STEP_SECONDS'], { encoding: 'utf8' }).trim();
   print(`complaint-soap STATUS_STEP_SECONDS: ${step}`);
   must(Number(step) >= 60, `STATUS_STEP_SECONDS=${step}; 60 ya da üstü gerekir (betiğin başına bakın)`);
   must(health.body.services.complaintSoap === 'up', 'complaint-soap ayakta değil');
@@ -116,7 +124,7 @@ async function main() {
   print('## 3. Elle ilerletme (kurum tarafı)');
   print(`docker exec ${container('complaint-soap')} node scripts/advance-status.js ${complaintNo}`);
   const advancedAt = Date.now();
-  print(execFileSync('docker', ['exec', container('complaint-soap'), 'node', 'scripts/advance-status.js', complaintNo], { encoding: 'utf8' }).trim());
+  print(execFileSync(docker, ['exec', container('complaint-soap'), 'node', 'scripts/advance-status.js', complaintNo], { encoding: 'utf8' }).trim());
   let synced;
   do {
     await sleep(2000);
