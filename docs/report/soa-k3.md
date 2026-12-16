@@ -4,14 +4,7 @@ Kart: K3-12 (#36). Yazan Kişi 3; SOA raporunu Kişi 2 derler (K2-12, `docs/soa-
 
 Katman adları hocanın kesin adlarıdır ([`decisions.md`](../decisions.md) §13.1, [`soa-layers.md`](../soa-layers.md) §1). Her iddianın yanında kaynak dosya yazılıdır.
 
-**Ana dalda henüz olmayanlar.** Bu belge `main` dalındaki koda göre yazıldı. Şu parçalar açık PR'larla gelir ve metinde yerinde belirtilir:
-
-| PR | Getirdiği | Bu belgedeki etkisi |
-|---|---|---|
-| #137 (K2-09) | Gateway complaints modülünün gerçek akışı: `POST /complaints` → SOAP `CreateComplaint`, `complaints` kaydı, `failed` ve yeniden deneme | `main`'de `POST /complaints` hâlâ sahte yanıt döner (`gateway/src/modules/complaints/handlers.js`). §4'teki eşitleme işi `main`'de vardır ama ihbarı açan uç #137 ile gerçek olur |
-| #154 (K3-09) | Gateway notifications modülü (`GET /notifications`, okundu uçlarının iletilmesi) ve gerçek `GET /family-alerts` | `main`'de iki uç da sahte yanıt döner |
-| #156 (K3-10) | `docs/evidence/soap/` kanıt paketi (ham zarflar, Fault'lar, SoapUI koşusu, loglar) | Kanıt yolları bu PR birleşince geçerli olur |
-| #161 (K2-10) | Gateway `/health` içinde `services.linkCheck`, `services.notification` ve `modes.safeBrowsingMode` | `main`'de bu üç alan `null` döner (`gateway/src/routes/health.js`) |
+Bu belge `main` dalındaki koda göre yazıldı (son denetim: 2026-12-16).
 
 ## 1. complaint-soap: kurum ihbar servisi (ComplaintService)
 
@@ -68,7 +61,7 @@ Bütün hatalar tek yardımcıdan geçer: `services/complaint-soap/src/fault.js`
 - Fault taşıyan yanıt HTTP 500 ile döner (SOAP 1.1 kuralı). `soap` paketi `statusCode` verilmezse 200 döndürdüğü için `fault.js` her Fault'a `statusCode: 500` koyar.
 - Paket `detail` altındaki öğeyi ad alanı olmadan yazdığı için `fault.js` `ComplaintFault` öğesine `xmlns="urn:fraudshield:complaint:v1"` özniteliğini kendisi ekler.
 
-Örnek Fault zarfı: [`docs/soap-examples.md`](../soap-examples.md) §3. Canlı Fault zarfları PR #156 ile `docs/evidence/soap/` altına gelir.
+Örnek Fault zarfı: [`docs/soap-examples.md`](../soap-examples.md) §3. Canlı Fault zarfları: `docs/evidence/soap/05-fault-invalid-request.txt` ve `06-fault-not-found.txt`.
 
 ### 1.4 clientReferenceNo ile tekrar koruması (idempotency)
 
@@ -84,7 +77,7 @@ Uygulama (`services/complaint-soap/src/service.js`, `createComplaint`):
 
 Önce okuyup sonra yazmak yerine benzersiz indekse dayanıldığı için eşzamanlı iki istekte de tek belge kalır. Entegrasyon testi aynı referansla eşzamanlı 10 istek gönderir (`services/complaint-soap/test/mongo.integration.test.js`; README "Entegrasyon testleri").
 
-Gateway tarafında bu kural `failed` ihbarın yeniden denenmesini sağlar: `failed` kayıt aynı `clientReferenceNo` ile yeniden gönderilir, kurumda ikinci kayıt açılmaz (`decisions.md` §13.3). Bu akış PR #137 ile gelir.
+Gateway tarafında bu kural `failed` ihbarın yeniden denenmesini sağlar: `failed` kayıt aynı `clientReferenceNo` ile yeniden gönderilir, kurumda ikinci kayıt açılmaz (`decisions.md` §13.3; `gateway/src/modules/complaints/writer.js`, `gateway/src/data/mongoStore.js` `reserve`). Canlı kanıt: `docs/evidence/soap/k2-09-compose-retry.txt`.
 
 ### 1.5 complaintNo üretimi
 
@@ -143,7 +136,7 @@ Her operasyon pino ile JSON satırı olarak `requestId` (gateway'in `X-Request-I
 | Entegrasyon testleri (gerçek MongoDB) | `npm run test:integration` (`TEST_MONGO_URI` ile) | README: 5 test |
 | SoapUI projesi | `services/complaint-soap/soapui/complaint-soapui-project.xml` | README "SoapUI" |
 | Örnek zarflar | [`docs/soap-examples.md`](../soap-examples.md) | `soap` paketinin ürettiği zarflar, yalnızca girintilendi |
-| Canlı kanıt paketi | `docs/evidence/soap/` | PR #156 ile gelir |
+| Canlı kanıt paketi | `docs/evidence/soap/` | Ham zarflar, Fault'lar, SoapUI koşusu, loglar; dizini `README.md` |
 
 ## 2. notification servisi
 
@@ -231,7 +224,7 @@ Gateway `notifications` koleksiyonuna yazamaz. Okundu isteğini oturumdaki kulla
 - `PATCH /internal/notifications/:id/read {userId}` → 200 `{id, readAt}`. Kayıt yoksa, başkasınınsa ya da `in_app` değilse 404.
 - `POST /internal/notifications/read-all {userId}` → 200 `{updatedCount}`.
 
-Servis tarafı `main`'de vardır (`services/notification/src/app.js`). Gateway'in bu uçlara ileten notifications modülü PR #154 ile gelir.
+Servis tarafı `services/notification/src/app.js` dosyasındadır. Gateway'de isteği `gateway/src/modules/notifications/handlers.js`, `gateway/src/clients/notificationServiceClient.js` ile iletir.
 
 ### 2.9 Akış
 
@@ -324,8 +317,8 @@ Token hiçbir yanıtta ve hiçbir log satırında yer almaz. Yalnızca davet e-p
 2. notification servisi korunan kişinin gruplarındaki guardian üyeleri bulur ve her biri için tercihe göre `in_app` ve `email` kaydı yazar (§2.4).
 3. Gateway `familyNotified = recipientCount > 0` yazar ve analiz yanıtında döner (`analysis.js`).
 4. Guardian uyarıyı iki yerden görür:
-   - Bildirim merkezi (`GET /notifications`): ön yüz bu ucu 30 sn'de bir yoklar (`notification-contract.md` §8.3). Gateway tarafı PR #154 ile gelir.
-   - `GET /family-alerts`: `notifications` koleksiyonundan değil, korunan üyelerin `messages` kayıtlarından okunur (`analysis.riskLevel = high`, guardian'ın `joinedAt` değerinden sonrakiler). Böylece iki kanalı da kapatmış guardian da uyarıyı görür (`decisions.md` §13.7). `main`'de bu uç hâlâ sahte yanıt döner (`gateway/src/modules/family/handlers.js`, `listFamilyAlerts`); gerçek hali PR #154 ile gelir.
+   - Bildirim merkezi (`GET /notifications`): ön yüz bu ucu 30 sn'de bir yoklar (`notification-contract.md` §8.3). Liste `gateway/src/modules/notifications/handlers.js` içindedir.
+   - `GET /family-alerts`: `notifications` koleksiyonundan değil, korunan üyelerin `messages` kayıtlarından okunur (`analysis.riskLevel = high`, guardian'ın `joinedAt` değerinden sonrakiler). Böylece iki kanalı da kapatmış guardian da uyarıyı görür (`decisions.md` §13.7). Kaynak: `gateway/src/modules/family/handlers.js`, `listFamilyAlerts`.
 5. Mesaj metni guardian'a varsayılan olarak gösterilmez. Yalnızca korunan kişinin `users.preferences.shareMessageText = true` tercihiyle `GET /family-alerts` yanıtına eklenir. Bildirim kaydı ve e-posta metni hiç taşımaz (`decisions.md` §4, §13.3).
 
 ## 4. Gateway SOAP istemcisi ve 60 sn'lik durum eşitleme işi
@@ -340,7 +333,7 @@ Token hiçbir yanıtta ve hiçbir log satırında yer almaz. Yalnızca davet e-p
 - **Tembel kurulum.** İstemci ilk çağrıda kurulur, açılışta kurulmaz. Yalnızca başarılı kurulum saklanır, başarısız kurulum bir sonraki çağrıda yeniden denenir.
 - **Operasyonlar.** `createComplaint(data, {requestId})` → `{complaintNo, status, receivedAt, rawSoapEnvelope}`; `getComplaintStatus(complaintNo, {requestId})` → `{status, updatedAt, rawSoapEnvelope}`.
 - **İzlenebilirlik.** `requestId` her çağrıda `X-Request-Id` HTTP başlığı olarak gider. complaint-soap bunu loglar (`decisions.md` §13.6).
-- **Ham zarflar.** `rawSoapEnvelope {request, response}` o çağrının XML metnidir, hatalarda da doldurulur. İstek zarfı istemcinin `request` olayından çağrı başına bir `exchangeId` ile alınır. Ortak `client.lastRequest` alanı kullanılmaz, çünkü eşzamanlı çağrılarda karışır. Bu zarflar `GET /complaints/:id` yanıtında döner (`decisions.md` §13.3); o uç PR #137 ile gerçek olur.
+- **Ham zarflar.** `rawSoapEnvelope {request, response}` o çağrının XML metnidir, hatalarda da doldurulur. İstek zarfı istemcinin `request` olayından çağrı başına bir `exchangeId` ile alınır. Ortak `client.lastRequest` alanı kullanılmaz, çünkü eşzamanlı çağrılarda karışır. Bu zarflar `GET /complaints/:id` yanıtında döner (`decisions.md` §13.3).
 - **Zaman aşımı** 5 sn (`SOAP_TIMEOUT_MS`).
 - **Tipli hatalar.** Hepsi `ComplaintSoapError` sınıfından türer ve `rawSoapEnvelope` taşır:
 
@@ -350,7 +343,7 @@ Token hiçbir yanıtta ve hiçbir log satırında yer almaz. Yalnızca davet e-p
   | `ComplaintTimeoutError` | 5 sn içinde yanıt yok | 504 `COMPLAINT_SERVICE_TIMEOUT` + `failed` |
   | `ComplaintServiceUnavailableError` | Bağlantı yok ya da SOAP olmayan HTTP yanıtı | 502 `COMPLAINT_SERVICE_UNAVAILABLE` + `failed` |
 
-  REST eşlemesini ve `failed` kaydı Kişi 2'nin complaints modülü yazar (PR #137).
+  REST eşlemesini ve `failed` kaydı Kişi 2'nin complaints modülü yazar (`gateway/src/modules/complaints/writer.js`).
 
 ### 4.3 Durum eşitleme işi: `gateway/src/jobs/complaintStatusSync.js`
 
@@ -412,6 +405,4 @@ E-posta Mailpit'e eşitleme turunda hemen düşer; uygulama içi bildirim en ge�
 
 ## 6. Açık kalanlar
 
-- Canlı kanıt paketi (zarflar, Fault'lar, SoapUI, eşleşen loglar) PR #156 ile gelir. Gerçek ihbarda gateway ve complaint-soap loglarının aynı `requestId` ile görünmesi ve `statusHistory[]` değişimi #137 birleşince alınır.
-- `GET /health` içindeki `services.notification` ve `modes.safeBrowsingMode` PR #161 ile dolar.
-- Gateway notifications modülü ve gerçek `GET /family-alerts` PR #154 ile gelir.
+- Gerçek ihbarda gateway ve complaint-soap loglarının aynı `requestId` ile görünmesi, `statusHistory[]` değişimi ve Teknik ayrıntı panelinin görüntüsü PR #187 ile `docs/evidence/soap/` altına gelir (`17-gateway-complaint-flow.txt`, `18-technical-detail-panel.png`).
