@@ -3,6 +3,8 @@ import { AppError, notFound, serviceUnavailable } from '../../lib/errors.js';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const id = (value) => new ObjectId(value);
+// from and to are Europe/Istanbul days (contract); Türkiye is UTC+3 all year.
+const startOfDay = (day) => new Date(`${day}T00:00:00.000+03:00`);
 
 function feedbackResponse(doc) {
   return {
@@ -24,10 +26,13 @@ export function createHistory(db) {
       if (riskLevel) filter['analysis.riskLevel'] = riskLevel;
       if (from || to) {
         filter.createdAt = {};
-        if (from) filter.createdAt.$gte = new Date(`${from}T00:00:00.000Z`);
-        if (to) filter.createdAt.$lt = new Date(Date.parse(`${to}T00:00:00.000Z`) + 86_400_000);
+        if (from) filter.createdAt.$gte = startOfDay(from);
+        if (to) filter.createdAt.$lt = new Date(startOfDay(to).getTime() + 86_400_000);
       }
-      if (q) filter.text = { $regex: escapeRegex(q), $options: 'i' };
+      if (q) {
+        const match = { $regex: escapeRegex(q), $options: 'i' };
+        filter.$or = [{ text: match }, { sender: match }];
+      }
       const messages = collection('messages');
       const [docs, total] = await Promise.all([
         messages.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).toArray(),
