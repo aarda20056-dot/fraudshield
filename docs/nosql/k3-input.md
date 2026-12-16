@@ -24,7 +24,7 @@ const openInvite = (email, now) => ({ email, acceptedAt: null, expiresAt: { $gt:
 
 ### 1.1 Davet ekleme: koşullu `$push` (`invites[]`)
 
-`gateway/src/data/mongoStore.js:224-231` (`addInvite`):
+`gateway/src/data/mongoStore.js:246-253` (`addInvite`):
 
 ```js
 async addInvite(groupId, invite, now) {
@@ -37,7 +37,7 @@ async addInvite(groupId, invite, now) {
 },
 ```
 
-- Süzgeç, aynı e-postaya açık (kabul edilmemiş, süresi dolmamış) bir davet **yoksa** eşleşir. Varsa `matchedCount` 0 olur ve gateway 409 `FAMILY_INVITE_ALREADY_PENDING` döner (`gateway/src/modules/family/handlers.js:132-136`).
+- Süzgeç, aynı e-postaya açık (kabul edilmemiş, süresi dolmamış) bir davet **yoksa** eşleşir. Varsa `matchedCount` 0 olur ve gateway 409 `FAMILY_INVITE_ALREADY_PENDING` döner (`gateway/src/modules/family/handlers.js:138-142`).
 - Denetim ve ekleme tek işlemdir. Aynı adrese eşzamanlı iki davetten yalnızca biri yazılır.
 - `$not` + `$elemMatch`: dizideki **aynı öğenin** üç koşulu birden sağlamaması aranır. Koşullar ayrı ayrı yazılsaydı farklı öğeler birlikte eşleşebilirdi.
 
@@ -60,11 +60,11 @@ Sonra (`now` = 10:01):
   "updatedAt": { "$date": "2026-12-15T10:01:00Z" } }
 ```
 
-`expiresAt` = `now` + 7 gün (`INVITE_TTL_MS`, `handlers.js:19`). Token `crypto.randomBytes(32)` ile üretilir (`handlers.js:126`).
+`expiresAt` = `now` + 7 gün (`INVITE_TTL_MS`, `handlers.js:25`). Token `crypto.randomBytes(32)` ile üretilir (`handlers.js:132`).
 
 ### 1.2 Davet geri alma: `$pull` (`invites[]`)
 
-`gateway/src/data/mongoStore.js:232-238` (`removeInvite`):
+`gateway/src/data/mongoStore.js:254-260` (`removeInvite`):
 
 ```js
 async removeInvite(groupId, token, now) {
@@ -76,13 +76,13 @@ async removeInvite(groupId, token, now) {
 },
 ```
 
-Bildirim servisi `FAMILY_INVITE` olayını kabul etmezse davet bu güncellemeyle silinir ve istek 502 ile biter. Yarım davet kalmaz (`handlers.js:138-147`).
+Bildirim servisi `FAMILY_INVITE` olayını kabul etmezse davet bu güncellemeyle silinir ve istek 502 ile biter. Yarım davet kalmaz (`handlers.js:144-153`).
 
 **[örnek]** Önce: §1.1'deki "sonra" belgesi. Sonra: `invites` yeniden `[]`, `updatedAt` güncellendi; `members[]` değişmedi.
 
 ### 1.3 Davet kabulü: tek atomik güncelleme (`acceptedAt` + `members[]` `$push`)
 
-`gateway/src/data/mongoStore.js:242-255` (`acceptInvite`):
+`gateway/src/data/mongoStore.js:264-277` (`acceptInvite`):
 
 ```js
 async acceptInvite({ token, userId, now }) {
@@ -103,7 +103,7 @@ async acceptInvite({ token, userId, now }) {
 
 - Süzgeç iki şart ister: token'lı davet açık olmalı (`$elemMatch` ile aynı öğede `acceptedAt: null` ve süresi dolmamış), kullanıcı henüz üye olmamalı.
 - Güncelleme iki diziyi aynı işlemde değiştirir: `arrayFilters` ile yalnız o davetin `acceptedAt` alanı yazılır, `$push` ile kullanıcı `guardian` olarak eklenir.
-- Aynı token iki kez gönderilse de ikinci istek süzgeçle eşleşmez (`acceptedAt` artık dolu). Tek üye eklenir. Eşleşme olmazsa gateway nedeni belgeden yeniden okur ve 404, 403 ya da 409 döner (`handlers.js:153-187`).
+- Aynı token iki kez gönderilse de ikinci istek süzgeçle eşleşmez (`acceptedAt` artık dolu). Tek üye eklenir. Eşleşme olmazsa gateway nedeni belgeden yeniden okur ve 404, 403 ya da 409 döner (`handlers.js:159-193`).
 - Token ile arama `{'invites.token': 1}` multikey indeksini kullanır (§5).
 
 **[kanıt]** `docs/evidence/mongo/05-crud/03-crud.txt:115-119` (örnek 25). Bu çıktı Kişi 4'ün `db/evidence/crud.mongosh.js:252-260` betiğindendir. Güncelleme işleçleri gateway'dekiyle aynıdır (`$set 'invites.$[i].acceptedAt'` + `$push members`). Süzgeç daha kısadır: süre ve üyelik şartı yoktur.
@@ -129,7 +129,7 @@ Aynı sonucun Mongoose ile yazılmış hali: `docs/evidence/mongo/04-db-models/f
 
 ### 1.4 Üye çıkarma: `$pull` (`members[]`)
 
-`gateway/src/data/mongoStore.js:258-265` (`removeMember`):
+`gateway/src/data/mongoStore.js:280-287` (`removeMember`):
 
 ```js
 async removeMember(groupId, userId, now) {
@@ -161,7 +161,7 @@ Sonra:
 
 ### 1.5 Grup kurma: `upsert` + `$setOnInsert`
 
-`gateway/src/data/mongoStore.js:184-208` (`createForOwner`, kısaltılmış):
+`gateway/src/data/mongoStore.js:206-230` (`createForOwner`, kısaltılmış):
 
 ```js
 result = await familyGroups.findOneAndUpdate(
@@ -180,14 +180,14 @@ result = await familyGroups.findOneAndUpdate(
 );
 ```
 
-Kurucunun grubu varsa belge değişmez ve gateway 409 döner (`lastErrorObject.updatedExisting`). Eşzamanlı iki ilk istekte `{ownerId: 1}` benzersiz indeksi ikinci grubu engeller; yinelenen anahtar hatası gelirse var olan grup okunur (`mongoStore.js:201-206`).
+Kurucunun grubu varsa belge değişmez ve gateway 409 döner (`lastErrorObject.updatedExisting`). Eşzamanlı iki ilk istekte `{ownerId: 1}` benzersiz indeksi ikinci grubu engeller; yinelenen anahtar hatası gelirse var olan grup okunur (`mongoStore.js:223-228`).
 
 ### 1.6 Okuma sorguları (dizi içinde arama)
 
 | Sorgu | Yer | Kullanan uç | İndeks |
 |---|---|---|---|
-| `find({'members.userId': oid(userId)}).sort({createdAt: 1, _id: 1})` | `mongoStore.js:212-218` | `GET /family-groups/mine` | `{'members.userId': 1}` |
-| `findOne({'invites.token': token})` | `mongoStore.js:219-221` | `POST /family-invites/:token/accept` (ret nedeni) | `{'invites.token': 1}` |
+| `find({'members.userId': oid(userId)}).sort({createdAt: 1, _id: 1})` | `mongoStore.js:234-240` | `GET /family-groups/mine` | `{'members.userId': 1}` |
+| `findOne({'invites.token': token})` | `mongoStore.js:241-243` | `POST /family-invites/:token/accept` (ret nedeni) | `{'invites.token': 1}` |
 | `find({members: {$elemMatch: {userId: subject, role: 'protected'}}}, {projection: {members: 1}})` | `services/notification/src/repository.js:56-58` | `HIGH_RISK_DETECTED` alıcısı: korunan kişinin guardian'ları | `{'members.userId': 1}` |
 | `findOne({_id}, {projection: {name: 1, invites: {$elemMatch: {token: {$eq: token}}}}})` | `services/notification/src/repository.js:74-77` | Davet e-postası şablonu: grup adı ve davetin bitiş tarihi | `_id` |
 
@@ -197,7 +197,7 @@ Son satır `$elemMatch` **izdüşümü** örneğidir: belgeden yalnız eşleşen
 
 ### 2.1 Durum eşitleme işinin yazması: `$set` + `$push`
 
-`gateway/src/data/mongoStore.js:307-314` (`applyStatusChange`), çağıran `gateway/src/jobs/complaintStatusSync.js:104-110`:
+`gateway/src/data/mongoStore.js:365-372` (`applyStatusChange`), çağıran `gateway/src/jobs/complaintStatusSync.js:104-110`:
 
 ```js
 async applyStatusChange({ id, from, to, at, note }) {
@@ -237,11 +237,11 @@ Sonra:
   "updatedAt": { "$date": "2026-12-09T09:21:00Z" } }
 ```
 
-İlk iki satırı (`pending`, `received`) Kişi 2'nin complaints modülü yazar; gerçek akışı PR #137 ile gelir. Aynı `$set` + `$push` kalıbının `received` geçişi için kanıtı: `docs/evidence/mongo/05-crud/03-crud.txt:121-125` (örnek 26).
+İlk iki satırı (`pending`, `received`) Kişi 2'nin complaints modülü yazar; kod: `gateway/src/data/mongoStore.js:320-343` (`reserve`, `finishSubmission`). Aynı `$set` + `$push` kalıbının `received` geçişi için kanıtı: `docs/evidence/mongo/05-crud/03-crud.txt:121-125` (örnek 26).
 
 ### 2.2 Eşitleme turunun okuması
 
-`gateway/src/data/mongoStore.js:289-303` (`listOpenForSync`):
+`gateway/src/data/mongoStore.js:347-361` (`listOpenForSync`):
 
 ```js
 const docs = await complaints
@@ -254,7 +254,7 @@ const docs = await complaints
   .toArray();
 ```
 
-`mongoStore.js:316-318` (`markSynced`) sorulan her ihbara `{$set: {lastSyncedAt: at}}` yazar. `lastSyncedAt` alanı olmayan (hiç sorulmamış) kayıtlar artan sıralamada önce gelir. Böylece açık ihbar sayısı bir turu (100) aşsa da hepsi sırayla sorulur. Sorgu `{status: 1, lastSyncedAt: 1, _id: 1}` indeksini kullanır (§5).
+`mongoStore.js:374-376` (`markSynced`) sorulan her ihbara `{$set: {lastSyncedAt: at}}` yazar. `lastSyncedAt` alanı olmayan (hiç sorulmamış) kayıtlar artan sıralamada önce gelir. Böylece açık ihbar sayısı bir turu (100) aşsa da hepsi sırayla sorulur. Sorgu `{status: 1, lastSyncedAt: 1, _id: 1}` indeksini kullanır (§5).
 
 ### 2.3 Kurum tarafı: `institution_complaints` (ayrı koleksiyon)
 
@@ -392,7 +392,7 @@ const result = await notifications.updateMany(
 
 ## 5. İlgili indeksler
 
-Tanımlar `db/init/01-collections.js` dosyasındadır. İki servis kendi dayandığı indeksleri açılışta `createIndexes` ile de ister; tanımlar aynıdır.
+Tablodaki tanımlar `db/init/01-collections.js` dosyasındadır; performans indeksleri tablonun altındadır. İki servis kendi dayandığı indeksleri açılışta `createIndexes` ile de ister; tanımlar aynıdır.
 
 | Koleksiyon | İndeks | Tanım yeri | Kullanan sorgu |
 |---|---|---|---|
@@ -406,7 +406,7 @@ Tanımlar `db/init/01-collections.js` dosyasındadır. İki servis kendi dayand�
 | `notifications` | `{nextAttemptAt: 1}` kısmi, `status: 'queued'`, ad `nextAttemptAt_1_queued` | `db/init/01-collections.js:260`; `services/notification/src/db.js:20-24` | §3.2 yeniden deneme turu |
 | `notification_templates` | `{eventType: 1, channel: 1}` benzersiz | `db/init/01-collections.js:263` | Şablon okuma (3 olay × 2 kanal) |
 
-**Henüz `db/init`'te olmayanlar** (PR #154'te Kişi 4'e karar için bırakıldı): `notifications {userId: 1, createdAt: -1}` (bildirim merkezi listesi; `docs/mongo-design.md` §6'da var) ve `messages {userId: 1, 'analysis.riskLevel': 1, createdAt: -1}` (`GET /family-alerts`; `docs/notification-contract.md` §8.1).
+**`db/init/02-indexes.js` dosyasındakiler** (K4-10, ölçümleri [`performance.md`](performance.md)): `notifications {userId: 1, channel: 1, createdAt: -1}`, ad `userId_channel_createdAt` (bildirim merkezi listesi) ve `messages {userId: 1, 'analysis.riskLevel': 1, createdAt: -1}`, ad `userId_riskLevel_createdAt` (`GET /family-alerts`).
 
 ## 6. Rapor için kısa eşleme (öneri)
 
