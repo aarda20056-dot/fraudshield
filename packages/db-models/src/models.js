@@ -217,7 +217,7 @@ const complaintSchema = schema({
   userId: { type: ObjectId, ref: 'User', required: true },
   messageId: { type: ObjectId, ref: 'Message', required: true },
   reportedNumber: { type: String },
-  category: { type: String, required: true, match: SLUG },
+  category: { type: String, required: true, match: SLUG, maxlength: 64 },
   clientReferenceNo: { type: String, required: true, match: HEX24 },
   complaintNo: { type: String, match: COMPLAINT_NO, default: null }, // SOAP dönmeden önce null
   status: { type: String, enum: E.COMPLAINT_STATUSES, required: true, default: 'pending' },
@@ -233,7 +233,7 @@ const institutionComplaintSchema = schema({
   clientReferenceNo: { type: String, required: true, match: HEX24 },
   reportedNumber: { type: String, required: true },
   messageText: { type: String, required: true },
-  category: { type: String, required: true, match: SLUG },
+  category: { type: String, required: true, match: SLUG, maxlength: 64 },
   reporterId: { type: String, required: true },
   status: { type: String, enum: E.INSTITUTION_STATUSES, required: true, default: 'RECEIVED' },
 }, 'institution_complaints', { timestamps: { createdAt: 'receivedAt', updatedAt: 'updatedAt' } });
