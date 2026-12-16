@@ -1,0 +1,277 @@
+## db.messages.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      userId: 1,
+      'analysis.riskLevel': 1,
+      createdAt: -1
+    },
+    name: 'userId_riskLevel_createdAt'
+  },
+  {
+    v: 2,
+    key: {
+      userId: 1,
+      'analysis.label': 1,
+      createdAt: -1,
+      'analysis.riskScore': 1
+    },
+    name: 'userId_label_createdAt_riskScore_esr'
+  },
+  {
+    v: 2,
+    key: {
+      userId: 1,
+      createdAt: -1,
+      _id: -1
+    },
+    name: 'userId_createdAt_id'
+  },
+  {
+    v: 2,
+    key: {
+      'links.verdict': 1,
+      createdAt: -1
+    },
+    name: 'links.verdict_createdAt'
+  },
+  {
+    v: 2,
+    key: {
+      _fts: 'text',
+      _ftsx: 1
+    },
+    name: 'text_tr',
+    weights: {
+      text: 1
+    },
+    default_language: 'turkish',
+    language_override: 'language',
+    textIndexVersion: 3
+  }
+]
+## db.notifications.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      dedupeKey: 1
+    },
+    name: 'dedupeKey_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      userId: 1,
+      channel: 1,
+      createdAt: -1
+    },
+    name: 'userId_channel_createdAt'
+  },
+  {
+    v: 2,
+    key: {
+      nextAttemptAt: 1
+    },
+    name: 'nextAttemptAt_1_queued',
+    partialFilterExpression: {
+      status: 'queued'
+    }
+  }
+]
+## db.analysis_results.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      messageId: 1
+    },
+    name: 'messageId_1',
+    unique: true
+  }
+]
+## db.complaints.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      userId: 1,
+      messageId: 1
+    },
+    name: 'userId_1_messageId_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      status: 1,
+      lastSyncedAt: 1,
+      _id: 1
+    },
+    name: 'status_1_lastSyncedAt_1__id_1'
+  },
+  {
+    v: 2,
+    key: {
+      createdAt: 1,
+      reportedNumber: 1
+    },
+    name: 'createdAt_reportedNumber'
+  }
+]
+## db.institution_complaints.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      complaintNo: 1
+    },
+    name: 'complaintNo_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      clientReferenceNo: 1
+    },
+    name: 'clientReferenceNo_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      status: 1,
+      updatedAt: 1
+    },
+    name: 'status_updatedAt'
+  }
+]
+## db.user_feedback.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      userId: 1,
+      messageId: 1
+    },
+    name: 'userId_1_messageId_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      status: 1,
+      createdAt: 1,
+      _id: 1
+    },
+    name: 'status_createdAt_id'
+  }
+]
+## db.model_versions.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      version: 1
+    },
+    name: 'version_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      isActive: 1
+    },
+    name: 'isActive_1_single_active',
+    unique: true,
+    partialFilterExpression: {
+      isActive: true
+    }
+  }
+]
+## db.blacklisted_domains.getIndexes()
+[
+  {
+    v: 2,
+    key: {
+      _id: 1
+    },
+    name: '_id_'
+  },
+  {
+    v: 2,
+    key: {
+      expiresAt: 1
+    },
+    name: 'expiresAt_1',
+    expireAfterSeconds: 0
+  },
+  {
+    v: 2,
+    key: {
+      domain: 1,
+      source: 1
+    },
+    name: 'domain_1_source_1',
+    unique: true
+  },
+  {
+    v: 2,
+    key: {
+      domain: 1,
+      isActive: 1
+    },
+    name: 'domain_1_isActive_1'
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "url": "http://localhost:8080/api/v1/stats/summary?weeks=8",
+  "body": {
+    "weeks": 8,
+    "total": 14530,
+    "byLabel": {
+      "normal": 8770,
+      "advertisement": 3614,
+      "fraud": 2146
+    },
+    "byRiskLevel": {
+      "low": 12262,
+      "medium": 125,
+      "high": 2143
+    },
+    "fraudRate": 0.148,
+    "activeModelVersion": null
+  }
+}

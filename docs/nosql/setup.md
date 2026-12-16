@@ -57,6 +57,10 @@ Betik konteynerin içinde ve konteynerin kendi ortam değişkenleriyle çalış�
 - **Sayılar ve tarihler.** Sayılar `bsonType: 'number'` (int, long, double hepsi geçer). Tarihler `date` tipindedir; metin tarih reddedilir, çünkü TTL ve hafta gruplaması yalnız `date` ile çalışır.
 - **`risk_events` doğrulayıcısız.** MongoDB 7.0 time-series koleksiyonuna doğrulayıcı vermeye izin vermez (`'timeseries' is not allowed with 'validator'`). Sunucu `ts` alanını yine zorunlu tutar ve tarih olmayan `ts`'yi reddeder. `meta` alanlarının sözlük denetimi yazan tarafta (gateway, `packages/db-models`) yapılır.
 
+## Performans indeksleri (K4-10)
+
+`db/init/02-indexes.js`, 01-collections.js'ten sonra 11 performans indeksi kurar (ESR bileşik, Türkçe text, multikey, kapsayan, benzersiz + partial). Var olan bir volume'a getirmek ve ölçümü tekrarlamak için `bash db/evidence/10-performance.sh` (önce 02-indexes.js'i uygular, sonra hideIndex/unhideIndex ile önce/sonra ölçer; veriyi değiştirmez). Sonuçlar: [`performance.md`](performance.md). Ölçüm geçici bir kopyada yapılır; `fraudshield` verisi, profiler kayıtları ve ayarları değişmez (`bash db/evidence/performance-safety.sh` bunu hata senaryosuyla birlikte sınar).
+
 ## Seed (K4-05)
 
 Şemalar kurulduktan sonra demo verisi tek komutla yüklenir: `npm run seed -- --reset` (tam hacim, yaklaşık 5 sn), ardından `npm run seed:check`. Bayraklar, demo hesapları ve ayrıntılar: [`../../db/seed/README.md`](../../db/seed/README.md).

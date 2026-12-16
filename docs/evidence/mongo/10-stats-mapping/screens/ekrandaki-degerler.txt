@@ -1,0 +1,67 @@
+## summary
+
+Genel Özet Kutucukları
+Son 8 haftalık dağılım
+Tablo olarak göster
+Ölçüm	Değer
+Toplam Kontrol Edilen Mesaj	14530
+Dolandırıcılık Oranı	%14.8
+Etkin Model Sürümü	—
+Normal (Label)	8770
+Reklam (Label)	3614
+Dolandırıcılık (Label)	2146
+Düşük Risk	12262
+Orta Risk	125
+Yüksek Risk	2143
+Kaynak: daily_stats → özet kümeleme hattı → GET /stats/summary
+
+## weekly-by-category
+
+Haftalara Göre Risk Kategorileri
+Yığılmış sütun — hafta sınırları sunucudan alınır
+Tablo olarak göster
+Kategori	2026-10-26	2026-11-02	2026-11-09	2026-11-16	2026-11-23	2026-11-30	2026-12-07	2026-12-14
+Şifre / kimlik isteme	94	85	72	78	99	82	79	26
+Kurum taklidi	66	57	72	59	70	77	60	10
+Para transferi isteme	55	69	55	62	49	67	83	19
+Ödül / hediye vaadi	38	40	30	36	44	46	57	6
+Şüpheli bağlantı	23	23	16	18	26	16	21	6
+Diğer	10	19	15	14	28	27	15	3
+Aciliyet baskısı	1	3	4	2	2	5	6	1
+Kaynak: risk_events → haftalık kategori kümeleme → GET /stats/weekly-by-category
+
+## top-reported-numbers
+
+En Çok İhbar Edilen Numaralar
+Maskelenmiş gönderen kayıtları (değiştirilmeden gösterilir)
+Tablo olarak göster
+Maskelenmiş Numara	Dönem İhbarı	Toplam İhbar	İlk İhbar
++90 5** *** ** 28	26	68	20.06.2026
++90 5** *** ** 14	22	72	20.06.2026
++90 5** *** ** 35	21	53	25.06.2026
++90 5** *** ** 00	19	68	19.06.2026
++90 5** *** ** 56	19	58	21.06.2026
++90 5** *** ** 42	17	58	21.06.2026
++90 5** *** ** 07	16	70	20.06.2026
++90 5** *** ** 21	16	69	22.06.2026
++90 5** *** ** 49	16	58	27.06.2026
++90 5** *** ** 63	15	50	21.06.2026
+Kaynak: complaints + reported_numbers → GET /stats/top-reported-numbers
+
+## malicious-domains
+
+En Sık Zararlı Alan Adları
+Güvenlik nedeniyle alan adları tıklanamaz düz metin olarak gösterilir
+Tablo olarak göster
+Alan Adı	Sayı	Kara Liste	Kaynak
+odeme-onay.test	58	Hayır	—
+bonus-hediye.test	40	Hayır	—
+musteri-destek.test	38	Hayır	—
+paket-bekliyor.test	36	Hayır	—
+odul-kazandiniz.example	34	Evet	seed
+giris-yap.test	31	Hayır	—
+vergi-iade.example	29	Evet	seed
+kargo-takip.test	28	Evet	seed
+hediye-cekiniz.test	27	Evet	seed
+hizli-teslimat.test	27	Evet	seed
+Kaynak: messages.links[] → alan adı kümeleme → GET /stats/malicious-domains

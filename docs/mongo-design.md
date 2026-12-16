@@ -75,10 +75,10 @@ Ekip yorumu (§13.2); raporda bu başlıkla, her satırı bir mongosh sorgusuyla
 |---|---|---|
 | users · devices | `{email: 1}` unique · `{userId: 1, deviceKey: 1}` unique | Benzersiz; girişte upsert |
 | sessions · link_checks | `{expiresAt: 1}` expireAfterSeconds 0 · `{urlHash: 1}` unique | TTL; önbellek |
-| messages | `{userId: 1, 'analysis.label': 1, createdAt: -1, 'analysis.riskScore': 1}` · `{'links.verdict': 1, createdAt: -1}` · `{text: 'text'}` (turkish) | Bileşik (ESR kuralı); multikey; metin |
+| messages | `{userId: 1, 'analysis.label': 1, createdAt: -1, 'analysis.riskScore': 1}` · `{userId: 1, createdAt: -1, _id: -1}` · `{'links.verdict': 1, createdAt: -1}` · `{text: 'text'}` (turkish) | Bileşik (ESR kuralı); mesaj geçmişi; multikey; metin |
 | scam_categories · scam_patterns | `{slug: 1}` unique, `{parentId: 1}` · `{code: 1}` unique, `{categorySlug: 1, isActive: 1}` | Ağaç; kalıp eşleme |
 | reported_numbers · blacklisted_domains | `{number: 1}` unique, `{reportCount: -1}` · `{domain: 1, source: 1}` unique, `{domain: 1, isActive: 1}`, `{expiresAt: 1}` TTL | Upsert, sıralama; covered query; Safe Browsing kaydının süresi (#105) |
-| complaints · institution_complaints | `{userId: 1, messageId: 1}` unique, `{createdAt: 1, reportedNumber: 1}` · `{complaintNo: 1}` unique, `{clientReferenceNo: 1}` unique | Tekrarda 409, haftalık rapor; SOAP sorgusu, tekrar engeli |
+| complaints · institution_complaints | `{userId: 1, messageId: 1}` unique, `{createdAt: 1, reportedNumber: 1}` · `{complaintNo: 1}` unique, `{clientReferenceNo: 1}` unique, `{status: 1, updatedAt: 1}` | Tekrarda 409, haftalık rapor; SOAP sorgusu, tekrar engeli, durum ilerletme turu |
 | notifications · notification_templates | `{dedupeKey: 1}` unique · `{userId: 1, createdAt: -1}` · `{nextAttemptAt: 1}` partial: status = queued · `{eventType: 1, channel: 1}` unique | Tekrar engeli; bildirim merkezi; yeniden deneme; şablon upsert'ü |
 | user_feedback · model_versions | `{userId: 1, messageId: 1}` unique, `{status: 1, createdAt: 1}` · `{version: 1}` unique, `{isActive: 1}` unique + partial | Mesaj başına tek geri bildirim (#137), onay listesi; tek etkin model |
 | training_samples | `{textHash: 1}` unique, `{label: 1, split: 1}` | Kişi 1'in yinelenebilir aktarımı; sınıf × bölme sayımı |
@@ -86,6 +86,8 @@ Ekip yorumu (§13.2); raporda bu başlıkla, her satırı bir mongosh sorgusuyla
 | audit_logs · risk_events | `{actorId: 1, at: -1}` · `{'meta.category': 1, ts: -1}` | Zaman sıralı okuma |
 
 Diğer stratejiler: `explain('executionStats')` ile önce/sonra, `hideIndex`, projeksiyon ve `.lean()`, `$match`'i öne alma, daily_stats ile ön hesaplama, `$indexStats`.
+
+Kurulan indeksler ve ölçümleri (K4-10): [`nosql/performance.md`](nosql/performance.md). Bu tablo tasarım listesidir; bugün onu kullanan sorgu olmayanlar (`audit_logs {actorId, at}`, `reported_numbers {reportCount}`, `risk_events {'meta.category', ts}`, `scam_*` ikincil indeksleri, `analysis_results {createdAt}`) kurulmadı. `notifications` için `{userId, createdAt}` yerine `{userId, channel, createdAt}` kuruldu (#154).
 
 ## 7. Veritabanı kullanıcıları — NoSQL 9 (7 kullanıcı; altısı aynı adlı özel rolle)
 

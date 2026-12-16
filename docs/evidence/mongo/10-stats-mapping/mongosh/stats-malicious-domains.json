@@ -1,0 +1,66 @@
+{
+  "weeks": 8,
+  "limit": 10,
+  "items": [
+    {
+      "domain": "odeme-onay.test",
+      "count": 58,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "bonus-hediye.test",
+      "count": 40,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "musteri-destek.test",
+      "count": 38,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "paket-bekliyor.test",
+      "count": 36,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "odul-kazandiniz.example",
+      "count": 34,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "giris-yap.test",
+      "count": 31,
+      "isBlacklisted": false,
+      "blacklistSource": null
+    },
+    {
+      "domain": "vergi-iade.example",
+      "count": 29,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "kargo-takip.test",
+      "count": 28,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "hediye-cekiniz.test",
+      "count": 27,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    },
+    {
+      "domain": "hizli-teslimat.test",
+      "count": 27,
+      "isBlacklisted": true,
+      "blacklistSource": "seed"
+    }
+  ]
+}

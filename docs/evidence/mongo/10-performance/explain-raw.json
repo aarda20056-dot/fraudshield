@@ -1,0 +1,7653 @@
+{
+ "S1": {
+  "query": "messages.find({userId: U, 'analysis.label': 'fraud', 'analysis.riskScore': {$gte: 70}}).sort({createdAt: -1})",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "analysis.label": {
+        "$eq": "fraud"
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      {
+       "analysis.riskScore": {
+        "$gte": 70
+       }
+      }
+     ]
+    },
+    "queryHash": "78BC571E",
+    "planCacheKey": "EE3478EB",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "SORT",
+     "sortPattern": {
+      "createdAt": -1
+     },
+     "memLimit": 104857600,
+     "type": "simple",
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "$and": [
+        {
+         "analysis.label": {
+          "$eq": "fraud"
+         }
+        },
+        {
+         "userId": {
+          "$eq": {
+           "$oid": "6a295794a100000000000031"
+          }
+         }
+        },
+        {
+         "analysis.riskScore": {
+          "$gte": 70
+         }
+        }
+       ]
+      },
+      "direction": "forward"
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 69,
+    "executionTimeMillis": 21,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 50000,
+    "executionStages": {
+     "stage": "SORT",
+     "nReturned": 69,
+     "executionTimeMillisEstimate": 2,
+     "works": 50071,
+     "advanced": 69,
+     "needTime": 50001,
+     "needYield": 0,
+     "saveState": 50,
+     "restoreState": 50,
+     "isEOF": 1,
+     "sortPattern": {
+      "createdAt": -1
+     },
+     "memLimit": 104857600,
+     "type": "simple",
+     "totalDataSizeSorted": 32556,
+     "usedDisk": false,
+     "spills": 0,
+     "spilledDataStorageSize": 0,
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "$and": [
+        {
+         "analysis.label": {
+          "$eq": "fraud"
+         }
+        },
+        {
+         "userId": {
+          "$eq": {
+           "$oid": "6a295794a100000000000031"
+          }
+         }
+        },
+        {
+         "analysis.riskScore": {
+          "$gte": 70
+         }
+        }
+       ]
+      },
+      "nReturned": 69,
+      "executionTimeMillisEstimate": 2,
+      "works": 50001,
+      "advanced": 69,
+      "needTime": 49931,
+      "needYield": 0,
+      "saveState": 50,
+      "restoreState": 50,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 50000
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     },
+     "analysis.label": "fraud",
+     "analysis.riskScore": {
+      "$gte": 70
+     }
+    },
+    "sort": {
+     "createdAt": -1
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "analysis.label": {
+        "$eq": "fraud"
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      {
+       "analysis.riskScore": {
+        "$gte": 70
+       }
+      }
+     ]
+    },
+    "queryHash": "78BC571E",
+    "planCacheKey": "EE3478EB",
+    "optimizationTimeMillis": 1,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "FETCH",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+       "userId": 1,
+       "analysis.label": 1,
+       "createdAt": -1,
+       "analysis.riskScore": 1
+      },
+      "indexName": "userId_label_createdAt_riskScore_esr",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "userId": [],
+       "analysis.label": [],
+       "createdAt": [],
+       "analysis.riskScore": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "userId": [
+        "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+       ],
+       "analysis.label": [
+        "[\"fraud\", \"fraud\"]"
+       ],
+       "createdAt": [
+        "[MaxKey, MinKey]"
+       ],
+       "analysis.riskScore": [
+        "[70, inf.0]"
+       ]
+      }
+     }
+    },
+    "rejectedPlans": [
+     {
+      "stage": "SORT",
+      "sortPattern": {
+       "createdAt": -1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "inputStage": {
+       "stage": "FETCH",
+       "filter": {
+        "$and": [
+         {
+          "analysis.label": {
+           "$eq": "fraud"
+          }
+         },
+         {
+          "analysis.riskScore": {
+           "$gte": 70
+          }
+         }
+        ]
+       },
+       "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+         "userId": 1,
+         "analysis.riskLevel": 1,
+         "createdAt": -1
+        },
+        "indexName": "userId_riskLevel_createdAt",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "userId": [],
+         "analysis.riskLevel": [],
+         "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+         "userId": [
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+         ],
+         "analysis.riskLevel": [
+          "[MinKey, MaxKey]"
+         ],
+         "createdAt": [
+          "[MaxKey, MinKey]"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "stage": "FETCH",
+      "filter": {
+       "$and": [
+        {
+         "analysis.label": {
+          "$eq": "fraud"
+         }
+        },
+        {
+         "analysis.riskScore": {
+          "$gte": 70
+         }
+        }
+       ]
+      },
+      "inputStage": {
+       "stage": "IXSCAN",
+       "keyPattern": {
+        "userId": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "userId_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ],
+        "_id": [
+         "[MaxKey, MinKey]"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 69,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 70,
+    "totalDocsExamined": 69,
+    "executionStages": {
+     "stage": "FETCH",
+     "nReturned": 69,
+     "executionTimeMillisEstimate": 0,
+     "works": 71,
+     "advanced": 69,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "docsExamined": 69,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 69,
+      "executionTimeMillisEstimate": 0,
+      "works": 70,
+      "advanced": 69,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "keyPattern": {
+       "userId": 1,
+       "analysis.label": 1,
+       "createdAt": -1,
+       "analysis.riskScore": 1
+      },
+      "indexName": "userId_label_createdAt_riskScore_esr",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "userId": [],
+       "analysis.label": [],
+       "createdAt": [],
+       "analysis.riskScore": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "userId": [
+        "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+       ],
+       "analysis.label": [
+        "[\"fraud\", \"fraud\"]"
+       ],
+       "createdAt": [
+        "[MaxKey, MinKey]"
+       ],
+       "analysis.riskScore": [
+        "[70, inf.0]"
+       ]
+      },
+      "keysExamined": 70,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     },
+     "analysis.label": "fraud",
+     "analysis.riskScore": {
+      "$gte": 70
+     }
+    },
+    "sort": {
+     "createdAt": -1
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S2": {
+  "query": "messages.find({userId: U, 'analysis.riskLevel': 'high', createdAt: {$gt: katılma}}).sort({createdAt: -1}).limit(20)",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "analysis.riskLevel": {
+        "$eq": "high"
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      {
+       "createdAt": {
+        "$gt": {
+         "$date": "2026-09-16T14:46:32.072Z"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "6515D99C",
+    "planCacheKey": "3865FA3C",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "PROJECTION_SIMPLE",
+     "transformBy": {
+      "userId": 1,
+      "text": 1,
+      "analysis": 1,
+      "createdAt": 1
+     },
+     "inputStage": {
+      "stage": "SORT",
+      "sortPattern": {
+       "createdAt": -1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 20,
+      "type": "simple",
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "filter": {
+        "$and": [
+         {
+          "analysis.riskLevel": {
+           "$eq": "high"
+          }
+         },
+         {
+          "userId": {
+           "$eq": {
+            "$oid": "6a295794a100000000000031"
+           }
+          }
+         },
+         {
+          "createdAt": {
+           "$gt": {
+            "$date": "2026-09-16T14:46:32.072Z"
+           }
+          }
+         }
+        ]
+       },
+       "direction": "forward"
+      }
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 22,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 50000,
+    "executionStages": {
+     "stage": "PROJECTION_SIMPLE",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 50022,
+     "advanced": 20,
+     "needTime": 50001,
+     "needYield": 0,
+     "saveState": 50,
+     "restoreState": 50,
+     "isEOF": 1,
+     "transformBy": {
+      "userId": 1,
+      "text": 1,
+      "analysis": 1,
+      "createdAt": 1
+     },
+     "inputStage": {
+      "stage": "SORT",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 50022,
+      "advanced": 20,
+      "needTime": 50001,
+      "needYield": 0,
+      "saveState": 50,
+      "restoreState": 50,
+      "isEOF": 1,
+      "sortPattern": {
+       "createdAt": -1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 20,
+      "type": "simple",
+      "totalDataSizeSorted": 9526,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "filter": {
+        "$and": [
+         {
+          "analysis.riskLevel": {
+           "$eq": "high"
+          }
+         },
+         {
+          "userId": {
+           "$eq": {
+            "$oid": "6a295794a100000000000031"
+           }
+          }
+         },
+         {
+          "createdAt": {
+           "$gt": {
+            "$date": "2026-09-16T14:46:32.072Z"
+           }
+          }
+         }
+        ]
+       },
+       "nReturned": 32,
+       "executionTimeMillisEstimate": 0,
+       "works": 50001,
+       "advanced": 32,
+       "needTime": 49968,
+       "needYield": 0,
+       "saveState": 50,
+       "restoreState": 50,
+       "isEOF": 1,
+       "direction": "forward",
+       "docsExamined": 50000
+      }
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     },
+     "analysis.riskLevel": "high",
+     "createdAt": {
+      "$gt": {
+       "$date": "2026-09-16T14:46:32.072Z"
+      }
+     }
+    },
+    "sort": {
+     "createdAt": -1
+    },
+    "projection": {
+     "userId": 1,
+     "text": 1,
+     "analysis": 1,
+     "createdAt": 1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "analysis.riskLevel": {
+        "$eq": "high"
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      {
+       "createdAt": {
+        "$gt": {
+         "$date": "2026-09-16T14:46:32.072Z"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "6515D99C",
+    "planCacheKey": "3865FA3C",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "LIMIT",
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+       "userId": 1,
+       "text": 1,
+       "analysis": 1,
+       "createdAt": 1
+      },
+      "inputStage": {
+       "stage": "FETCH",
+       "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+         "userId": 1,
+         "analysis.riskLevel": 1,
+         "createdAt": -1
+        },
+        "indexName": "userId_riskLevel_createdAt",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "userId": [],
+         "analysis.riskLevel": [],
+         "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+         "userId": [
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+         ],
+         "analysis.riskLevel": [
+          "[\"high\", \"high\"]"
+         ],
+         "createdAt": [
+          "[new Date(9223372036854775807), new Date(1789569992072))"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "rejectedPlans": [
+     {
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+       "userId": 1,
+       "text": 1,
+       "analysis": 1,
+       "createdAt": 1
+      },
+      "inputStage": {
+       "stage": "SORT",
+       "sortPattern": {
+        "createdAt": -1
+       },
+       "memLimit": 104857600,
+       "limitAmount": 20,
+       "type": "simple",
+       "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+         "analysis.riskLevel": {
+          "$eq": "high"
+         }
+        },
+        "inputStage": {
+         "stage": "IXSCAN",
+         "keyPattern": {
+          "userId": 1,
+          "analysis.label": 1,
+          "createdAt": -1,
+          "analysis.riskScore": 1
+         },
+         "indexName": "userId_label_createdAt_riskScore_esr",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "userId": [],
+          "analysis.label": [],
+          "createdAt": [],
+          "analysis.riskScore": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "indexBounds": {
+          "userId": [
+           "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+          ],
+          "analysis.label": [
+           "[MinKey, MaxKey]"
+          ],
+          "createdAt": [
+           "[new Date(9223372036854775807), new Date(1789569992072))"
+          ],
+          "analysis.riskScore": [
+           "[MinKey, MaxKey]"
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "stage": "LIMIT",
+      "limitAmount": 20,
+      "inputStage": {
+       "stage": "PROJECTION_SIMPLE",
+       "transformBy": {
+        "userId": 1,
+        "text": 1,
+        "analysis": 1,
+        "createdAt": 1
+       },
+       "inputStage": {
+        "stage": "FETCH",
+        "filter": {
+         "analysis.riskLevel": {
+          "$eq": "high"
+         }
+        },
+        "inputStage": {
+         "stage": "IXSCAN",
+         "keyPattern": {
+          "userId": 1,
+          "createdAt": -1,
+          "_id": -1
+         },
+         "indexName": "userId_createdAt_id",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "userId": [],
+          "createdAt": [],
+          "_id": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "indexBounds": {
+          "userId": [
+           "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+          ],
+          "createdAt": [
+           "[new Date(9223372036854775807), new Date(1789569992072))"
+          ],
+          "_id": [
+           "[MaxKey, MinKey]"
+          ]
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "stage": "LIMIT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 21,
+     "advanced": 20,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "PROJECTION_SIMPLE",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 20,
+      "advanced": 20,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 0,
+      "transformBy": {
+       "userId": 1,
+       "text": 1,
+       "analysis": 1,
+       "createdAt": 1
+      },
+      "inputStage": {
+       "stage": "FETCH",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 20,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 0,
+       "docsExamined": 20,
+       "alreadyHasObj": 0,
+       "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 20,
+        "executionTimeMillisEstimate": 0,
+        "works": 20,
+        "advanced": 20,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 0,
+        "keyPattern": {
+         "userId": 1,
+         "analysis.riskLevel": 1,
+         "createdAt": -1
+        },
+        "indexName": "userId_riskLevel_createdAt",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "userId": [],
+         "analysis.riskLevel": [],
+         "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+         "userId": [
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+         ],
+         "analysis.riskLevel": [
+          "[\"high\", \"high\"]"
+         ],
+         "createdAt": [
+          "[new Date(9223372036854775807), new Date(1789569992072))"
+         ]
+        },
+        "keysExamined": 20,
+        "seeks": 1,
+        "dupsTested": 0,
+        "dupsDropped": 0
+       }
+      }
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     },
+     "analysis.riskLevel": "high",
+     "createdAt": {
+      "$gt": {
+       "$date": "2026-09-16T14:46:32.072Z"
+      }
+     }
+    },
+    "sort": {
+     "createdAt": -1
+    },
+    "projection": {
+     "userId": 1,
+     "text": 1,
+     "analysis": 1,
+     "createdAt": 1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S3": {
+  "query": "notifications.find({userId: G, channel: 'in_app'}).sort({createdAt: -1}).limit(20)",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.notifications",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "channel": {
+        "$eq": "in_app"
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a2af228a100000000000056"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "084FED03",
+    "planCacheKey": "C579BF7E",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "SORT",
+     "sortPattern": {
+      "createdAt": -1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "$and": [
+        {
+         "channel": {
+          "$eq": "in_app"
+         }
+        },
+        {
+         "userId": {
+          "$eq": {
+           "$oid": "6a2af228a100000000000056"
+          }
+         }
+        }
+       ]
+      },
+      "direction": "forward"
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 3,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 7378,
+    "executionStages": {
+     "stage": "SORT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 7400,
+     "advanced": 20,
+     "needTime": 7379,
+     "needYield": 0,
+     "saveState": 7,
+     "restoreState": 7,
+     "isEOF": 1,
+     "sortPattern": {
+      "createdAt": -1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "totalDataSizeSorted": 11971,
+     "usedDisk": false,
+     "spills": 0,
+     "spilledDataStorageSize": 0,
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "$and": [
+        {
+         "channel": {
+          "$eq": "in_app"
+         }
+        },
+        {
+         "userId": {
+          "$eq": {
+           "$oid": "6a2af228a100000000000056"
+          }
+         }
+        }
+       ]
+      },
+      "nReturned": 116,
+      "executionTimeMillisEstimate": 0,
+      "works": 7379,
+      "advanced": 116,
+      "needTime": 7262,
+      "needYield": 0,
+      "saveState": 7,
+      "restoreState": 7,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 7378
+     }
+    }
+   },
+   "command": {
+    "find": "notifications",
+    "filter": {
+     "userId": {
+      "$oid": "6a2af228a100000000000056"
+     },
+     "channel": "in_app"
+    },
+    "sort": {
+     "createdAt": -1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.notifications",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "channel": {
+        "$eq": "in_app"
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a2af228a100000000000056"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "084FED03",
+    "planCacheKey": "C579BF7E",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "LIMIT",
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "keyPattern": {
+        "userId": 1,
+        "channel": 1,
+        "createdAt": -1
+       },
+       "indexName": "userId_channel_createdAt",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "channel": [],
+        "createdAt": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a2af228a100000000000056'), ObjectId('6a2af228a100000000000056')]"
+        ],
+        "channel": [
+         "[\"in_app\", \"in_app\"]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ]
+       }
+      }
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "stage": "LIMIT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 21,
+     "advanced": 20,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 20,
+      "advanced": 20,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 0,
+      "docsExamined": 20,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 20,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 0,
+       "keyPattern": {
+        "userId": 1,
+        "channel": 1,
+        "createdAt": -1
+       },
+       "indexName": "userId_channel_createdAt",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "channel": [],
+        "createdAt": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a2af228a100000000000056'), ObjectId('6a2af228a100000000000056')]"
+        ],
+        "channel": [
+         "[\"in_app\", \"in_app\"]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ]
+       },
+       "keysExamined": 20,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0
+      }
+     }
+    }
+   },
+   "command": {
+    "find": "notifications",
+    "filter": {
+     "userId": {
+      "$oid": "6a2af228a100000000000056"
+     },
+     "channel": "in_app"
+    },
+    "sort": {
+     "createdAt": -1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S4": {
+  "query": "analysis_results.find({messageId: M, userId: U})",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.analysis_results",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "messageId": {
+        "$eq": {
+         "$oid": "6b1c2daeb1000000000092de"
+        }
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a21f670a10000000000008f"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "076FADD4",
+    "planCacheKey": "39316702",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "messageId": {
+         "$eq": {
+          "$oid": "6b1c2daeb1000000000092de"
+         }
+        }
+       },
+       {
+        "userId": {
+         "$eq": {
+          "$oid": "6a21f670a10000000000008f"
+         }
+        }
+       }
+      ]
+     },
+     "direction": "forward"
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 1,
+    "executionTimeMillis": 19,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 50000,
+    "executionStages": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "messageId": {
+         "$eq": {
+          "$oid": "6b1c2daeb1000000000092de"
+         }
+        }
+       },
+       {
+        "userId": {
+         "$eq": {
+          "$oid": "6a21f670a10000000000008f"
+         }
+        }
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 2,
+     "works": 50001,
+     "advanced": 1,
+     "needTime": 49999,
+     "needYield": 0,
+     "saveState": 50,
+     "restoreState": 50,
+     "isEOF": 1,
+     "direction": "forward",
+     "docsExamined": 50000
+    }
+   },
+   "command": {
+    "find": "analysis_results",
+    "filter": {
+     "messageId": {
+      "$oid": "6b1c2daeb1000000000092de"
+     },
+     "userId": {
+      "$oid": "6a21f670a10000000000008f"
+     }
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.analysis_results",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "messageId": {
+        "$eq": {
+         "$oid": "6b1c2daeb1000000000092de"
+        }
+       }
+      },
+      {
+       "userId": {
+        "$eq": {
+         "$oid": "6a21f670a10000000000008f"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "076FADD4",
+    "planCacheKey": "39316702",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "FETCH",
+     "filter": {
+      "userId": {
+       "$eq": {
+        "$oid": "6a21f670a10000000000008f"
+       }
+      }
+     },
+     "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+       "messageId": 1
+      },
+      "indexName": "messageId_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "messageId": []
+      },
+      "isUnique": true,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "messageId": [
+        "[ObjectId('6b1c2daeb1000000000092de'), ObjectId('6b1c2daeb1000000000092de')]"
+       ]
+      }
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 1,
+    "executionTimeMillis": 1,
+    "totalKeysExamined": 1,
+    "totalDocsExamined": 1,
+    "executionStages": {
+     "stage": "FETCH",
+     "filter": {
+      "userId": {
+       "$eq": {
+        "$oid": "6a21f670a10000000000008f"
+       }
+      }
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0,
+     "works": 2,
+     "advanced": 1,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "docsExamined": 1,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 0,
+      "works": 2,
+      "advanced": 1,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "keyPattern": {
+       "messageId": 1
+      },
+      "indexName": "messageId_1",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "messageId": []
+      },
+      "isUnique": true,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "messageId": [
+        "[ObjectId('6b1c2daeb1000000000092de'), ObjectId('6b1c2daeb1000000000092de')]"
+       ]
+      },
+      "keysExamined": 1,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0
+     }
+    }
+   },
+   "command": {
+    "find": "analysis_results",
+    "filter": {
+     "messageId": {
+      "$oid": "6b1c2daeb1000000000092de"
+     },
+     "userId": {
+      "$oid": "6a21f670a10000000000008f"
+     }
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S5": {
+  "query": "önce: messages.find({text: /kargo/i}) · sonra: messages.find({$text: {$search: 'kargo'}})",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "text": {
+      "$regex": "kargo",
+      "$options": "i"
+     }
+    },
+    "queryHash": "714A8F78",
+    "planCacheKey": "714A8F78",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "PROJECTION_SIMPLE",
+     "transformBy": {
+      "_id": 1
+     },
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "text": {
+        "$regex": "kargo",
+        "$options": "i"
+       }
+      },
+      "direction": "forward"
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 7168,
+    "executionTimeMillis": 39,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 50000,
+    "executionStages": {
+     "stage": "PROJECTION_SIMPLE",
+     "nReturned": 7168,
+     "executionTimeMillisEstimate": 4,
+     "works": 50001,
+     "advanced": 7168,
+     "needTime": 42832,
+     "needYield": 0,
+     "saveState": 50,
+     "restoreState": 50,
+     "isEOF": 1,
+     "transformBy": {
+      "_id": 1
+     },
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "text": {
+        "$regex": "kargo",
+        "$options": "i"
+       }
+      },
+      "nReturned": 7168,
+      "executionTimeMillisEstimate": 3,
+      "works": 50001,
+      "advanced": 7168,
+      "needTime": 42832,
+      "needYield": 0,
+      "saveState": 50,
+      "restoreState": 50,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 50000
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "text": {
+      "$regularExpression": {
+       "pattern": "kargo",
+       "options": "i"
+      }
+     }
+    },
+    "projection": {
+     "_id": 1
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$text": {
+      "$search": "kargo",
+      "$language": "turkish",
+      "$caseSensitive": false,
+      "$diacriticSensitive": false
+     }
+    },
+    "queryHash": "A7ED5ED9",
+    "planCacheKey": "08BC709A",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "PROJECTION_SIMPLE",
+     "transformBy": {
+      "_id": 1
+     },
+     "inputStage": {
+      "stage": "TEXT_MATCH",
+      "indexPrefix": {},
+      "indexName": "text_tr",
+      "parsedTextQuery": {
+       "terms": [
+        "kargo"
+       ],
+       "negatedTerms": [],
+       "phrases": [],
+       "negatedPhrases": []
+      },
+      "textIndexVersion": 3,
+      "inputStage": {
+       "stage": "FETCH",
+       "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+         "_fts": "text",
+         "_ftsx": 1
+        },
+        "indexName": "text_tr",
+        "isMultiKey": true,
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "backward",
+        "indexBounds": {}
+       }
+      }
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 7168,
+    "executionTimeMillis": 24,
+    "totalKeysExamined": 7168,
+    "totalDocsExamined": 7168,
+    "executionStages": {
+     "stage": "PROJECTION_SIMPLE",
+     "nReturned": 7168,
+     "executionTimeMillisEstimate": 10,
+     "works": 7169,
+     "advanced": 7168,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 7,
+     "restoreState": 7,
+     "isEOF": 1,
+     "transformBy": {
+      "_id": 1
+     },
+     "inputStage": {
+      "stage": "TEXT_MATCH",
+      "nReturned": 7168,
+      "executionTimeMillisEstimate": 10,
+      "works": 7169,
+      "advanced": 7168,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 7,
+      "restoreState": 7,
+      "isEOF": 1,
+      "indexPrefix": {},
+      "indexName": "text_tr",
+      "parsedTextQuery": {
+       "terms": [
+        "kargo"
+       ],
+       "negatedTerms": [],
+       "phrases": [],
+       "negatedPhrases": []
+      },
+      "textIndexVersion": 3,
+      "docsRejected": 0,
+      "inputStage": {
+       "stage": "FETCH",
+       "nReturned": 7168,
+       "executionTimeMillisEstimate": 10,
+       "works": 7169,
+       "advanced": 7168,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 7,
+       "restoreState": 7,
+       "isEOF": 1,
+       "docsExamined": 7168,
+       "alreadyHasObj": 0,
+       "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 7168,
+        "executionTimeMillisEstimate": 7,
+        "works": 7169,
+        "advanced": 7168,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 7,
+        "restoreState": 7,
+        "isEOF": 1,
+        "keyPattern": {
+         "_fts": "text",
+         "_ftsx": 1
+        },
+        "indexName": "text_tr",
+        "isMultiKey": true,
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "backward",
+        "indexBounds": {},
+        "keysExamined": 7168,
+        "seeks": 1,
+        "dupsTested": 7168,
+        "dupsDropped": 0
+       }
+      }
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "$text": {
+      "$search": "kargo"
+     }
+    },
+    "projection": {
+     "_id": 1
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S6": {
+  "query": "user_feedback.find({status: 'pending'}).sort({createdAt: 1, _id: 1}).limit(20)",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.user_feedback",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "status": {
+      "$eq": "pending"
+     }
+    },
+    "queryHash": "B2B629D6",
+    "planCacheKey": "14AD6774",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "SORT",
+     "sortPattern": {
+      "createdAt": 1,
+      "_id": 1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "status": {
+        "$eq": "pending"
+       }
+      },
+      "direction": "forward"
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 1000,
+    "executionStages": {
+     "stage": "SORT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 1022,
+     "advanced": 20,
+     "needTime": 1001,
+     "needYield": 0,
+     "saveState": 1,
+     "restoreState": 1,
+     "isEOF": 1,
+     "sortPattern": {
+      "createdAt": 1,
+      "_id": 1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "totalDataSizeSorted": 7713,
+     "usedDisk": false,
+     "spills": 0,
+     "spilledDataStorageSize": 0,
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "status": {
+        "$eq": "pending"
+       }
+      },
+      "nReturned": 496,
+      "executionTimeMillisEstimate": 0,
+      "works": 1001,
+      "advanced": 496,
+      "needTime": 504,
+      "needYield": 0,
+      "saveState": 1,
+      "restoreState": 1,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 1000
+     }
+    }
+   },
+   "command": {
+    "find": "user_feedback",
+    "filter": {
+     "status": "pending"
+    },
+    "sort": {
+     "createdAt": 1,
+     "_id": 1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.user_feedback",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "status": {
+      "$eq": "pending"
+     }
+    },
+    "queryHash": "B2B629D6",
+    "planCacheKey": "14AD6774",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "LIMIT",
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "keyPattern": {
+        "status": 1,
+        "createdAt": 1,
+        "_id": 1
+       },
+       "indexName": "status_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "status": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "status": [
+         "[\"pending\", \"pending\"]"
+        ],
+        "createdAt": [
+         "[MinKey, MaxKey]"
+        ],
+        "_id": [
+         "[MinKey, MaxKey]"
+        ]
+       }
+      }
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "stage": "LIMIT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 21,
+     "advanced": 20,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 20,
+      "advanced": 20,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 0,
+      "docsExamined": 20,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 20,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 0,
+       "keyPattern": {
+        "status": 1,
+        "createdAt": 1,
+        "_id": 1
+       },
+       "indexName": "status_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "status": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "status": [
+         "[\"pending\", \"pending\"]"
+        ],
+        "createdAt": [
+         "[MinKey, MaxKey]"
+        ],
+        "_id": [
+         "[MinKey, MaxKey]"
+        ]
+       },
+       "keysExamined": 20,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0
+      }
+     }
+    }
+   },
+   "command": {
+    "find": "user_feedback",
+    "filter": {
+     "status": "pending"
+    },
+    "sort": {
+     "createdAt": 1,
+     "_id": 1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S7": {
+  "query": "messages.aggregate(maliciousDomainsPipeline): $match {createdAt aralığı, 'links.verdict': 'malicious'}",
+  "before": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fs_k4_10_measure.messages",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "links.verdict": {
+           "$eq": "malicious"
+          }
+         },
+         {
+          "createdAt": {
+           "$lt": {
+            "$date": "2026-12-20T21:00:00Z"
+           }
+          }
+         },
+         {
+          "createdAt": {
+           "$gte": {
+            "$date": "2026-10-25T21:00:00Z"
+           }
+          }
+         }
+        ]
+       },
+       "queryHash": "55359C51",
+       "planCacheKey": "3137FF58",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+         "links": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "filter": {
+          "$and": [
+           {
+            "links.verdict": {
+             "$eq": "malicious"
+            }
+           },
+           {
+            "createdAt": {
+             "$lt": {
+              "$date": "2026-12-20T21:00:00Z"
+             }
+            }
+           },
+           {
+            "createdAt": {
+             "$gte": {
+              "$date": "2026-10-25T21:00:00Z"
+             }
+            }
+           }
+          ]
+         },
+         "direction": "forward"
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 969,
+       "executionTimeMillis": 31,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 50000,
+       "executionStages": {
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 2,
+        "works": 50001,
+        "advanced": 969,
+        "needTime": 49031,
+        "needYield": 0,
+        "saveState": 51,
+        "restoreState": 51,
+        "isEOF": 1,
+        "transformBy": {
+         "links": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "filter": {
+          "$and": [
+           {
+            "links.verdict": {
+             "$eq": "malicious"
+            }
+           },
+           {
+            "createdAt": {
+             "$lt": {
+              "$date": "2026-12-20T21:00:00Z"
+             }
+            }
+           },
+           {
+            "createdAt": {
+             "$gte": {
+              "$date": "2026-10-25T21:00:00Z"
+             }
+            }
+           }
+          ]
+         },
+         "nReturned": 969,
+         "executionTimeMillisEstimate": 2,
+         "works": 50001,
+         "advanced": 969,
+         "needTime": 49031,
+         "needYield": 0,
+         "saveState": 51,
+         "restoreState": 51,
+         "isEOF": 1,
+         "direction": "forward",
+         "docsExamined": 50000
+        }
+       }
+      }
+     },
+     "nReturned": 969,
+     "executionTimeMillisEstimate": 23
+    },
+    {
+     "$facet": {
+      "items": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 23
+       },
+       {
+        "$unwind": {
+         "path": "$links"
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 23
+       },
+       {
+        "$match": {
+         "links.verdict": {
+          "$eq": "malicious"
+         }
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 23
+       },
+       {
+        "$project": {
+         "domain": {
+          "$toLower": [
+           {
+            "$first": [
+             {
+              "$ifNull": [
+               {
+                "$getField": {
+                 "field": {
+                  "$const": "captures"
+                 },
+                 "input": {
+                  "$regexFind": {
+                   "input": "$links.url",
+                   "regex": {
+                    "$const": "^[a-z][a-z0-9+.-]*://(?:[^/?#@]*@)?([^/:?#]+)"
+                   },
+                   "options": {
+                    "$const": "i"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "$const": [
+                 null
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "_id": false
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 24
+       },
+       {
+        "$match": {
+         "$and": [
+          {
+           "domain": {
+            "$type": [
+             2
+            ]
+           }
+          },
+          {
+           "domain": {
+            "$not": {
+             "$eq": ""
+            }
+           }
+          }
+         ]
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 24
+       },
+       {
+        "$group": {
+         "_id": "$domain",
+         "count": {
+          "$sum": {
+           "$const": 1
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "count": 18240
+        },
+        "totalOutputDataSizeBytes": 51752,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 190,
+        "executionTimeMillisEstimate": 24
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "count": -1,
+          "_id": 1
+         },
+         "limit": 10
+        },
+        "totalDataSizeSortedBytesEstimate": 3938,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 24
+       },
+       {
+        "$lookup": {
+         "from": "blacklisted_domains",
+         "as": "bl",
+         "localField": "_id",
+         "foreignField": "domain",
+         "let": {},
+         "pipeline": [
+          {
+           "$match": {
+            "isActive": true
+           }
+          },
+          {
+           "$sort": {
+            "source": -1
+           }
+          },
+          {
+           "$limit": 1
+          },
+          {
+           "$project": {
+            "_id": 0,
+            "source": 1
+           }
+          }
+         ]
+        },
+        "totalDocsExamined": 5,
+        "totalKeysExamined": 5,
+        "collectionScans": 0,
+        "indexesUsed": [
+         "domain_1_source_1"
+        ],
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 31
+       },
+       {
+        "$project": {
+         "domain": "$_id",
+         "count": "$count",
+         "isBlacklisted": {
+          "$gt": [
+           {
+            "$size": [
+             "$bl"
+            ]
+           },
+           {
+            "$const": 0
+           }
+          ]
+         },
+         "blacklistSource": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$bl.source"
+            ]
+           },
+           {
+            "$const": null
+           }
+          ]
+         },
+         "_id": false
+        },
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 31
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 31
+    },
+    {
+     "$project": {
+      "_id": true,
+      "weeks": {
+       "$const": 8
+      },
+      "limit": {
+       "$const": 10
+      },
+      "items": "$items"
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 31
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "messages",
+    "pipeline": [
+     {
+      "$match": {
+       "createdAt": {
+        "$gte": {
+         "$date": "2026-10-25T21:00:00Z"
+        },
+        "$lt": {
+         "$date": "2026-12-20T21:00:00Z"
+        }
+       },
+       "links.verdict": "malicious"
+      }
+     },
+     {
+      "$facet": {
+       "items": [
+        {
+         "$unwind": "$links"
+        },
+        {
+         "$match": {
+          "links.verdict": "malicious"
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "domain": {
+           "$toLower": {
+            "$first": {
+             "$ifNull": [
+              {
+               "$getField": {
+                "field": "captures",
+                "input": {
+                 "$regexFind": {
+                  "input": "$links.url",
+                  "regex": "^[a-z][a-z0-9+.-]*://(?:[^/?#@]*@)?([^/:?#]+)",
+                  "options": "i"
+                 }
+                }
+               }
+              },
+              [
+               null
+              ]
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "$match": {
+          "domain": {
+           "$type": "string",
+           "$ne": ""
+          }
+         }
+        },
+        {
+         "$group": {
+          "_id": "$domain",
+          "count": {
+           "$sum": 1
+          }
+         }
+        },
+        {
+         "$sort": {
+          "count": -1,
+          "_id": 1
+         }
+        },
+        {
+         "$limit": 10
+        },
+        {
+         "$lookup": {
+          "from": "blacklisted_domains",
+          "localField": "_id",
+          "foreignField": "domain",
+          "pipeline": [
+           {
+            "$match": {
+             "isActive": true
+            }
+           },
+           {
+            "$sort": {
+             "source": -1
+            }
+           },
+           {
+            "$limit": 1
+           },
+           {
+            "$project": {
+             "_id": 0,
+             "source": 1
+            }
+           }
+          ],
+          "as": "bl"
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "domain": "$_id",
+          "count": "$count",
+          "isBlacklisted": {
+           "$gt": [
+            {
+             "$size": "$bl"
+            },
+            0
+           ]
+          },
+          "blacklistSource": {
+           "$ifNull": [
+            {
+             "$first": "$bl.source"
+            },
+            null
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$project": {
+       "weeks": {
+        "$literal": 8
+       },
+       "limit": {
+        "$literal": 10
+       },
+       "items": "$items"
+      }
+     }
+    ],
+    "cursor": {},
+    "$db": "fs_k4_10_measure"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fs_k4_10_measure.messages",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "links.verdict": {
+           "$eq": "malicious"
+          }
+         },
+         {
+          "createdAt": {
+           "$lt": {
+            "$date": "2026-12-20T21:00:00Z"
+           }
+          }
+         },
+         {
+          "createdAt": {
+           "$gte": {
+            "$date": "2026-10-25T21:00:00Z"
+           }
+          }
+         }
+        ]
+       },
+       "queryHash": "55359C51",
+       "planCacheKey": "3137FF58",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+         "links": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "links.verdict": 1,
+           "createdAt": -1
+          },
+          "indexName": "links.verdict_createdAt",
+          "isMultiKey": true,
+          "multiKeyPaths": {
+           "links.verdict": [
+            "links"
+           ],
+           "createdAt": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+           "links.verdict": [
+            "[\"malicious\", \"malicious\"]"
+           ],
+           "createdAt": [
+            "(new Date(1797800400000), new Date(1792962000000)]"
+           ]
+          }
+         }
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 969,
+       "executionTimeMillis": 10,
+       "totalKeysExamined": 969,
+       "totalDocsExamined": 969,
+       "executionStages": {
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 0,
+        "works": 970,
+        "advanced": 969,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "transformBy": {
+         "links": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 969,
+         "executionTimeMillisEstimate": 0,
+         "works": 970,
+         "advanced": 969,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 1,
+         "restoreState": 1,
+         "isEOF": 1,
+         "docsExamined": 969,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 969,
+          "executionTimeMillisEstimate": 0,
+          "works": 970,
+          "advanced": 969,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "keyPattern": {
+           "links.verdict": 1,
+           "createdAt": -1
+          },
+          "indexName": "links.verdict_createdAt",
+          "isMultiKey": true,
+          "multiKeyPaths": {
+           "links.verdict": [
+            "links"
+           ],
+           "createdAt": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+           "links.verdict": [
+            "[\"malicious\", \"malicious\"]"
+           ],
+           "createdAt": [
+            "(new Date(1797800400000), new Date(1792962000000)]"
+           ]
+          },
+          "keysExamined": 969,
+          "seeks": 1,
+          "dupsTested": 969,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     },
+     "nReturned": 969,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$facet": {
+      "items": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$unwind": {
+         "path": "$links"
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$match": {
+         "links.verdict": {
+          "$eq": "malicious"
+         }
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$project": {
+         "domain": {
+          "$toLower": [
+           {
+            "$first": [
+             {
+              "$ifNull": [
+               {
+                "$getField": {
+                 "field": {
+                  "$const": "captures"
+                 },
+                 "input": {
+                  "$regexFind": {
+                   "input": "$links.url",
+                   "regex": {
+                    "$const": "^[a-z][a-z0-9+.-]*://(?:[^/?#@]*@)?([^/:?#]+)"
+                   },
+                   "options": {
+                    "$const": "i"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "$const": [
+                 null
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         "_id": false
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 8
+       },
+       {
+        "$match": {
+         "$and": [
+          {
+           "domain": {
+            "$type": [
+             2
+            ]
+           }
+          },
+          {
+           "domain": {
+            "$not": {
+             "$eq": ""
+            }
+           }
+          }
+         ]
+        },
+        "nReturned": 969,
+        "executionTimeMillisEstimate": 8
+       },
+       {
+        "$group": {
+         "_id": "$domain",
+         "count": {
+          "$sum": {
+           "$const": 1
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "count": 18240
+        },
+        "totalOutputDataSizeBytes": 51752,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 190,
+        "executionTimeMillisEstimate": 8
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "count": -1,
+          "_id": 1
+         },
+         "limit": 10
+        },
+        "totalDataSizeSortedBytesEstimate": 3938,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 8
+       },
+       {
+        "$lookup": {
+         "from": "blacklisted_domains",
+         "as": "bl",
+         "localField": "_id",
+         "foreignField": "domain",
+         "let": {},
+         "pipeline": [
+          {
+           "$match": {
+            "isActive": true
+           }
+          },
+          {
+           "$sort": {
+            "source": -1
+           }
+          },
+          {
+           "$limit": 1
+          },
+          {
+           "$project": {
+            "_id": 0,
+            "source": 1
+           }
+          }
+         ]
+        },
+        "totalDocsExamined": 5,
+        "totalKeysExamined": 5,
+        "collectionScans": 0,
+        "indexesUsed": [
+         "domain_1_source_1"
+        ],
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 11
+       },
+       {
+        "$project": {
+         "domain": "$_id",
+         "count": "$count",
+         "isBlacklisted": {
+          "$gt": [
+           {
+            "$size": [
+             "$bl"
+            ]
+           },
+           {
+            "$const": 0
+           }
+          ]
+         },
+         "blacklistSource": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$bl.source"
+            ]
+           },
+           {
+            "$const": null
+           }
+          ]
+         },
+         "_id": false
+        },
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 11
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 11
+    },
+    {
+     "$project": {
+      "_id": true,
+      "weeks": {
+       "$const": 8
+      },
+      "limit": {
+       "$const": 10
+      },
+      "items": "$items"
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 11
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "messages",
+    "pipeline": [
+     {
+      "$match": {
+       "createdAt": {
+        "$gte": {
+         "$date": "2026-10-25T21:00:00Z"
+        },
+        "$lt": {
+         "$date": "2026-12-20T21:00:00Z"
+        }
+       },
+       "links.verdict": "malicious"
+      }
+     },
+     {
+      "$facet": {
+       "items": [
+        {
+         "$unwind": "$links"
+        },
+        {
+         "$match": {
+          "links.verdict": "malicious"
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "domain": {
+           "$toLower": {
+            "$first": {
+             "$ifNull": [
+              {
+               "$getField": {
+                "field": "captures",
+                "input": {
+                 "$regexFind": {
+                  "input": "$links.url",
+                  "regex": "^[a-z][a-z0-9+.-]*://(?:[^/?#@]*@)?([^/:?#]+)",
+                  "options": "i"
+                 }
+                }
+               }
+              },
+              [
+               null
+              ]
+             ]
+            }
+           }
+          }
+         }
+        },
+        {
+         "$match": {
+          "domain": {
+           "$type": "string",
+           "$ne": ""
+          }
+         }
+        },
+        {
+         "$group": {
+          "_id": "$domain",
+          "count": {
+           "$sum": 1
+          }
+         }
+        },
+        {
+         "$sort": {
+          "count": -1,
+          "_id": 1
+         }
+        },
+        {
+         "$limit": 10
+        },
+        {
+         "$lookup": {
+          "from": "blacklisted_domains",
+          "localField": "_id",
+          "foreignField": "domain",
+          "pipeline": [
+           {
+            "$match": {
+             "isActive": true
+            }
+           },
+           {
+            "$sort": {
+             "source": -1
+            }
+           },
+           {
+            "$limit": 1
+           },
+           {
+            "$project": {
+             "_id": 0,
+             "source": 1
+            }
+           }
+          ],
+          "as": "bl"
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "domain": "$_id",
+          "count": "$count",
+          "isBlacklisted": {
+           "$gt": [
+            {
+             "$size": "$bl"
+            },
+            0
+           ]
+          },
+          "blacklistSource": {
+           "$ifNull": [
+            {
+             "$first": "$bl.source"
+            },
+            null
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$project": {
+       "weeks": {
+        "$literal": 8
+       },
+       "limit": {
+        "$literal": 10
+       },
+       "items": "$items"
+      }
+     }
+    ],
+    "cursor": {},
+    "$db": "fs_k4_10_measure"
+   },
+   "ok": 1
+  }
+ },
+ "S8": {
+  "query": "complaints.aggregate(topReportedNumbersPipeline): $match {createdAt aralığı, reportedNumber: {$type: 'string'}}",
+  "before": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fs_k4_10_measure.complaints",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "createdAt": {
+           "$lt": {
+            "$date": "2026-12-20T21:00:00Z"
+           }
+          }
+         },
+         {
+          "createdAt": {
+           "$gte": {
+            "$date": "2026-10-25T21:00:00Z"
+           }
+          }
+         },
+         {
+          "reportedNumber": {
+           "$type": [
+            2
+           ]
+          }
+         }
+        ]
+       },
+       "queryHash": "91ECE185",
+       "planCacheKey": "689C9127",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+         "createdAt": 1,
+         "reportedNumber": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "filter": {
+          "$and": [
+           {
+            "createdAt": {
+             "$lt": {
+              "$date": "2026-12-20T21:00:00Z"
+             }
+            }
+           },
+           {
+            "createdAt": {
+             "$gte": {
+              "$date": "2026-10-25T21:00:00Z"
+             }
+            }
+           },
+           {
+            "reportedNumber": {
+             "$type": [
+              2
+             ]
+            }
+           }
+          ]
+         },
+         "direction": "forward"
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 444,
+       "executionTimeMillis": 4,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 1500,
+       "executionStages": {
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 444,
+        "executionTimeMillisEstimate": 0,
+        "works": 1501,
+        "advanced": 444,
+        "needTime": 1056,
+        "needYield": 0,
+        "saveState": 2,
+        "restoreState": 2,
+        "isEOF": 1,
+        "transformBy": {
+         "createdAt": 1,
+         "reportedNumber": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "COLLSCAN",
+         "filter": {
+          "$and": [
+           {
+            "createdAt": {
+             "$lt": {
+              "$date": "2026-12-20T21:00:00Z"
+             }
+            }
+           },
+           {
+            "createdAt": {
+             "$gte": {
+              "$date": "2026-10-25T21:00:00Z"
+             }
+            }
+           },
+           {
+            "reportedNumber": {
+             "$type": [
+              2
+             ]
+            }
+           }
+          ]
+         },
+         "nReturned": 444,
+         "executionTimeMillisEstimate": 0,
+         "works": 1501,
+         "advanced": 444,
+         "needTime": 1056,
+         "needYield": 0,
+         "saveState": 2,
+         "restoreState": 2,
+         "isEOF": 1,
+         "direction": "forward",
+         "docsExamined": 1500
+        }
+       }
+      }
+     },
+     "nReturned": 444,
+     "executionTimeMillisEstimate": 1
+    },
+    {
+     "$facet": {
+      "items": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 444,
+        "executionTimeMillisEstimate": 1
+       },
+       {
+        "$group": {
+         "_id": {
+          "number": "$reportedNumber",
+          "week": {
+           "$dateToString": {
+            "date": {
+             "$dateTrunc": {
+              "date": "$createdAt",
+              "unit": {
+               "$const": "week"
+              },
+              "timezone": {
+               "$const": "Europe/Istanbul"
+              },
+              "startOfWeek": {
+               "$const": "monday"
+              }
+             }
+            },
+            "format": {
+             "$const": "%Y-%m-%d"
+            },
+            "timezone": {
+             "$const": "Europe/Istanbul"
+            }
+           }
+          }
+         },
+         "count": {
+          "$sum": {
+           "$const": 1
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "count": 30912
+        },
+        "totalOutputDataSizeBytes": 167118,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 322,
+        "executionTimeMillisEstimate": 2
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "_id.week": 1
+         }
+        },
+        "totalDataSizeSortedBytesEstimate": 169694,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 322,
+        "executionTimeMillisEstimate": 2
+       },
+       {
+        "$group": {
+         "_id": "$_id.number",
+         "total": {
+          "$sum": "$count"
+         },
+         "weeks": {
+          "$push": {
+           "weekStart": "$_id.week",
+           "count": "$count"
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "total": 17760,
+         "weeks": 97362
+        },
+        "totalOutputDataSizeBytes": 148052,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 185,
+        "executionTimeMillisEstimate": 2
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "total": -1,
+          "_id": 1
+         },
+         "limit": 10
+        },
+        "totalDataSizeSortedBytesEstimate": 23603,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 2
+       },
+       {
+        "$lookup": {
+         "from": "reported_numbers",
+         "as": "rn",
+         "localField": "_id",
+         "foreignField": "number",
+         "let": {},
+         "pipeline": [
+          {
+           "$project": {
+            "_id": 0,
+            "reportCount": 1,
+            "firstReportedAt": 1
+           }
+          }
+         ]
+        },
+        "totalDocsExamined": 10,
+        "totalKeysExamined": 10,
+        "collectionScans": 0,
+        "indexesUsed": [
+         "number_1"
+        ],
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 4
+       },
+       {
+        "$project": {
+         "maskedNumber": {
+          "$concat": [
+           {
+            "$substrCP": [
+             "$_id",
+             {
+              "$const": 0
+             },
+             {
+              "$const": 3
+             }
+            ]
+           },
+           {
+            "$const": " "
+           },
+           {
+            "$substrCP": [
+             "$_id",
+             {
+              "$const": 3
+             },
+             {
+              "$const": 1
+             }
+            ]
+           },
+           {
+            "$const": "** *** ** "
+           },
+           {
+            "$substrCP": [
+             "$_id",
+             {
+              "$subtract": [
+               {
+                "$strLenCP": [
+                 "$_id"
+                ]
+               },
+               {
+                "$const": 2
+               }
+              ]
+             },
+             {
+              "$const": 2
+             }
+            ]
+           }
+          ]
+         },
+         "total": "$total",
+         "weeks": "$weeks",
+         "reportCount": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$rn.reportCount"
+            ]
+           },
+           "$$REMOVE"
+          ]
+         },
+         "firstReportedAt": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$rn.firstReportedAt"
+            ]
+           },
+           "$$REMOVE"
+          ]
+         },
+         "_id": false
+        },
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 4
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 4
+    },
+    {
+     "$project": {
+      "_id": true,
+      "weeks": {
+       "$const": 8
+      },
+      "limit": {
+       "$const": 10
+      },
+      "items": "$items"
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 4
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "complaints",
+    "pipeline": [
+     {
+      "$match": {
+       "createdAt": {
+        "$gte": {
+         "$date": "2026-10-25T21:00:00Z"
+        },
+        "$lt": {
+         "$date": "2026-12-20T21:00:00Z"
+        }
+       },
+       "reportedNumber": {
+        "$type": "string"
+       }
+      }
+     },
+     {
+      "$facet": {
+       "items": [
+        {
+         "$group": {
+          "_id": {
+           "number": "$reportedNumber",
+           "week": {
+            "$dateToString": {
+             "format": "%Y-%m-%d",
+             "date": {
+              "$dateTrunc": {
+               "date": "$createdAt",
+               "unit": "week",
+               "startOfWeek": "monday",
+               "timezone": "Europe/Istanbul"
+              }
+             },
+             "timezone": "Europe/Istanbul"
+            }
+           }
+          },
+          "count": {
+           "$sum": 1
+          }
+         }
+        },
+        {
+         "$sort": {
+          "_id.week": 1
+         }
+        },
+        {
+         "$group": {
+          "_id": "$_id.number",
+          "total": {
+           "$sum": "$count"
+          },
+          "weeks": {
+           "$push": {
+            "weekStart": "$_id.week",
+            "count": "$count"
+           }
+          }
+         }
+        },
+        {
+         "$sort": {
+          "total": -1,
+          "_id": 1
+         }
+        },
+        {
+         "$limit": 10
+        },
+        {
+         "$lookup": {
+          "from": "reported_numbers",
+          "localField": "_id",
+          "foreignField": "number",
+          "pipeline": [
+           {
+            "$project": {
+             "_id": 0,
+             "reportCount": 1,
+             "firstReportedAt": 1
+            }
+           }
+          ],
+          "as": "rn"
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "maskedNumber": {
+           "$concat": [
+            {
+             "$substrCP": [
+              "$_id",
+              0,
+              3
+             ]
+            },
+            " ",
+            {
+             "$substrCP": [
+              "$_id",
+              3,
+              1
+             ]
+            },
+            "** *** ** ",
+            {
+             "$substrCP": [
+              "$_id",
+              {
+               "$subtract": [
+                {
+                 "$strLenCP": "$_id"
+                },
+                2
+               ]
+              },
+              2
+             ]
+            }
+           ]
+          },
+          "total": "$total",
+          "weeks": "$weeks",
+          "reportCount": {
+           "$ifNull": [
+            {
+             "$first": "$rn.reportCount"
+            },
+            "$$REMOVE"
+           ]
+          },
+          "firstReportedAt": {
+           "$ifNull": [
+            {
+             "$first": "$rn.firstReportedAt"
+            },
+            "$$REMOVE"
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$project": {
+       "weeks": {
+        "$literal": 8
+       },
+       "limit": {
+        "$literal": 10
+       },
+       "items": "$items"
+      }
+     }
+    ],
+    "cursor": {},
+    "$db": "fs_k4_10_measure"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fs_k4_10_measure.complaints",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "createdAt": {
+           "$lt": {
+            "$date": "2026-12-20T21:00:00Z"
+           }
+          }
+         },
+         {
+          "createdAt": {
+           "$gte": {
+            "$date": "2026-10-25T21:00:00Z"
+           }
+          }
+         },
+         {
+          "reportedNumber": {
+           "$type": [
+            2
+           ]
+          }
+         }
+        ]
+       },
+       "queryHash": "91ECE185",
+       "planCacheKey": "689C9127",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "PROJECTION_COVERED",
+        "transformBy": {
+         "createdAt": 1,
+         "reportedNumber": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "IXSCAN",
+         "filter": {
+          "reportedNumber": {
+           "$type": [
+            2
+           ]
+          }
+         },
+         "keyPattern": {
+          "createdAt": 1,
+          "reportedNumber": 1
+         },
+         "indexName": "createdAt_reportedNumber",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "createdAt": [],
+          "reportedNumber": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "indexBounds": {
+          "createdAt": [
+           "[new Date(1792962000000), new Date(1797800400000))"
+          ],
+          "reportedNumber": [
+           "[\"\", {})"
+          ]
+         }
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 444,
+       "executionTimeMillis": 3,
+       "totalKeysExamined": 444,
+       "totalDocsExamined": 0,
+       "executionStages": {
+        "stage": "PROJECTION_COVERED",
+        "nReturned": 444,
+        "executionTimeMillisEstimate": 0,
+        "works": 445,
+        "advanced": 444,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "transformBy": {
+         "createdAt": 1,
+         "reportedNumber": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "IXSCAN",
+         "filter": {
+          "reportedNumber": {
+           "$type": [
+            2
+           ]
+          }
+         },
+         "nReturned": 444,
+         "executionTimeMillisEstimate": 0,
+         "works": 445,
+         "advanced": 444,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 1,
+         "restoreState": 1,
+         "isEOF": 1,
+         "keyPattern": {
+          "createdAt": 1,
+          "reportedNumber": 1
+         },
+         "indexName": "createdAt_reportedNumber",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "createdAt": [],
+          "reportedNumber": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "indexBounds": {
+          "createdAt": [
+           "[new Date(1792962000000), new Date(1797800400000))"
+          ],
+          "reportedNumber": [
+           "[\"\", {})"
+          ]
+         },
+         "keysExamined": 444,
+         "seeks": 1,
+         "dupsTested": 0,
+         "dupsDropped": 0
+        }
+       }
+      }
+     },
+     "nReturned": 444,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$facet": {
+      "items": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 444,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$group": {
+         "_id": {
+          "number": "$reportedNumber",
+          "week": {
+           "$dateToString": {
+            "date": {
+             "$dateTrunc": {
+              "date": "$createdAt",
+              "unit": {
+               "$const": "week"
+              },
+              "timezone": {
+               "$const": "Europe/Istanbul"
+              },
+              "startOfWeek": {
+               "$const": "monday"
+              }
+             }
+            },
+            "format": {
+             "$const": "%Y-%m-%d"
+            },
+            "timezone": {
+             "$const": "Europe/Istanbul"
+            }
+           }
+          }
+         },
+         "count": {
+          "$sum": {
+           "$const": 1
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "count": 30912
+        },
+        "totalOutputDataSizeBytes": 167118,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 322,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "_id.week": 1
+         }
+        },
+        "totalDataSizeSortedBytesEstimate": 169694,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 322,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$group": {
+         "_id": "$_id.number",
+         "total": {
+          "$sum": "$count"
+         },
+         "weeks": {
+          "$push": {
+           "weekStart": "$_id.week",
+           "count": "$count"
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "total": 17760,
+         "weeks": 97362
+        },
+        "totalOutputDataSizeBytes": 148052,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 185,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "total": -1,
+          "_id": 1
+         },
+         "limit": 10
+        },
+        "totalDataSizeSortedBytesEstimate": 23603,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$lookup": {
+         "from": "reported_numbers",
+         "as": "rn",
+         "localField": "_id",
+         "foreignField": "number",
+         "let": {},
+         "pipeline": [
+          {
+           "$project": {
+            "_id": 0,
+            "reportCount": 1,
+            "firstReportedAt": 1
+           }
+          }
+         ]
+        },
+        "totalDocsExamined": 10,
+        "totalKeysExamined": 10,
+        "collectionScans": 0,
+        "indexesUsed": [
+         "number_1"
+        ],
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 3
+       },
+       {
+        "$project": {
+         "maskedNumber": {
+          "$concat": [
+           {
+            "$substrCP": [
+             "$_id",
+             {
+              "$const": 0
+             },
+             {
+              "$const": 3
+             }
+            ]
+           },
+           {
+            "$const": " "
+           },
+           {
+            "$substrCP": [
+             "$_id",
+             {
+              "$const": 3
+             },
+             {
+              "$const": 1
+             }
+            ]
+           },
+           {
+            "$const": "** *** ** "
+           },
+           {
+            "$substrCP": [
+             "$_id",
+             {
+              "$subtract": [
+               {
+                "$strLenCP": [
+                 "$_id"
+                ]
+               },
+               {
+                "$const": 2
+               }
+              ]
+             },
+             {
+              "$const": 2
+             }
+            ]
+           }
+          ]
+         },
+         "total": "$total",
+         "weeks": "$weeks",
+         "reportCount": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$rn.reportCount"
+            ]
+           },
+           "$$REMOVE"
+          ]
+         },
+         "firstReportedAt": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$rn.firstReportedAt"
+            ]
+           },
+           "$$REMOVE"
+          ]
+         },
+         "_id": false
+        },
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 3
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 3
+    },
+    {
+     "$project": {
+      "_id": true,
+      "weeks": {
+       "$const": 8
+      },
+      "limit": {
+       "$const": 10
+      },
+      "items": "$items"
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 3
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "complaints",
+    "pipeline": [
+     {
+      "$match": {
+       "createdAt": {
+        "$gte": {
+         "$date": "2026-10-25T21:00:00Z"
+        },
+        "$lt": {
+         "$date": "2026-12-20T21:00:00Z"
+        }
+       },
+       "reportedNumber": {
+        "$type": "string"
+       }
+      }
+     },
+     {
+      "$facet": {
+       "items": [
+        {
+         "$group": {
+          "_id": {
+           "number": "$reportedNumber",
+           "week": {
+            "$dateToString": {
+             "format": "%Y-%m-%d",
+             "date": {
+              "$dateTrunc": {
+               "date": "$createdAt",
+               "unit": "week",
+               "startOfWeek": "monday",
+               "timezone": "Europe/Istanbul"
+              }
+             },
+             "timezone": "Europe/Istanbul"
+            }
+           }
+          },
+          "count": {
+           "$sum": 1
+          }
+         }
+        },
+        {
+         "$sort": {
+          "_id.week": 1
+         }
+        },
+        {
+         "$group": {
+          "_id": "$_id.number",
+          "total": {
+           "$sum": "$count"
+          },
+          "weeks": {
+           "$push": {
+            "weekStart": "$_id.week",
+            "count": "$count"
+           }
+          }
+         }
+        },
+        {
+         "$sort": {
+          "total": -1,
+          "_id": 1
+         }
+        },
+        {
+         "$limit": 10
+        },
+        {
+         "$lookup": {
+          "from": "reported_numbers",
+          "localField": "_id",
+          "foreignField": "number",
+          "pipeline": [
+           {
+            "$project": {
+             "_id": 0,
+             "reportCount": 1,
+             "firstReportedAt": 1
+            }
+           }
+          ],
+          "as": "rn"
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "maskedNumber": {
+           "$concat": [
+            {
+             "$substrCP": [
+              "$_id",
+              0,
+              3
+             ]
+            },
+            " ",
+            {
+             "$substrCP": [
+              "$_id",
+              3,
+              1
+             ]
+            },
+            "** *** ** ",
+            {
+             "$substrCP": [
+              "$_id",
+              {
+               "$subtract": [
+                {
+                 "$strLenCP": "$_id"
+                },
+                2
+               ]
+              },
+              2
+             ]
+            }
+           ]
+          },
+          "total": "$total",
+          "weeks": "$weeks",
+          "reportCount": {
+           "$ifNull": [
+            {
+             "$first": "$rn.reportCount"
+            },
+            "$$REMOVE"
+           ]
+          },
+          "firstReportedAt": {
+           "$ifNull": [
+            {
+             "$first": "$rn.firstReportedAt"
+            },
+            "$$REMOVE"
+           ]
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$project": {
+       "weeks": {
+        "$literal": 8
+       },
+       "limit": {
+        "$literal": 10
+       },
+       "items": "$items"
+      }
+     }
+    ],
+    "cursor": {},
+    "$db": "fs_k4_10_measure"
+   },
+   "ok": 1
+  }
+ },
+ "S9": {
+  "query": "daily_stats.aggregate(summaryPipeline)",
+  "before": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fs_k4_10_measure.daily_stats",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "_id": {
+           "$lt": "2026-12-21"
+          }
+         },
+         {
+          "_id": {
+           "$gte": "2026-10-26"
+          }
+         }
+        ]
+       },
+       "queryHash": "4405A53D",
+       "planCacheKey": "5B3C2DB0",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "PROJECTION_DEFAULT",
+        "transformBy": {
+         "totals.count": 1,
+         "totals.label.advertisement": 1,
+         "totals.label.fraud": 1,
+         "totals.label.normal": 1,
+         "totals.riskLevel.high": 1,
+         "totals.riskLevel.low": 1,
+         "totals.riskLevel.medium": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "_id": 1
+          },
+          "indexName": "_id_",
+          "isMultiKey": false,
+          "isUnique": true,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+           "_id": [
+            "[\"2026-10-26\", \"2026-12-21\")"
+           ]
+          }
+         }
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 52,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 52,
+       "totalDocsExamined": 52,
+       "executionStages": {
+        "stage": "PROJECTION_DEFAULT",
+        "nReturned": 52,
+        "executionTimeMillisEstimate": 0,
+        "works": 53,
+        "advanced": 52,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "transformBy": {
+         "totals.count": 1,
+         "totals.label.advertisement": 1,
+         "totals.label.fraud": 1,
+         "totals.label.normal": 1,
+         "totals.riskLevel.high": 1,
+         "totals.riskLevel.low": 1,
+         "totals.riskLevel.medium": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 52,
+         "executionTimeMillisEstimate": 0,
+         "works": 53,
+         "advanced": 52,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 1,
+         "restoreState": 1,
+         "isEOF": 1,
+         "docsExamined": 52,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 52,
+          "executionTimeMillisEstimate": 0,
+          "works": 53,
+          "advanced": 52,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "keyPattern": {
+           "_id": 1
+          },
+          "indexName": "_id_",
+          "isMultiKey": false,
+          "isUnique": true,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+           "_id": [
+            "[\"2026-10-26\", \"2026-12-21\")"
+           ]
+          },
+          "keysExamined": 52,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     },
+     "nReturned": 52,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$facet": {
+      "t": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 52,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$group": {
+         "_id": {
+          "$const": null
+         },
+         "total": {
+          "$sum": "$totals.count"
+         },
+         "normal": {
+          "$sum": "$totals.label.normal"
+         },
+         "advertisement": {
+          "$sum": "$totals.label.advertisement"
+         },
+         "fraud": {
+          "$sum": "$totals.label.fraud"
+         },
+         "low": {
+          "$sum": "$totals.riskLevel.low"
+         },
+         "medium": {
+          "$sum": "$totals.riskLevel.medium"
+         },
+         "high": {
+          "$sum": "$totals.riskLevel.high"
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "total": 96,
+         "normal": 96,
+         "advertisement": 96,
+         "fraud": 96,
+         "low": 96,
+         "medium": 96,
+         "high": 96
+        },
+        "totalOutputDataSizeBytes": 437,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 1,
+        "executionTimeMillisEstimate": 0
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$set": {
+      "t": {
+       "$ifNull": [
+        {
+         "$first": [
+          "$t"
+         ]
+        },
+        {
+         "$const": {}
+        }
+       ]
+      }
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$lookup": {
+      "from": "model_versions",
+      "as": "mv",
+      "let": {},
+      "pipeline": [
+       {
+        "$match": {
+         "isActive": true
+        }
+       },
+       {
+        "$project": {
+         "_id": 0,
+         "version": 1
+        }
+       },
+       {
+        "$limit": 1
+       }
+      ]
+     },
+     "totalDocsExamined": 0,
+     "totalKeysExamined": 0,
+     "collectionScans": 1,
+     "indexesUsed": [],
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 1
+    },
+    {
+     "$project": {
+      "weeks": {
+       "$const": 8
+      },
+      "total": {
+       "$ifNull": [
+        "$t.total",
+        {
+         "$const": 0
+        }
+       ]
+      },
+      "byLabel": {
+       "normal": {
+        "$ifNull": [
+         "$t.normal",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "advertisement": {
+        "$ifNull": [
+         "$t.advertisement",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "fraud": {
+        "$ifNull": [
+         "$t.fraud",
+         {
+          "$const": 0
+         }
+        ]
+       }
+      },
+      "byRiskLevel": {
+       "low": {
+        "$ifNull": [
+         "$t.low",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "medium": {
+        "$ifNull": [
+         "$t.medium",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "high": {
+        "$ifNull": [
+         "$t.high",
+         {
+          "$const": 0
+         }
+        ]
+       }
+      },
+      "fraudRate": {
+       "$cond": [
+        {
+         "$gt": [
+          {
+           "$ifNull": [
+            "$t.total",
+            {
+             "$const": 0
+            }
+           ]
+          },
+          {
+           "$const": 0
+          }
+         ]
+        },
+        {
+         "$round": [
+          {
+           "$divide": [
+            {
+             "$ifNull": [
+              "$t.fraud",
+              {
+               "$const": 0
+              }
+             ]
+            },
+            {
+             "$ifNull": [
+              "$t.total",
+              {
+               "$const": 0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "$const": 3
+          }
+         ]
+        },
+        {
+         "$const": 0
+        }
+       ]
+      },
+      "activeModelVersion": {
+       "$ifNull": [
+        {
+         "$first": [
+          "$mv.version"
+         ]
+        },
+        {
+         "$const": null
+        }
+       ]
+      },
+      "_id": false
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 1
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "daily_stats",
+    "pipeline": [
+     {
+      "$match": {
+       "_id": {
+        "$gte": "2026-10-26",
+        "$lt": "2026-12-21"
+       }
+      }
+     },
+     {
+      "$facet": {
+       "t": [
+        {
+         "$group": {
+          "_id": null,
+          "total": {
+           "$sum": "$totals.count"
+          },
+          "normal": {
+           "$sum": "$totals.label.normal"
+          },
+          "advertisement": {
+           "$sum": "$totals.label.advertisement"
+          },
+          "fraud": {
+           "$sum": "$totals.label.fraud"
+          },
+          "low": {
+           "$sum": "$totals.riskLevel.low"
+          },
+          "medium": {
+           "$sum": "$totals.riskLevel.medium"
+          },
+          "high": {
+           "$sum": "$totals.riskLevel.high"
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$set": {
+       "t": {
+        "$ifNull": [
+         {
+          "$first": "$t"
+         },
+         {}
+        ]
+       }
+      }
+     },
+     {
+      "$lookup": {
+       "from": "model_versions",
+       "pipeline": [
+        {
+         "$match": {
+          "isActive": true
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "version": 1
+         }
+        },
+        {
+         "$limit": 1
+        }
+       ],
+       "as": "mv"
+      }
+     },
+     {
+      "$project": {
+       "_id": 0,
+       "weeks": {
+        "$literal": 8
+       },
+       "total": {
+        "$ifNull": [
+         "$t.total",
+         0
+        ]
+       },
+       "byLabel": {
+        "normal": {
+         "$ifNull": [
+          "$t.normal",
+          0
+         ]
+        },
+        "advertisement": {
+         "$ifNull": [
+          "$t.advertisement",
+          0
+         ]
+        },
+        "fraud": {
+         "$ifNull": [
+          "$t.fraud",
+          0
+         ]
+        }
+       },
+       "byRiskLevel": {
+        "low": {
+         "$ifNull": [
+          "$t.low",
+          0
+         ]
+        },
+        "medium": {
+         "$ifNull": [
+          "$t.medium",
+          0
+         ]
+        },
+        "high": {
+         "$ifNull": [
+          "$t.high",
+          0
+         ]
+        }
+       },
+       "fraudRate": {
+        "$cond": [
+         {
+          "$gt": [
+           {
+            "$ifNull": [
+             "$t.total",
+             0
+            ]
+           },
+           0
+          ]
+         },
+         {
+          "$round": [
+           {
+            "$divide": [
+             {
+              "$ifNull": [
+               "$t.fraud",
+               0
+              ]
+             },
+             {
+              "$ifNull": [
+               "$t.total",
+               0
+              ]
+             }
+            ]
+           },
+           3
+          ]
+         },
+         0
+        ]
+       },
+       "activeModelVersion": {
+        "$ifNull": [
+         {
+          "$first": "$mv.version"
+         },
+         null
+        ]
+       }
+      }
+     }
+    ],
+    "cursor": {},
+    "$db": "fs_k4_10_measure"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fs_k4_10_measure.daily_stats",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "_id": {
+           "$lt": "2026-12-21"
+          }
+         },
+         {
+          "_id": {
+           "$gte": "2026-10-26"
+          }
+         }
+        ]
+       },
+       "queryHash": "4405A53D",
+       "planCacheKey": "5B3C2DB0",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "PROJECTION_DEFAULT",
+        "transformBy": {
+         "totals.count": 1,
+         "totals.label.advertisement": 1,
+         "totals.label.fraud": 1,
+         "totals.label.normal": 1,
+         "totals.riskLevel.high": 1,
+         "totals.riskLevel.low": 1,
+         "totals.riskLevel.medium": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "FETCH",
+         "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+           "_id": 1
+          },
+          "indexName": "_id_",
+          "isMultiKey": false,
+          "isUnique": true,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+           "_id": [
+            "[\"2026-10-26\", \"2026-12-21\")"
+           ]
+          }
+         }
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 52,
+       "executionTimeMillis": 0,
+       "totalKeysExamined": 52,
+       "totalDocsExamined": 52,
+       "executionStages": {
+        "stage": "PROJECTION_DEFAULT",
+        "nReturned": 52,
+        "executionTimeMillisEstimate": 0,
+        "works": 53,
+        "advanced": 52,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "transformBy": {
+         "totals.count": 1,
+         "totals.label.advertisement": 1,
+         "totals.label.fraud": 1,
+         "totals.label.normal": 1,
+         "totals.riskLevel.high": 1,
+         "totals.riskLevel.low": 1,
+         "totals.riskLevel.medium": 1,
+         "_id": 0
+        },
+        "inputStage": {
+         "stage": "FETCH",
+         "nReturned": 52,
+         "executionTimeMillisEstimate": 0,
+         "works": 53,
+         "advanced": 52,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 1,
+         "restoreState": 1,
+         "isEOF": 1,
+         "docsExamined": 52,
+         "alreadyHasObj": 0,
+         "inputStage": {
+          "stage": "IXSCAN",
+          "nReturned": 52,
+          "executionTimeMillisEstimate": 0,
+          "works": 53,
+          "advanced": 52,
+          "needTime": 0,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "keyPattern": {
+           "_id": 1
+          },
+          "indexName": "_id_",
+          "isMultiKey": false,
+          "isUnique": true,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+           "_id": [
+            "[\"2026-10-26\", \"2026-12-21\")"
+           ]
+          },
+          "keysExamined": 52,
+          "seeks": 1,
+          "dupsTested": 0,
+          "dupsDropped": 0
+         }
+        }
+       }
+      }
+     },
+     "nReturned": 52,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$facet": {
+      "t": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 52,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$group": {
+         "_id": {
+          "$const": null
+         },
+         "total": {
+          "$sum": "$totals.count"
+         },
+         "normal": {
+          "$sum": "$totals.label.normal"
+         },
+         "advertisement": {
+          "$sum": "$totals.label.advertisement"
+         },
+         "fraud": {
+          "$sum": "$totals.label.fraud"
+         },
+         "low": {
+          "$sum": "$totals.riskLevel.low"
+         },
+         "medium": {
+          "$sum": "$totals.riskLevel.medium"
+         },
+         "high": {
+          "$sum": "$totals.riskLevel.high"
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "total": 96,
+         "normal": 96,
+         "advertisement": 96,
+         "fraud": 96,
+         "low": 96,
+         "medium": 96,
+         "high": 96
+        },
+        "totalOutputDataSizeBytes": 437,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 1,
+        "executionTimeMillisEstimate": 0
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$set": {
+      "t": {
+       "$ifNull": [
+        {
+         "$first": [
+          "$t"
+         ]
+        },
+        {
+         "$const": {}
+        }
+       ]
+      }
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$lookup": {
+      "from": "model_versions",
+      "as": "mv",
+      "let": {},
+      "pipeline": [
+       {
+        "$match": {
+         "isActive": true
+        }
+       },
+       {
+        "$project": {
+         "_id": 0,
+         "version": 1
+        }
+       },
+       {
+        "$limit": 1
+       }
+      ]
+     },
+     "totalDocsExamined": 0,
+     "totalKeysExamined": 0,
+     "collectionScans": 0,
+     "indexesUsed": [
+      "isActive_1_single_active"
+     ],
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$project": {
+      "weeks": {
+       "$const": 8
+      },
+      "total": {
+       "$ifNull": [
+        "$t.total",
+        {
+         "$const": 0
+        }
+       ]
+      },
+      "byLabel": {
+       "normal": {
+        "$ifNull": [
+         "$t.normal",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "advertisement": {
+        "$ifNull": [
+         "$t.advertisement",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "fraud": {
+        "$ifNull": [
+         "$t.fraud",
+         {
+          "$const": 0
+         }
+        ]
+       }
+      },
+      "byRiskLevel": {
+       "low": {
+        "$ifNull": [
+         "$t.low",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "medium": {
+        "$ifNull": [
+         "$t.medium",
+         {
+          "$const": 0
+         }
+        ]
+       },
+       "high": {
+        "$ifNull": [
+         "$t.high",
+         {
+          "$const": 0
+         }
+        ]
+       }
+      },
+      "fraudRate": {
+       "$cond": [
+        {
+         "$gt": [
+          {
+           "$ifNull": [
+            "$t.total",
+            {
+             "$const": 0
+            }
+           ]
+          },
+          {
+           "$const": 0
+          }
+         ]
+        },
+        {
+         "$round": [
+          {
+           "$divide": [
+            {
+             "$ifNull": [
+              "$t.fraud",
+              {
+               "$const": 0
+              }
+             ]
+            },
+            {
+             "$ifNull": [
+              "$t.total",
+              {
+               "$const": 0
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "$const": 3
+          }
+         ]
+        },
+        {
+         "$const": 0
+        }
+       ]
+      },
+      "activeModelVersion": {
+       "$ifNull": [
+        {
+         "$first": [
+          "$mv.version"
+         ]
+        },
+        {
+         "$const": null
+        }
+       ]
+      },
+      "_id": false
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 0
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "daily_stats",
+    "pipeline": [
+     {
+      "$match": {
+       "_id": {
+        "$gte": "2026-10-26",
+        "$lt": "2026-12-21"
+       }
+      }
+     },
+     {
+      "$facet": {
+       "t": [
+        {
+         "$group": {
+          "_id": null,
+          "total": {
+           "$sum": "$totals.count"
+          },
+          "normal": {
+           "$sum": "$totals.label.normal"
+          },
+          "advertisement": {
+           "$sum": "$totals.label.advertisement"
+          },
+          "fraud": {
+           "$sum": "$totals.label.fraud"
+          },
+          "low": {
+           "$sum": "$totals.riskLevel.low"
+          },
+          "medium": {
+           "$sum": "$totals.riskLevel.medium"
+          },
+          "high": {
+           "$sum": "$totals.riskLevel.high"
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$set": {
+       "t": {
+        "$ifNull": [
+         {
+          "$first": "$t"
+         },
+         {}
+        ]
+       }
+      }
+     },
+     {
+      "$lookup": {
+       "from": "model_versions",
+       "pipeline": [
+        {
+         "$match": {
+          "isActive": true
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "version": 1
+         }
+        },
+        {
+         "$limit": 1
+        }
+       ],
+       "as": "mv"
+      }
+     },
+     {
+      "$project": {
+       "_id": 0,
+       "weeks": {
+        "$literal": 8
+       },
+       "total": {
+        "$ifNull": [
+         "$t.total",
+         0
+        ]
+       },
+       "byLabel": {
+        "normal": {
+         "$ifNull": [
+          "$t.normal",
+          0
+         ]
+        },
+        "advertisement": {
+         "$ifNull": [
+          "$t.advertisement",
+          0
+         ]
+        },
+        "fraud": {
+         "$ifNull": [
+          "$t.fraud",
+          0
+         ]
+        }
+       },
+       "byRiskLevel": {
+        "low": {
+         "$ifNull": [
+          "$t.low",
+          0
+         ]
+        },
+        "medium": {
+         "$ifNull": [
+          "$t.medium",
+          0
+         ]
+        },
+        "high": {
+         "$ifNull": [
+          "$t.high",
+          0
+         ]
+        }
+       },
+       "fraudRate": {
+        "$cond": [
+         {
+          "$gt": [
+           {
+            "$ifNull": [
+             "$t.total",
+             0
+            ]
+           },
+           0
+          ]
+         },
+         {
+          "$round": [
+           {
+            "$divide": [
+             {
+              "$ifNull": [
+               "$t.fraud",
+               0
+              ]
+             },
+             {
+              "$ifNull": [
+               "$t.total",
+               0
+              ]
+             }
+            ]
+           },
+           3
+          ]
+         },
+         0
+        ]
+       },
+       "activeModelVersion": {
+        "$ifNull": [
+         {
+          "$first": "$mv.version"
+         },
+         null
+        ]
+       }
+      }
+     }
+    ],
+    "cursor": {},
+    "$db": "fs_k4_10_measure"
+   },
+   "ok": 1
+  }
+ },
+ "S10": {
+  "query": "risk_events.aggregate(weeklyByCategoryPipeline)",
+  "before": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fraudshield.system.buckets.risk_events",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "meta.label": {
+           "$eq": "fraud"
+          }
+         },
+         {
+          "_id": {
+           "$lt": {
+            "$oid": "6b2841d00000000000000000"
+           }
+          }
+         },
+         {
+          "_id": {
+           "$gte": {
+            "$oid": "6ab6e0d00000000000000000"
+           }
+          }
+         },
+         {
+          "control.max.ts": {
+           "$_internalExprGte": {
+            "$date": "2026-10-25T21:00:00Z"
+           }
+          }
+         },
+         {
+          "control.min.ts": {
+           "$_internalExprGte": {
+            "$date": "2026-09-25T21:00:00Z"
+           }
+          }
+         },
+         {
+          "control.max.ts": {
+           "$_internalExprLt": {
+            "$date": "2027-01-19T21:00:00Z"
+           }
+          }
+         },
+         {
+          "control.min.ts": {
+           "$_internalExprLt": {
+            "$date": "2026-12-20T21:00:00Z"
+           }
+          }
+         }
+        ]
+       },
+       "queryHash": "95B3212A",
+       "planCacheKey": "BBF12431",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "CLUSTERED_IXSCAN",
+        "filter": {
+         "$and": [
+          {
+           "meta.label": {
+            "$eq": "fraud"
+           }
+          },
+          {
+           "_id": {
+            "$lt": {
+             "$oid": "6b2841d00000000000000000"
+            }
+           }
+          },
+          {
+           "_id": {
+            "$gte": {
+             "$oid": "6ab6e0d00000000000000000"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-10-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-09-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprLt": {
+             "$date": "2027-01-19T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprLt": {
+             "$date": "2026-12-20T21:00:00Z"
+            }
+           }
+          }
+         ]
+        },
+        "direction": "forward",
+        "minRecord": {
+         "$oid": "6ab6e0d00000000000000000"
+        },
+        "maxRecord": {
+         "$oid": "6b2841d00000000000000000"
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 318,
+       "executionTimeMillis": 7,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 684,
+       "executionStages": {
+        "stage": "CLUSTERED_IXSCAN",
+        "filter": {
+         "$and": [
+          {
+           "meta.label": {
+            "$eq": "fraud"
+           }
+          },
+          {
+           "_id": {
+            "$lt": {
+             "$oid": "6b2841d00000000000000000"
+            }
+           }
+          },
+          {
+           "_id": {
+            "$gte": {
+             "$oid": "6ab6e0d00000000000000000"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-10-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-09-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprLt": {
+             "$date": "2027-01-19T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprLt": {
+             "$date": "2026-12-20T21:00:00Z"
+            }
+           }
+          }
+         ]
+        },
+        "nReturned": 318,
+        "executionTimeMillisEstimate": 0,
+        "works": 685,
+        "advanced": 318,
+        "needTime": 366,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "direction": "forward",
+        "minRecord": {
+         "$oid": "6ab6e0d00000000000000000"
+        },
+        "maxRecord": {
+         "$oid": "6b2841d00000000000000000"
+        },
+        "docsExamined": 684
+       }
+      }
+     },
+     "nReturned": 318,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$_internalUnpackBucket": {
+      "include": [
+       "ts",
+       "meta"
+      ],
+      "timeField": "ts",
+      "metaField": "meta",
+      "bucketMaxSpanSeconds": 2592000,
+      "assumeNoMixedSchemaData": true,
+      "wholeBucketFilter": {
+       "$and": [
+        {
+         "control.min.ts": {
+          "$gte": {
+           "$date": "2026-10-25T21:00:00Z"
+          }
+         }
+        },
+        {
+         "control.max.ts": {
+          "$lt": {
+           "$date": "2026-12-20T21:00:00Z"
+          }
+         }
+        }
+       ]
+      },
+      "eventFilter": {
+       "$and": [
+        {
+         "ts": {
+          "$gte": {
+           "$date": "2026-10-25T21:00:00Z"
+          }
+         }
+        },
+        {
+         "ts": {
+          "$lt": {
+           "$date": "2026-12-20T21:00:00Z"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "nReturned": 2136,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$facet": {
+      "series": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 2136,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$group": {
+         "_id": {
+          "week": {
+           "$dateToString": {
+            "date": {
+             "$dateTrunc": {
+              "date": "$ts",
+              "unit": {
+               "$const": "week"
+              },
+              "timezone": {
+               "$const": "Europe/Istanbul"
+              },
+              "startOfWeek": {
+               "$const": "monday"
+              }
+             }
+            },
+            "format": {
+             "$const": "%Y-%m-%d"
+            },
+            "timezone": {
+             "$const": "Europe/Istanbul"
+            }
+           }
+          },
+          "category": "$meta.category"
+         },
+         "count": {
+          "$sum": {
+           "$const": 1
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "count": 5280
+        },
+        "totalOutputDataSizeBytes": 28038,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 55,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$group": {
+         "_id": "$_id.category",
+         "weeks": {
+          "$push": {
+           "k": "$_id.week",
+           "v": "$count"
+          }
+         },
+         "total": {
+          "$sum": "$count"
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "weeks": 14859,
+         "total": 672
+        },
+        "totalOutputDataSizeBytes": 16710,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "total": -1,
+          "_id": 1
+         }
+        },
+        "totalDataSizeSortedBytesEstimate": 17406,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$lookup": {
+         "from": "scam_categories",
+         "as": "cat",
+         "localField": "_id",
+         "foreignField": "slug",
+         "let": {},
+         "pipeline": [
+          {
+           "$project": {
+            "_id": 0,
+            "name": 1,
+            "ancestors": 1
+           }
+          }
+         ]
+        },
+        "totalDocsExamined": 7,
+        "totalKeysExamined": 7,
+        "collectionScans": 0,
+        "indexesUsed": [
+         "slug_1"
+        ],
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 6
+       },
+       {
+        "$project": {
+         "slug": "$_id",
+         "name": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$cat.name"
+            ]
+           },
+           "$_id"
+          ]
+         },
+         "parentSlug": {
+          "$ifNull": [
+           {
+            "$last": [
+             {
+              "$ifNull": [
+               {
+                "$first": [
+                 "$cat.ancestors"
+                ]
+               },
+               {
+                "$const": []
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "$const": null
+           }
+          ]
+         },
+         "counts": {
+          "$map": {
+           "input": {
+            "$const": [
+             "2026-10-26",
+             "2026-11-02",
+             "2026-11-09",
+             "2026-11-16",
+             "2026-11-23",
+             "2026-11-30",
+             "2026-12-07",
+             "2026-12-14"
+            ]
+           },
+           "as": "ws",
+           "in": {
+            "$let": {
+             "vars": {
+              "i": {
+               "$indexOfArray": [
+                "$weeks.k",
+                "$$ws"
+               ]
+              }
+             },
+             "in": {
+              "$cond": [
+               {
+                "$gte": [
+                 "$$i",
+                 {
+                  "$const": 0
+                 }
+                ]
+               },
+               {
+                "$arrayElemAt": [
+                 "$weeks.v",
+                 "$$i"
+                ]
+               },
+               {
+                "$const": 0
+               }
+              ]
+             }
+            }
+           }
+          }
+         },
+         "_id": false
+        },
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 6
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 6
+    },
+    {
+     "$project": {
+      "_id": true,
+      "weeks": {
+       "$const": 8
+      },
+      "weekStarts": {
+       "$const": [
+        "2026-10-26",
+        "2026-11-02",
+        "2026-11-09",
+        "2026-11-16",
+        "2026-11-23",
+        "2026-11-30",
+        "2026-12-07",
+        "2026-12-14"
+       ]
+      },
+      "series": "$series"
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 6
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "system.buckets.risk_events",
+    "pipeline": [
+     {
+      "$_internalUnpackBucket": {
+       "timeField": "ts",
+       "metaField": "meta",
+       "bucketMaxSpanSeconds": 2592000,
+       "assumeNoMixedSchemaData": true,
+       "usesExtendedRange": false
+      }
+     },
+     {
+      "$match": {
+       "ts": {
+        "$gte": {
+         "$date": "2026-10-25T21:00:00Z"
+        },
+        "$lt": {
+         "$date": "2026-12-20T21:00:00Z"
+        }
+       },
+       "meta.label": "fraud"
+      }
+     },
+     {
+      "$facet": {
+       "series": [
+        {
+         "$group": {
+          "_id": {
+           "week": {
+            "$dateToString": {
+             "format": "%Y-%m-%d",
+             "date": {
+              "$dateTrunc": {
+               "date": "$ts",
+               "unit": "week",
+               "startOfWeek": "monday",
+               "timezone": "Europe/Istanbul"
+              }
+             },
+             "timezone": "Europe/Istanbul"
+            }
+           },
+           "category": "$meta.category"
+          },
+          "count": {
+           "$sum": 1
+          }
+         }
+        },
+        {
+         "$group": {
+          "_id": "$_id.category",
+          "weeks": {
+           "$push": {
+            "k": "$_id.week",
+            "v": "$count"
+           }
+          },
+          "total": {
+           "$sum": "$count"
+          }
+         }
+        },
+        {
+         "$lookup": {
+          "from": "scam_categories",
+          "localField": "_id",
+          "foreignField": "slug",
+          "pipeline": [
+           {
+            "$project": {
+             "_id": 0,
+             "name": 1,
+             "ancestors": 1
+            }
+           }
+          ],
+          "as": "cat"
+         }
+        },
+        {
+         "$sort": {
+          "total": -1,
+          "_id": 1
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "slug": "$_id",
+          "name": {
+           "$ifNull": [
+            {
+             "$first": "$cat.name"
+            },
+            "$_id"
+           ]
+          },
+          "parentSlug": {
+           "$ifNull": [
+            {
+             "$last": {
+              "$ifNull": [
+               {
+                "$first": "$cat.ancestors"
+               },
+               []
+              ]
+             }
+            },
+            null
+           ]
+          },
+          "counts": {
+           "$map": {
+            "input": {
+             "$literal": [
+              "2026-10-26",
+              "2026-11-02",
+              "2026-11-09",
+              "2026-11-16",
+              "2026-11-23",
+              "2026-11-30",
+              "2026-12-07",
+              "2026-12-14"
+             ]
+            },
+            "as": "ws",
+            "in": {
+             "$let": {
+              "vars": {
+               "i": {
+                "$indexOfArray": [
+                 "$weeks.k",
+                 "$$ws"
+                ]
+               }
+              },
+              "in": {
+               "$cond": [
+                {
+                 "$gte": [
+                  "$$i",
+                  0
+                 ]
+                },
+                {
+                 "$arrayElemAt": [
+                  "$weeks.v",
+                  "$$i"
+                 ]
+                },
+                0
+               ]
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$project": {
+       "weeks": {
+        "$literal": 8
+       },
+       "weekStarts": {
+        "$literal": [
+         "2026-10-26",
+         "2026-11-02",
+         "2026-11-09",
+         "2026-11-16",
+         "2026-11-23",
+         "2026-11-30",
+         "2026-12-07",
+         "2026-12-14"
+        ]
+       },
+       "series": "$series"
+      }
+     }
+    ],
+    "cursor": {},
+    "collation": {
+     "locale": "simple"
+    }
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "stages": [
+    {
+     "$cursor": {
+      "queryPlanner": {
+       "namespace": "fraudshield.system.buckets.risk_events",
+       "indexFilterSet": false,
+       "parsedQuery": {
+        "$and": [
+         {
+          "meta.label": {
+           "$eq": "fraud"
+          }
+         },
+         {
+          "_id": {
+           "$lt": {
+            "$oid": "6b2841d00000000000000000"
+           }
+          }
+         },
+         {
+          "_id": {
+           "$gte": {
+            "$oid": "6ab6e0d00000000000000000"
+           }
+          }
+         },
+         {
+          "control.max.ts": {
+           "$_internalExprGte": {
+            "$date": "2026-10-25T21:00:00Z"
+           }
+          }
+         },
+         {
+          "control.min.ts": {
+           "$_internalExprGte": {
+            "$date": "2026-09-25T21:00:00Z"
+           }
+          }
+         },
+         {
+          "control.max.ts": {
+           "$_internalExprLt": {
+            "$date": "2027-01-19T21:00:00Z"
+           }
+          }
+         },
+         {
+          "control.min.ts": {
+           "$_internalExprLt": {
+            "$date": "2026-12-20T21:00:00Z"
+           }
+          }
+         }
+        ]
+       },
+       "queryHash": "95B3212A",
+       "planCacheKey": "BBF12431",
+       "optimizationTimeMillis": 0,
+       "maxIndexedOrSolutionsReached": false,
+       "maxIndexedAndSolutionsReached": false,
+       "maxScansToExplodeReached": false,
+       "winningPlan": {
+        "stage": "CLUSTERED_IXSCAN",
+        "filter": {
+         "$and": [
+          {
+           "meta.label": {
+            "$eq": "fraud"
+           }
+          },
+          {
+           "_id": {
+            "$lt": {
+             "$oid": "6b2841d00000000000000000"
+            }
+           }
+          },
+          {
+           "_id": {
+            "$gte": {
+             "$oid": "6ab6e0d00000000000000000"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-10-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-09-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprLt": {
+             "$date": "2027-01-19T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprLt": {
+             "$date": "2026-12-20T21:00:00Z"
+            }
+           }
+          }
+         ]
+        },
+        "direction": "forward",
+        "minRecord": {
+         "$oid": "6ab6e0d00000000000000000"
+        },
+        "maxRecord": {
+         "$oid": "6b2841d00000000000000000"
+        }
+       },
+       "rejectedPlans": []
+      },
+      "executionStats": {
+       "executionSuccess": true,
+       "nReturned": 318,
+       "executionTimeMillis": 7,
+       "totalKeysExamined": 0,
+       "totalDocsExamined": 684,
+       "executionStages": {
+        "stage": "CLUSTERED_IXSCAN",
+        "filter": {
+         "$and": [
+          {
+           "meta.label": {
+            "$eq": "fraud"
+           }
+          },
+          {
+           "_id": {
+            "$lt": {
+             "$oid": "6b2841d00000000000000000"
+            }
+           }
+          },
+          {
+           "_id": {
+            "$gte": {
+             "$oid": "6ab6e0d00000000000000000"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-10-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprGte": {
+             "$date": "2026-09-25T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.max.ts": {
+            "$_internalExprLt": {
+             "$date": "2027-01-19T21:00:00Z"
+            }
+           }
+          },
+          {
+           "control.min.ts": {
+            "$_internalExprLt": {
+             "$date": "2026-12-20T21:00:00Z"
+            }
+           }
+          }
+         ]
+        },
+        "nReturned": 318,
+        "executionTimeMillisEstimate": 0,
+        "works": 685,
+        "advanced": 318,
+        "needTime": 366,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "direction": "forward",
+        "minRecord": {
+         "$oid": "6ab6e0d00000000000000000"
+        },
+        "maxRecord": {
+         "$oid": "6b2841d00000000000000000"
+        },
+        "docsExamined": 684
+       }
+      }
+     },
+     "nReturned": 318,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$_internalUnpackBucket": {
+      "include": [
+       "ts",
+       "meta"
+      ],
+      "timeField": "ts",
+      "metaField": "meta",
+      "bucketMaxSpanSeconds": 2592000,
+      "assumeNoMixedSchemaData": true,
+      "wholeBucketFilter": {
+       "$and": [
+        {
+         "control.min.ts": {
+          "$gte": {
+           "$date": "2026-10-25T21:00:00Z"
+          }
+         }
+        },
+        {
+         "control.max.ts": {
+          "$lt": {
+           "$date": "2026-12-20T21:00:00Z"
+          }
+         }
+        }
+       ]
+      },
+      "eventFilter": {
+       "$and": [
+        {
+         "ts": {
+          "$gte": {
+           "$date": "2026-10-25T21:00:00Z"
+          }
+         }
+        },
+        {
+         "ts": {
+          "$lt": {
+           "$date": "2026-12-20T21:00:00Z"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "nReturned": 2136,
+     "executionTimeMillisEstimate": 0
+    },
+    {
+     "$facet": {
+      "series": [
+       {
+        "$internalFacetTeeConsumer": {},
+        "nReturned": 2136,
+        "executionTimeMillisEstimate": 0
+       },
+       {
+        "$group": {
+         "_id": {
+          "week": {
+           "$dateToString": {
+            "date": {
+             "$dateTrunc": {
+              "date": "$ts",
+              "unit": {
+               "$const": "week"
+              },
+              "timezone": {
+               "$const": "Europe/Istanbul"
+              },
+              "startOfWeek": {
+               "$const": "monday"
+              }
+             }
+            },
+            "format": {
+             "$const": "%Y-%m-%d"
+            },
+            "timezone": {
+             "$const": "Europe/Istanbul"
+            }
+           }
+          },
+          "category": "$meta.category"
+         },
+         "count": {
+          "$sum": {
+           "$const": 1
+          }
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "count": 5280
+        },
+        "totalOutputDataSizeBytes": 28038,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 55,
+        "executionTimeMillisEstimate": 4
+       },
+       {
+        "$group": {
+         "_id": "$_id.category",
+         "weeks": {
+          "$push": {
+           "k": "$_id.week",
+           "v": "$count"
+          }
+         },
+         "total": {
+          "$sum": "$count"
+         }
+        },
+        "maxAccumulatorMemoryUsageBytes": {
+         "weeks": 14859,
+         "total": 672
+        },
+        "totalOutputDataSizeBytes": 16710,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "numBytesSpilledEstimate": 0,
+        "spilledRecords": 0,
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 4
+       },
+       {
+        "$sort": {
+         "sortKey": {
+          "total": -1,
+          "_id": 1
+         }
+        },
+        "totalDataSizeSortedBytesEstimate": 17406,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 4
+       },
+       {
+        "$lookup": {
+         "from": "scam_categories",
+         "as": "cat",
+         "localField": "_id",
+         "foreignField": "slug",
+         "let": {},
+         "pipeline": [
+          {
+           "$project": {
+            "_id": 0,
+            "name": 1,
+            "ancestors": 1
+           }
+          }
+         ]
+        },
+        "totalDocsExamined": 7,
+        "totalKeysExamined": 7,
+        "collectionScans": 0,
+        "indexesUsed": [
+         "slug_1"
+        ],
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 6
+       },
+       {
+        "$project": {
+         "slug": "$_id",
+         "name": {
+          "$ifNull": [
+           {
+            "$first": [
+             "$cat.name"
+            ]
+           },
+           "$_id"
+          ]
+         },
+         "parentSlug": {
+          "$ifNull": [
+           {
+            "$last": [
+             {
+              "$ifNull": [
+               {
+                "$first": [
+                 "$cat.ancestors"
+                ]
+               },
+               {
+                "$const": []
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "$const": null
+           }
+          ]
+         },
+         "counts": {
+          "$map": {
+           "input": {
+            "$const": [
+             "2026-10-26",
+             "2026-11-02",
+             "2026-11-09",
+             "2026-11-16",
+             "2026-11-23",
+             "2026-11-30",
+             "2026-12-07",
+             "2026-12-14"
+            ]
+           },
+           "as": "ws",
+           "in": {
+            "$let": {
+             "vars": {
+              "i": {
+               "$indexOfArray": [
+                "$weeks.k",
+                "$$ws"
+               ]
+              }
+             },
+             "in": {
+              "$cond": [
+               {
+                "$gte": [
+                 "$$i",
+                 {
+                  "$const": 0
+                 }
+                ]
+               },
+               {
+                "$arrayElemAt": [
+                 "$weeks.v",
+                 "$$i"
+                ]
+               },
+               {
+                "$const": 0
+               }
+              ]
+             }
+            }
+           }
+          }
+         },
+         "_id": false
+        },
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 6
+       }
+      ]
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 6
+    },
+    {
+     "$project": {
+      "_id": true,
+      "weeks": {
+       "$const": 8
+      },
+      "weekStarts": {
+       "$const": [
+        "2026-10-26",
+        "2026-11-02",
+        "2026-11-09",
+        "2026-11-16",
+        "2026-11-23",
+        "2026-11-30",
+        "2026-12-07",
+        "2026-12-14"
+       ]
+      },
+      "series": "$series"
+     },
+     "nReturned": 1,
+     "executionTimeMillisEstimate": 6
+    }
+   ],
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "command": {
+    "aggregate": "system.buckets.risk_events",
+    "pipeline": [
+     {
+      "$_internalUnpackBucket": {
+       "timeField": "ts",
+       "metaField": "meta",
+       "bucketMaxSpanSeconds": 2592000,
+       "assumeNoMixedSchemaData": true,
+       "usesExtendedRange": false
+      }
+     },
+     {
+      "$match": {
+       "ts": {
+        "$gte": {
+         "$date": "2026-10-25T21:00:00Z"
+        },
+        "$lt": {
+         "$date": "2026-12-20T21:00:00Z"
+        }
+       },
+       "meta.label": "fraud"
+      }
+     },
+     {
+      "$facet": {
+       "series": [
+        {
+         "$group": {
+          "_id": {
+           "week": {
+            "$dateToString": {
+             "format": "%Y-%m-%d",
+             "date": {
+              "$dateTrunc": {
+               "date": "$ts",
+               "unit": "week",
+               "startOfWeek": "monday",
+               "timezone": "Europe/Istanbul"
+              }
+             },
+             "timezone": "Europe/Istanbul"
+            }
+           },
+           "category": "$meta.category"
+          },
+          "count": {
+           "$sum": 1
+          }
+         }
+        },
+        {
+         "$group": {
+          "_id": "$_id.category",
+          "weeks": {
+           "$push": {
+            "k": "$_id.week",
+            "v": "$count"
+           }
+          },
+          "total": {
+           "$sum": "$count"
+          }
+         }
+        },
+        {
+         "$lookup": {
+          "from": "scam_categories",
+          "localField": "_id",
+          "foreignField": "slug",
+          "pipeline": [
+           {
+            "$project": {
+             "_id": 0,
+             "name": 1,
+             "ancestors": 1
+            }
+           }
+          ],
+          "as": "cat"
+         }
+        },
+        {
+         "$sort": {
+          "total": -1,
+          "_id": 1
+         }
+        },
+        {
+         "$project": {
+          "_id": 0,
+          "slug": "$_id",
+          "name": {
+           "$ifNull": [
+            {
+             "$first": "$cat.name"
+            },
+            "$_id"
+           ]
+          },
+          "parentSlug": {
+           "$ifNull": [
+            {
+             "$last": {
+              "$ifNull": [
+               {
+                "$first": "$cat.ancestors"
+               },
+               []
+              ]
+             }
+            },
+            null
+           ]
+          },
+          "counts": {
+           "$map": {
+            "input": {
+             "$literal": [
+              "2026-10-26",
+              "2026-11-02",
+              "2026-11-09",
+              "2026-11-16",
+              "2026-11-23",
+              "2026-11-30",
+              "2026-12-07",
+              "2026-12-14"
+             ]
+            },
+            "as": "ws",
+            "in": {
+             "$let": {
+              "vars": {
+               "i": {
+                "$indexOfArray": [
+                 "$weeks.k",
+                 "$$ws"
+                ]
+               }
+              },
+              "in": {
+               "$cond": [
+                {
+                 "$gte": [
+                  "$$i",
+                  0
+                 ]
+                },
+                {
+                 "$arrayElemAt": [
+                  "$weeks.v",
+                  "$$i"
+                 ]
+                },
+                0
+               ]
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "$project": {
+       "weeks": {
+        "$literal": 8
+       },
+       "weekStarts": {
+        "$literal": [
+         "2026-10-26",
+         "2026-11-02",
+         "2026-11-09",
+         "2026-11-16",
+         "2026-11-23",
+         "2026-11-30",
+         "2026-12-07",
+         "2026-12-14"
+        ]
+       },
+       "series": "$series"
+      }
+     }
+    ],
+    "cursor": {},
+    "collation": {
+     "locale": "simple"
+    }
+   },
+   "ok": 1
+  }
+ },
+ "S11": {
+  "query": "institution_complaints.find({status: 'IN_REVIEW', updatedAt: {$lte: kesim}}) (updateMany süzgeci; RECEIVED turu aynı biçimde)",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.institution_complaints",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "status": {
+        "$eq": "IN_REVIEW"
+       }
+      },
+      {
+       "updatedAt": {
+        "$lte": {
+         "$date": "2026-12-15T21:38:15Z"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "C317E503",
+    "planCacheKey": "3C76A172",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "status": {
+         "$eq": "IN_REVIEW"
+        }
+       },
+       {
+        "updatedAt": {
+         "$lte": {
+          "$date": "2026-12-15T21:38:15Z"
+         }
+        }
+       }
+      ]
+     },
+     "direction": "forward"
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 1443,
+    "executionStages": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "status": {
+         "$eq": "IN_REVIEW"
+        }
+       },
+       {
+        "updatedAt": {
+         "$lte": {
+          "$date": "2026-12-15T21:38:15Z"
+         }
+        }
+       }
+      ]
+     },
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 1444,
+     "advanced": 0,
+     "needTime": 1443,
+     "needYield": 0,
+     "saveState": 1,
+     "restoreState": 1,
+     "isEOF": 1,
+     "direction": "forward",
+     "docsExamined": 1443
+    }
+   },
+   "command": {
+    "find": "institution_complaints",
+    "filter": {
+     "status": "IN_REVIEW",
+     "updatedAt": {
+      "$lte": {
+       "$date": "2026-12-15T21:38:15Z"
+      }
+     }
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.institution_complaints",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "$and": [
+      {
+       "status": {
+        "$eq": "IN_REVIEW"
+       }
+      },
+      {
+       "updatedAt": {
+        "$lte": {
+         "$date": "2026-12-15T21:38:15Z"
+        }
+       }
+      }
+     ]
+    },
+    "queryHash": "C317E503",
+    "planCacheKey": "3C76A172",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "FETCH",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+       "status": 1,
+       "updatedAt": 1
+      },
+      "indexName": "status_updatedAt",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "status": [],
+       "updatedAt": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "status": [
+        "[\"IN_REVIEW\", \"IN_REVIEW\"]"
+       ],
+       "updatedAt": [
+        "[new Date(-9223372036854775808), new Date(1797370695000)]"
+       ]
+      }
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 0,
+    "executionStages": {
+     "stage": "FETCH",
+     "nReturned": 0,
+     "executionTimeMillisEstimate": 0,
+     "works": 1,
+     "advanced": 0,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "docsExamined": 0,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 1,
+      "advanced": 0,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "keyPattern": {
+       "status": 1,
+       "updatedAt": 1
+      },
+      "indexName": "status_updatedAt",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "status": [],
+       "updatedAt": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "status": [
+        "[\"IN_REVIEW\", \"IN_REVIEW\"]"
+       ],
+       "updatedAt": [
+        "[new Date(-9223372036854775808), new Date(1797370695000)]"
+       ]
+      },
+      "keysExamined": 0,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0
+     }
+    }
+   },
+   "command": {
+    "find": "institution_complaints",
+    "filter": {
+     "status": "IN_REVIEW",
+     "updatedAt": {
+      "$lte": {
+       "$date": "2026-12-15T21:38:15Z"
+      }
+     }
+    },
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ },
+ "S12": {
+  "query": "messages.find({userId: U}).sort({createdAt: -1, _id: -1}).limit(20)",
+  "before": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "userId": {
+      "$eq": {
+       "$oid": "6a295794a100000000000031"
+      }
+     }
+    },
+    "queryHash": "1F5C9CE8",
+    "planCacheKey": "99F45551",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "SORT",
+     "sortPattern": {
+      "createdAt": -1,
+      "_id": -1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      "direction": "forward"
+     }
+    },
+    "rejectedPlans": []
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 19,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 50000,
+    "executionStages": {
+     "stage": "SORT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 2,
+     "works": 50022,
+     "advanced": 20,
+     "needTime": 50001,
+     "needYield": 0,
+     "saveState": 50,
+     "restoreState": 50,
+     "isEOF": 1,
+     "sortPattern": {
+      "createdAt": -1,
+      "_id": -1
+     },
+     "memLimit": 104857600,
+     "limitAmount": 20,
+     "type": "simple",
+     "totalDataSizeSorted": 9278,
+     "usedDisk": false,
+     "spills": 0,
+     "spilledDataStorageSize": 0,
+     "inputStage": {
+      "stage": "COLLSCAN",
+      "filter": {
+       "userId": {
+        "$eq": {
+         "$oid": "6a295794a100000000000031"
+        }
+       }
+      },
+      "nReturned": 472,
+      "executionTimeMillisEstimate": 2,
+      "works": 50001,
+      "advanced": 472,
+      "needTime": 49528,
+      "needYield": 0,
+      "saveState": 50,
+      "restoreState": 50,
+      "isEOF": 1,
+      "direction": "forward",
+      "docsExamined": 50000
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     }
+    },
+    "sort": {
+     "createdAt": -1,
+     "_id": -1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  },
+  "after": {
+   "explainVersion": "1",
+   "queryPlanner": {
+    "namespace": "fs_k4_10_measure.messages",
+    "indexFilterSet": false,
+    "parsedQuery": {
+     "userId": {
+      "$eq": {
+       "$oid": "6a295794a100000000000031"
+      }
+     }
+    },
+    "queryHash": "1F5C9CE8",
+    "planCacheKey": "99F45551",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "winningPlan": {
+     "stage": "LIMIT",
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "inputStage": {
+       "stage": "IXSCAN",
+       "keyPattern": {
+        "userId": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "userId_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ],
+        "_id": [
+         "[MaxKey, MinKey]"
+        ]
+       }
+      }
+     }
+    },
+    "rejectedPlans": [
+     {
+      "stage": "SORT",
+      "sortPattern": {
+       "createdAt": -1,
+       "_id": -1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 20,
+      "type": "simple",
+      "inputStage": {
+       "stage": "FETCH",
+       "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+         "userId": 1,
+         "analysis.riskLevel": 1,
+         "createdAt": -1
+        },
+        "indexName": "userId_riskLevel_createdAt",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "userId": [],
+         "analysis.riskLevel": [],
+         "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+         "userId": [
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+         ],
+         "analysis.riskLevel": [
+          "[MinKey, MaxKey]"
+         ],
+         "createdAt": [
+          "[MaxKey, MinKey]"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "stage": "SORT",
+      "sortPattern": {
+       "createdAt": -1,
+       "_id": -1
+      },
+      "memLimit": 104857600,
+      "limitAmount": 20,
+      "type": "simple",
+      "inputStage": {
+       "stage": "FETCH",
+       "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+         "userId": 1,
+         "analysis.label": 1,
+         "createdAt": -1,
+         "analysis.riskScore": 1
+        },
+        "indexName": "userId_label_createdAt_riskScore_esr",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+         "userId": [],
+         "analysis.label": [],
+         "createdAt": [],
+         "analysis.riskScore": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+         "userId": [
+          "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+         ],
+         "analysis.label": [
+          "[MinKey, MaxKey]"
+         ],
+         "createdAt": [
+          "[MaxKey, MinKey]"
+         ],
+         "analysis.riskScore": [
+          "[MinKey, MaxKey]"
+         ]
+        }
+       }
+      }
+     }
+    ]
+   },
+   "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 20,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 20,
+    "totalDocsExamined": 20,
+    "executionStages": {
+     "stage": "LIMIT",
+     "nReturned": 20,
+     "executionTimeMillisEstimate": 0,
+     "works": 21,
+     "advanced": 20,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "limitAmount": 20,
+     "inputStage": {
+      "stage": "FETCH",
+      "nReturned": 20,
+      "executionTimeMillisEstimate": 0,
+      "works": 20,
+      "advanced": 20,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 0,
+      "docsExamined": 20,
+      "alreadyHasObj": 0,
+      "inputStage": {
+       "stage": "IXSCAN",
+       "nReturned": 20,
+       "executionTimeMillisEstimate": 0,
+       "works": 20,
+       "advanced": 20,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 0,
+       "restoreState": 0,
+       "isEOF": 0,
+       "keyPattern": {
+        "userId": 1,
+        "createdAt": -1,
+        "_id": -1
+       },
+       "indexName": "userId_createdAt_id",
+       "isMultiKey": false,
+       "multiKeyPaths": {
+        "userId": [],
+        "createdAt": [],
+        "_id": []
+       },
+       "isUnique": false,
+       "isSparse": false,
+       "isPartial": false,
+       "indexVersion": 2,
+       "direction": "forward",
+       "indexBounds": {
+        "userId": [
+         "[ObjectId('6a295794a100000000000031'), ObjectId('6a295794a100000000000031')]"
+        ],
+        "createdAt": [
+         "[MaxKey, MinKey]"
+        ],
+        "_id": [
+         "[MaxKey, MinKey]"
+        ]
+       },
+       "keysExamined": 20,
+       "seeks": 1,
+       "dupsTested": 0,
+       "dupsDropped": 0
+      }
+     }
+    }
+   },
+   "command": {
+    "find": "messages",
+    "filter": {
+     "userId": {
+      "$oid": "6a295794a100000000000031"
+     }
+    },
+    "sort": {
+     "createdAt": -1,
+     "_id": -1
+    },
+    "limit": 20,
+    "$db": "fs_k4_10_measure"
+   },
+   "serverInfo": {
+    "host": "be6d90197bbd",
+    "port": 27017,
+    "version": "7.0.50",
+    "gitVersion": "1d048c2294aeba3b4fb21b8d1de1ed1735750a77"
+   },
+   "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "forceClassicEngine"
+   },
+   "ok": 1
+  }
+ }
+}
