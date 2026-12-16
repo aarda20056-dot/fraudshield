@@ -209,7 +209,7 @@ Gecikmeler tek makinede, aynı Docker ağında, 5 ısınma ve 100 ardışık ça
 
 ### 9.1 Bir servis çökünce ne olur?
 
-Her satır, çalışan sistemde servis durdurularak ya da dondurularak denendi ([`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md)).
+Çalışan Compose yığınında servis durdurma, yanıt zaman aşımı, başarısız ihbarın yeniden gönderilmesi ve alınmış ihbarın tekrarı denendi ([hata eşleme kanıtı](evidence/gateway/10-error-mapping/error-mapping.md)). `ComplaintFault` için HTTP 502 eşlemesi, `failed` kaydı ve aynı referansla başarılı yeniden deneme, taklit SOAP istemcisi kullanan gateway testiyle doğrulandı ([PR #186](https://github.com/aarda20056-dot/fraudshield/pull/186)).
 
 | Durum | Kullanıcıya dönen | Kayıt |
 |---|---|---|
@@ -219,6 +219,7 @@ Her satır, çalışan sistemde servis durdurularak ya da dondurularak denendi (
 | notification kapalı | 200; `familyNotified: false` | Analiz yazılır |
 | complaint-soap kapalı | 502 `COMPLAINT_SERVICE_UNAVAILABLE` | İhbar `failed`, yeniden denenebilir |
 | complaint-soap yanıt vermiyor | 504 `COMPLAINT_SERVICE_TIMEOUT` | İhbar `failed`, yeniden denenebilir |
+| SOAP `ComplaintFault` (gateway testi) | 502 `COMPLAINT_FAULT` | İhbar `failed`, yeniden denenebilir |
 | Başarısız ihbar yeniden gönderildi | 200 | İhbar `received` |
 | Alınmış ihbar yeniden gönderildi | 409 `COMPLAINT_ALREADY_EXISTS` | Değişmez |
 
