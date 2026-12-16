@@ -13,8 +13,8 @@
 # 4) Servis ve mongod loglarında yetki hatası sayısı (0 olmalı). Sayacın çalıştığını göstermek için sonda
 #    gateway_rw ile bilerek yasak bir yazma denenir; mongod logunda 1 kayıt görünmelidir.
 #
-# DİKKAT: yerel veritabanını değiştirir: bir geri bildirimi onaylar, eşikleri değiştirip geri alır ve
-# audit_logs'a kayıt ekler. 3. adımın açtığı iki kullanıcı ve onlara ait kayıtlar sonda silinir.
+# DİKKAT: yerel veritabanını değiştirir: bir geri bildirimi onaylar, eşikleri değiştirip (yarıda kalsa
+# da) baştaki değerlerine döndürür ve audit_logs'a kayıt ekler. 3. adımın açtığı iki kullanıcı ve onlara ait kayıtlar sonda silinir.
 # Beklenmeyen sonuçta çıkış kodu 1.
 set -euo pipefail
 

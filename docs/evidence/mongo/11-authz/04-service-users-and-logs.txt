@@ -1,4 +1,4 @@
-# K4-11 · servislerin DB kullanıcıları ve yetki hataları · yeniden başlatma: 2026-12-16T13:10:19Z
+# K4-11 · servislerin DB kullanıcıları ve yetki hataları · yeniden başlatma: 2026-12-16T18:44:00Z
 
 ## Servislerin bağlantı dizesindeki kullanıcı (docker exec <konteyner> printenv MONGO_URI, parola maskeli)
 gateway         mongodb://gateway_rw:***@mongo:27017/fraudshield?authSource=fraudshield
@@ -14,7 +14,7 @@ link_check_rw      fs_link_check@fraudshield
 notification_rw    fs_notification@fraudshield
 
 ## readAt'i yazan servis: notification logu (requestId, 03'teki PATCH yanıtının X-Request-Id'si)
-{"level":30,"time":1797426630086,"pid":1,"hostname":"ca5c2e3bc856","name":"notification","requestId":"fd5144f5-6556-40ea-b9ca-0e5e189ff36b","notificationId":"6b228dc697dacaa58aa8b1b6","userId":"6b228dc56d235e8ee467beaa","msg":"bildirim okundu"}
+{"level":30,"time":1797446651743,"pid":1,"hostname":"04e4cac13005","name":"notification","requestId":"f217d0d8-aa8f-482e-9a2c-69d50741472a","notificationId":"6b22dbfbc3427487de756705","userId":"6b22dbfb739b7aa1720ea545","msg":"bildirim okundu"}
 
 ## Yetki hatası sayısı (yeniden başlatmadan izin sonuna kadar)
 gateway         0

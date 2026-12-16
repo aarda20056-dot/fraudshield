@@ -1,4 +1,4 @@
-# K4-09 · API üzerinden CRUD izi · 2026-12-16T13:10:29.151Z · seed verisi
+# K4-09 · API üzerinden CRUD izi · 2026-12-16T18:44:10.747Z · seed verisi
 
 ## 1. Read · yayımlanmış eğitim içerikleri (liste, body yok)
 
@@ -13,25 +13,25 @@ mongosh: `db.education_contents.find({publishedAt: {$type: 'date'}}, {_id: 0, bo
 [
   {
     "slug": "acil-ve-tehdit-dili",
-    "publishedAt": "2026-12-16T13:10:00.000Z"
+    "publishedAt": "2026-12-16T18:42:00.000Z"
   },
   {
     "slug": "aile-grubu-nasil-calisir",
-    "publishedAt": "2026-12-16T13:10:00.000Z"
+    "publishedAt": "2026-12-16T18:42:00.000Z"
   },
   {
     "slug": "iban-ile-para-isteme",
-    "publishedAt": "2026-12-16T13:10:00.000Z"
+    "publishedAt": "2026-12-16T18:42:00.000Z"
   }
 ]
 
-YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 73bac915-e2b3-4f05-8de5-f1a0473629ec
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: e7fd88c3-790f-45cc-a06c-d58cc2265100
 {
   "items": [
     {
       "slug": "acil-ve-tehdit-dili",
       "categorySlug": "urgency",
-      "publishedAt": "2026-12-16T13:10:00.000Z",
+      "publishedAt": "2026-12-16T18:42:00.000Z",
       "summary": "\"24 saat içinde\", \"aksi halde hesabınız kapatılır\" gibi ifadeler düşünmenizi engellemek içindir.",
       "tags": [
         "aciliyet",
@@ -43,7 +43,7 @@ YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 73bac915-e2b3-4f05-8de5-f1a0
     {
       "slug": "aile-grubu-nasil-calisir",
       "categorySlug": "other",
-      "publishedAt": "2026-12-16T13:10:00.000Z",
+      "publishedAt": "2026-12-16T18:42:00.000Z",
       "summary": "Yakınınızı aile grubuna davet ederseniz, size yüksek riskli bir mesaj geldiğinde ona haber veririz.",
       "tags": [
         "aile",
@@ -55,7 +55,7 @@ YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 73bac915-e2b3-4f05-8de5-f1a0
     {
       "slug": "iban-ile-para-isteme",
       "categorySlug": "money-transfer",
-      "publishedAt": "2026-12-16T13:10:00.000Z",
+      "publishedAt": "2026-12-16T18:42:00.000Z",
       "summary": "Tanıdığınız birinin adıyla gelen \"acil para lazım, şu IBAN'a gönder\" mesajını önce telefonla doğrulayın.",
       "tags": [
         "IBAN",
@@ -74,15 +74,15 @@ SONRA:
 [
   {
     "slug": "acil-ve-tehdit-dili",
-    "publishedAt": "2026-12-16T13:10:00.000Z"
+    "publishedAt": "2026-12-16T18:42:00.000Z"
   },
   {
     "slug": "aile-grubu-nasil-calisir",
-    "publishedAt": "2026-12-16T13:10:00.000Z"
+    "publishedAt": "2026-12-16T18:42:00.000Z"
   },
   {
     "slug": "iban-ile-para-isteme",
-    "publishedAt": "2026-12-16T13:10:00.000Z"
+    "publishedAt": "2026-12-16T18:42:00.000Z"
   }
 ]
 
@@ -99,15 +99,15 @@ mongosh: `db.education_contents.findOne({slug: 'acil-ve-tehdit-dili'}, {_id: 0, 
 {
   "slug": "acil-ve-tehdit-dili",
   "title": "Acele ettiren ve tehdit eden mesajlar",
-  "updatedAt": "2026-12-16T13:10:00.000Z"
+  "updatedAt": "2026-12-16T18:42:00.000Z"
 }
 
-YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 5b379e95-1232-4454-a46b-829ef57930bf
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: b151a717-5845-48e1-a0b2-5b337570bfda
 {
   "slug": "acil-ve-tehdit-dili",
   "body": "## Nasıl anlaşılır?\nKısa bir süre verir ve bir şey kaybedeceğinizi söyler: hesabınız, kartınız ya da hattınız.\n\n## Ne yapmalı?\nAcele etmeyin. Kurumu resmi numarasından arayıp böyle bir işlem olup olmadığını sorun.",
   "categorySlug": "urgency",
-  "publishedAt": "2026-12-16T13:10:00.000Z",
+  "publishedAt": "2026-12-16T18:42:00.000Z",
   "summary": "\"24 saat içinde\", \"aksi halde hesabınız kapatılır\" gibi ifadeler düşünmenizi engellemek içindir.",
   "tags": [
     "aciliyet",
@@ -115,14 +115,14 @@ YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 5b379e95-1232-4454-a46b-829e
     "hesap kapatma"
   ],
   "title": "Acele ettiren ve tehdit eden mesajlar",
-  "updatedAt": "2026-12-16T13:10:00.000Z"
+  "updatedAt": "2026-12-16T18:42:00.000Z"
 }
 
 SONRA:
 {
   "slug": "acil-ve-tehdit-dili",
   "title": "Acele ettiren ve tehdit eden mesajlar",
-  "updatedAt": "2026-12-16T13:10:00.000Z"
+  "updatedAt": "2026-12-16T18:42:00.000Z"
 }
 
 ## 3. Read · bilinmeyen içerik → 404
@@ -139,12 +139,12 @@ mongosh: `db.education_contents.countDocuments({slug: 'boyle-bir-icerik-yok'})`
   "count": 0
 }
 
-YANIT: HTTP 404 (beklenen 404) TAMAM  X-Request-Id: 5db16f33-9cfb-49d5-83c5-933ca04fe5a1
+YANIT: HTTP 404 (beklenen 404) TAMAM  X-Request-Id: 1d0907de-c586-4018-96a2-add49718a5ca
 {
   "code": "NOT_FOUND",
   "message": "Kayıt bulunamadı.",
   "details": null,
-  "requestId": "5db16f33-9cfb-49d5-83c5-933ca04fe5a1"
+  "requestId": "1d0907de-c586-4018-96a2-add49718a5ca"
 }
 
 SONRA:
@@ -163,65 +163,65 @@ mongosh: `db.user_feedback.find({status: 'pending'}).sort({createdAt: 1, _id: 1}
 
 ÖNCE:
 {
-  "pending": 496
+  "pending": 491
 }
 
-YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 974a178d-daa7-4177-bb9e-ba768bd3a45d
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 17ecc8bf-0400-4abb-82e4-9c77e507b221
 {
   "items": [
     {
-      "id": "6a3638c2d2000000000000ee",
-      "messageId": "6a363209b100000000007d4a",
-      "messageText": "Doğum gününüz kutlu olsun! EVDEKOR ailesi olarak bu ay alışverişlerinizde kampanya fırsatı sunuyoruz.",
-      "modelLabel": "advertisement",
+      "id": "6a369779d2000000000002c8",
+      "messageId": "6a3636e0b10000000000b643",
+      "messageText": "Siparişiniz kargoya verildi. Takip numarası: 893100970543. Takip için https://okulum.example/takip",
+      "modelLabel": "normal",
       "isCorrect": false,
-      "suggestedLabel": "normal",
-      "note": null,
+      "suggestedLabel": "advertisement",
+      "note": "Bu bir reklam.",
       "status": "pending",
       "reviewedBy": null,
       "reviewedAt": null,
-      "createdAt": "2026-06-20T06:52:50.606Z"
+      "createdAt": "2026-06-20T13:36:57.827Z"
     },
     {
-      "id": "6a3692a8d200000000000311",
-      "messageId": "6a362f2db1000000000070b2",
-      "messageText": "Elektrik faturanız 59,61 TL, son ödeme tarihi 25.05.",
+      "id": "6a36b714d200000000000079",
+      "messageId": "6a3694b1b10000000000b44d",
+      "messageText": "Acil değil ama müsait olunca arar mısın?",
       "modelLabel": "normal",
-      "isCorrect": true,
-      "suggestedLabel": null,
+      "isCorrect": false,
+      "suggestedLabel": "fraud",
       "note": null,
       "status": "pending",
       "reviewedBy": null,
       "reviewedAt": null,
-      "createdAt": "2026-06-20T13:16:24.612Z"
+      "createdAt": "2026-06-20T15:51:48.097Z"
     }
   ],
   "page": 1,
   "limit": 2,
-  "total": 496
+  "total": 491
 }
 
 SONRA:
 {
-  "pending": 496
+  "pending": 491
 }
 
 ## 5. Update + Create · geri bildirimi onayla (koşullu güncelleme, 1 audit_logs kaydı)
 
 ```http
-PATCH {{base}}/api/v1/admin/feedback/6a3638c2d2000000000000ee
+PATCH {{base}}/api/v1/admin/feedback/6a369779d2000000000002c8
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {"status":"approved"}
 ```
 
-mongosh: `db.user_feedback.findOne({_id: ObjectId('6a3638c2d2000000000000ee')}) ; db.audit_logs.countDocuments({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}})`
+mongosh: `db.user_feedback.findOne({_id: ObjectId('6a369779d2000000000002c8')}) ; db.audit_logs.countDocuments({at: {$gte: ISODate('2026-12-16T18:44:10.747Z')}})`
 
 ÖNCE:
 {
   "user_feedback": {
-    "_id": "6a3638c2d2000000000000ee",
+    "_id": "6a369779d2000000000002c8",
     "status": "pending",
     "reviewedBy": null,
     "reviewedAt": null,
@@ -230,30 +230,30 @@ mongosh: `db.user_feedback.findOne({_id: ObjectId('6a3638c2d2000000000000ee')}) 
   "newAuditLogs": 0
 }
 
-YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 2d7a7959-9eb4-465f-ab56-622c10f10a53
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: d00bffc1-5754-4223-9e6f-06e0e4bb6e6d
 {
-  "id": "6a3638c2d2000000000000ee",
-  "messageId": "6a363209b100000000007d4a",
-  "messageText": "Doğum gününüz kutlu olsun! EVDEKOR ailesi olarak bu ay alışverişlerinizde kampanya fırsatı sunuyoruz.",
-  "modelLabel": "advertisement",
+  "id": "6a369779d2000000000002c8",
+  "messageId": "6a3636e0b10000000000b643",
+  "messageText": "Siparişiniz kargoya verildi. Takip numarası: 893100970543. Takip için https://okulum.example/takip",
+  "modelLabel": "normal",
   "isCorrect": false,
-  "suggestedLabel": "normal",
-  "note": null,
+  "suggestedLabel": "advertisement",
+  "note": "Bu bir reklam.",
   "status": "approved",
   "reviewedBy": "6650a0000000000000000002",
-  "reviewedAt": "2026-12-16T13:10:29.283Z",
-  "createdAt": "2026-06-20T06:52:50.606Z"
+  "reviewedAt": "2026-12-16T18:44:10.885Z",
+  "createdAt": "2026-06-20T13:36:57.827Z"
 }
 
 SONRA:
 {
   "user_feedback": {
-    "_id": "6a3638c2d2000000000000ee",
+    "_id": "6a369779d2000000000002c8",
     "status": "approved",
     "reviewedBy": "6650a0000000000000000002",
-    "reviewedAt": "2026-12-16T13:10:29.283Z",
+    "reviewedAt": "2026-12-16T18:44:10.885Z",
     "usedInModelVersion": null,
-    "updatedAt": "2026-12-16T13:10:29.283Z"
+    "updatedAt": "2026-12-16T18:44:10.885Z"
   },
   "newAuditLogs": 1
 }
@@ -261,48 +261,48 @@ SONRA:
 ## 6. Update · aynı geri bildirime ikinci karar → 409, belge değişmez
 
 ```http
-PATCH {{base}}/api/v1/admin/feedback/6a3638c2d2000000000000ee
+PATCH {{base}}/api/v1/admin/feedback/6a369779d2000000000002c8
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {"status":"rejected"}
 ```
 
-mongosh: `db.user_feedback.findOne({_id: ObjectId('6a3638c2d2000000000000ee')})`
+mongosh: `db.user_feedback.findOne({_id: ObjectId('6a369779d2000000000002c8')})`
 
 ÖNCE:
 {
   "user_feedback": {
-    "_id": "6a3638c2d2000000000000ee",
+    "_id": "6a369779d2000000000002c8",
     "status": "approved",
     "reviewedBy": "6650a0000000000000000002",
-    "reviewedAt": "2026-12-16T13:10:29.283Z",
+    "reviewedAt": "2026-12-16T18:44:10.885Z",
     "usedInModelVersion": null,
-    "updatedAt": "2026-12-16T13:10:29.283Z"
+    "updatedAt": "2026-12-16T18:44:10.885Z"
   },
   "newAuditLogs": 1
 }
 
-YANIT: HTTP 409 (beklenen 409) TAMAM  X-Request-Id: 427b82b3-68f9-4bda-a0d5-dda7cb62e8a4
+YANIT: HTTP 409 (beklenen 409) TAMAM  X-Request-Id: a9b203fb-ee2f-4f27-815b-7181945f5985
 {
   "code": "FEEDBACK_ALREADY_REVIEWED",
   "message": "Bu geri bildirim için daha önce karar verildi.",
   "details": {
-    "feedbackId": "6a3638c2d2000000000000ee",
+    "feedbackId": "6a369779d2000000000002c8",
     "status": "approved"
   },
-  "requestId": "427b82b3-68f9-4bda-a0d5-dda7cb62e8a4"
+  "requestId": "a9b203fb-ee2f-4f27-815b-7181945f5985"
 }
 
 SONRA:
 {
   "user_feedback": {
-    "_id": "6a3638c2d2000000000000ee",
+    "_id": "6a369779d2000000000002c8",
     "status": "approved",
     "reviewedBy": "6650a0000000000000000002",
-    "reviewedAt": "2026-12-16T13:10:29.283Z",
+    "reviewedAt": "2026-12-16T18:44:10.885Z",
     "usedInModelVersion": null,
-    "updatedAt": "2026-12-16T13:10:29.283Z"
+    "updatedAt": "2026-12-16T18:44:10.885Z"
   },
   "newAuditLogs": 1
 }
@@ -310,28 +310,28 @@ SONRA:
 ## 7. Update · user rolü → 403, belge değişmez
 
 ```http
-PATCH {{base}}/api/v1/admin/feedback/6a3638c2d2000000000000ee
+PATCH {{base}}/api/v1/admin/feedback/6a369779d2000000000002c8
 Authorization: Bearer {{userToken}}
 Content-Type: application/json
 
 {"status":"rejected"}
 ```
 
-mongosh: `db.user_feedback.findOne({_id: ObjectId('6a3638c2d2000000000000ee')}, {status: 1})`
+mongosh: `db.user_feedback.findOne({_id: ObjectId('6a369779d2000000000002c8')}, {status: 1})`
 
 ÖNCE:
 {
   "status": "approved"
 }
 
-YANIT: HTTP 403 (beklenen 403) TAMAM  X-Request-Id: 585cb5f7-6ee3-4f29-b016-00958311c681
+YANIT: HTTP 403 (beklenen 403) TAMAM  X-Request-Id: 42cdb195-7bd9-4b2a-a296-d5480d93d9c6
 {
   "code": "FORBIDDEN",
   "message": "Bu işlem için yetkiniz yok.",
   "details": {
     "permission": "admin:review-feedback"
   },
-  "requestId": "585cb5f7-6ee3-4f29-b016-00958311c681"
+  "requestId": "42cdb195-7bd9-4b2a-a296-d5480d93d9c6"
 }
 
 SONRA:
@@ -352,19 +352,19 @@ mongosh: `db.settings.find()`
 [
   {
     "_id": "risk.highThreshold",
-    "updatedAt": "2026-12-16T13:10:00.000Z",
+    "updatedAt": "2026-12-16T18:42:00.000Z",
     "updatedBy": null,
     "value": 70
   },
   {
     "_id": "risk.mediumThreshold",
-    "updatedAt": "2026-12-16T13:10:00.000Z",
+    "updatedAt": "2026-12-16T18:42:00.000Z",
     "updatedBy": null,
     "value": 40
   }
 ]
 
-YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 3dc2be12-30f0-436a-9a72-3fe3c837a794
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: ab634496-6343-4731-9e43-4c53a44ab541
 {
   "risk.mediumThreshold": 40,
   "risk.highThreshold": 70
@@ -374,13 +374,13 @@ SONRA:
 [
   {
     "_id": "risk.highThreshold",
-    "updatedAt": "2026-12-16T13:10:00.000Z",
+    "updatedAt": "2026-12-16T18:42:00.000Z",
     "updatedBy": null,
     "value": 70
   },
   {
     "_id": "risk.mediumThreshold",
-    "updatedAt": "2026-12-16T13:10:00.000Z",
+    "updatedAt": "2026-12-16T18:42:00.000Z",
     "updatedBy": null,
     "value": 40
   }
@@ -403,13 +403,13 @@ mongosh: `db.settings.find()`
   "settings": [
     {
       "_id": "risk.highThreshold",
-      "updatedAt": "2026-12-16T13:10:00.000Z",
+      "updatedAt": "2026-12-16T18:42:00.000Z",
       "updatedBy": null,
       "value": 70
     },
     {
       "_id": "risk.mediumThreshold",
-      "updatedAt": "2026-12-16T13:10:00.000Z",
+      "updatedAt": "2026-12-16T18:42:00.000Z",
       "updatedBy": null,
       "value": 40
     }
@@ -417,7 +417,7 @@ mongosh: `db.settings.find()`
   "newAuditLogs": 1
 }
 
-YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: ac221118-ac52-4cd1-a750-ce0ac9c99e30
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 94e893a4-be08-401b-bffc-8bfd12888423
 {
   "risk.mediumThreshold": 45,
   "risk.highThreshold": 75
@@ -428,19 +428,19 @@ SONRA:
   "settings": [
     {
       "_id": "risk.highThreshold",
-      "updatedAt": "2026-12-16T13:10:29.338Z",
+      "updatedAt": "2026-12-16T18:44:10.936Z",
       "updatedBy": "6650a0000000000000000002",
       "value": 75
     },
     {
       "_id": "risk.mediumThreshold",
-      "updatedAt": "2026-12-16T13:10:29.338Z",
+      "updatedAt": "2026-12-16T18:44:10.936Z",
       "updatedBy": "6650a0000000000000000002",
       "value": 45
     },
     {
       "_id": "risk.thresholdsLock",
-      "updatedAt": "2026-12-16T13:10:29.332Z",
+      "updatedAt": "2026-12-16T18:44:10.930Z",
       "updatedBy": "6650a0000000000000000002",
       "value": {
         "token": 1,
@@ -486,7 +486,7 @@ mongosh: `db.settings.find()`
   ]
 }
 
-YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: eb281236-9dd5-459f-ab05-2c518f5d962f
+YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: 19355b9b-80c0-4507-9775-91aa1a6cccd4
 {
   "code": "VALIDATION_ERROR",
   "message": "İstek doğrulanamadı.",
@@ -498,7 +498,7 @@ YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: eb281236-9dd5-459f-ab05-2c51
       }
     ]
   },
-  "requestId": "eb281236-9dd5-459f-ab05-2c518f5d962f"
+  "requestId": "19355b9b-80c0-4507-9775-91aa1a6cccd4"
 }
 
 SONRA:
@@ -557,7 +557,7 @@ mongosh: `db.settings.find()`
   ]
 }
 
-YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: 4c60556a-d939-4475-9368-3a961084da99
+YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: db8adee3-f585-4e8e-b032-0cfeb4883843
 {
   "code": "VALIDATION_ERROR",
   "message": "İstek doğrulanamadı.",
@@ -569,7 +569,7 @@ YANIT: HTTP 400 (beklenen 400) TAMAM  X-Request-Id: 4c60556a-d939-4475-9368-3a96
       }
     ]
   },
-  "requestId": "4c60556a-d939-4475-9368-3a961084da99"
+  "requestId": "db8adee3-f585-4e8e-b032-0cfeb4883843"
 }
 
 SONRA:
@@ -594,14 +594,14 @@ SONRA:
   ]
 }
 
-## 12. Update + Create · eşikleri 40 / 70'e geri al
+## 12. Update + Create · eşikleri baştaki değerlerine geri al (40 / 70)
 
 ```http
 PUT {{base}}/api/v1/admin/settings
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{"risk.mediumThreshold":40,"risk.highThreshold":70}
+{"risk.highThreshold":70,"risk.mediumThreshold":40}
 ```
 
 mongosh: `db.settings.find()`
@@ -611,19 +611,19 @@ mongosh: `db.settings.find()`
   "settings": [
     {
       "_id": "risk.highThreshold",
-      "updatedAt": "2026-12-16T13:10:29.338Z",
+      "updatedAt": "2026-12-16T18:44:10.936Z",
       "updatedBy": "6650a0000000000000000002",
       "value": 75
     },
     {
       "_id": "risk.mediumThreshold",
-      "updatedAt": "2026-12-16T13:10:29.338Z",
+      "updatedAt": "2026-12-16T18:44:10.936Z",
       "updatedBy": "6650a0000000000000000002",
       "value": 45
     },
     {
       "_id": "risk.thresholdsLock",
-      "updatedAt": "2026-12-16T13:10:29.351Z",
+      "updatedAt": "2026-12-16T18:44:10.953Z",
       "updatedBy": "6650a0000000000000000002",
       "value": {
         "token": 2,
@@ -635,7 +635,7 @@ mongosh: `db.settings.find()`
   "newAuditLogs": 3
 }
 
-YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: 163b0337-47c6-406c-8ef6-a6a94101e63e
+YANIT: HTTP 200 (beklenen 200) TAMAM  X-Request-Id: ddb33bc4-daab-4e06-a574-96fba952cc6e
 {
   "risk.mediumThreshold": 40,
   "risk.highThreshold": 70
@@ -646,19 +646,19 @@ SONRA:
   "settings": [
     {
       "_id": "risk.highThreshold",
-      "updatedAt": "2026-12-16T13:10:29.374Z",
+      "updatedAt": "2026-12-16T18:44:10.984Z",
       "updatedBy": "6650a0000000000000000002",
       "value": 70
     },
     {
       "_id": "risk.mediumThreshold",
-      "updatedAt": "2026-12-16T13:10:29.374Z",
+      "updatedAt": "2026-12-16T18:44:10.984Z",
       "updatedBy": "6650a0000000000000000002",
       "value": 40
     },
     {
       "_id": "risk.thresholdsLock",
-      "updatedAt": "2026-12-16T13:10:29.370Z",
+      "updatedAt": "2026-12-16T18:44:10.979Z",
       "updatedBy": "6650a0000000000000000002",
       "value": {
         "token": 3,
@@ -676,14 +676,14 @@ mongosh (ml_service): `db.user_feedback.find({status: 'approved', usedInModelVer
 
 ÖNCE (ml_service okuması):
 {
-  "_id": "6a3638c2d2000000000000ee",
+  "_id": "6a369779d2000000000002c8",
   "status": "approved",
   "usedInModelVersion": null
 }
 
 SONRA:
 {
-  "_id": "6a3638c2d2000000000000ee",
+  "_id": "6a369779d2000000000002c8",
   "status": "approved",
   "reviewedBy": "6650a0000000000000000002",
   "usedInModelVersion": "k4-09-trace"
@@ -693,7 +693,7 @@ TAMAM  ml_service onaylı kaydı okudu ve usedInModelVersion yazdı (admin onay�
 
 ## 14. Create · bu izde oluşan audit_logs kayıtları (REST ucu yok; admin kullanıcısıyla okunur)
 
-mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}}).sort({at: 1})`
+mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T18:44:10.747Z')}}).sort({at: 1})`
 [
   {
     "actorId": "6650a0000000000000000002",
@@ -701,7 +701,7 @@ mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}}).
     "action": "admin.feedback.review",
     "resource": {
       "type": "user_feedback",
-      "id": "6a3638c2d2000000000000ee"
+      "id": "6a369779d2000000000002c8"
     },
     "details": {
       "status": "approved",
@@ -711,11 +711,11 @@ mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}}).
       "after": {
         "status": "approved",
         "reviewedBy": "6650a0000000000000000002",
-        "reviewedAt": "2026-12-16T13:10:29.283Z"
+        "reviewedAt": "2026-12-16T18:44:10.885Z"
       }
     },
-    "requestId": "2d7a7959-9eb4-465f-ab56-622c10f10a53",
-    "at": "2026-12-16T13:10:29.283Z"
+    "requestId": "d00bffc1-5754-4223-9e6f-06e0e4bb6e6d",
+    "at": "2026-12-16T18:44:10.885Z"
   },
   {
     "actorId": "6650a0000000000000000002",
@@ -729,8 +729,8 @@ mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}}).
       "before": 40,
       "after": 45
     },
-    "requestId": "ac221118-ac52-4cd1-a750-ce0ac9c99e30",
-    "at": "2026-12-16T13:10:29.340Z"
+    "requestId": "94e893a4-be08-401b-bffc-8bfd12888423",
+    "at": "2026-12-16T18:44:10.939Z"
   },
   {
     "actorId": "6650a0000000000000000002",
@@ -744,8 +744,8 @@ mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}}).
       "before": 70,
       "after": 75
     },
-    "requestId": "ac221118-ac52-4cd1-a750-ce0ac9c99e30",
-    "at": "2026-12-16T13:10:29.340Z"
+    "requestId": "94e893a4-be08-401b-bffc-8bfd12888423",
+    "at": "2026-12-16T18:44:10.940Z"
   },
   {
     "actorId": "6650a0000000000000000002",
@@ -759,8 +759,8 @@ mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}}).
       "before": 45,
       "after": 40
     },
-    "requestId": "163b0337-47c6-406c-8ef6-a6a94101e63e",
-    "at": "2026-12-16T13:10:29.375Z"
+    "requestId": "ddb33bc4-daab-4e06-a574-96fba952cc6e",
+    "at": "2026-12-16T18:44:10.987Z"
   },
   {
     "actorId": "6650a0000000000000000002",
@@ -774,8 +774,8 @@ mongosh: `db.audit_logs.find({at: {$gte: ISODate('2026-12-16T13:10:29.151Z')}}).
       "before": 75,
       "after": 70
     },
-    "requestId": "163b0337-47c6-406c-8ef6-a6a94101e63e",
-    "at": "2026-12-16T13:10:29.376Z"
+    "requestId": "ddb33bc4-daab-4e06-a574-96fba952cc6e",
+    "at": "2026-12-16T18:44:10.988Z"
   }
 ]
 

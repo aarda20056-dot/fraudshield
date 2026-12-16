@@ -21,7 +21,7 @@ Aşama 2'de mongosh ile gösterilen CRUD işlemleri (K4-05) burada gateway'in RE
 
 ## İz
 
-`bash db/evidence/09-api-crud.sh docs/evidence/mongo/09-api-crud`. Komut yerel gateway'i `gateway_rw` ile başlatır ve yerel seed'i değiştirir: bir geri bildirimi onaylar, eşikleri değiştirip geri alır.
+`bash db/evidence/09-api-crud.sh docs/evidence/mongo/09-api-crud`. Komut yerel gateway'i `gateway_rw` ile başlatır ve yerel seed'i değiştirir: bir geri bildirimi onaylar, eşikleri 45/75 yapıp sonunda baştaki değerlerine döndürür. Betik yarıda kalırsa (hata, zaman aşımı, Ctrl+C) baştaki `settings` belgeleri `admin` bağlantısıyla geri yazılır ve çıkış kodu 1 olur. Zorla sonlandırmada (`kill -9`, elektrik kesintisi) geri yükleme çalışmaz.
 
 - [`01-api-crud-trace.txt`](../evidence/mongo/09-api-crud/01-api-crud-trace.txt): 12 API çağrısı ve ml_service adımı. Her biri için `.http` isteği, ilgili mongosh sorgusu, ÖNCE belgesi, yanıt ve SONRA belgesi var.
   - Read: education ×3, feedback, settings.
