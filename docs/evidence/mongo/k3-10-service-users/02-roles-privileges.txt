@@ -1,19 +1,38 @@
 # Rol ve ayrıcalıklar (her kullanıcı kendi bağlantısıyla)
-# tarih: 2026-12-14T20:25:38Z
+# tarih: 2026-12-16T08:58:24Z
 # komut: db.runCommand({connectionStatus:1, showPrivileges:true})
 
 ## complaint_soap_rw
-roller: [{"role":"readWrite","db":"fraudshield"}]
-  (tüm koleksiyonlar): find,insert,remove,update
-  system.js: find,insert,remove,update
+roller: [{"role":"fs_complaint_soap","db":"fraudshield"}]
+  institution_complaints: find,insert,update
 
 ## notification_rw
-roller: [{"role":"readWrite","db":"fraudshield"}]
-  (tüm koleksiyonlar): find,insert,remove,update
-  system.js: find,insert,remove,update
+roller: [{"role":"fs_notification","db":"fraudshield"}]
+  family_groups: find
+  notification_templates: find
+  notifications: find,insert,update
+  users: find
 
 ## gateway_rw
-roller: [{"role":"readWrite","db":"fraudshield"}]
-  (tüm koleksiyonlar): find,insert,remove,update
-  system.js: find,insert,remove,update
+roller: [{"role":"fs_gateway","db":"fraudshield"}]
+  analysis_results: find,insert,update
+  audit_logs: insert
+  blacklisted_domains: find
+  complaints: find,insert,update
+  daily_stats: find,insert,update
+  devices: find,insert,update
+  education_contents: find
+  family_groups: find,insert,update
+  messages: find,insert,remove
+  model_versions: find
+  notifications: find
+  reported_numbers: find,insert,update
+  risk_events: find,insert
+  roles: find
+  scam_categories: find
+  scam_patterns: find
+  sessions: find,insert,remove,update
+  settings: find,insert,update
+  user_feedback: find,insert,update
+  users: find,insert,update
 

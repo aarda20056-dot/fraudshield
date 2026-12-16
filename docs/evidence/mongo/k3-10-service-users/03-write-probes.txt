@@ -1,32 +1,46 @@
-# Yazma yetkisi denemesi (eşleşmeyen updateOne + deleteOne; veri değişmez)
-# tarih: 2026-12-14T20:25:41Z
+# Yazma yetkisi denemesi (eşleşmeyen updateOne ve deleteOne ayrı ayrı; veri değişmez)
+# tarih: 2026-12-16T08:58:26Z
 # komut: mongosh <kullanıcı> --eval PROBE_JS
 
 ## complaint_soap_rw: yalnız institution_complaints'e yazabilmeli
-kullanıcı: [{"user":"complaint_soap_rw","db":"fraudshield"}] | roller: [{"role":"readWrite","db":"fraudshield"}]
-izin var  institution_complaints   beklenen: izin var  UYUMLU
-izin var  complaints               beklenen: izin yok  AYKIRI
-izin var  notifications            beklenen: izin yok  AYKIRI
-izin var  messages                 beklenen: izin yok  AYKIRI
-izin var  users                    beklenen: izin yok  AYKIRI
+kullanıcı: [{"user":"complaint_soap_rw","db":"fraudshield"}] | roller: [{"role":"fs_complaint_soap","db":"fraudshield"}]
+institution_complaints   update  izin var  beklenen: izin var  UYUMLU
+institution_complaints   remove  izin yok  beklenen: izin yok  UYUMLU
+complaints               update  izin yok  beklenen: izin yok  UYUMLU
+complaints               remove  izin yok  beklenen: izin yok  UYUMLU
+notifications            update  izin yok  beklenen: izin yok  UYUMLU
+notifications            remove  izin yok  beklenen: izin yok  UYUMLU
+messages                 update  izin yok  beklenen: izin yok  UYUMLU
+messages                 remove  izin yok  beklenen: izin yok  UYUMLU
+users                    update  izin yok  beklenen: izin yok  UYUMLU
+users                    remove  izin yok  beklenen: izin yok  UYUMLU
 
-SONUÇ: 4 AYKIRI satır: kullanıcının rolü bu yazmalara izin veriyor (rolün kaynağı db/init/00-users.js)
+SONUÇ: hepsi beklendiği gibi
 
 ## gateway_rw: notifications'a yazamamalı (readAt'i notification servisi yazar, §13.3)
-kullanıcı: [{"user":"gateway_rw","db":"fraudshield"}] | roller: [{"role":"readWrite","db":"fraudshield"}]
-izin var  complaints               beklenen: izin var  UYUMLU
-izin var  messages                 beklenen: izin var  UYUMLU
-izin var  notifications            beklenen: izin yok  AYKIRI
-izin var  institution_complaints   beklenen: izin yok  AYKIRI
+kullanıcı: [{"user":"gateway_rw","db":"fraudshield"}] | roller: [{"role":"fs_gateway","db":"fraudshield"}]
+complaints               update  izin var  beklenen: izin var  UYUMLU
+complaints               remove  izin yok  beklenen: izin yok  UYUMLU
+messages                 update  izin yok  beklenen: izin yok  UYUMLU
+messages                 remove  izin var  beklenen: izin var  UYUMLU
+notifications            update  izin yok  beklenen: izin yok  UYUMLU
+notifications            remove  izin yok  beklenen: izin yok  UYUMLU
+institution_complaints   update  izin yok  beklenen: izin yok  UYUMLU
+institution_complaints   remove  izin yok  beklenen: izin yok  UYUMLU
 
-SONUÇ: 2 AYKIRI satır: kullanıcının rolü bu yazmalara izin veriyor (rolün kaynağı db/init/00-users.js)
+SONUÇ: hepsi beklendiği gibi
 
 ## notification_rw: yalnız notifications'a yazabilmeli (fs_notification, #117)
-kullanıcı: [{"user":"notification_rw","db":"fraudshield"}] | roller: [{"role":"readWrite","db":"fraudshield"}]
-izin var  notifications            beklenen: izin var  UYUMLU
-izin var  notification_templates   beklenen: izin yok  AYKIRI
-izin var  users                    beklenen: izin yok  AYKIRI
-izin var  complaints               beklenen: izin yok  AYKIRI
-izin var  institution_complaints   beklenen: izin yok  AYKIRI
+kullanıcı: [{"user":"notification_rw","db":"fraudshield"}] | roller: [{"role":"fs_notification","db":"fraudshield"}]
+notifications            update  izin var  beklenen: izin var  UYUMLU
+notifications            remove  izin yok  beklenen: izin yok  UYUMLU
+notification_templates   update  izin yok  beklenen: izin yok  UYUMLU
+notification_templates   remove  izin yok  beklenen: izin yok  UYUMLU
+users                    update  izin yok  beklenen: izin yok  UYUMLU
+users                    remove  izin yok  beklenen: izin yok  UYUMLU
+complaints               update  izin yok  beklenen: izin yok  UYUMLU
+complaints               remove  izin yok  beklenen: izin yok  UYUMLU
+institution_complaints   update  izin yok  beklenen: izin yok  UYUMLU
+institution_complaints   remove  izin yok  beklenen: izin yok  UYUMLU
 
-SONUÇ: 4 AYKIRI satır: kullanıcının rolü bu yazmalara izin veriyor (rolün kaynağı db/init/00-users.js)
+SONUÇ: hepsi beklendiği gibi

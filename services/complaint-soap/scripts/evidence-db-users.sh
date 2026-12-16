@@ -10,7 +10,10 @@
 # Parolalar .env'den okunur (ENV_FILE ile başka dosya verilebilir) ve dosyalara yazılmaz;
 # bağlantı dizelerinde kullanıcı adı dışındaki her şey maskelenir.
 # Veri değiştirmez: yazma yetkisi, hiçbir belgeyle eşleşmeyen updateOne/deleteOne ile sınanır
-# (yetki varsa matchedCount 0 döner, yoksa Unauthorized). insertOne kullanılmaz.
+# (yetki varsa matchedCount 0 döner, yoksa Unauthorized). İkisi AYRI sınanır: rollerde update var,
+# remove yoksa tek deneme ikisini de "izin yok" gösterir. insertOne belge yazacağı için denenmez;
+# insert yetkisi 02-roles-privileges.txt'deki ayrıcalık listesinden okunur.
+# Beklenen değerler: docs/nosql/authz.md §2 (rol-ayrıcalık matrisi).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -35,27 +38,32 @@ mask() { sed -E 's#://([^:/@]+):[^@]*@#://\1:***@#'; }
 uri() { printf 'mongodb://%s:%s@localhost:27017/fraudshield?authSource=fraudshield' "$1" "$2"; }
 msh() { docker exec "$MONGO_CONTAINER" mongosh --quiet "$@" 2>&1 | mask; }
 
-# Her probe: <koleksiyon>:<beklenen izin|yok>
+# Her probe: <koleksiyon>:<beklenen yazma>; G = update, S = remove, GS = ikisi, - = hiçbiri
+# (harfler docs/nosql/authz.md §2 ile aynı).
 PROBE_JS='
 const probes = PROBES.split(" ").filter(Boolean).map((p) => p.split(":"));
 const s = db.runCommand({ connectionStatus: 1, showPrivileges: true }).authInfo;
 print("kullanıcı:", JSON.stringify(s.authenticatedUsers), "| roller:", JSON.stringify(s.authenticatedUserRoles));
+const attempt = (fn) => {
+  try { fn(); return "izin var"; }
+  catch (e) { return e.codeName === "Unauthorized" ? "izin yok" : "hata: " + e.message; }
+};
+const want = (expected, letter) => (expected.includes(letter) ? "izin var" : "izin yok");
 let mismatch = 0;
 for (const [coll, expected] of probes) {
   const _id = new ObjectId();   // hiçbir belgeyle eşleşmez
-  let result;
-  try {
-    db.getCollection(coll).updateOne({ _id }, { $set: { k3_10_probe: true } });
-    db.getCollection(coll).deleteOne({ _id });
-    result = "izin var";
-  } catch (e) {
-    result = e.codeName === "Unauthorized" ? "izin yok" : "hata: " + e.message;
+  const c = db.getCollection(coll);
+  const results = [
+    ["update", attempt(() => c.updateOne({ _id }, { $set: { k3_10_probe: true } })), want(expected, "G")],
+    ["remove", attempt(() => c.deleteOne({ _id })), want(expected, "S")],
+  ];
+  for (const [op, result, wanted] of results) {
+    const ok = result === wanted;
+    if (!ok) mismatch++;
+    print(`${coll.padEnd(24)} ${op}  ${result.padEnd(9)} beklenen: ${wanted}  ${ok ? "UYUMLU" : "AYKIRI"}`);
   }
-  const ok = (expected === "izin" && result === "izin var") || (expected === "yok" && result === "izin yok");
-  if (!ok) mismatch++;
-  print(`${result.padEnd(9)} ${coll.padEnd(24)} beklenen: ${expected === "izin" ? "izin var" : "izin yok"}  ${ok ? "UYUMLU" : "AYKIRI"}`);
 }
-print(mismatch === 0 ? "\nSONUÇ: hepsi beklendiği gibi" : `\nSONUÇ: ${mismatch} AYKIRI satır: kullanıcının rolü bu yazmalara izin veriyor (rolün kaynağı db/init/00-users.js)`);
+print(mismatch === 0 ? "\nSONUÇ: hepsi beklendiği gibi" : `\nSONUÇ: ${mismatch} AYKIRI satır: rol, docs/nosql/authz.md §2 ile uyuşmuyor (rolün kaynağı db/init/03-roles.js; eski volume: bash db/apply-users.sh)`);
 '
 
 {
@@ -85,15 +93,15 @@ print(mismatch === 0 ? "\nSONUÇ: hepsi beklendiği gibi" : `\nSONUÇ: ${mismatc
 } > "$OUT/02-roles-privileges.txt"
 
 {
-  header "Yazma yetkisi denemesi (eşleşmeyen updateOne + deleteOne; veri değişmez)" "mongosh <kullanıcı> --eval PROBE_JS"
+  header "Yazma yetkisi denemesi (eşleşmeyen updateOne ve deleteOne ayrı ayrı; veri değişmez)" "mongosh <kullanıcı> --eval PROBE_JS"
   echo "## complaint_soap_rw: yalnız institution_complaints'e yazabilmeli"
-  msh "$(uri complaint_soap_rw "$MONGO_COMPLAINT_SOAP_PASSWORD")" --eval "const PROBES='institution_complaints:izin complaints:yok notifications:yok messages:yok users:yok'; $PROBE_JS"
+  msh "$(uri complaint_soap_rw "$MONGO_COMPLAINT_SOAP_PASSWORD")" --eval "const PROBES='institution_complaints:G complaints:- notifications:- messages:- users:-'; $PROBE_JS"
   echo
   echo "## gateway_rw: notifications'a yazamamalı (readAt'i notification servisi yazar, §13.3)"
-  msh "$(uri gateway_rw "$MONGO_GATEWAY_PASSWORD")" --eval "const PROBES='complaints:izin messages:izin notifications:yok institution_complaints:yok'; $PROBE_JS"
+  msh "$(uri gateway_rw "$MONGO_GATEWAY_PASSWORD")" --eval "const PROBES='complaints:G messages:S notifications:- institution_complaints:-'; $PROBE_JS"
   echo
   echo "## notification_rw: yalnız notifications'a yazabilmeli (fs_notification, #117)"
-  msh "$(uri notification_rw "$MONGO_NOTIFICATION_PASSWORD")" --eval "const PROBES='notifications:izin notification_templates:yok users:yok complaints:yok institution_complaints:yok'; $PROBE_JS"
+  msh "$(uri notification_rw "$MONGO_NOTIFICATION_PASSWORD")" --eval "const PROBES='notifications:G notification_templates:- users:- complaints:- institution_complaints:-'; $PROBE_JS"
 } > "$OUT/03-write-probes.txt"
 
 echo "Kanıtlar yazıldı: $OUT"; ls -1 "$OUT"
