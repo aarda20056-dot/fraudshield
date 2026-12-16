@@ -1,5 +1,5 @@
 # Servislerin bağlantı dizesindeki DB kullanıcısı (parola maskeli)
-# tarih: 2026-12-14T20:25:37Z
+# tarih: 2026-12-16T08:58:23Z
 # komut: docker exec <konteyner> printenv MONGO_URI
 
 complaint-soap  mongodb://complaint_soap_rw:***@mongo:27017/fraudshield?authSource=fraudshield
