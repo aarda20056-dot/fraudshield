@@ -1,0 +1,116 @@
+# K3-10: gerçek ihbarın gateway ve complaint-soap'taki izi, 2026-12-16T13:40:09.784Z
+# komut: node services/complaint-soap/scripts/evidence-complaint-flow.mjs
+
+## Yığın: GET /health
+{
+  "status": "ok",
+  "modes": {
+    "modelBackend": "stub",
+    "safeBrowsingMode": "mock"
+  },
+  "modelVersion": null,
+  "services": {
+    "mongo": "up",
+    "mlService": "up",
+    "linkCheck": "up",
+    "notification": "up",
+    "complaintSoap": "up"
+  }
+}
+complaint-soap STATUS_STEP_SECONDS: 60
+
+Hazırlık: k3-10-093d9ee5@example.test kaydoldu, +905550000123 numarasından gelen mesaj analiz edildi (messageId 6b2294ba1d25847b336d2df8).
+
+## 1. İhbar: POST /api/v1/complaints
+HTTP 201  X-Request-Id: 260d2446-623b-44be-9c1b-01155a8fd787
+{
+  "id": "6b2294ba1d25847b336d2dfc",
+  "messageId": "6b2294ba1d25847b336d2df8",
+  "complaintNo": "CMP-2026-V7VF18Z0",
+  "reportedNumber": "+905550000123",
+  "category": "credential-request",
+  "status": "received",
+  "statusHistory": [
+    {
+      "status": "pending",
+      "at": "2026-12-16T13:40:10.312Z",
+      "note": null
+    },
+    {
+      "status": "received",
+      "at": "2026-12-16T13:40:10.000Z",
+      "note": "CreateComplaint OK"
+    }
+  ],
+  "createdAt": "2026-12-16T13:40:10.312Z",
+  "updatedAt": "2026-12-16T13:40:10.000Z"
+}
+
+### Aynı requestId iki servisin logunda
+
+gateway:
+{"level":30,"time":1797428410353,"pid":1,"hostname":"9112a34b0f57","requestId":"260d2446-623b-44be-9c1b-01155a8fd787","req":{"method":"POST","url":"/api/v1/complaints"},"res":{"statusCode":201},"responseTime":45,"msg":"request completed"}
+
+complaint-soap:
+{"level":30,"time":1797428410343,"pid":1,"hostname":"140a40027c9a","name":"complaint-soap","requestId":"260d2446-623b-44be-9c1b-01155a8fd787","operation":"CreateComplaint","clientReferenceNo":"6b2294ba1d25847b336d2df8","complaintNo":"CMP-2026-V7VF18Z0","msg":"ihbar kaydedildi"}
+
+## 2. İhbar ayrıntısı: GET /api/v1/complaints/6b2294ba1d25847b336d2dfc
+HTTP 200  status: received
+statusHistory:
+[
+  {
+    "status": "pending",
+    "at": "2026-12-16T13:40:10.312Z",
+    "note": null
+  },
+  {
+    "status": "received",
+    "at": "2026-12-16T13:40:10.000Z",
+    "note": "CreateComplaint OK"
+  }
+]
+rawSoapEnvelope.request:
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><CreateComplaint xmlns="urn:fraudshield:complaint:v1"><clientReferenceNo>6b2294ba1d25847b336d2df8</clientReferenceNo><reportedNumber>+905550000123</reportedNumber><messageText>Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi giriniz. Acil!</messageText><category>credential-request</category><reporterId>6b2294ba1d25847b336d2df5</reporterId></CreateComplaint></soap:Body></soap:Envelope>
+rawSoapEnvelope.response:
+<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"  xmlns:tns="urn:fraudshield:complaint:v1"><soap:Body><CreateComplaintResponse xmlns="urn:fraudshield:complaint:v1"><complaintNo>CMP-2026-V7VF18Z0</complaintNo><status>RECEIVED</status><receivedAt>2026-12-16T13:40:10Z</receivedAt></CreateComplaintResponse></soap:Body></soap:Envelope>
+
+## 3. Elle ilerletme (kurum tarafı)
+docker exec fraudshield-complaint-soap-1 node scripts/advance-status.js CMP-2026-V7VF18Z0
+CMP-2026-V7VF18Z0: RECEIVED → IN_REVIEW (2026-12-16T13:40:11Z)
+
+## 4. Gateway eşitleme turundan sonra (16 sn): GET /api/v1/complaints/6b2294ba1d25847b336d2dfc
+status: in_review
+statusHistory:
+[
+  {
+    "status": "pending",
+    "at": "2026-12-16T13:40:10.312Z",
+    "note": null
+  },
+  {
+    "status": "received",
+    "at": "2026-12-16T13:40:10.000Z",
+    "note": "CreateComplaint OK"
+  },
+  {
+    "status": "in_review",
+    "at": "2026-12-16T13:40:11.000Z",
+    "note": "GetComplaintStatus: IN_REVIEW"
+  }
+]
+
+### Eşitleme turunun requestId'si (96179484-69e8-4d54-972b-4591c326df68) üç serviste
+complaint-soap turda sorulan bütün ihbarları loglar; burada yalnız bu ihbarın satırı vardır.
+
+gateway:
+{"level":30,"time":1797428427650,"pid":1,"hostname":"9112a34b0f57","requestId":"96179484-69e8-4d54-972b-4591c326df68","job":"complaint-status-sync","complaintId":"6b2294ba1d25847b336d2dfc","complaintNo":"CMP-2026-V7VF18Z0","from":"received","to":"in_review","msg":"complaint status changed"}
+
+complaint-soap:
+{"level":30,"time":1797428427641,"pid":1,"hostname":"140a40027c9a","name":"complaint-soap","requestId":"96179484-69e8-4d54-972b-4591c326df68","operation":"GetComplaintStatus","complaintNo":"CMP-2026-V7VF18Z0","status":"IN_REVIEW","msg":"durum sorgulandı"}
+
+notification:
+{"level":30,"time":1797428427653,"pid":1,"hostname":"8adcd09e297c","name":"notification","requestId":"96179484-69e8-4d54-972b-4591c326df68","eventType":"COMPLAINT_STATUS_CHANGED","userId":"6b2294ba1d25847b336d2df5","payload":{"complaintId":"6b2294ba1d25847b336d2dfc","complaintNo":"CMP-2026-V7VF18Z0","status":"in_review"},"msg":"bildirim isteği alındı"}
+{"level":30,"time":1797428427681,"pid":1,"hostname":"8adcd09e297c","name":"notification","requestId":"96179484-69e8-4d54-972b-4591c326df68","eventType":"COMPLAINT_STATUS_CHANGED","recipients":1,"recipientCount":1,"notificationIds":["6b2294cb9b85c3f78ce5740c","6b2294cb9b85c3f78ce5740f"],"msg":"bildirim kayıtları yazıldı"}
+{"level":30,"time":1797428427720,"pid":1,"hostname":"8adcd09e297c","name":"notification","requestId":"96179484-69e8-4d54-972b-4591c326df68","notificationId":"6b2294cb9b85c3f78ce5740c","eventType":"COMPLAINT_STATUS_CHANGED","attempts":1,"smtpMessageId":"<1561cb24-b5d1-052c-1c72-774b7fcf4562@fraudshield.local>","msg":"e-posta gönderildi"}
+
+SONUÇ: ihbar ve eşitleme turu logları aynı requestId ile eşleşti, statusHistory received → in_review ilerledi
