@@ -16,13 +16,13 @@ import { randomBytes } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const base = 'http://127.0.0.1:8080';
-const project = process.env.COMPOSE_PROJECT ?? 'fraudshield';
-const container = (service) => `${project}-${service}-1`;
+const container = (service) => `fraudshield-${service}-1`;
 const password = process.env.EVIDENCE_PASSWORD ?? randomBytes(12).toString('hex');
 const email = `k3-10-${randomBytes(4).toString('hex')}@example.test`;
 const SYNC_WAIT_MS = 150_000; // eşitleme turu 60 sn'de bir
 
-const print = (text = '') => console.log(text);
+// Servislerden gelen metin çıktıya denetim karakteri (satır sonu ve sekme dışında) taşıyamaz.
+const print = (text = '') => console.log(String(text).replace(/[^\P{Cc}\n\t]/gu, ''));
 const json = (value) => JSON.stringify(value, null, 2);
 function must(ok, text) {
   if (!ok) throw new Error(text);
