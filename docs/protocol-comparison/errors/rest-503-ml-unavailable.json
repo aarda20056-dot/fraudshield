@@ -1,0 +1,28 @@
+{
+  "takenAt": "2026-12-16T16:47:56.742Z",
+  "modes": {
+    "modelBackend": "stub",
+    "safeBrowsingMode": "mock"
+  },
+  "stopped": "ml-service",
+  "request": "POST /api/v1/messages/analyze  {\"text\":\"Sayın müşterimiz, hesabınız askıya alınmıştır. Şifrenizi giriniz. Acil!\",\"channel\":\"sms\",\"sender\":\"+905550000123\"}",
+  "status": 503,
+  "durationMs": 2020,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "x-request-id": "f51c9748-33ba-4b6a-ba46-be98c1405fb8"
+  },
+  "body": {
+    "code": "ML_UNAVAILABLE",
+    "message": "Sınıflandırma servisine ulaşılamıyor.",
+    "details": null,
+    "requestId": "f51c9748-33ba-4b6a-ba46-be98c1405fb8"
+  },
+  "userMessageCount": {
+    "before": 1,
+    "after": 1
+  },
+  "retryAfterRestart": {
+    "status": 200
+  }
+}
