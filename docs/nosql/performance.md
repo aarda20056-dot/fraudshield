@@ -35,7 +35,7 @@ Kod taranarak çıkarıldı; Kişi 2 (gateway) ve Kişi 3 (notification, complai
 | 11 | Kurum durumunu ilerletme `advanceDue` (complaint-soap, 60 sn'de bir iki `updateMany`) | institution_complaints | `{status: 'IN_REVIEW' \| 'RECEIVED', updatedAt: {$lte: kesim}}` | - | `status_updatedAt` (**yeni**, S11) |
 | 12 | Yeniden deneme turu `claimDueEmail` (notification) | notifications | `{status: 'queued', nextAttemptAt: {$lte: şimdi}}` | `nextAttemptAt: 1` | `nextAttemptAt_1_queued` (01-collections.js, partial; §7) |
 | 13 | Tümünü okundu yap `markAllRead` (notification, `updateMany`) | notifications | `{userId, channel: 'in_app', readAt: null}` | - | `userId_channel_createdAt` öneki (`userId, channel`); `readAt` belge üzerinde süzülür |
-| 14 | `GET /messages` (gateway `messages/history.js`) | messages | `{userId}` + isteğe bağlı `analysis.label`, `analysis.riskLevel`, `createdAt` aralığı, `text` regex | `createdAt: -1, _id: -1` | `userId_createdAt_id` (**yeni**, S12); etiket ya da risk süzgeci varsa o alanı içeren bileşik indeks |
+| 14 | `GET /messages` (gateway `messages/history.js`) | messages | `{userId}` + isteğe bağlı `analysis.label`, `analysis.riskLevel`, `createdAt` aralığı, `q` için `text` veya `sender` üzerinde büyük/küçük harf duyarsız regex (`$or`) | `createdAt: -1, _id: -1` | `userId_createdAt_id` (**yeni**, S12); etiket ya da risk süzgeci varsa o alanı içeren bileşik indeks |
 | 15 | `GET /complaints` (gateway `data/mongoStore.js`) | complaints | `{userId}` | `createdAt: -1, _id: -1` | `userId_1_messageId_1` öneki (`userId`); sıralama bellekte, bilerek (aşağıda) |
 
 13 için ayrı indeks eklenmedi: önek, taramayı tek kullanıcının bildirimleriyle sınırlar (en çok bildirimi olan kullanıcıda 116 anahtar, 116 belge, 34 eşleşme; `03-measure.txt` §4).
@@ -49,6 +49,8 @@ Kod taranarak çıkarıldı; Kişi 2 (gateway) ve Kişi 3 (notification, complai
 | messages, `text: /kargo/i` | 472 / 472, `SORT` | 125 / 125, `SORT` yok |
 | messages, `analysis.label` ya da `analysis.riskLevel` | 69 / 69, `SORT` | 69 / 69, `SORT` (plan değişmez) |
 | complaints (25 ihbar) | 25 / 25, `SORT` | 20 / 20, `SORT` yok |
+
+Bu satır, yalnızca `text` alanına uygulanan deneysel regex ölçümüdür; #176 sonrasında gerçek `q` sorgusu `text` **veya** `sender` alanını tarar. Tablodaki sayı bu iki alanlı sorgunun ölçümü değildir; iki regex alanı için ayrı indeks sonucu iddia edilmez.
 
 - **messages'a eklendi.** Mesaj geçmişi kullanım sürdükçe büyür; indeks yokken her sayfa isteği kullanıcının bütün mesajlarını okuyup sıralıyordu.
 - **complaints'e bilerek eklenmedi.** Bir kullanıcının ihbar sayısı küçüktür: ihbar, kendi mesajı için elle açılır ve mesaj başına en çok birdir. En çok ihbarı olan kullanıcıda 25 belge yerine 20 belge okunur; bu kazanç her ihbar yazmasına bir anahtar daha eklemeye değmez. Kullanıcı başına ihbar yüzlere çıkarsa (250 ihbarlık yapay ölçümde 250 yerine 20 belge) aynı indeks eklenmelidir.
