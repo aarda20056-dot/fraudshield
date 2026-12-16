@@ -4,13 +4,13 @@ Gateway, `POST /api/v1/messages/analyze` için istemcinin kimliğini, iznini ve 
 
 ```mermaid
 sequenceDiagram
-    participant UI as Vue
-    participant GW as Gateway
-    participant ML as ClassifierService
-    participant LC as link-check
-    participant G as Google Safe Browsing
-    participant DB as MongoDB
-    participant N as notification
+    participant UI as Vue<br/>1. İşletme alanı
+    participant GW as Gateway<br/>2. İş prosesi
+    participant ML as ClassifierService<br/>3. İş hizmeti
+    participant LC as link-check<br/>4. Altyapı hizmetleri
+    participant G as Google Safe Browsing<br/>6. Operasyonel bileşenler
+    participant DB as MongoDB<br/>6. Operasyonel bileşenler
+    participant N as notification<br/>4. Altyapı hizmetleri
     UI->>GW: REST POST /api/v1/messages/analyze
     GW->>ML: gRPC ClassifyMessage
     alt ML erişilemiyor
@@ -29,9 +29,7 @@ sequenceDiagram
         end
         GW->>GW: Risk skoru, seviye ve öneriler
         GW->>DB: messages ve analysis_results
-        opt K4-04 yardımcısı bağlı
-            GW->>DB: recordAnalysisStats
-        end
+        GW->>DB: recordAnalysisStats (daily_stats, risk_events)
         GW->>DB: audit_logs
         opt Yüksek risk
             GW->>N: REST HIGH_RISK_DETECTED

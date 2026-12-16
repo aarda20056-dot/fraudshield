@@ -61,6 +61,7 @@ flowchart TB
   linkcheck --> nodeCode
   notify --> nodeCode
   nodeCode --> dbModels
+  nodeCode -- "MongoDB :27017" --> mongo
   linkcheck -- "HTTPS" --> gsb
   notify -- "SMTP :1025" --> mailpit
   pyCode --> modelFile
