@@ -1,6 +1,6 @@
 # Dolandırıcılık Kalkanı: SOA raporu
 
-**Ders:** YZM 3219, Servis Odaklı Mimari. **Durum:** taslak (K2-12). Gerçek modelin sonuçları, ön yüz görüntüleri ve protokol karşılaştırması henüz eklenmedi; eksikler [§11](#11-eksikler)'de.
+**Ders:** YZM 3219, Servis Odaklı Mimari. **Durum:** taslak (K2-12). Gerçek modelin sonuçları ve ön yüz görüntüleri henüz eklenmedi; eksikler [§11](#11-eksikler)'de.
 
 | Bölüm | Yazan | Durum |
 |---|---|---|
@@ -11,7 +11,7 @@
 | 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Kişi 5'in bölümü bekleniyor (K5-12) |
 | 6. Hazır API | Kişi 2 | Yazıldı |
 | 7. Mimariye uygun API | Kişi 2 | Yazıldı |
-| 8. Protokol karşılaştırması | Kişi 3 | #157 birleşince eklenecek |
+| 8. Protokol karşılaştırması | Kişi 3 | Özet ve ölçüm kaynağı eklendi; gerçek model ölçümü bekliyor |
 | 9. Hata davranışı ve izlenebilirlik | Kişi 2 | Yazıldı |
 | 10. Kanıtlar | Herkes | Gerçek model kanıtı bekliyor |
 
@@ -138,7 +138,7 @@ Bildirimi ayrı bir Node.js servisi gönderir. Üç olay kabul eder: `HIGH_RISK_
 - E-posta gönderilemezse en çok üç kez denenir.
 - Şüpheli mesajın metni ve bağlantısı bildirime yazılmaz.
 
-Ayrıntılar: [`report/soa-k3.md`](report/soa-k3.md) §2 ve §3. `GET /notifications` ile `GET /family-alerts` uçları #154 birleşene kadar örnek yanıt döner.
+Ayrıntılar: [`report/soa-k3.md`](report/soa-k3.md) §2 ve §3. `GET /notifications` ile `GET /family-alerts` uçları gerçek veriyle çalışır (#154).
 
 ### 5.4 Ön yüz
 
@@ -191,7 +191,19 @@ Gerekmeyen adım çalışmaz: mesajda bağlantı yoksa `link_check`, gönderen y
 
 ## 8. Protokol karşılaştırması
 
-> **Eklenecek (Kişi 3, K3-11):** REST, SOAP ve gRPC'nin bu projedeki ölçümlerle karşılaştırması. Bölüm #157'de hazır, birleşince buraya taşınacak.
+Kişi 3'ün [ayrıntılı karşılaştırması](protocol-comparison.md), REST, SOAP ve gRPC'yi sözleşme, taşıma, hata, boyut ve ölçüm açısından inceler. Bu projede ön yüz gateway'e REST/JSON ile, gateway kurum benzetimine SOAP/XML ile ve ml-service'e gRPC/Protobuf ile ulaşır.
+
+| Ölçüt | REST | SOAP | gRPC |
+|---|---|---|---|
+| Sözleşme ve taşıma | OpenAPI, HTTP/JSON | WSDL/XSD, HTTP/XML | `.proto`, HTTP/2 ve Protobuf |
+| Hata | HTTP kodu ve `{code, message, details, requestId}` | SOAP Fault; gateway bunu REST hatasına eşler | gRPC durum kodu; gateway bunu REST hatasına eşler |
+| Aynı örnek ihbar: istek / yanıt gövdesi | 300 / 92 bayt | 669 / 392 bayt | 220 / 52 bayt |
+
+Boyutlar aynı örnek ihbarın yalnız gövdeleri üzerinden hesaplanmıştır; HTTP başlıkları ve ağ çerçeveleri dahil değildir. gRPC boyutu gerçek `ClassifyMessage` çağrısı değil, karşılaştırma için aynı ihbar alanlarıyla oluşturulmuş örnek bir Protobuf şemasıdır. Bu nedenle sayılar tek başına uçtan uca performans karşılaştırması değildir. Yöntem ve ham dosyalar [karşılaştırmanın §3'ündedir](protocol-comparison.md#3-ileti-boyutu-ölçümü).
+
+Gecikmeler tek makinede, aynı Docker ağında, 5 ısınma ve 100 ardışık çağrıyla ölçülmüştür. REST analizinin ortalaması 17,76 ms (p95 22,55 ms); gRPC sınıflandırmanın `stub` ortalaması 1,86 ms (p95 2,50 ms) olarak kaydedilmiştir. Çağrılar farklı işler yapar; bu değerler protokollerin eşdeğer iş yükünde hız sıralaması değildir. İki ölçüm de gerçek model performansını göstermez; `MODEL_BACKEND=real` ölçümleri K1-08 sonrasına açıktır. Ayrıntılar ve diğer sonuçlar [§4'tedir](protocol-comparison.md#4-gecikme-ölçümü).
+
+Çalışan yığında servis durdurma ve dondurma kanıtları [§9.1](#91-bir-servis-çökünce-ne-olur) ve [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md) içinde gösterilir. K3-11 karşılaştırmasının §5.2'si, kendi ölçüm gününde alınmamış bu canlı çıktıları bekliyor olarak tanımlar; sonraki K2-10 kanıtı bu durumu tamamlar.
 
 ## 9. Hata davranışı ve izlenebilirlik
 
@@ -236,8 +248,6 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | Eksik | Kimden | Bağlı olduğu iş |
 |---|---|---|
 | Model bölümü, ölçümler ve gerçek modelle gRPC kanıtı | Kişi 1 | K1-08, K1-12 |
-| Protokol karşılaştırması | Kişi 3 | #157 |
-| Gerçek bildirim listesi ve aile uyarıları | Kişi 3 | #154 |
 | Ön yüz bölümü ve ekran görüntüleri | Kişi 5 | K5-12 |
 | Ders slaytındaki katman tanımlarıyla karşılaştırma | Kişi 2 | K2-11 |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
