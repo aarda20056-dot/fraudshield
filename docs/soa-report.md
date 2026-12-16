@@ -99,6 +99,8 @@ Alanların tam listesi: [`grpc-contract.md`](grpc-contract.md).
 
 Servisin iç tasarımı, zamanlayıcı ve eşitleme işinin ayrıntıları: [`report/soa-k3.md`](report/soa-k3.md) §1 ve §4. Kanıtlar: [`evidence/soap/`](evidence/soap/README.md).
 
+**Compose kanıtı.** Gateway üzerinden oluşturulan ihbar HTTP 201 döndü. Gateway ve SOAP servisinin loglarında oluşturma isteğinin kimliği eşleşti. Ayrı bir eşitleme turunda ihbar `received` durumundan `in_review` durumuna geçti. Bu turun istek kimliği gateway, SOAP ve bildirim servislerinin loglarında eşleşti. Yığın `MODEL_BACKEND=stub` ve `SAFE_BROWSING_MODE=mock` kiplerinde çalıştı. [Ham akış kaydı](https://github.com/aarda20056-dot/fraudshield/blob/6ea59b669c4a40b38ef63ed15a0960a5eee18a86/docs/evidence/soap/17-gateway-complaint-flow.txt) · [Teknik ayrıntı paneli](https://github.com/aarda20056-dot/fraudshield/blob/6ea59b669c4a40b38ef63ed15a0960a5eee18a86/docs/evidence/soap/18-technical-detail-panel.png)
+
 ## 5. Node.js/Vue.js ile yazılmış API
 
 ### 5.1 Gateway
@@ -239,7 +241,7 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 |---|---|---|
 | 6 katmanlı SOA tasarımı | [`soa-layers.md`](soa-layers.md), §2'deki diyagramlar | Var; slayt karşılaştırması bekliyor |
 | gRPC ile iletişim | [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt): iki tarafın aynı `message_id` ile logu | `stub` ile var; gerçek model bekliyor |
-| SOAP ile iletişim | [`evidence/soap/`](evidence/soap/README.md): WSDL, zarflar, Fault'lar, SoapUI koşusu. Gateway ile eşleşen log: [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) | Var |
+| SOAP ile iletişim | [`evidence/soap/`](evidence/soap/README.md), §4'teki Compose akış kaydı ve Teknik ayrıntı paneli | WSDL, SoapUI, Fault ve çalışan SOAP akışı doğrulandı |
 | Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md) | Gateway var; ön yüz görüntüsü bekliyor |
 | En az bir hazır API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) | Var |
 | Mimariye uygun API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt): yanıttaki `steps[]` | Var (`stub` modelle) |
