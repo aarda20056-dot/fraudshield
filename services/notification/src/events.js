@@ -1,5 +1,6 @@
 // Olay adları ve payload alanları: docs/notification-contract.md §2, docs/enums.md.
-// K4-03'te packages/db-models/enums.js gelince bu sabitler oradan alınır.
+// Değerler burada yazılıdır: servis packages/db-models paketine (ve Mongoose'a) bağlanmaz. Paketteki
+// enums.js ile aynı kaldıklarını test denetler (test/enums.test.js).
 
 const OBJECT_ID = /^[0-9a-f]{24}$/;
 // Alan adı noktayla ayrılmış ve nokta içermeyen parçalardan oluşur; parçalar örtüşmediği için

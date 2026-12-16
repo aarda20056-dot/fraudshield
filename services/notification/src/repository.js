@@ -1,6 +1,6 @@
-// Veri katmanı: koleksiyonlara erişen tek dosya. Kişi 4'ün packages/db-models paketi (K4-04)
-// #138 ile geliyor; servis şimdilik resmî sürücüyle kalır. Modellere geçiş istenirse ayrı bir
-// PR'da yalnızca bu dosya değişir; çağıranlar aynı fonksiyonları kullanır.
+// Veri katmanı: koleksiyonlara erişen tek dosya. Servis resmî sürücüyü kullanır,
+// packages/db-models modellerine bağlanmaz. Geçiş istenirse yalnızca bu dosya değişir; çağıranlar
+// aynı fonksiyonları kullanır.
 // Testler aynı arayüzü bellekte uygular (test/helpers/memory-repository.js).
 import { ObjectId } from 'mongodb';
 import { COLLECTIONS } from './db.js';
