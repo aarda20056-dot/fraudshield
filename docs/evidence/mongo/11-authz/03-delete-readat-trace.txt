@@ -1,0 +1,525 @@
+# K4-11 · API CRUD izi: Create, readAt ve Delete · 2026-12-16T13:10:29.652Z
+
+## 1. Create · kullanıcı kaydı (owner)
+
+```http
+POST {{base}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "k4-11-owner-9a443546@example.test",
+  "fullName": "K4-11 Korunan",
+  "password": "***"
+}
+```
+
+mongosh: `db.users.findOne({email: 'k4-11-owner-9a443546@example.test'}, {email: 1, role: 1, createdAt: 1})`
+
+ÖNCE:
+null
+
+YANIT: HTTP 201 (beklenen 201)  X-Request-Id: 5f52b994-fa68-4ebc-9736-51152dddba51
+{
+  "id": "6b228dc56d235e8ee467bea7",
+  "email": "k4-11-owner-9a443546@example.test",
+  "fullName": "K4-11 Korunan",
+  "role": "user",
+  "preferences": {
+    "notifications": {
+      "email": true,
+      "inApp": true
+    },
+    "shareMessageText": false
+  },
+  "createdAt": "2026-12-16T13:10:29.706Z",
+  "lastLoginAt": null
+}
+
+SONRA:
+{
+  "_id": "6b228dc56d235e8ee467bea7",
+  "email": "k4-11-owner-9a443546@example.test",
+  "role": "user",
+  "createdAt": "2026-12-16T13:10:29.706Z"
+}
+
+TAMAM
+
+## 2. Create · giriş, sessions kaydı açılır (owner)
+
+```http
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "k4-11-owner-9a443546@example.test",
+  "password": "***"
+}
+```
+
+mongosh: `db.sessions.find({userId: ObjectId('6b228dc56d235e8ee467bea7')}, {refreshTokenHash: 0})`
+
+ÖNCE:
+[]
+
+YANIT: HTTP 200 (beklenen 200)  X-Request-Id: 2bcec260-7e1b-4255-89de-bb92a773f3f0
+{
+  "accessToken": "***",
+  "refreshToken": "***",
+  "tokenType": "Bearer",
+  "expiresIn": 900,
+  "user": {
+    "id": "6b228dc56d235e8ee467bea7",
+    "email": "k4-11-owner-9a443546@example.test",
+    "fullName": "K4-11 Korunan",
+    "role": "user",
+    "preferences": {
+      "notifications": {
+        "email": true,
+        "inApp": true
+      },
+      "shareMessageText": false
+    },
+    "createdAt": "2026-12-16T13:10:29.706Z",
+    "lastLoginAt": "2026-12-16T13:10:29.847Z"
+  }
+}
+
+SONRA:
+[
+  {
+    "_id": "6b228dc56d235e8ee467bea8",
+    "userId": "6b228dc56d235e8ee467bea7",
+    "deviceId": "6b228dc597dacaa58aa8b191",
+    "expiresAt": "2026-12-23T13:10:29.847Z",
+    "createdAt": "2026-12-16T13:10:29.847Z"
+  }
+]
+
+TAMAM
+
+## 3. Create · kullanıcı kaydı (guest)
+
+```http
+POST {{base}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "k4-11-guest-9a443546@example.test",
+  "fullName": "K4-11 Yakın",
+  "password": "***"
+}
+```
+
+mongosh: `db.users.findOne({email: 'k4-11-guest-9a443546@example.test'}, {email: 1, role: 1, createdAt: 1})`
+
+ÖNCE:
+null
+
+YANIT: HTTP 201 (beklenen 201)  X-Request-Id: a7dd88e0-adb0-4d94-8206-55a53f6830cd
+{
+  "id": "6b228dc56d235e8ee467beaa",
+  "email": "k4-11-guest-9a443546@example.test",
+  "fullName": "K4-11 Yakın",
+  "role": "user",
+  "preferences": {
+    "notifications": {
+      "email": true,
+      "inApp": true
+    },
+    "shareMessageText": false
+  },
+  "createdAt": "2026-12-16T13:10:29.861Z",
+  "lastLoginAt": null
+}
+
+SONRA:
+{
+  "_id": "6b228dc56d235e8ee467beaa",
+  "email": "k4-11-guest-9a443546@example.test",
+  "role": "user",
+  "createdAt": "2026-12-16T13:10:29.861Z"
+}
+
+TAMAM
+
+## 4. Create · giriş, sessions kaydı açılır (guest)
+
+```http
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "k4-11-guest-9a443546@example.test",
+  "password": "***"
+}
+```
+
+mongosh: `db.sessions.find({userId: ObjectId('6b228dc56d235e8ee467beaa')}, {refreshTokenHash: 0})`
+
+ÖNCE:
+[]
+
+YANIT: HTTP 200 (beklenen 200)  X-Request-Id: bd7d2b44-c487-433d-a3ec-93958a6cc889
+{
+  "accessToken": "***",
+  "refreshToken": "***",
+  "tokenType": "Bearer",
+  "expiresIn": 900,
+  "user": {
+    "id": "6b228dc56d235e8ee467beaa",
+    "email": "k4-11-guest-9a443546@example.test",
+    "fullName": "K4-11 Yakın",
+    "role": "user",
+    "preferences": {
+      "notifications": {
+        "email": true,
+        "inApp": true
+      },
+      "shareMessageText": false
+    },
+    "createdAt": "2026-12-16T13:10:29.861Z",
+    "lastLoginAt": "2026-12-16T13:10:29.989Z"
+  }
+}
+
+SONRA:
+[
+  {
+    "_id": "6b228dc56d235e8ee467beab",
+    "userId": "6b228dc56d235e8ee467beaa",
+    "deviceId": "6b228dc597dacaa58aa8b19d",
+    "expiresAt": "2026-12-23T13:10:29.989Z",
+    "createdAt": "2026-12-16T13:10:29.989Z"
+  }
+]
+
+TAMAM
+
+## 5. Create · aile grubu, kurucu protected üye olur
+
+```http
+POST {{base}}/api/v1/family-groups
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "name": "K4-11 9a443546"
+}
+```
+
+mongosh: `db.family_groups.findOne({ownerId: ObjectId('6b228dc56d235e8ee467bea7')})`
+
+ÖNCE:
+null
+
+YANIT: HTTP 201 (beklenen 201)  X-Request-Id: cc524882-03dd-42e8-a0bc-d523fbcd5776
+{
+  "id": "6b228dc597dacaa58aa8b1a4",
+  "name": "K4-11 9a443546",
+  "ownerId": "6b228dc56d235e8ee467bea7",
+  "myRole": "protected",
+  "members": [
+    {
+      "userId": "6b228dc56d235e8ee467bea7",
+      "fullName": "K4-11 Korunan",
+      "role": "protected",
+      "joinedAt": "2026-12-16T13:10:30.001Z"
+    }
+  ],
+  "pendingInvites": [],
+  "createdAt": "2026-12-16T13:10:30.001Z"
+}
+
+SONRA:
+{
+  "_id": "6b228dc597dacaa58aa8b1a4",
+  "ownerId": "6b228dc56d235e8ee467bea7",
+  "createdAt": "2026-12-16T13:10:30.001Z",
+  "invites": [],
+  "members": [
+    {
+      "userId": "6b228dc56d235e8ee467bea7",
+      "role": "protected",
+      "joinedAt": "2026-12-16T13:10:30.001Z"
+    }
+  ],
+  "name": "K4-11 9a443546",
+  "updatedAt": "2026-12-16T13:10:30.001Z"
+}
+
+TAMAM
+
+## 6. Update + Create · davet: gateway invites[]'e ekler, notification servisi bildirimi yazar
+
+```http
+POST {{base}}/api/v1/family-groups/6b228dc597dacaa58aa8b1a4/invites
+Authorization: Bearer {{ownerToken}}
+Content-Type: application/json
+
+{
+  "email": "k4-11-guest-9a443546@example.test"
+}
+```
+
+mongosh: `db.family_groups.findOne({ownerId: ObjectId('6b228dc56d235e8ee467bea7')}, {members: 1, invites: 1, updatedAt: 1}) ; db.notifications.find({userId: ObjectId('6b228dc56d235e8ee467beaa'), channel: 'in_app'})`
+
+ÖNCE:
+{
+  "family_group": {
+    "_id": "6b228dc597dacaa58aa8b1a4",
+    "invites": [],
+    "members": [
+      {
+        "userId": "6b228dc56d235e8ee467bea7",
+        "role": "protected",
+        "joinedAt": "2026-12-16T13:10:30.001Z"
+      }
+    ],
+    "updatedAt": "2026-12-16T13:10:30.001Z"
+  },
+  "notifications": []
+}
+
+YANIT: HTTP 201 (beklenen 201)  X-Request-Id: 5a1fc541-02e0-4661-bcc7-f34d8f61c12e
+{
+  "email": "k4-11-guest-9a443546@example.test",
+  "role": "guardian",
+  "expiresAt": "2026-12-23T13:10:30.017Z"
+}
+
+SONRA:
+{
+  "family_group": {
+    "_id": "6b228dc597dacaa58aa8b1a4",
+    "invites": [
+      {
+        "email": "k4-11-guest-9a443546@example.test",
+        "token": "***",
+        "role": "guardian",
+        "expiresAt": "2026-12-23T13:10:30.017Z",
+        "acceptedAt": null
+      }
+    ],
+    "members": [
+      {
+        "userId": "6b228dc56d235e8ee467bea7",
+        "role": "protected",
+        "joinedAt": "2026-12-16T13:10:30.001Z"
+      }
+    ],
+    "updatedAt": "2026-12-16T13:10:30.017Z"
+  },
+  "notifications": [
+    {
+      "_id": "6b228dc697dacaa58aa8b1b6",
+      "channel": "in_app",
+      "eventType": "FAMILY_INVITE",
+      "readAt": null,
+      "status": "sent"
+    }
+  ]
+}
+
+TAMAM
+
+## 7. Update · davet kabulü: members[]'a guardian eklenir
+
+```http
+POST {{base}}/api/v1/family-invites/{{inviteToken}}/accept
+Authorization: Bearer {{guestToken}}
+```
+
+mongosh: `db.family_groups.findOne({ownerId: ObjectId('6b228dc56d235e8ee467bea7')}, {members: 1, invites: 1, updatedAt: 1})`
+
+ÖNCE:
+{
+  "_id": "6b228dc597dacaa58aa8b1a4",
+  "invites": [
+    {
+      "email": "k4-11-guest-9a443546@example.test",
+      "token": "***",
+      "role": "guardian",
+      "expiresAt": "2026-12-23T13:10:30.017Z",
+      "acceptedAt": null
+    }
+  ],
+  "members": [
+    {
+      "userId": "6b228dc56d235e8ee467bea7",
+      "role": "protected",
+      "joinedAt": "2026-12-16T13:10:30.001Z"
+    }
+  ],
+  "updatedAt": "2026-12-16T13:10:30.017Z"
+}
+
+YANIT: HTTP 200 (beklenen 200)  X-Request-Id: 31ab7366-36f2-4188-8b1a-a1f7d76022a0
+{
+  "groupId": "6b228dc597dacaa58aa8b1a4",
+  "groupName": "K4-11 9a443546",
+  "role": "guardian",
+  "joinedAt": "2026-12-16T13:10:30.061Z"
+}
+
+SONRA:
+{
+  "_id": "6b228dc597dacaa58aa8b1a4",
+  "invites": [
+    {
+      "email": "k4-11-guest-9a443546@example.test",
+      "token": "***",
+      "role": "guardian",
+      "expiresAt": "2026-12-23T13:10:30.017Z",
+      "acceptedAt": "2026-12-16T13:10:30.061Z"
+    }
+  ],
+  "members": [
+    {
+      "userId": "6b228dc56d235e8ee467bea7",
+      "role": "protected",
+      "joinedAt": "2026-12-16T13:10:30.001Z"
+    },
+    {
+      "userId": "6b228dc56d235e8ee467beaa",
+      "role": "guardian",
+      "joinedAt": "2026-12-16T13:10:30.061Z"
+    }
+  ],
+  "updatedAt": "2026-12-16T13:10:30.061Z"
+}
+
+TAMAM
+
+## 8. Update · bildirimi okundu yap: gateway isteği iletir, readAt'i notification servisi (notification_rw) yazar
+
+```http
+PATCH {{base}}/api/v1/notifications/6b228dc697dacaa58aa8b1b6/read
+Authorization: Bearer {{guestToken}}
+```
+
+mongosh: `db.notifications.findOne({_id: ObjectId('6b228dc697dacaa58aa8b1b6')}, {eventType: 1, channel: 1, status: 1, readAt: 1})`
+
+ÖNCE:
+{
+  "_id": "6b228dc697dacaa58aa8b1b6",
+  "channel": "in_app",
+  "eventType": "FAMILY_INVITE",
+  "readAt": null,
+  "status": "sent"
+}
+
+YANIT: HTTP 200 (beklenen 200)  X-Request-Id: fd5144f5-6556-40ea-b9ca-0e5e189ff36b
+{
+  "id": "6b228dc697dacaa58aa8b1b6",
+  "readAt": "2026-12-16T13:10:30.084Z"
+}
+
+SONRA:
+{
+  "_id": "6b228dc697dacaa58aa8b1b6",
+  "channel": "in_app",
+  "eventType": "FAMILY_INVITE",
+  "readAt": "2026-12-16T13:10:30.084Z",
+  "status": "sent"
+}
+
+TAMAM
+
+## 9. Delete · üyeyi gruptan çıkar: gömülü members[] öğesi $pull ile silinir
+
+```http
+DELETE {{base}}/api/v1/family-groups/6b228dc597dacaa58aa8b1a4/members/6b228dc56d235e8ee467beaa
+Authorization: Bearer {{ownerToken}}
+```
+
+mongosh: `db.family_groups.findOne({ownerId: ObjectId('6b228dc56d235e8ee467bea7')}, {members: 1, invites: 1, updatedAt: 1})`
+
+ÖNCE:
+{
+  "_id": "6b228dc597dacaa58aa8b1a4",
+  "invites": [
+    {
+      "email": "k4-11-guest-9a443546@example.test",
+      "token": "***",
+      "role": "guardian",
+      "expiresAt": "2026-12-23T13:10:30.017Z",
+      "acceptedAt": "2026-12-16T13:10:30.061Z"
+    }
+  ],
+  "members": [
+    {
+      "userId": "6b228dc56d235e8ee467bea7",
+      "role": "protected",
+      "joinedAt": "2026-12-16T13:10:30.001Z"
+    },
+    {
+      "userId": "6b228dc56d235e8ee467beaa",
+      "role": "guardian",
+      "joinedAt": "2026-12-16T13:10:30.061Z"
+    }
+  ],
+  "updatedAt": "2026-12-16T13:10:30.061Z"
+}
+
+YANIT: HTTP 204 (beklenen 204)  X-Request-Id: a186e93f-13e3-4532-a419-981f94458336
+(gövde yok)
+
+SONRA:
+{
+  "_id": "6b228dc597dacaa58aa8b1a4",
+  "invites": [
+    {
+      "email": "k4-11-guest-9a443546@example.test",
+      "token": "***",
+      "role": "guardian",
+      "expiresAt": "2026-12-23T13:10:30.017Z",
+      "acceptedAt": "2026-12-16T13:10:30.061Z"
+    }
+  ],
+  "members": [
+    {
+      "userId": "6b228dc56d235e8ee467bea7",
+      "role": "protected",
+      "joinedAt": "2026-12-16T13:10:30.001Z"
+    }
+  ],
+  "updatedAt": "2026-12-16T13:10:30.099Z"
+}
+
+TAMAM
+
+## 10. Delete · çıkış: sessions belgesi silinir
+
+```http
+POST {{base}}/api/v1/auth/logout
+Authorization: Bearer {{guestToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "***"
+}
+```
+
+mongosh: `db.sessions.find({userId: ObjectId('6b228dc56d235e8ee467beaa')}, {refreshTokenHash: 0})`
+
+ÖNCE:
+[
+  {
+    "_id": "6b228dc56d235e8ee467beab",
+    "userId": "6b228dc56d235e8ee467beaa",
+    "deviceId": "6b228dc597dacaa58aa8b19d",
+    "expiresAt": "2026-12-23T13:10:29.989Z",
+    "createdAt": "2026-12-16T13:10:29.989Z"
+  }
+]
+
+YANIT: HTTP 204 (beklenen 204)  X-Request-Id: 35af56d9-fe73-4899-b9da-d7af4c981808
+(gövde yok)
+
+SONRA:
+[]
+
+TAMAM
+
+SONUÇ: 10 API çağrısının hepsi beklenen sonucu verdi
