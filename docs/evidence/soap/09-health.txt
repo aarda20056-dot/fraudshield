@@ -1,10 +1,10 @@
 # Sağlık uçları
-# tarih: 2026-12-14T20:27:55Z
+# tarih: 2026-12-16T13:41:19Z
 # komut: curl http://localhost:8080/health; curl http://localhost:8001/health; notification konteyner içinden
 
 ## Gateway GET /health (kök)
 HTTP/1.1 200 OK
-X-Request-Id: b2162f89-6972-457d-a695-4507020e25f9
+X-Request-Id: fe14ab1b-7712-4915-8d4f-6c50dc7a0d74
 Content-Security-Policy: default-src 'none';frame-ancestors 'none'
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-origin
@@ -21,9 +21,9 @@ Access-Control-Allow-Origin: http://localhost:5173
 Vary: Origin
 Access-Control-Expose-Headers: X-Request-Id
 Content-Type: application/json; charset=utf-8
-Content-Length: 192
+Content-Length: 200
 
-{"status":"ok","modes":{"modelBackend":"stub","safeBrowsingMode":null},"modelVersion":null,"services":{"mongo":"up","mlService":"up","linkCheck":null,"notification":null,"complaintSoap":"up"}}
+{"status":"ok","modes":{"modelBackend":"stub","safeBrowsingMode":"mock"},"modelVersion":"stub-0.1","services":{"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}}
 
 
 ## complaint-soap GET /health

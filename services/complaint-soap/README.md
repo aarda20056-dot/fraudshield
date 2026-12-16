@@ -183,10 +183,11 @@ Sıfırdan denemek için: *File → New SOAP Project*, *Initial WSDL* = `http://
 # depo kökünde, yığın ayaktayken; klasör verilmezse geçici klasöre yazar
 bash services/complaint-soap/scripts/evidence-soap.sh docs/evidence/soap
 SOAPUI_TESTRUNNER='<testrunner yolu>' bash services/complaint-soap/scripts/evidence-soap.sh docs/evidence/soap   # SoapUI koşusuyla
+node services/complaint-soap/scripts/evidence-complaint-flow.mjs > docs/evidence/soap/17-gateway-complaint-flow.txt   # gateway'den geçen gerçek ihbar (~1 dk)
 ENV_FILE=.env bash services/complaint-soap/scripts/evidence-db-users.sh docs/evidence/mongo/k3-10-service-users  # DB kullanıcıları
 ```
 
-`evidence-soap.sh` WSDL'i, iki operasyonun ve iki Fault'un ham zarflarını `curl -v` başlıklarıyla, elle ilerletmeyi, bu koşunun loglarını (`X-Request-Id` ile süzülmüş), `/health` yanıtlarını ve SOAP yolundaki sahte yol taramasını yazar. `evidence-db-users.sh` servislerin hangi DB kullanıcısıyla bağlandığını ve yazma yetkisini veri değiştirmeden sınar; parolaları `.env`'den okur, dosyaya yazmaz. Dosya listesi ve bulgular: [`docs/evidence/soap/README.md`](../../docs/evidence/soap/README.md), [`docs/evidence/mongo/k3-10-service-users/README.md`](../../docs/evidence/mongo/k3-10-service-users/README.md). SoapUI arayüzünün ekran görüntüleri elle alınır.
+`evidence-soap.sh` WSDL'i, iki operasyonun ve iki Fault'un ham zarflarını `curl -v` başlıklarıyla, elle ilerletmeyi, bu koşunun loglarını (`X-Request-Id` ile süzülmüş), `/health` yanıtlarını ve SOAP yolundaki sahte yol taramasını yazar. `evidence-complaint-flow.mjs` gateway'den gerçek bir ihbar açar, elle ilerletir ve gateway, complaint-soap ve notification loglarını aynı `requestId` ile yan yana yazar; `STATUS_STEP_SECONDS` 60 ya da üstü olmalıdır. `evidence-db-users.sh` servislerin hangi DB kullanıcısıyla bağlandığını ve yazma yetkisini veri değiştirmeden sınar; parolaları `.env`'den okur, dosyaya yazmaz. Dosya listesi ve bulgular: [`docs/evidence/soap/README.md`](../../docs/evidence/soap/README.md), [`docs/evidence/mongo/k3-10-service-users/README.md`](../../docs/evidence/mongo/k3-10-service-users/README.md). SoapUI arayüzünün ekran görüntüleri elle alınır.
 
 ## soap paketiyle ilgili bulgular (soap 1.14.2, denenerek doğrulandı)
 
