@@ -21,11 +21,11 @@ Dahili bildirim servisi (Kişi 3): e-posta (Nodemailer → geliştirmede Mailpit
 
 Kayıt ve e-posta şüpheli mesajın metnini ve linkini taşımaz. `title` ve `body` düz metindir (ön yüz metin olarak basar); e-postanın HTML gövdesi bu metnin HTML kaçışından geçmiş halidir ve yalnızca uygulamanın kendi adresi (`FRONTEND_BASE_URL`) bağlantı olur.
 
-**Veri katmanı.** Koleksiyonlara erişen tek dosya [`src/repository.js`](src/repository.js) (resmî `mongodb` sürücüsü). Kişi 4'ün `packages/db-models` paketi (K4-04) gelince yalnız bu dosya değişir. Testler aynı arayüzü bellekte uygular ([`test/helpers/memory-repository.js`](test/helpers/memory-repository.js)).
+**Veri katmanı.** Koleksiyonlara erişen tek dosya [`src/repository.js`](src/repository.js) (resmî `mongodb` sürücüsü). Servis Kişi 4'ün `packages/db-models` modellerine bağlanmaz; geçiş istenirse yalnız bu dosya değişir. Olay, kanal ve durum değerlerinin paketteki `enums.js` ile aynı kaldığını [`test/enums.test.js`](test/enums.test.js) denetler. Testler aynı arayüzü bellekte uygular ([`test/helpers/memory-repository.js`](test/helpers/memory-repository.js)).
 
 ## Şablonlar
 
-6 Türkçe şablon [`templates/notification-templates.json`](templates/notification-templates.json) dosyasındadır; Kişi 4'ün seed betiği (K4-05) aynı dosyayı yükler. Seed gelene kadar:
+6 Türkçe şablon [`templates/notification-templates.json`](templates/notification-templates.json) dosyasındadır; Kişi 4'ün seed betiği (K4-05) aynı dosyayı yükler. Seed çalıştırılmadan yüklemek ya da metni dosyaya geri çekmek için:
 
 ```bash
 # Admin bağlantı dizesiyle; <parola> .env'deki MONGO_ADMIN_PASSWORD
@@ -53,7 +53,7 @@ npm ci                          # depo kökünde: bağımlılıklar kök package
 cd services/notification
 MONGO_URI="mongodb://notification_rw:<parola>@localhost:27017/fraudshield?authSource=fraudshield" SMTP_HOST=localhost npm start
 npm run lint
-npm test                        # 23 birim testi; TEST_MONGO_URI varsa 4 entegrasyon testi de
+npm test                        # 32 birim testi; TEST_MONGO_URI varsa 6 entegrasyon testi de
 ```
 
 Compose ile: depo kökünde `docker compose up -d --build mongo mailpit notification`. Mailpit arayüzü: http://localhost:8025. Servis `.env`'deki `MONGO_URI_NOTIFICATION` ile `notification_rw` kullanıcısı olarak bağlanır; veritabanına bağlanamazsa açılmaz. Hangi kullanıcıyla bağlandığı ve yazma yetkisi: [`docs/evidence/mongo/k3-10-service-users/`](../../docs/evidence/mongo/k3-10-service-users/).

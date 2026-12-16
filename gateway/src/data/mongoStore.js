@@ -388,7 +388,7 @@ export function createMongoStore(db) {
 
     // notifications: gateway_rw only reads; the notification service is the
     // only writer (readAt included). insert() is for the tests.
-    // The list is meant for the {userId: 1, createdAt: -1} index (mongo-design.md §6).
+    // The list uses the {userId: 1, channel: 1, createdAt: -1} index (db/init/02-indexes.js).
     // The sort is createdAt alone, without an _id tie-break, so that the index
     // gives the order and the query reads only one page of keys (explain:
     // LIMIT > FETCH > IXSCAN, 20 keys for 20 items; with _id it adds a SORT).
