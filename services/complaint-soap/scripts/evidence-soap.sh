@@ -175,7 +175,7 @@ create_body "$TMP/create3.xml" "$REF2" "$MSG"
 sleep 1
 {
   header "complaint-soap logları: bu koşunun X-Request-Id değerleri ($RUN-*)" "docker logs --since $SINCE $SOAP_CONTAINER | grep $RUN"
-  echo "Gateway tarafı yok: gateway'in complaints modülü main'de henüz SOAP çağırmıyor (bkz. README)."
+  echo "Bu koşu SOAP'a doğrudan gider; gateway'den geçen ihbarın logları 17-gateway-complaint-flow.txt içindedir."
   echo
   docker logs --since "$SINCE" "$SOAP_CONTAINER" 2>&1 | grep -F "$RUN" | grep -v '"level":20'
 } > "$OUT/08-complaint-soap-logs.txt"
