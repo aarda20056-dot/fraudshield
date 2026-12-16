@@ -60,6 +60,7 @@ Her koşuda (`--reference-only` dahil) oluşur ya da güncellenir. Giriş bilgil
 - Her mesaj için `analysis_results` ve `risk_events`. Tetikleyiciler ml-service'in kuralıyla (normalize + kalıp dosyası) bulunur; `matchedPatternIds` gerçek `scam_patterns._id` değerleridir, kategori en ağır tetikleyicinin slug'ı ya da `other`. `riskLevel` settings eşiklerinden, malicious linkte puan en az `risk.highThreshold`.
 - `daily_stats` 180 gün: `recordAnalysisStats()` ile aynı anahtarlar, toplamları `analysis_results` ile birebir.
 - İhbarlar (`complaints` + `institution_complaints`, `CMP-<yıl>-<8 karakter>`), `reported_numbers` (sayaç = ihbar sayısı), bildirimler (3 olay, alıcı ve kanal kuralları `notification-contract.md` §3 ile; payload mesaj metni taşımaz), `user_feedback` (`messageText` kopyası), `devices`, `sessions`, `link_checks`, `audit_logs`.
+- `complaintNo` almış her ihbarda `lastSyncedAt` vardır (açık olanlarda seed anından bir dakika önce). Durum eşitleme işi turda 100 ihbar sorar ve hiç sorulmamış olanı önce alır; alan olmasaydı seed'den sonra açılan ihbar, seed'in yüzlerce açık ihbarının arkasında dakikalarca beklerdi.
 - SOAP zarfları `docs/soap-examples.md` ile aynıdır: sarmalayıcı `CreateComplaint`, ad alanı `urn:fraudshield:complaint:v1` (#93).
 - `audit_logs.action` değerleri: `auth.login.success`, `auth.login.failure`, `complaints.create`, `admin.feedback.review`, `admin.settings.update`. Liste Kişi 2'nin #136'daki kararıyla kesinleşince güncellenir.
 - Analiz akışı `audit_logs` yazmaz (data-model §10 kararı).
