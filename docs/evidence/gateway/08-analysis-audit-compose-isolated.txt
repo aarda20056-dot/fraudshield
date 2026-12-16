@@ -1,0 +1,36 @@
+# K2-08: izole Compose analiz ve audit izi
+# 2026-12-16; gateway kaynak commit: 525ad761d3bdddff5b977ee6c9bdd1a582d72811
+# Ayrı Compose ağı; MongoDB tmpfs, ayrı test parolaları ve referans seed.
+# Gateway, ml-service, link-check ve notification gerçek servis konteynerleri.
+# MODEL_BACKEND=stub; SAFE_BROWSING_MODE=mock. complaint-soap çalıştırılmadı.
+# /health: mongo, mlService, linkCheck, notification up; complaintSoap down; status degraded.
+# Bu koşu gerçek model, canlı Safe Browsing veya tam demo yığını kanıtı değildir.
+# Tek POST /api/v1/messages/analyze; öncesi ve sonrası izole MongoDB sayaçları.
+
+requestId: 0b420aaa-7ee7-42ca-b2e4-bfb161961293
+messageId: 6b22b8dc29d1b3a406e789af
+HTTP: 200
+label: fraud; riskScore: 100; riskLevel: high
+steps: classify, link_check, reported_number, persist, notify
+
+collection        önce sonra fark
+messages             0     1    1
+analysis_results     0     1    1
+daily_stats          0     1    1
+risk_events          0     1    1
+audit_logs           1     2    1
+
+Doğrulandı: message _id = messageId; analysis_results.messageId = messageId;
+audit_logs.action = messages.analyze, resource.id = messageId ve requestId eşleşiyor.
+risk_events: aynı riskScore ve mesajın oluşturulma zamanının ±5 saniyesinde tek olay.
+daily_stats: toplam sayımı en az 1 olan tek gün belgesi.
+SONUÇ: PASS
+
+## İkinci bağımsız istek
+requestId: 40433dc5-365c-4170-95e8-e6b3bb4f7aa6
+messageId: 6b22b90729d1b3a406e789b5
+HTTP: 200; label: fraud; riskScore: 100; riskLevel: high
+messages 1→2; analysis_results 1→2; risk_events 1→2; audit_logs 3→4.
+daily_stats belge sayısı 1→1, toplam analiz sayısı 1→2.
+Aynı messageId ve requestId ile message, analysis ve audit kayıtları eşleşti;
+riskScore ve ±5 saniye ile tek risk olayı doğrulandı. SONUÇ: PASS
