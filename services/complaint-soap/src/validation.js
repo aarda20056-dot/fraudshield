@@ -31,8 +31,6 @@ const RULES = {
   reporterId: (v) => text(v, { min: 1, max: 64 }),
 };
 
-export const CREATE_FIELDS = Object.keys(RULES);
-
 /**
  * @returns {{field: string, message: string}[]} Boş dizi geçerli demektir.
  */
