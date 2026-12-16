@@ -8,7 +8,7 @@
 //      when TEST_MONGO_URI is set (CI), on MongoDB with Kişi 4's validators
 //      (test/mongo.js), so the documents written must pass them.
 //
-// GET /family-alerts is K3-09; its mock is still checked here.
+// GET /family-alerts (K3-09) is checked in both parts as well.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import bcrypt from 'bcryptjs';
@@ -128,18 +128,14 @@ describe('family module against the contract', () => {
     for (const pending of cases) assertErrorBody(await pending.set(bearer('user')), 400, 'VALIDATION_ERROR');
   });
 
-  test('GET /family-alerts (K3-09, still a mock) returns the list envelope and reflects page and limit', async () => {
+  test('GET /family-alerts validates page and limit; the founder (not a guardian) gets an empty list', async () => {
     const get = (query = '') => request(app).get(`${API}/family-alerts${query}`).set(bearer('user'));
     const first = await get();
-    assert.equal(first.status, 200);
-    assert.deepEqual(Object.keys(first.body).sort(), ['items', 'limit', 'page', 'total']);
-    assert.ok(first.body.total >= 1);
-    const single = await get('?page=1&limit=1');
-    assert.deepEqual(single.body.items, [first.body.items[0]]);
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.deepEqual(first.body, { items: [], page: 1, limit: 20, total: 0 });
     for (const query of ['?page=0', '?limit=101', '?limit=abc']) {
       assertErrorBody(await get(query), 400, 'VALIDATION_ERROR');
     }
-    for (const alert of first.body.items) assert.equal(alert.messageText, null);
   });
 });
 
@@ -470,6 +466,110 @@ for (const target of TARGETS) {
       assert.equal((await accept(lastToken(), MEHMET)).status, 200);
       const group = await store.familyGroups.findById(groupId);
       assert.deepEqual(group.members.map((m) => [m.userId, m.role]), [[AYSE.id, 'protected'], [MEHMET.id, 'guardian']]);
+    });
+
+    // ------------------------------------------------ GET /family-alerts
+
+    const alerts = (person, query = '') => request(app).get(`${API}/family-alerts${query}`).set(as(person));
+    const setShare = (person, shareMessageText) =>
+      store.users.updatePreferences(
+        person.id,
+        { notifications: { email: true, inApp: true }, shareMessageText },
+        new Date(),
+      );
+    const ms = (date, delta) => new Date(date.getTime() + delta);
+
+    /** A messages document as the messages module writes it (Kişi 4's validator). */
+    let messageSeq = 0;
+    async function message(owner, createdAt, { riskLevel = 'high', riskScore = 92, label = 'fraud', text } = {}) {
+      messageSeq += 1;
+      const id = `6650a00000000000000005${String(messageSeq).padStart(2, '0')}`;
+      await store.messages.insert({
+        id,
+        userId: owner.id,
+        channel: 'sms',
+        sender: '+905550000000',
+        senderKind: 'phone',
+        countryCode: 'TR',
+        text: text ?? `Mesaj ${messageSeq}: hesabınız askıya alındı, https://ornek-banka.example/giris`,
+        analysis: { label, riskScore, riskLevel, modelVersion: 'tfidf-lr-v1' },
+        links: [],
+        createdAt,
+      });
+      return id;
+    }
+    const joinedAtOf = async (groupId, person) =>
+      (await store.familyGroups.findById(groupId)).members.find((m) => m.userId === person.id).joinedAt;
+
+    test('GET /family-alerts: the guardian sees the high-risk messages after joining, newest first, without text', async () => {
+      const groupId = await groupWithGuardian();
+      const joined = await joinedAtOf(groupId, MEHMET);
+      await message(AYSE, ms(joined, -60_000)); // before Mehmet joined
+      const older = await message(AYSE, ms(joined, 1_000));
+      const newer = await message(AYSE, ms(joined, 2_000), { riskScore: 75, label: 'fraud' });
+      await message(AYSE, ms(joined, 3_000), { riskLevel: 'medium', riskScore: 55, label: 'advertisement' });
+      await message(MEHMET, ms(joined, 4_000)); // the guardian's own message
+
+      const res = await alerts(MEHMET);
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      assert.equal(res.body.total, 2);
+      assert.deepEqual(res.body.items.map((item) => item.messageId), [newer, older]);
+      assert.deepEqual(res.body.items[0], {
+        messageId: newer,
+        protectedUser: { userId: AYSE.id, fullName: AYSE.fullName },
+        riskScore: 75,
+        riskLevel: 'high',
+        label: 'fraud',
+        messageText: null,
+        createdAt: ms(joined, 2_000).toISOString(),
+      });
+
+      const second = await alerts(MEHMET, '?page=2&limit=1');
+      assert.deepEqual(
+        { ids: second.body.items.map((i) => i.messageId), page: second.body.page, limit: second.body.limit, total: second.body.total },
+        { ids: [older], page: 2, limit: 1, total: 2 },
+      );
+    });
+
+    test("GET /family-alerts adds the text only while the protected member's shareMessageText is on", async () => {
+      const groupId = await groupWithGuardian();
+      const joined = await joinedAtOf(groupId, MEHMET);
+      await message(AYSE, ms(joined, 1_000), { text: 'Kargonuz bekliyor: https://kargo.example/odeme' });
+
+      assert.equal((await alerts(MEHMET)).body.items[0].messageText, null);
+      await setShare(AYSE, true);
+      assert.equal((await alerts(MEHMET)).body.items[0].messageText, 'Kargonuz bekliyor: https://kargo.example/odeme');
+      await setShare(AYSE, false);
+      assert.equal((await alerts(MEHMET)).body.items[0].messageText, null);
+      // The guardian's own preference plays no part.
+      await setShare(MEHMET, true);
+      assert.equal((await alerts(MEHMET)).body.items[0].messageText, null);
+    });
+
+    test('GET /family-alerts: the founder, an outsider and a removed guardian get an empty list', async () => {
+      const groupId = await groupWithGuardian();
+      const joined = await joinedAtOf(groupId, MEHMET);
+      await message(AYSE, ms(joined, 1_000));
+      await setShare(AYSE, true);
+
+      for (const person of [AYSE, ZEYNEP]) {
+        assert.deepEqual((await alerts(person)).body, { items: [], page: 1, limit: 20, total: 0 });
+      }
+      assert.equal((await alerts(MEHMET)).body.total, 1);
+      assert.equal((await remove(groupId, MEHMET.id, AYSE)).status, 204);
+      assert.deepEqual((await alerts(MEHMET)).body, { items: [], page: 1, limit: 20, total: 0 });
+    });
+
+    test('GET /family-alerts reads messages, not notifications: the notification preferences change nothing', async () => {
+      const groupId = await groupWithGuardian();
+      const joined = await joinedAtOf(groupId, MEHMET);
+      await message(AYSE, ms(joined, 1_000));
+      await store.users.updatePreferences(
+        MEHMET.id,
+        { notifications: { email: false, inApp: false }, shareMessageText: false },
+        new Date(),
+      );
+      assert.equal((await alerts(MEHMET)).body.total, 1);
     });
   });
 }

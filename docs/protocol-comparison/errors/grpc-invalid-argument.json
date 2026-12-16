@@ -1,0 +1,15 @@
+{
+  "address": "localhost:50051",
+  "rpc": "fraudshield.v1.ClassifierService/ClassifyMessage",
+  "request": {
+    "message_id": "k3-11-invalid-0001",
+    "text": "",
+    "sender": "+905550000123",
+    "channel": "sms"
+  },
+  "status": {
+    "code": 3,
+    "codeName": "INVALID_ARGUMENT",
+    "details": "text boş olamaz"
+  }
+}
