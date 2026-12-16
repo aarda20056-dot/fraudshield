@@ -11,18 +11,11 @@ Kurallar ([`decisions.md`](../decisions.md) §11, §13.6; #36):
 
 Süreler bir provadan ölçülmedi, tahmindir **(öneri)**. Prova 1'de ölçülüp güncellenir.
 
-## 1. Ana dalda henüz olmayanlar
+## 1. Ana dalın durumu
 
-Bu dosya `main`'e göre yazıldı. Aşağıdaki adımlar ilgili PR birleşmeden sahnede çalışmaz:
+Bu dosya `main`'e göre yazıldı (son denetim: 2026-12-16). Kişi 3 adımlarının hepsi `main`'de gerçek veriyle çalışır: aile grubu ve davet, bildirim merkezi, "Yakınlarımın uyarıları", ihbar ve ham SOAP zarfı, `/health` içindeki servis ve kip alanları.
 
-| Adım | Gerekli PR | `main`'deki durum |
-|---|---|---|
-| Guardian'ın bildirim zili ve bildirim merkezi (A5, A8) | #154 (K3-09) | Gateway `GET /notifications` sahte yanıt döner |
-| Guardian'ın "Yakınlarımın uyarıları" listesi (A5) | #154 (K3-09) | `GET /family-alerts` sahte yanıt döner |
-| İhbar ve `rawSoapEnvelope` paneli (A6) | #137 (K2-09) | `POST /complaints` sahte yanıt döner |
-| `/health` içinde `services.notification`, `services.linkCheck`, `modes.safeBrowsingMode` (K5) | #161 (K2-10) | Üç alan `null` |
-
-Mailpit'teki e-postalar (davet, yüksek risk uyarısı) ve SOAP servisi `main`'de gerçektir.
+Bekleyen tek parça gerçek modeldir (K1-08): ml-service bugün `MODEL_BACKEND=real` kipini reddeder. O kart birleşene kadar A4 yalnız `stub` kipinde denenebilir ve K5 geçmez.
 
 ## 2. Kişi 3 adımları (ORT-07 senaryosuna)
 
@@ -45,8 +38,8 @@ Mailpit'teki e-postalar (davet, yüksek risk uyarısı) ve SOAP servisi `main`'d
 | A2 | Korunan, Tarayıcı 1 | `demo.yakin@example.com` adresine davet (`POST /family-groups/:id/invites {email}`) | 201; bekleyen davet listede; yanıtta token yok | 20 sn |
 | A3 | Yakın, Mailpit → Tarayıcı 2 | Davet e-postasını açar, `/family/invites/<token>` bağlantısına tıklar, kabul eder (`POST /family-invites/:token/accept`) | Mailpit'te Türkçe davet e-postası; kabulde 200, yakın `guardian` olur | 40 sn |
 | A4 | Korunan, Tarayıcı 1 | Analiz ekranına fraud mesajını yapıştırır (`POST /messages/analyze`) | `label = fraud`, `riskLevel = high`; Teknik ayrıntı panelinde `steps[]` içinde `notify`; `familyNotified = true` | 40 sn |
-| A5 | Yakın, Tarayıcı 2 ve Mailpit | Uyarıyı gösterir | Mailpit'te yakına "Yakınınıza şüpheli bir mesaj geldi" e-postası, mesaj metni ve link **yok**; bildirim zili en geç 30 sn içinde (ön yüz 30 sn'de bir yoklar) ve "Yakınlarımın uyarıları" listesinde uyarı (#154) | 40 sn |
-| A6 | Korunan, Tarayıcı 1 | Analiz sonucundan "İhbar et" (`POST /complaints {messageId}`) | 201; `complaintNo` `CMP-<yıl>-<8 karakter>`, durum `received`; ihbar detayında Teknik ayrıntı panelinde ham SOAP isteği ve yanıtı (#137) | 30 sn |
+| A5 | Yakın, Tarayıcı 2 ve Mailpit | Uyarıyı gösterir | Mailpit'te yakına "Yakınınıza şüpheli bir mesaj geldi" e-postası, mesaj metni ve link **yok**; bildirim zili en geç 30 sn içinde (ön yüz 30 sn'de bir yoklar) ve "Yakınlarımın uyarıları" listesinde uyarı | 40 sn |
+| A6 | Korunan, Tarayıcı 1 | Analiz sonucundan "İhbar et" (`POST /complaints {messageId}`) | 201; `complaintNo` `CMP-<yıl>-<8 karakter>`, durum `received`; ihbar detayında Teknik ayrıntı panelinde ham SOAP isteği ve yanıtı | 30 sn |
 | A7 | Terminal | Kurum durumunu elle ilerletir (§2.3) | `CMP-…: RECEIVED → IN_REVIEW (…)` | 10 sn |
 | A8 | Anlatım, sonra Tarayıcı 1 ve Mailpit | Eşitleme turu için **en çok 60 sn** beklenir; bu sırada SOAP ve eşitleme işi anlatılır (§2.4) | Korunan kişiye "İhbarınızın durumu değişti" e-postası; bildirim zilinde aynı bildirim (+ en çok 30 sn yoklama); ihbar detayında durum `in_review` | 60-90 sn |
 
@@ -74,7 +67,7 @@ Komut `services/complaint-soap/README.md` "Durum zamanlayıcısı" bölümünden
 Gateway'deki eşitleme işi 60 sn'de bir açık ihbarlar için `GetComplaintStatus` çağırır (`SYNC_INTERVAL_MS`). Bekleme en çok 60 sn'dir. Bu sürede şunlar gösterilebilir **(öneri)**:
 
 1. `http://localhost:8001/complaint?wsdl`: `ComplaintService`, iki operasyon, `ComplaintFault`.
-2. İhbar detayındaki ham SOAP zarfı: `CreateComplaint` isteği ve `CreateComplaintResponse` yanıtı (#137).
+2. İhbar detayındaki ham SOAP zarfı: `CreateComplaint` isteği ve `CreateComplaintResponse` yanıtı.
 3. `clientReferenceNo` = ihbar edilen mesajın kimliği; aynı mesaj ikinci kez ihbar edilince kurumda ikinci kayıt açılmaz.
 4. Tur bitince: `complaints.statusHistory[]` yeni satır, `COMPLAINT_STATUS_CHANGED` bildirimi ihbarı yapana (yakına değil).
 
@@ -103,7 +96,7 @@ Komutlardaki `<parola>` `.env` içindeki değerdir; buraya yazılmaz. mongosh ko
 | K2 | `?wsdl` açılıyor | `curl -s "http://localhost:8001/complaint?wsdl" \| grep -c 'wsdl:service name="ComplaintService"'` | `1` |
 | K3 | complaint-soap sağlıklı | `curl -s http://localhost:8001/health` | `{"status":"ok","service":"complaint-soap","mongo":"up"}` |
 | K4 | Mailpit temiz | `curl -s http://localhost:8025/api/v1/info` | `"Messages":0` |
-| K5 | `/health` kipleri canlı, servisler dolu | `curl -s http://localhost:8080/health` | `modes.modelBackend = "real"`, `modes.safeBrowsingMode = "live"`; `services` altında `mongo`, `mlService`, `linkCheck`, `notification`, `complaintSoap` hepsi `"up"` (üç alan #161 ile dolar) |
+| K5 | `/health` kipleri canlı, servisler dolu | `curl -s http://localhost:8080/health` | `modes.modelBackend = "real"`, `modes.safeBrowsingMode = "live"`; `services` altında `mongo`, `mlService`, `linkCheck`, `notification`, `complaintSoap` hepsi `"up"` |
 | K6 | Tam seed (`--reference-only` değil) | `npm run seed:check` ve aşağıdaki mongosh denetimi | `SONUÇ: 0 yetim, 0 uyumsuzluk`; `messages` 50.000 (`db/seed/README.md`) |
 | K7 | Demo hesapları hazır, aralarında aile grubu yok | Aşağıdaki mongosh denetimi | `demoHesap: 2`, `aileGrubu: 0` |
 | K8 | `STATUS_STEP_SECONDS` varsayılanda | `docker compose exec complaint-soap printenv STATUS_STEP_SECONDS` | `60` |
