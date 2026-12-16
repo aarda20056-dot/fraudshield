@@ -11,12 +11,7 @@ const NOTIFICATION_502 = {
 }
 
 function isNotificationOwnedByUser(item, user) {
-  if (item.userId === user.id) return true
-  return (
-    item.userId === null &&
-    item.eventType === 'FAMILY_INVITE' &&
-    item.payload?.email?.toLowerCase() === user.email?.toLowerCase()
-  )
+  return item.userId === user.id
 }
 
 function toPublicNotification(item) {

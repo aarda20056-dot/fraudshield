@@ -254,6 +254,76 @@ describe('K5-07 FamilyInviteView error handling, MSW alert/notification flow, an
     }
   )
 
+  it(
+    'skips in-app FAMILY_INVITE for unregistered invitee, writes familyAlerts even when channels are off (§9.3), and filters alerts by joinedAt',
+    { timeout: 10000 },
+    async () => {
+      const ayse = mockState.users[0]
+      const mehmet = mockState.users[1]
+      const authStore = useAuthStore()
+
+      const notifCountBefore = mockState.notifications.length
+      authStore.setTokens(makeMockAccessToken(ayse), 'refresh-ayse')
+      await api.post(`/family-groups/${mockState.familyGroups[0].id}/invites`, {
+        email: 'kayitsiz.kisi@example.com',
+      })
+      expect(mockState.notifications).toHaveLength(notifCountBefore)
+
+      mehmet.preferences.notifications = { email: false, inApp: false }
+      const mehmetNotifsBefore = mockState.notifications.length
+      const highRiskRes = await api.post('/messages/analyze', {
+        text: 'Savcılık acil https://kargo-takip.example/odeme şifrenizi girin.',
+        channel: 'sms',
+      })
+      expect(highRiskRes.data.familyNotified).toBe(false)
+      expect(mockState.notifications).toHaveLength(mehmetNotifsBefore)
+
+      authStore.setTokens(makeMockAccessToken(mehmet), 'refresh-mehmet')
+      const mehmetAlerts = await api.get('/family-alerts')
+      expect(mehmetAlerts.data.items.some((a) => a.messageId === highRiskRes.data.id)).toBe(true)
+
+      const lateGuardian = {
+        id: '6650a0000000000000000077',
+        email: 'gec.koruyucu@example.com',
+        fullName: 'Geç Koruyucu',
+        role: 'user',
+        preferences: { notifications: { email: true, inApp: true }, shareMessageText: false },
+      }
+      mockState.users.push(lateGuardian)
+      mockState.familyGroups[0].members.push({
+        userId: lateGuardian.id,
+        fullName: lateGuardian.fullName,
+        role: 'guardian',
+        joinedAt: new Date(Date.now() + 60000).toISOString(),
+      })
+
+      authStore.setTokens(makeMockAccessToken(lateGuardian), 'refresh-late')
+      const lateAlerts = await api.get('/family-alerts')
+      expect(lateAlerts.data.items).toHaveLength(0)
+
+      mockState.familyGroups[0].members.at(-1).joinedAt = '2026-12-09T09:15:01Z'
+      const exactBoundaryAlerts = await api.get('/family-alerts')
+      expect(
+        exactBoundaryAlerts.data.items.some((a) => a.messageId === '6650a0000000000000000051')
+      ).toBe(false)
+      expect(
+        exactBoundaryAlerts.data.items.some((a) => a.messageId === '6650a0000000000000000053')
+      ).toBe(false)
+      expect(exactBoundaryAlerts.data.items.some((a) => a.messageId === highRiskRes.data.id)).toBe(
+        true
+      )
+
+      mockState.familyGroups[0].members.at(-1).joinedAt = '2026-12-09T09:15:00.999Z'
+      const adjustedAlerts = await api.get('/family-alerts')
+      expect(
+        adjustedAlerts.data.items.some((a) => a.messageId === '6650a0000000000000000051')
+      ).toBe(true)
+      expect(
+        adjustedAlerts.data.items.some((a) => a.messageId === '6650a0000000000000000053')
+      ).toBe(false)
+    }
+  )
+
   it('increments unreadCount when polling receives a new notification via MSW scenario', async () => {
     const authStore = useAuthStore()
     authStore.user = mockState.users[0]
