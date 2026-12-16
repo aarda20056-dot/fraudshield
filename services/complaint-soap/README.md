@@ -183,7 +183,7 @@ Sıfırdan denemek için: *File → New SOAP Project*, *Initial WSDL* = `http://
 # depo kökünde, yığın ayaktayken; klasör verilmezse geçici klasöre yazar
 bash services/complaint-soap/scripts/evidence-soap.sh docs/evidence/soap
 SOAPUI_TESTRUNNER='<testrunner yolu>' bash services/complaint-soap/scripts/evidence-soap.sh docs/evidence/soap   # SoapUI koşusuyla
-node services/complaint-soap/scripts/evidence-complaint-flow.mjs docs/evidence/soap/17-gateway-complaint-flow.txt   # gateway'den geçen gerçek ihbar (~1 dk)
+node services/complaint-soap/scripts/evidence-complaint-flow.mjs > docs/evidence/soap/17-gateway-complaint-flow.txt   # gateway'den geçen gerçek ihbar (~1 dk)
 ENV_FILE=.env bash services/complaint-soap/scripts/evidence-db-users.sh docs/evidence/mongo/k3-10-service-users  # DB kullanıcıları
 ```
 

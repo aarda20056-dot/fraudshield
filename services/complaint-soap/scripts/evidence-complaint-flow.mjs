@@ -4,27 +4,25 @@
 // Depo kökünden, compose yığını ayaktayken. Varsayılan adım süresi (60 sn) kullanılmalı; daha kısa değerde
 // zamanlayıcı, eşitleme turu gelmeden durumu ilerletir ve betik baştan durur:
 //   STATUS_STEP_SECONDS=60 docker compose up -d --build --wait
-//   node services/complaint-soap/scripts/evidence-complaint-flow.mjs docs/evidence/soap/17-gateway-complaint-flow.txt
+//   node services/complaint-soap/scripts/evidence-complaint-flow.mjs > docs/evidence/soap/17-gateway-complaint-flow.txt   # bash
 //
+// Kanıt standart çıktıya yazılır. Gateway adresi sabittir: oturum belirteci yalnız bu makineye gönderilir.
 // Her koşu yeni bir kullanıcı, bir mesaj ve bir ihbar açar; bunlar veritabanında kalır. Servisleri durdurmaz.
 // Parola ve belirteç çıktıya yazılmaz. Ekran görüntüsü için aynı hesapla giriş yapılacaksa parola
 // EVIDENCE_PASSWORD ile verilir; verilmezse rastgele üretilir. Beklenmeyen sonuçta çıkış kodu 1.
 /* eslint-disable no-console -- komut satırı betiği, çıktısı kanıt dosyasıdır */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const out = process.argv[2];
-const base = process.env.GATEWAY_URL ?? 'http://127.0.0.1:8080';
+const base = 'http://127.0.0.1:8080';
 const project = process.env.COMPOSE_PROJECT ?? 'fraudshield';
 const container = (service) => `${project}-${service}-1`;
 const password = process.env.EVIDENCE_PASSWORD ?? randomBytes(12).toString('hex');
 const email = `k3-10-${randomBytes(4).toString('hex')}@example.test`;
 const SYNC_WAIT_MS = 150_000; // eşitleme turu 60 sn'de bir
 
-const lines = [];
-const print = (text = '') => { lines.push(text); console.log(text); };
+const print = (text = '') => console.log(text);
 const json = (value) => JSON.stringify(value, null, 2);
 function must(ok, text) {
   if (!ok) throw new Error(text);
@@ -91,6 +89,7 @@ async function main() {
   print(json(created.body));
   must(created.status === 201, `ihbar HTTP ${created.status}`);
   const { id, complaintNo } = created.body;
+  must(/^[0-9a-f]{24}$/.test(id), `ihbar kimliği biçimi: ${id}`);
   must(/^CMP-\d{4}-[0-9A-Z]{8}$/.test(complaintNo), `complaintNo biçimi: ${complaintNo}`);
   await sleep(500);
   print();
@@ -155,13 +154,10 @@ async function main() {
   print('SONUÇ: ihbar ve eşitleme turu logları aynı requestId ile eşleşti, statusHistory received → in_review ilerledi');
 }
 
-let code = 0;
 try {
   await main();
 } catch (err) {
   print();
   print(`SONUÇ: HATA: ${err.message}`);
-  code = 1;
+  process.exitCode = 1;
 }
-if (out) writeFileSync(out, `${lines.join('\n')}\n`);
-process.exit(code);

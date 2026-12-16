@@ -14,7 +14,7 @@ Gateway üzerinden geçen gerçek ihbarı (`17`) ayrı betik üretir:
 
 ```bash
 STATUS_STEP_SECONDS=60 docker compose up -d --build --wait
-node services/complaint-soap/scripts/evidence-complaint-flow.mjs docs/evidence/soap/17-gateway-complaint-flow.txt
+node services/complaint-soap/scripts/evidence-complaint-flow.mjs > docs/evidence/soap/17-gateway-complaint-flow.txt
 ```
 
 `evidence-soap.sh` her koşuda yeni bir `clientReferenceNo` ile iki ihbar açar, servisleri durdurmaz, gizli değer okumaz. Her istek `X-Request-Id: k3-10-<zaman>-<adım>` taşır; `08` bu değerlerle süzülür.
