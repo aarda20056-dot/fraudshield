@@ -2,9 +2,8 @@
 
 > **Durum: taslak (Kişi 3).** SOA raporuna girecek bölüm; derleyen Kişi 2'dir ([`decisions.md`](decisions.md) §9). Katman adları hocanın kesin adlarıdır ([`decisions.md`](decisions.md) §13.1).
 >
-> Henüz kapanmayan üç nokta:
+> Henüz kapanmayan iki nokta:
 > - `POST /api/v1/messages/analyze` (REST) gerçek orkestrasyonla ölçüldü ama model `stub` kipinde; `ClassifyMessage` (gRPC) ve analyze'ın `MODEL_BACKEND=real` ölçümü gerçek model (K1-08) gelince alınacak (§4.1).
-> - Ulaşılamayan servis hatalarının (502, 503) canlı çıktısı **ORT-04'te alınacak** (§5.2).
 > - Seçim gerekçeleri (§7) Kişi 1 ve Kişi 2 ile **gözden geçirilecek**; teknik doğruluk onayı PR'da verilir.
 
 Bu bölüm genel protokol bilgisini tekrar etmez. Her ölçüt projedeki bir dosyaya ya da uca dayanır; sayılar bu depodaki betiklerle alınmış gerçek ölçümlerdir. Betikler, ham örnekler ve sonuç dosyaları [`protocol-comparison/`](protocol-comparison/) klasöründedir (Ek A, Ek B).
@@ -167,33 +166,33 @@ Gateway alt servis hatalarını kullanıcıya tek biçimde iletir ([`api-convent
 
 ### 5.2 Ulaşılamayan servis
 
-Paylaşılan konteynerler bu çalışmada durdurulmadı; aşağıdaki gövdeler sözleşmeden alıntıdır. **Canlı çıktı ORT-04'te alınacak** (`docker compose stop complaint-soap` ve `docker compose stop ml-service` ile; [`api-conventions.md`](api-conventions.md) §6 bu denemeyi K2-10'a da yazar).
+İki yanıt da çalışan yığından, ilgili konteyner durdurularak [`capture-unavailable.mjs`](protocol-comparison/capture-unavailable.mjs) ile alınmıştır (2026-12-16, `MODEL_BACKEND=stub`). Bu hataları gateway ürettiği için model kipinden bağımsızdır. Zaman aşımı dahil öteki alt servis hataları: [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md) (K2-10).
 
-complaint-soap kapalıyken `POST /api/v1/complaints` → **502** ([`gateway.yaml`](../contracts/openapi/gateway.yaml), `components.responses`, örnek `unavailable`):
+complaint-soap kapalıyken `POST /api/v1/complaints` → HTTP **502**, 4,0 sn ([`errors/rest-502-complaint-service-unavailable.json`](protocol-comparison/errors/rest-502-complaint-service-unavailable.json)):
 
 ```json
 {
   "code": "COMPLAINT_SERVICE_UNAVAILABLE",
-  "message": "İhbar servisine şu an ulaşılamıyor. İhbarınız kaydedildi, daha sonra yeniden gönderebilirsiniz.",
-  "details": { "complaintId": "6650a0000000000000000123" },
-  "requestId": "4b5c6d7e-8f9a-4b0c-9d1e-3f4a5b6c7d8e"
+  "message": "İhbar servisine şu an ulaşılamıyor. Daha sonra yeniden gönderebilirsiniz.",
+  "details": { "complaintId": "6b22c0bde2ed640e6d9af7a5" },
+  "requestId": "a39482c8-31d5-40e3-b1d6-fd3889a76c47"
 }
 ```
 
-İhbar kaydı `failed` olur, aynı `clientReferenceNo` ile yeniden denenebilir ([`decisions.md`](decisions.md) §13.3).
+İhbar kaydı `failed` oldu. Servis açılınca aynı `messageId` ile yinelenen istek 200 döndü ve **aynı** kayıt `received` oldu; `statusHistory`: `pending → failed → pending → received`. Yeniden deneme aynı `clientReferenceNo` ile yapılır ([`decisions.md`](decisions.md) §13.3).
 
-ml-service kapalıyken ya da model yüklenmemişken (gRPC `UNAVAILABLE`) `POST /api/v1/messages/analyze` → **503** ([`gateway.yaml`](../contracts/openapi/gateway.yaml), `components.responses.MlUnavailable`):
+ml-service kapalıyken (gRPC `UNAVAILABLE`) `POST /api/v1/messages/analyze` → HTTP **503**, 2,0 sn ([`errors/rest-503-ml-unavailable.json`](protocol-comparison/errors/rest-503-ml-unavailable.json)):
 
 ```json
 {
   "code": "ML_UNAVAILABLE",
-  "message": "Sınıflandırma servisine şu an ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
+  "message": "Sınıflandırma servisine ulaşılamıyor.",
   "details": null,
-  "requestId": "2f3a4b5c-6d7e-4f8a-9b9c-1d2e3f4a5b6c"
+  "requestId": "f51c9748-33ba-4b6a-ba46-be98c1405fb8"
 }
 ```
 
-Hiçbir koleksiyona yazılmaz. Buradaki fark protokolün değil iş kuralının sonucudur: ihbar kullanıcının isteğidir ve saklanır (502, yeniden denenebilir), analiz ise sınıflandırma olmadan anlamsızdır (503, kayıt yok).
+Kullanıcının mesaj sayısı istekten önce ve sonra aynı kaldı (1 → 1); servis açılınca aynı istek 200 döndü. Kural gereği hiçbir koleksiyona yazılmaz ([`api-conventions.md`](api-conventions.md) §6). Buradaki fark protokolün değil iş kuralının sonucudur: ihbar kullanıcının isteğidir ve saklanır (502, yeniden denenebilir), analiz ise sınıflandırma olmadan anlamsızdır (503, kayıt yok).
 
 ## 6. Sözleşme ve araç deneyimi
 
@@ -235,7 +234,7 @@ Sonuç: Elle denemesi en kolay olan REST'tir. SOAP, SoapUI sayesinde arayüzden 
 - **Tek makine, küçük örneklem.** Her hedef 100 çağrıyla ve bir kez ölçüldü; istemci ve servisler aynı dizüstü bilgisayarda, Windows üzerinde Docker Desktop port yönlendirmesiyle konuştu. Makinede ilgisiz başka konteynerler de çalışıyordu. Milisaniye altı farklar gürültü düzeyindedir.
 - **Kipler demo kipleri değil.** Ölçümler `MODEL_BACKEND=stub` iken alındı; `SAFE_BROWSING_MODE` yığında tanımlı değildi. Kartın istediği `MODEL_BACKEND=real` değerleri §4.1'de boş bırakıldı.
 - **Boyut ölçümü yalnız gövdeyi kapsar.** HTTP/1.1 başlıkları (SOAP'ta `SOAPAction` dahil) ve HTTP/2 başlık sıkıştırması (HPACK) sayılmadı. Protobuf ölçümü projede kullanılmayan geçici bir `.proto` ile yapıldı; gerçek bir Protobuf sözleşmesi enum ve `Timestamp` kullanarak daha da küçük olurdu.
-- **Ulaşılamayan servis örnekleri sözleşmeden alındı**, canlı çıktı ORT-04'e kaldı (§5.2).
+- **Ulaşılamayan servis süreleri (§5.2) tek denemedir**; gecikme ölçümü olarak okunmamalıdır.
 
 ## 9. ORT-06 sunumu için tek slayt özet
 
@@ -263,6 +262,7 @@ Sonuç: Elle denemesi en kolay olan REST'tir. SOAP, SoapUI sayesinde arayüzden 
 | `errors/rest-400-validation-error.json` | §5.1 REST çıktısı (durum, başlıklar, gövde) |
 | `errors/soap-invalid-request.request.xml`, `.response.xml` | §5.1 SOAP istek ve Fault zarfı |
 | `errors/grpc-invalid-argument.json` | §5.1 gRPC istek ve durum |
+| `errors/rest-502-complaint-service-unavailable.json`, `errors/rest-503-ml-unavailable.json` | §5.2 yanıtlar, kayıt durumu ve servis açılınca yeniden deneme |
 | `results/size.json` | §3 boyutlar, makine bilgisi |
 | `results/latency-*.json` | §4 istatistikler, koşullar ve 100 ham süre |
 | `results/errors.json` | §5.1 özet |
@@ -275,6 +275,7 @@ Yığın ayaktayken (gateway 8080, complaint-soap 8001, ml-service 50051), depo 
 node docs/protocol-comparison/measure-size.mjs
 node docs/protocol-comparison/measure-latency.mjs soap-status   # ayrıca: soap-raw | rest-health | rest-me | rest-analyze | grpc-classify
 node docs/protocol-comparison/capture-errors.mjs
+node docs/protocol-comparison/capture-unavailable.mjs            # complaint-soap ve ml-service'i kısa süre durdurur, sonra açar
 ```
 
-`GATEWAY_URL`, `COMPLAINT_SOAP_URL` ve `ML_SERVICE_ADDRESS` ortam değişkenleri varsayılan adresleri değiştirir. `rest-me`, `rest-analyze` ve `capture-errors.mjs` her koşuda `@example.test` uzantılı geçici bir kullanıcı açar; e-posta ve parola rastgele üretilir, hiçbir dosyaya yazılmaz. `measure-size.mjs` ve `soap-*` hedefleri sabit `clientReferenceNo` kullanır, yeniden koşunca kurum tarafında yeni kayıt açılmaz.
+`GATEWAY_URL`, `COMPLAINT_SOAP_URL` ve `ML_SERVICE_ADDRESS` ortam değişkenleri varsayılan adresleri değiştirir. `rest-me`, `rest-analyze`, `capture-errors.mjs` ve `capture-unavailable.mjs` her koşuda `@example.test` uzantılı geçici bir kullanıcı açar; e-posta ve parola rastgele üretilir, hiçbir dosyaya yazılmaz. `measure-size.mjs` ve `soap-*` hedefleri sabit `clientReferenceNo` kullanır, yeniden koşunca kurum tarafında yeni kayıt açılmaz.
