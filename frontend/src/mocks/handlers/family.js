@@ -242,7 +242,7 @@ export const familyHandlers = [
     const hydrated = mockState.familyAlerts
       .filter((alert) => {
         const joinedMs = protectedJoinedSince.get(alert.protectedUser.userId)
-        return joinedMs !== undefined && new Date(alert.createdAt).getTime() >= joinedMs
+        return joinedMs !== undefined && new Date(alert.createdAt).getTime() > joinedMs
       })
       .map((alert) => {
         const protectedOwner = mockState.users.find((u) => u.id === alert.protectedUser.userId)

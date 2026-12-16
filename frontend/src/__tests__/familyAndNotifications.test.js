@@ -301,7 +301,19 @@ describe('K5-07 FamilyInviteView error handling, MSW alert/notification flow, an
       const lateAlerts = await api.get('/family-alerts')
       expect(lateAlerts.data.items).toHaveLength(0)
 
-      mockState.familyGroups[0].members.at(-1).joinedAt = '2026-12-09T00:00:00Z'
+      mockState.familyGroups[0].members.at(-1).joinedAt = '2026-12-09T09:15:01Z'
+      const exactBoundaryAlerts = await api.get('/family-alerts')
+      expect(
+        exactBoundaryAlerts.data.items.some((a) => a.messageId === '6650a0000000000000000051')
+      ).toBe(false)
+      expect(
+        exactBoundaryAlerts.data.items.some((a) => a.messageId === '6650a0000000000000000053')
+      ).toBe(false)
+      expect(exactBoundaryAlerts.data.items.some((a) => a.messageId === highRiskRes.data.id)).toBe(
+        true
+      )
+
+      mockState.familyGroups[0].members.at(-1).joinedAt = '2026-12-09T09:15:00.999Z'
       const adjustedAlerts = await api.get('/family-alerts')
       expect(
         adjustedAlerts.data.items.some((a) => a.messageId === '6650a0000000000000000051')
