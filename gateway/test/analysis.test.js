@@ -182,3 +182,27 @@ test('Mongo validators accept missing sender and completed steps', { skip: !TEST
     await database.close();
   }
 });
+
+
+test('one analysis records its message, result, statistics and audit event in MongoDB', { skip: !TEST_MONGO_URI }, async () => {
+  const database = await openTestDatabase();
+  try {
+    const db = database.db;
+    const { response, body } = await run({ database: db, recordStats: dbModels.createStatsRecorder(db) });
+    assert.equal(response.status, 200);
+    const { ObjectId } = await import('mongodb');
+    const messageId = new ObjectId(body.id);
+    assert.equal(await db.collection('messages').countDocuments({ _id: messageId }), 1);
+    assert.equal(await db.collection('analysis_results').countDocuments({ messageId }), 1);
+    const stats = await db.collection('daily_stats').findOne({});
+    assert.equal(stats?.totals?.count, 1);
+    assert.equal(await db.collection('risk_events').countDocuments({}), 1);
+    const audit = await db.collection('audit_logs').findOne({ action: 'messages.analyze', 'resource.id': body.id });
+    assert.ok(audit, 'audit event identifies the analyzed message');
+    assert.equal(audit.resource.type, 'message');
+    assert.ok(audit.requestId, 'audit event includes the request ID');
+    assert.equal(await db.collection('audit_logs').countDocuments({}), 1);
+  } finally {
+    await database.close();
+  }
+});

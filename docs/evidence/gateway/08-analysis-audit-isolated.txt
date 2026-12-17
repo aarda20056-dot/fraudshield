@@ -1,0 +1,16 @@
+# K2-08: tek analiz isteğinin MongoDB yazma izi (izole deneme)
+# 2026-12-16; geçici mongo:7.0 konteyneri, test veritabanı.
+# Gateway uygulaması Supertest ile süreç içinde; gRPC test sunucusu gerçek
+# soket kullanır, link-check ve notification yanıtları taklittir. Gerçek model
+# ve ayrı Compose uygulama konteynerleri bu denemede kullanılmadı.
+# Gerçek MongoDB doğrulayıcıları ve gerçek createStatsRecorder kullanıldı.
+
+POST /api/v1/messages/analyze -> HTTP 200
+mongosh: messages ve analysis_results mesaj kimliğiyle; audit_logs action ve
+resource.id ile; daily_stats gün sayacı ve risk_events sayısı sorgulandı.
+
+{"messageId":"6b228d0dce30fbbc41890118","messages":1,"analysis_results":1,"daily_stats":1,"risk_events":1,"audit_logs":1}
+
+Aynı beş koleksiyonun bütünleşik testi gateway/test/analysis.test.js içindedir
+(TEST_MONGO_URI gerekir). Her koşu yeni test veritabanı açar ve sonra siler.
+Bu çıktı gerçek Compose yığını ile son teslim kanıtının yerine geçmez.
