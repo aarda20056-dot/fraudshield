@@ -8,7 +8,7 @@
 | 2. 6 katmanlı SOA tasarımı | Kişi 2 | Yazıldı; slayt karşılaştırması bekliyor |
 | 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | Kişi 1'in bölümü bekleniyor (K1-12) |
 | 4. SOAP ile iletişim | Kişi 3 | Yazıldı |
-| 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Kişi 5'in bölümü bekleniyor (K5-12) |
+| 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı; canlı ekran görüntüleri ve ağ kaydı bekleniyor (ORT-05) |
 | 6. Hazır API | Kişi 2 | Yazıldı |
 | 7. Mimariye uygun API | Kişi 2 | Yazıldı |
 | 8. Protokol karşılaştırması | Kişi 3 | Özet ve ölçüm kaynağı eklendi; gerçek model ölçümü bekliyor |
