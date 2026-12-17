@@ -144,9 +144,9 @@ Ayrıntılar: [`report/soa-k3.md`](report/soa-k3.md) §2 ve §3. `GET /notificat
 
 ### 5.4 Ön yüz
 
-Ön yüz Vue 3, Vuetify ve Pinia ile yazıldı. Yalnız gateway'i çağırır, arkadaki servislerin adresini bilmez. Ekranların ve çağırdıkları uçların listesi: [`frontend/screens.md`](frontend/screens.md) §1.
+Vue 3, Vuetify, Pinia ve Vue Router ile geliştirilen ön yüz, İşletme alanı katmanında kullanıcı, aile üyesi ve yönetici ekranlarını sunar. HTTP çağrıları Axios kullanan servis modüllerinden yalnız gateway'e gider. Mesaj analizi, ihbar ve bildirim kuralları gateway ve ilgili servislerde uygulanır. Başarısız bir ihbarı yeniden gönderen ekran aynı `messageId` ile `POST /complaints` çağrısını tekrarlar. Ekranlar ve uç eşlemeleri [Kişi 5’in rapor girdisinde](https://github.com/aarda20056-dot/fraudshield/blob/7183c9d28415bf2d1385686b8ef844d6df63b547/docs/report/soa-k5.md) ve [`frontend/screens.md`](frontend/screens.md) §1’de yer alır.
 
-> **Eklenecek (Kişi 5, K5-12):** İşletme alanı katmanının ön yüz paragrafı, ekran görüntüleri ve gerçek gateway'e giden isteğin ağ sekmesi görüntüsü.
+> **Canlı demo kanıtı (ORT-05):** `real` ve `live` kiplerinde, `VITE_USE_MOCKS=false` ile çalışan ön yüzün ekran görüntülerini ve gateway çağrısını gösteren ağ sekmesi kaydını ekle.
 
 ## 6. Hazır API: Google Safe Browsing
 
@@ -251,6 +251,6 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | Eksik | Kimden | Bağlı olduğu iş |
 |---|---|---|
 | Model bölümü, ölçümler ve gerçek modelle gRPC kanıtı | Kişi 1 | K1-08, K1-12 |
-| Ön yüz bölümü ve ekran görüntüleri | Kişi 5 | K5-12 |
+| Ön yüzün canlı kip ekran görüntüleri ve ağ sekmesi kaydı | Kişi 5 | K5-12, ORT-05 |
 | Ders slaytındaki katman tanımlarıyla karşılaştırma | Kişi 2 | K2-11 |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
