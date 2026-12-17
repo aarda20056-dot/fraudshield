@@ -53,11 +53,11 @@ Elle toplamaya ek olarak iki açık veri setinden aday alındı. İkisi de CC BY
 | Veri seti | Ham | Aday listesine giren |
 |---|---|---|
 | Agarwal vd., *Fishing for Smishing*, IMC 2025 ([depo](https://github.com/reportsmishing/Smishing-Dataset-IMC25), [makale](https://doi.org/10.1145/3730567.3764431)) | 95 Türkçe mesaj | 52 |
-| [Bulwark Bench TR](https://huggingface.co/datasets/SavienWalker/bulwark-bench-tr), `real_sms` | `fraud` etiketli 129 SMS, 125'i bahis | 34 (30'u bahis) |
+| [Bulwark Bench TR](https://huggingface.co/datasets/SavienWalker/bulwark-bench-tr), `real_sms` | `fraud` etiketli 129 SMS, 125'i bahis | 54 (50'si bahis) |
 
 - Neredeyse aynı olan mesajlardan biri tutuldu.
 - Maskeleme yüzünden okunmayan 4 mesaj elendi.
-- Bahis mesajları 30 ile sınırlandı. K1-04 havuzunda da çok oldukları için modelin fraud'u yalnızca bahisten öğrenmesi istenmez.
+- Bahis mesajları 50 ile sınırlandı (önce 30, 150 ölçütü için 20 daha). K1-04 havuzunda da çok oldukları için modelin fraud'u yalnızca bahisten öğrenmesi istenmez.
 - Veri setlerinin kendi etiketleri kullanılmadı; adaylar `labeling-guide.md`'ye göre elle etiketlenir.
 - `sample_id` değerleri `fr-` ile başlar. Hangi mesajın nereden geldiği yerel `data/labeling/fraud_aday_manifest.csv` dosyasında durur.
 
@@ -66,11 +66,11 @@ Elle toplamaya ek olarak iki açık veri setinden aday alındı. İkisi de CC BY
 | Kaynak | Gerçek `fraud` |
 |---|---|
 | K1-04 havuzu | 51 |
-| Açık veri setleri (bölüm 4) | 66 |
+| Açık veri setleri (bölüm 4) | 86 |
 | Haber ve uyarı yazılarında alıntılanan mesajlar | 22 |
-| **Toplam** | **139** |
-| **Neredeyse aynı olanlar tek sayılınca** | **133** |
+| **Toplam** | **159** |
+| **Neredeyse aynı olanlar tek sayılınca** | **153** |
 
-Hedefe 17 farklı örnek kaldı. Gerçek örneklerin yaklaşık 50'si bahis, bu yüzden eksik kısım öncelikle diğer türlerden tamamlanır.
+En az 150 ölçütü karşılandı. Eksik kısım Bulwark'tan 20 bahis mesajıyla tamamlandı; gerçek örneklerin yaklaşık 70'i bahis. Diğer türlerden (kargo, banka, IBAN, iş ilanı) yeni gerçek mesaj geldikçe eklenir ve bahis payı azaltılır.
 
 İnternette dolaşan "örnek dolandırıcılık mesajı" listeleri gerçek sayılmaz. Gerçekten birine gönderildiği kaynağında görülmeyen mesaj yalnızca `synthetic` olarak kullanılabilir.
