@@ -1,7 +1,7 @@
 """Etiketleme dosyalarının teslim öncesi biçim denetimi ve öz tutarlılık örneklemi (K3-04).
 
 Kurallar docs/labeling-guide.md §5'tendir: UTF-8 CSV, virgülle ayrılmış, sütunlar
-sample_id, text, label; sample_id "tsc-" + 6 hane; label yalnızca normal,
+sample_id, text, label; sample_id "tsc-" ya da "fr-" + 6 hane; label yalnızca normal,
 advertisement ya da fraud. Etiketleme dosyaları ham veri içerdiği için git'e girmez;
 betik onları yalnızca okur ve hiçbir girdi dosyasını değiştirmez.
 
@@ -47,7 +47,7 @@ from pathlib import Path
 
 COLUMNS = ["sample_id", "text", "label"]
 LABELS = ("normal", "advertisement", "fraud")
-SAMPLE_ID = re.compile(r"^tsc-\d{6}$")
+SAMPLE_ID = re.compile(r"^(tsc|fr)-\d{6}$")
 MAX_LISTED = 20
 # Etiketleme dosyalarının durması gereken, .gitignore'daki klasör.
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -126,7 +126,7 @@ def row_errors(row: Row, seen: dict[str, int]) -> list[str]:
     where = f"satır {row.line} ({row.sample_id or 'sample_id yok'})"
     errors = []
     if not SAMPLE_ID.match(row.sample_id):
-        errors.append(f"{where}: sample_id 'tsc-' ve 6 haneli sayı olmalı (tsc-000731)")
+        errors.append(f"{where}: sample_id 'tsc-' ya da 'fr-' ve 6 haneli sayı olmalı (tsc-000731)")
     elif row.sample_id in seen:
         errors.append(f"{where}: sample_id {seen[row.sample_id]}. satırda da var")
     else:

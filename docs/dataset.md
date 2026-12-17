@@ -45,3 +45,18 @@ K1-04'teki 51 örneğin çoğu bahis, cinsel ürün ve "kazandınız" mesajı. B
 Kısa numaralar (4 haneli) ve tutarlar kişisel veri değildir, olduğu gibi kalır.
 
 Dosya: `services/ml-service/data/collected/fraud_real.csv` (sütunlar `sample_id`, `text`, `label`, `source`, `url`). `source` değeri `collected`. Mesaj metinleri içerdiği için git'e girmez.
+
+## 4. Hazır veri setleri
+
+Elle toplamaya ek olarak iki açık veri setinden aday alındı. İkisi de CC BY 4.0, kaynak gösterilir.
+
+| Veri seti | Ham | Aday listesine giren |
+|---|---|---|
+| Agarwal vd., *Fishing for Smishing*, IMC 2025 ([depo](https://github.com/reportsmishing/Smishing-Dataset-IMC25), [makale](https://doi.org/10.1145/3730567.3764431)) | 95 Türkçe mesaj | 52 |
+| [Bulwark Bench TR](https://huggingface.co/datasets/SavienWalker/bulwark-bench-tr), `real_sms` | `fraud` etiketli 129 SMS, 125'i bahis | 34 (30'u bahis) |
+
+- Neredeyse aynı olan mesajlardan biri tutuldu.
+- Maskeleme yüzünden okunmayan 4 mesaj elendi.
+- Bahis mesajları 30 ile sınırlandı. K1-04 havuzunda da çok oldukları için modelin fraud'u yalnızca bahisten öğrenmesi istenmez.
+- Veri setlerinin kendi etiketleri kullanılmadı; adaylar `labeling-guide.md`'ye göre elle etiketlenir.
+- `sample_id` değerleri `fr-` ile başlar. Hangi mesajın nereden geldiği yerel `data/labeling/fraud_aday_manifest.csv` dosyasında durur.
