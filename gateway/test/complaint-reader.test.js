@@ -6,7 +6,7 @@ import { createMemoryStore } from '../src/data/memoryStore.js';
 import { createMongoStore } from '../src/data/mongoStore.js';
 import { createComplaintReader } from '../src/modules/complaints/reader.js';
 import { createComplaintWriter } from '../src/modules/complaints/writer.js';
-import { createComplaintSoapClient } from '../src/clients/complaintSoapClient.js';
+import { ComplaintFaultError, ComplaintTimeoutError, createComplaintSoapClient } from '../src/clients/complaintSoapClient.js';
 import { startComplaintSoap } from './helpers/complaintSoapServer.js';
 import { createComplaintRepository } from '../../services/complaint-soap/src/repository.js';
 import { bearer, buildApp, USER_ID } from './helpers.js';
@@ -35,10 +35,7 @@ test('a message without a sender returns the contract error without submitting a
   assert.equal(soapCalls, 0);
 });
 
-test('real SOAP service: unavailable submission retries with the same reference', async (t) => {
-  const service = await startComplaintSoap();
-  let listening = true;
-  t.after(async () => { if (listening) await service.stop(); });
+function complaintHarness(soap) {
   const messageId = new ObjectId();
   const userId = new ObjectId(USER_ID);
   const message = { _id: messageId, userId, sender: '+905551234567', text: 'Deneme mesajı' };
@@ -51,9 +48,17 @@ test('real SOAP service: unavailable submission retries with the same reference'
     throw new Error(`Unexpected collection: ${name}`);
   } };
   const store = createMemoryStore();
-  const soap = createComplaintSoapClient({ endpoint: service.endpoint });
   const app = buildApp({ complaintReader: createComplaintReader(store), complaintWriter: createComplaintWriter(db, soap, store) });
   const submit = () => request(app).post('/api/v1/complaints').set(bearer('user')).send({ messageId: messageId.toHexString() });
+  return { messageId, store, submit, reportCount: () => reports };
+}
+
+test('real SOAP service: unavailable submission retries with the same reference', async (t) => {
+  const service = await startComplaintSoap();
+  let listening = true;
+  t.after(async () => { if (listening) await service.stop(); });
+  const soap = createComplaintSoapClient({ endpoint: service.endpoint });
+  const { messageId, store, submit, reportCount } = complaintHarness(soap);
 
   await service.stop();
   listening = false;
@@ -63,7 +68,7 @@ test('real SOAP service: unavailable submission retries with the same reference'
   const failed = await store.complaints.get(USER_ID, first.body.details.complaintId);
   assert.equal(failed.status, 'failed');
   assert.equal(failed.clientReferenceNo, messageId.toHexString());
-  assert.equal(reports, 0);
+  assert.equal(reportCount(), 0);
 
   await service.start();
   listening = true;
@@ -76,9 +81,9 @@ test('real SOAP service: unavailable submission retries with the same reference'
   assert.equal(received.status, 'received');
   assert.match(received.rawSoapEnvelope.request, /CreateComplaint/);
   assert.match(received.rawSoapEnvelope.response, /CreateComplaintResponse/);
-  assert.equal(reports, 1);
+  assert.equal(reportCount(), 1);
   assert.equal((await submit()).status, 409);
-  assert.equal(reports, 1);
+  assert.equal(reportCount(), 1);
 });
 
 test('real SOAP and MongoDB: failed complaint retries and both collections agree', { skip: !TEST_MONGO_URI }, async (t) => {
@@ -242,3 +247,41 @@ test('SOAP failure followed by competing retries keeps one complaint and report 
     await close();
   }
 });
+
+
+for (const scenario of [
+  { name: 'ComplaintFault', error: new ComplaintFaultError('INVALID_REQUEST', 'invalid', {
+    rawSoapEnvelope: { request: '<request/>', response: '<fault/>' },
+  }), status: 502, code: 'COMPLAINT_FAULT', faultCode: 'INVALID_REQUEST' },
+  { name: 'SOAP timeout', error: new ComplaintTimeoutError(100, {
+    rawSoapEnvelope: { request: '<request/>', response: null },
+  }), status: 504, code: 'COMPLAINT_SERVICE_TIMEOUT' },
+]) {
+  test(`${scenario.name} returns the contract error, records failed, and retries the same reference`, async () => {
+    const calls = [];
+    const soap = { async createComplaint(input) {
+      calls.push(input);
+      if (calls.length === 1) throw scenario.error;
+      return { complaintNo: 'CMP-2026-ABCDEFGH', receivedAt: new Date(),
+        rawSoapEnvelope: { request: '<retry/>', response: '<ok/>' } };
+    } };
+    const { messageId, store, submit, reportCount } = complaintHarness(soap);
+
+    const first = await submit();
+    assert.equal(first.status, scenario.status);
+    assert.equal(first.body.code, scenario.code);
+    if (scenario.faultCode) assert.equal(first.body.details.faultCode, scenario.faultCode);
+    const failed = await store.complaints.get(USER_ID, first.body.details.complaintId);
+    assert.equal(failed.status, 'failed');
+    assert.equal(failed.clientReferenceNo, messageId.toHexString());
+    assert.deepEqual(failed.rawSoapEnvelope, scenario.error.rawSoapEnvelope);
+    assert.equal(reportCount(), 0);
+
+    const retry = await submit();
+    assert.equal(retry.status, 200);
+    assert.equal(retry.body.id, failed.id);
+    assert.equal(retry.body.status, 'received');
+    assert.equal(calls[1].clientReferenceNo, calls[0].clientReferenceNo);
+    assert.equal(reportCount(), 1);
+  });
+}
