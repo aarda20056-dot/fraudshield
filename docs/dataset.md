@@ -44,6 +44,10 @@ K1-04'teki 51 örneğin çoğu bahis, cinsel ürün ve "kazandınız" mesajı. B
 
 Kısa numaralar (4 haneli) ve tutarlar kişisel veri değildir, olduğu gibi kalır.
 
+Bu biçim yalnızca `fraud`'a değil **bütün kaynaklara** uygulanır (`training/build_dataset.py`, `uniform_text`). Aksi halde `hxxp` ve `X`'li numaralar yalnızca `fraud` sınıfında geçer ve model dolandırıcılığı değil maskeleme biçimini öğrenir. Aynı nedenle K1-06'daki `normalize()` `http`, `hxxp`, `[.]` ve `[LINK]` yazımlarının hepsini aynı belirtece çevirmelidir.
+
+TurkishSMSCollection'daki kişi adları otomatik maskelenmez; mesaj metni içeren dosyalar bu yüzden de yerelde kalır.
+
 Dosya: `services/ml-service/data/collected/fraud_real.csv` (sütunlar `sample_id`, `text`, `label`, `source`, `url`). `source` değeri `collected`. Mesaj metinleri içerdiği için git'e girmez.
 
 ## 4. Hazır veri setleri
@@ -74,3 +78,28 @@ Elle toplamaya ek olarak iki açık veri setinden aday alındı. İkisi de CC BY
 En az 150 ölçütü karşılandı. Eksik kısım Bulwark'tan 20 bahis mesajıyla tamamlandı; gerçek örneklerin yaklaşık 70'i bahis. Diğer türlerden (kargo, banka, IBAN, iş ilanı) yeni gerçek mesaj geldikçe eklenir ve bahis payı azaltılır.
 
 İnternette dolaşan "örnek dolandırıcılık mesajı" listeleri gerçek sayılmaz. Gerçekten birine gönderildiği kaynağında görülmeyen mesaj yalnızca `synthetic` olarak kullanılabilir.
+
+## 6. Sentetik örnekler
+
+`training/synth.py` 12 türde 34 şablondan üçer aday üretir (102). Bağlantılar uydurmadır. Çeşitlemeler: Türkçe karaktersiz yazım, büyük harf, yazım hatası. Adaylar elle elenir: gerçekçi olana `fraud` verilir, olmayan boş bırakılır ve atılır.
+
+Sentetik örnekler yalnızca `train`'dedir ve oradaki `fraud`'un en fazla yarısıdır. 150 gerçek örnek ölçütüne sayılmazlar.
+
+## 7. Zor negatifler
+
+Gerçek banka, kargo, fatura, e-Devlet ve doğrulama kodu mesajları. Bunlar olmazsa model "banka" ya da "kargo" gören her mesaja `fraud` der: TurkishSMSCollection'ın 2.215 normal mesajında hiç bağlantı yok, yalnızca 13'ünde banka ya da hesap, 9'unda kargo geçiyor. Adaylar Bulwark Bench TR'den seçilen 68 mesajdır ve elle etiketlenir.
+
+## 8. Dosyayı üretmek
+
+`services/ml-service` içinden:
+
+```bash
+python -m training.synth generate       # adaylar ve eleme dosyası
+python -m training.synth collect        # elemeden geçenler
+python -m training.build_dataset        # dataset_v1.csv, tablolar ve SHA-256 özeti
+```
+
+- Normalize metnin SHA-256 özeti aynı olan mesajlardan ilki tutulur.
+- Harf üçlülerinin Jaccard benzerliği en az 0,7 olan mesajlar ve aynı şablondan türeyenler tek gruptur; grup bölünmez.
+- Bölme %70 / %15 / %15, sınıf ve kaynağa göre katmanlıdır (tohum 42).
+- 150'den az gerçek `fraud` varsa ya da `train` dışında sentetik kalırsa dosya yazılmaz.
