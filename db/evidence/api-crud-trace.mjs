@@ -35,6 +35,8 @@ async function restoreThresholds() {
   }
 }
 // Ctrl+C: süren istek biter, sonraki adım başlamaz, finally eşikleri geri yükler. İkinci Ctrl+C hemen keser.
+// Ctrl+C çıktıyı yazan tee'yi de kapatır; EPIPE hatası betiği finally'den önce düşürmesin.
+process.stdout.on('error', () => {});
 let stopped = false;
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { stopped = true; });
 
