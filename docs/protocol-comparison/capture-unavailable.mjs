@@ -10,6 +10,9 @@
 //   ml-service açılır          aynı istek                     -> 200
 //
 // DİKKAT: iki konteyneri kısa süre durdurur; yığını başkası kullanırken koşmayın. Hata olsa da ikisi geri açılır.
+// Hedef denetimi: konteynerleri durdurmadan önce GATEWAY_URL'in yerel makinede (localhost, 127.0.0.1, ::1) ve
+// durdurulacak yığının gateway konteynerinin yayımladığı portta olduğu doğrulanır. Böylece API başka bir yığına
+// giderken yerel konteynerler durdurulmaz. Compose projesi COMPOSE_PROJECT_NAME ile seçilir (varsayılan fraudshield).
 // Her koşu geçici bir kullanıcı (bkz. lib.mjs), iki mesaj ve bir ihbar bırakır; belirteç çıktıya yazılmaz.
 // Beklenmeyen sonuçta hiçbir dosya yazılmaz, çıkış kodu 1 olur.
 import { execFileSync } from 'node:child_process';
@@ -17,16 +20,35 @@ import { existsSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { GATEWAY_URL, loginTemporaryUser, machineInfo, writeOut } from './lib.mjs';
 
+function must(ok, text) {
+  if (!ok) throw new Error(text);
+}
+
 // PATH'te aranmaz; yalnız bilinen kurulum yolları (Linux, Docker Desktop macOS ve Windows).
 const docker = [
   '/usr/bin/docker',
   '/usr/local/bin/docker',
   String.raw`C:\Program Files\Docker\Docker\resources\bin\docker.exe`,
 ].find((path) => existsSync(path));
-const container = (action, service) => execFileSync(docker, [action, `fraudshield-${service}-1`], { stdio: 'ignore' });
+const PROJECT = process.env.COMPOSE_PROJECT_NAME ?? 'fraudshield';
+must(/^[a-z0-9][a-z0-9_-]*$/.test(PROJECT), 'COMPOSE_PROJECT_NAME geçersiz');
+const containerName = (service) => `${PROJECT}-${service}-1`;
+const container = (action, service) => execFileSync(docker, [action, containerName(service)], { stdio: 'ignore' });
 
-function must(ok, text) {
-  if (!ok) throw new Error(text);
+// API hedefi ile durdurulacak yığın aynı mı: GATEWAY_URL yerel olmalı ve portu, bu projenin gateway
+// konteynerinin 8080/tcp için yayımladığı portla aynı olmalı.
+function assertSameLocalStack() {
+  const url = new URL(GATEWAY_URL);
+  must(['localhost', '127.0.0.1', '[::1]'].includes(url.hostname), 'GATEWAY_URL yerel değil; bu betik yalnız yerel test yığınında koşar');
+  const port = url.port || (url.protocol === 'https:' ? '443' : '80');
+  let published;
+  try {
+    published = execFileSync(docker, ['port', containerName('gateway'), '8080/tcp'], { encoding: 'utf8' });
+  } catch {
+    throw new Error(`${containerName('gateway')} bulunamadı ya da 8080/tcp yayımlanmamış`);
+  }
+  const ports = published.split(/\r?\n/).map((line) => line.trim().split(':').pop()).filter(Boolean);
+  must(ports.includes(port), `GATEWAY_URL portu (${port}) ${containerName('gateway')} konteynerinin yayımladığı portla eşleşmiyor`);
 }
 
 const health = async () => (await fetch(`${GATEWAY_URL}/health`)).json();
@@ -41,6 +63,7 @@ async function start(service, key) {
 }
 
 must(docker, 'docker bilinen kurulum yollarında bulunamadı (betiğin başındaki liste)');
+assertSameLocalStack();
 const before = await health();
 must(before.services.complaintSoap === 'up' && before.services.mlService === 'up', 'başlamadan önce complaint-soap ve ml-service ayakta olmalı');
 
@@ -115,4 +138,6 @@ writeOut('errors/rest-503-ml-unavailable.json', `${JSON.stringify({
   userMessageCount: { before: countBefore, after: countAfter },
   retryAfterRestart: { status: mlBack.status },
 }, null, 2)}\n`);
-console.log(`502: ${soapDown.durationMs} ms, ihbar ${failed.status} -> ${retried.body.status}; 503: ${mlDown.durationMs} ms, mesaj sayısı ${countBefore} -> ${countAfter}`);
+// Yalnız doğrulanmış değerler basılır: durumlar yukarıda sabitlerle karşılaştırıldı, sayılar Number'a çevrilir.
+const ms = (n) => (Number.isFinite(n) ? Math.round(n) : 0);
+console.log(`502: ${ms(soapDown.durationMs)} ms, ihbar failed -> received; 503: ${ms(mlDown.durationMs)} ms, mesaj sayısı ${ms(countBefore)} -> ${ms(countAfter)}`);
