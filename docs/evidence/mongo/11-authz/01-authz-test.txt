@@ -1,0 +1,64 @@
+# K4-11 yetki testi (authz-test.mongosh.js)
+zaman: 2026-12-15T20:04:24.223Z
+
+| # | Kullanıcı | İşlem | Beklenen | Sonuç | Kod | Not |
+|---|---|---|---|---|---|---|
+| 1 | gateway_rw | `notifications.update` | red | red | 13 | readAt'i yalnız notification servisi yazar |
+| 2 | gateway_rw | `audit_logs.find` | red | red | 13 | audit_logs'u yalnız admin okur |
+| 3 | gateway_rw | `audit_logs.remove` | red | red | 13 | denetim kaydı silinemez |
+| 4 | gateway_rw | `institution_complaints.find` | red | red | 13 | kuruma yalnız SOAP ile |
+| 5 | gateway_rw | `training_samples.find` | red | red | 13 | eğitim verisi ml-service'te |
+| 6 | complaint_soap_rw | `users.find` | red | red | 13 | yalnız institution_complaints |
+| 7 | complaint_soap_rw | `complaints.find` | red | red | 13 | yalnız institution_complaints |
+| 8 | ml_service | `messages.find` | red | red | 13 | mesaj metni yalnız user_feedback kopyasında |
+| 9 | ml_service | `user_feedback.insert` | red | red | 13 | yalnız usedInModelVersion güncellemesi |
+| 10 | analyst_ro | `daily_stats.insert` | red | red | 13 | salt okunur |
+| 11 | analyst_ro | `users.find` | red | red | 13 | maskesiz kullanıcı yerine v_users_masked |
+| 12 | link_check_rw | `messages.find` | red | red | 13 | yalnız link_checks ve blacklisted_domains |
+| 13 | notification_rw | `notification_templates.insert` | red | red | 13 | şablonları seed (admin) yazar |
+| 14 | admin | `audit_logs.find` | izin | izin | 0 | denetim kayıtlarını admin okur |
+| 15 | notification_rw | `notifications.update` | izin | izin | 0 | readAt yazımı |
+| 16 | gateway_rw | `audit_logs.insert` | izin | izin | 121 | her admin yazmasında kayıt |
+| 17 | gateway_rw | `sessions.remove` | izin | izin | 0 | POST /auth/logout |
+| 18 | gateway_rw | `family_groups.update` | izin | izin | 0 | DELETE /family-groups/:id/members/:userId ($pull) |
+| 19 | complaint_soap_rw | `institution_complaints.insert` | izin | izin | 121 | CreateComplaint |
+| 20 | ml_service | `user_feedback.update` | izin | izin | 0 | usedInModelVersion |
+| 21 | analyst_ro | `v_users_masked.find` | izin | izin | 0 | maskeli kullanıcı görünümü |
+| 22 | link_check_rw | `blacklisted_domains.update` | izin | izin | 0 | Safe Browsing eşleşmesi |
+
+13 red + 9 izin senaryosu; SONUÇ: hepsi beklendiği gibi
+
+## db.getUsers() (fraudshield)
+analyst_ro         fs_analyst@fraudshield
+complaint_soap_rw  fs_complaint_soap@fraudshield
+gateway_rw         fs_gateway@fraudshield
+link_check_rw      fs_link_check@fraudshield
+ml_service         fs_ml_service@fraudshield
+notification_rw    fs_notification@fraudshield
+
+## db.getRole('fs_gateway', { showPrivileges: true })
+users                  find, insert, update
+roles                  find
+family_groups          find, insert, update
+devices                find, insert, update
+sessions               find, insert, remove, update
+messages               find, insert, remove
+analysis_results       find, insert, update
+scam_categories        find
+scam_patterns          find
+reported_numbers       find, insert, update
+blacklisted_domains    find
+complaints             find, insert, update
+notifications          find
+user_feedback          find, insert, update
+model_versions         find
+daily_stats            find, insert, update
+risk_events            find, insert
+audit_logs             insert
+education_contents     find
+settings               find, insert, update
+
+## connectionStatus (gateway_rw, showPrivileges)
+kullanıcı: gateway_rw@fraudshield
+roller: fs_gateway@fraudshield
+ayrıcalık satırı: 20
