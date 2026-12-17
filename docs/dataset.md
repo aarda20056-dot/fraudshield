@@ -60,3 +60,17 @@ Elle toplamaya ek olarak iki açık veri setinden aday alındı. İkisi de CC BY
 - Bahis mesajları 30 ile sınırlandı. K1-04 havuzunda da çok oldukları için modelin fraud'u yalnızca bahisten öğrenmesi istenmez.
 - Veri setlerinin kendi etiketleri kullanılmadı; adaylar `labeling-guide.md`'ye göre elle etiketlenir.
 - `sample_id` değerleri `fr-` ile başlar. Hangi mesajın nereden geldiği yerel `data/labeling/fraud_aday_manifest.csv` dosyasında durur.
+
+## 5. Ara durum (2026-12-17)
+
+| Kaynak | Gerçek `fraud` |
+|---|---|
+| K1-04 havuzu | 51 |
+| Açık veri setleri (bölüm 4) | 66 |
+| Haber ve uyarı yazılarında alıntılanan mesajlar | 22 |
+| **Toplam** | **139** |
+| **Neredeyse aynı olanlar tek sayılınca** | **133** |
+
+Hedefe 17 farklı örnek kaldı. Gerçek örneklerin yaklaşık 50'si bahis, bu yüzden eksik kısım öncelikle diğer türlerden tamamlanır.
+
+İnternette dolaşan "örnek dolandırıcılık mesajı" listeleri gerçek sayılmaz. Gerçekten birine gönderildiği kaynağında görülmeyen mesaj yalnızca `synthetic` olarak kullanılabilir.
