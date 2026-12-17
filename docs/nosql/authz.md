@@ -98,11 +98,11 @@ Korumalı her istek sırayla iki denetimden geçer: `authenticate` (JWT geçerli
 | `family:invite` | `POST /family-groups/{id}/invites` | user, admin | `family/index.js` | `{_id}` okunur; U üye değilse 404, kurucu değilse 403 |
 | `family:accept-invite` | `POST /family-invites/{token}/accept` | user, admin | `family/index.js` | `{'invites.token'}` okunur; U'nun e-postası davetle aynı değilse 403 |
 | `family:remove-member` | `DELETE /family-groups/{id}/members/{userId}` | user, admin | `family/index.js` | `{_id}` okunur; U üye değilse 404; U kurucu ya da çıkan kişinin kendisi değilse 403 |
-| `family:read-alerts` | `GET /family-alerts` (#154) | user, admin | `family/index.js` | `family_groups {'members.userId': U}` içinde U'nun `guardian` olduğu gruplar; her `protected` üye için `messages {userId: üye, 'analysis.riskLevel': 'high', createdAt: {$gt: U'nun katılma anı}}` |
-| `notifications:list` | `GET /notifications` (#154) | user, admin | `notifications/index.js` | `notifications {userId: U, channel: 'in_app'}` |
-| `notifications:mark-read` | `PATCH /notifications/{id}/read`, `POST /notifications/read-all` (#154) | user, admin | `notifications/index.js` | gateway yazmaz, U'yu notification servisine iletir: `{_id, userId: U, channel: 'in_app'}` · `{userId: U, channel: 'in_app', readAt: null}` |
-| `notifications:read-preferences` | `GET /users/me/notification-preferences` (#154) | user, admin | `notifications/index.js` | `users {_id: U}` |
-| `notifications:update-preferences` | `PUT /users/me/notification-preferences` (#154) | user, admin | `notifications/index.js` | `users {_id: U}` |
+| `family:read-alerts` | `GET /family-alerts` | user, admin | `family/index.js` | `family_groups {'members.userId': U}` içinde U'nun `guardian` olduğu gruplar; her `protected` üye için `messages {userId: üye, 'analysis.riskLevel': 'high', createdAt: {$gt: U'nun katılma anı}}` |
+| `notifications:list` | `GET /notifications` | user, admin | `notifications/index.js` | `notifications {userId: U, channel: 'in_app'}` |
+| `notifications:mark-read` | `PATCH /notifications/{id}/read`, `POST /notifications/read-all` | user, admin | `notifications/index.js` | gateway yazmaz, U'yu notification servisine iletir: `{_id, userId: U, channel: 'in_app'}` · `{userId: U, channel: 'in_app', readAt: null}` |
+| `notifications:read-preferences` | `GET /users/me/notification-preferences` | user, admin | `notifications/index.js` | `users {_id: U}` |
+| `notifications:update-preferences` | `PUT /users/me/notification-preferences` | user, admin | `notifications/index.js` | `users {_id: U}` |
 | `education:read` | `GET /education-contents`, `GET /education-contents/{slug}` | user, admin | `education/index.js` | kullanıcı verisi yok: yayımlanmış içerik (`publishedAt` dolu) |
 | `stats:read` | `GET /stats/summary`, `GET /stats/weekly-by-category`, `GET /stats/top-reported-numbers`, `GET /stats/malicious-domains` | admin | `stats/index.js` | bilerek süzgeçsiz: toplu sayılar, numaralar maskeli |
 | `admin:read-feedback` | `GET /admin/feedback` | admin | `admin/index.js` | bilerek süzgeçsiz: bütün kullanıcıların onay kuyruğu |
@@ -110,7 +110,7 @@ Korumalı her istek sırayla iki denetimden geçer: `authenticate` (JWT geçerli
 | `admin:read-settings` | `GET /admin/settings` | admin | `admin/index.js` | kullanıcı verisi yok |
 | `admin:update-settings` | `PUT /admin/settings` | admin | `admin/index.js` | kullanıcı verisi yok |
 
-26 izin, 31 uç. (#154) işaretli uçlar o PR birleşene kadar sözleşmedeki örnek yanıtı döner; izin denetimleri bugün de çalışır. `admin` rolü `user` izinlerini de taşır, ama kişisel uçlarda yalnız kendi kayıtlarını görür: süzgeç role bakmaz. Aynı izinlerin kısa listesi ve `roles` seed'inin kaynağı: [`api-conventions.md`](../api-conventions.md) §4.
+26 izin, 31 uç. `admin` rolü `user` izinlerini de taşır, ama kişisel uçlarda yalnız kendi kayıtlarını görür: süzgeç role bakmaz. Aynı izinlerin kısa listesi ve `roles` seed'inin kaynağı: [`api-conventions.md`](../api-conventions.md) §4.
 
 **İzin istemeyen uçlar.** `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` herkese açıktır (`x-role: public`). Son ikisi `userId` yerine yenileme belirtecinin SHA-256 özetiyle çalışır (`sessions {refreshTokenHash}`): 256 bitlik rastgele belirteci bilen, oturumun sahibidir.
 
