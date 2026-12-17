@@ -32,7 +32,7 @@ python services/ml-service/training/split_for_labeling.py
 ```
 
 - `sample_id` = `tsc-` + veri setindeki satır numarası (pandas index, 0'dan; kılavuzdaki örnek numaralarıyla aynı), 6 hane.
-- Birebir aynı 10 metin bir kez etiketlenir; tekrarlar `duplicates.csv`'de, birleştirmede ilk satırın etiketini alır.
+- Birebir aynı 10 metin bir kez etiketlenir; tekrarlar `duplicates.csv`'de durur, birleşik dosyaya girmez.
 - Kalibrasyon kümesi kartta `calibration_100.csv` diye geçer; her etiketleyici diğerinin etiketini görmesin diye aynı 100 mesaj iki ayrı dosyaya yazılır: `calibration_k1.csv`, `calibration_k3.csv`.
 - Sabit tohum (`random_state=42`) ve kaynak dosyanın SHA-256 denetimi sayesinde betiği çalıştıran herkes **aynı** dosyaları alır: Kişi 3 kendi `calibration_k3.csv` ve `part_k3.csv` dosyasını kendisi üretebilir, ham veri paylaşmak gerekmez.
 - Var olan dosyaların üzerine yazmaz (içlerinde etiket olabilir); bilerek yeniden üretmek için `--force`.
@@ -49,6 +49,8 @@ python services/ml-service/training/agreement.py \
 ```
 
 Cohen kappa (hedef ≥ 0,70), yüzde uyum ve 3x3 uyuşmazlık matrisini Markdown olarak yazar (`reports/labeling-summary.md`'ye kopyalanır). Uyuşmayan ve boş satırlar `disagreements.csv`'ye `final_label` sütunu boş olarak çıkar; karar oturumunda doldurulur. Çıkış kodu: 0 hedef tuttu, 1 hedefin altında, 2 dosya hatası.
+
+**4. Sonuç:** birleşik etiketler `data/labeled/spam_relabeled.csv` (`sample_id`, `text`, `label`), etiketleyen `data/labeled/labelers.csv` (`sample_id`, `labeler`: `k1`, `k3` ya da ortak karar için `k1+k3`). İkisi de git'e girmez. Sayılar, uyum ölçüleri ve dosya özetleri: [`reports/labeling-summary.md`](reports/labeling-summary.md).
 
 ## Kurulum (Python 3.11)
 
