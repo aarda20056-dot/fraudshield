@@ -48,3 +48,5 @@ Kaggle kopyası aynı dosyadır ama indirmek için Kaggle hesabı gerekir. Sabit
 ### Spam içindeki dolandırıcılık oranı (K1-05 için)
 
 Spam sınıfından rastgele 100 mesaj (`random_state=42`) `docs/labeling-guide.md` karar ağacıyla okundu: 95 `advertisement`, 2 `fraud`, 3 kararsız. Spam havuzunun neredeyse tamamı gerçek işletme reklamı; dolandırıcılık oranı yaklaşık **%2-5**, yani 2.536 spam mesajından yaklaşık **50-125 fraud** örneği beklenir. Bu sayı modelin fraud sınıfı için yetmez: K1-05'teki en az 150 gerçek dolandırıcılık örneği toplama ve sentetik örnek üretme adımları zorunludur.
+
+**K1-04 sonucu (2026-12-17):** havuzun tamamı etiketlendi, 2.526 mesajın **51'i `fraud`** (%2,0). Ayrıntı: [`reports/labeling-summary.md`](../reports/labeling-summary.md).
