@@ -90,21 +90,21 @@ const meta = { takenAt: machineInfo().takenAt, modes: before.modes };
 
 // --- complaint-soap kapalı
 const message = await call('POST', '/messages/analyze', text);
-must(message.status === 200, `hazırlık analizi HTTP ${message.status}`);
+must(message.status === 200, 'hazırlık analizi 200 dönmedi');
 const complaintBody = { messageId: message.body.id };
 let soapDown;
 let failed;
 try {
   container('stop', 'complaint-soap');
   soapDown = await call('POST', '/complaints', complaintBody);
-  must(soapDown.status === 502 && soapDown.body.code === 'COMPLAINT_SERVICE_UNAVAILABLE', `502 beklenirken: ${JSON.stringify(soapDown)}`);
+  must(soapDown.status === 502 && soapDown.body.code === 'COMPLAINT_SERVICE_UNAVAILABLE', 'complaint-soap kapalıyken 502 COMPLAINT_SERVICE_UNAVAILABLE gelmedi');
   failed = (await call('GET', `/complaints/${soapDown.body.details.complaintId}`)).body;
-  must(failed.status === 'failed', `ihbar failed beklenirken ${failed.status}`);
+  must(failed.status === 'failed', 'ihbar failed olmadı');
 } finally {
   await start('complaint-soap', 'complaintSoap');
 }
 const retried = await call('POST', '/complaints', complaintBody);
-must(retried.status === 200 && retried.body.status === 'received', `yeniden deneme: ${JSON.stringify(retried)}`);
+must(retried.status === 200 && retried.body.status === 'received', 'yeniden deneme received olmadı');
 must(retried.body.id === failed.id, 'yeniden deneme başka bir ihbar kaydı açtı');
 const recovered = (await call('GET', `/complaints/${failed.id}`)).body;
 
@@ -115,14 +115,14 @@ let countAfter;
 try {
   container('stop', 'ml-service');
   mlDown = await call('POST', '/messages/analyze', text);
-  must(mlDown.status === 503 && mlDown.body.code === 'ML_UNAVAILABLE', `503 beklenirken: ${JSON.stringify(mlDown)}`);
+  must(mlDown.status === 503 && mlDown.body.code === 'ML_UNAVAILABLE', 'ml-service kapalıyken 503 ML_UNAVAILABLE gelmedi');
   countAfter = (await call('GET', '/messages')).body.total;
-  must(Number.isInteger(countBefore) && countAfter === countBefore, `mesaj sayısı değişti: ${countBefore} -> ${countAfter}`);
+  must(Number.isInteger(countBefore) && countAfter === countBefore, 'ml-service kapalıyken mesaj sayısı değişti');
 } finally {
   await start('ml-service', 'mlService');
 }
 const mlBack = await call('POST', '/messages/analyze', text);
-must(mlBack.status === 200, `ml-service açıldıktan sonra analiz HTTP ${mlBack.status}`);
+must(mlBack.status === 200, 'ml-service açıldıktan sonra analiz 200 dönmedi');
 
 writeOut('errors/rest-502-complaint-service-unavailable.json', `${JSON.stringify({
   ...meta,
@@ -138,6 +138,5 @@ writeOut('errors/rest-503-ml-unavailable.json', `${JSON.stringify({
   userMessageCount: { before: countBefore, after: countAfter },
   retryAfterRestart: { status: mlBack.status },
 }, null, 2)}\n`);
-// Yalnız doğrulanmış değerler basılır: durumlar yukarıda sabitlerle karşılaştırıldı, sayılar Number'a çevrilir.
-const ms = (n) => (Number.isFinite(n) ? Math.round(n) : 0);
-console.log(`502: ${ms(soapDown.durationMs)} ms, ihbar failed -> received; 503: ${ms(mlDown.durationMs)} ms, mesaj sayısı ${ms(countBefore)} -> ${ms(countAfter)}`);
+// Konsola yanıttan gelen hiçbir değer yazılmaz: yalnız yukarıda doğrulanan sabit sonuçlar. Ölçümler JSON dosyalarında.
+console.log('502: ihbar failed -> received (aynı kayıt); 503: mesaj sayısı değişmedi. Çıktılar: docs/protocol-comparison/errors/');
