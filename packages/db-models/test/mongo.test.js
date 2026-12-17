@@ -144,6 +144,31 @@ test('MongoDB ile', { skip: !URI && 'TEST_MONGO_URI verilmedi' }, async (t) => {
     evidence.complaints = doc;
   });
 
+  await t.test('ihbar koleksiyonları: category en çok 64 karakter, veritabanında ve modelde (#96)', async () => {
+    const at = new Date();
+    const samples = [
+      [models.Complaint, () => ({
+        userId: owner._id, messageId: new mongoose.Types.ObjectId(), clientReferenceNo: hex(24),
+        status: 'pending', statusHistory: [{ status: 'pending', at }], createdAt: at,
+      })],
+      [models.InstitutionComplaint, () => ({
+        complaintNo: `CMP-2026-${hex(8).toUpperCase()}`, clientReferenceNo: hex(24), reportedNumber: '+905550000123',
+        messageText: 'Deneme', reporterId: 'u-1', status: 'RECEIVED', receivedAt: at, updatedAt: at,
+      })],
+    ];
+    for (const [Model, base] of samples) {
+      const collection = Model.collection.collectionName;
+      const allowed = { ...base(), category: 'a'.repeat(64) };
+      const tooLong = { ...base(), category: 'a'.repeat(65) };
+      // Sürücüyle doğrudan yazılır: kararı Mongoose değil sunucudaki doğrulayıcı verir.
+      const { insertedId } = await db.collection(collection).insertOne({ ...allowed });
+      await assert.rejects(db.collection(collection).insertOne({ ...tooLong }), (err) => err.code === 121, collection);
+      await db.collection(collection).deleteOne({ _id: insertedId });
+      await assert.doesNotReject(new Model(allowed).validate(), collection);
+      await assert.rejects(new Model(tooLong).validate(), /category/, collection);
+    }
+  });
+
   await t.test('user_feedback: aynı kullanıcı + mesaj için ikinci kayıt reddediliyor (#137)', async () => {
     const message = await models.SmsMessage.findOne({ sender: '+905550000123' });
     const base = { userId: owner._id, messageId: message._id, messageText: message.text, isCorrect: false, suggestedLabel: 'fraud' };

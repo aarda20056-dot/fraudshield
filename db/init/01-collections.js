@@ -160,7 +160,7 @@ const SCHEMAS = {
   }, ['domain', 'source', 'isActive', 'addedAt']),
 
   complaints: doc({
-    userId: OID, messageId: OID, reportedNumber: STR, category: SLUG,
+    userId: OID, messageId: OID, reportedNumber: STR, category: { ...SLUG, maxLength: 64 }, // WSDL Category ile aynı (#96)
     clientReferenceNo: HEX24, complaintNo: nullable(COMPLAINT_NO), // SOAP dönmeden önce null
     status: en(COMPLAINT_STATUS),
     statusHistory: arr(obj({ status: en(COMPLAINT_STATUS), at: DATE, note: nullable(STR) }, ['status', 'at']), { minItems: 1 }),
@@ -170,7 +170,7 @@ const SCHEMAS = {
   }, ['userId', 'messageId', 'category', 'clientReferenceNo', 'status', 'statusHistory', 'createdAt']),
 
   institution_complaints: doc({
-    complaintNo: COMPLAINT_NO, clientReferenceNo: HEX24, reportedNumber: STR, messageText: STR, category: SLUG,
+    complaintNo: COMPLAINT_NO, clientReferenceNo: HEX24, reportedNumber: STR, messageText: STR, category: { ...SLUG, maxLength: 64 },
     reporterId: STR, status: en(INSTITUTION_STATUS), receivedAt: DATE, updatedAt: DATE,
   }, ['complaintNo', 'clientReferenceNo', 'reportedNumber', 'messageText', 'category', 'reporterId', 'status', 'receivedAt', 'updatedAt']),
 
