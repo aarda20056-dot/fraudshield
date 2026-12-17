@@ -20,7 +20,11 @@
     "test:contracts": "node --test \"tests/contracts/*.test.mjs\"",
     "check:contracts": "npm run lint:openapi && npm run test:contracts",
     "seed": "node db/seed/seed.js",
-    "seed:check": "node db/seed/check.js"
+    "seed:check": "node db/seed/check.js",
+    "e2e:wait": "node tests/e2e/wait-for-stack.mjs",
+    "e2e:up": "docker compose up -d --wait && node tests/e2e/wait-for-stack.mjs",
+    "test:e2e": "node tests/e2e/wait-for-stack.mjs && node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
+    "test:e2e:unit": "node --test \"tests/e2e/lib/*.test.mjs\""
   },
   "devDependencies": {
     "@redocly/cli": "2.90.0",
