@@ -101,6 +101,7 @@ Komutlardaki `<parola>` `.env` içindeki değerdir; buraya yazılmaz. mongosh ko
 | K7 | Demo hesapları hazır, aralarında aile grubu yok | Aşağıdaki mongosh denetimi | `demoHesap: 2`, `aileGrubu: 0` |
 | K8 | `STATUS_STEP_SECONDS` varsayılanda | `docker compose exec complaint-soap printenv STATUS_STEP_SECONDS` | `60` |
 | K9 | Elle ilerletme betiği konteynerde | `docker compose exec complaint-soap node scripts/advance-status.js` | Kullanım satırı, çıkış kodu 2 (argüman yok) |
+| K10 | Veritabanı doğrulayıcıları güncel `main` ile aynı | `docker cp db/init/01-collections.js fraudshield-mongo:/tmp/01-collections.js` sonra `docker compose exec -T mongo sh -c 'mongosh --quiet -u admin -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin fraudshield --file /tmp/01-collections.js'` | Son satır `toplam: 23 collection + 1 timeseries`; veri silinmez, betik tekrar çalıştırılabilir |
 
 **K6 ve K7 için mongosh denetimi** (yalnız okur):
 
@@ -128,6 +129,7 @@ K2, K3, K8 ve K9 komutları da aynı gün aynı yığında denendi. O yığında
 | K4 Mailpit dolu | Mailpit arayüzünde (8025) bütün iletileri silin. (öneri) API ile: `curl -s -X DELETE http://localhost:8025/api/v1/messages`; bu uç depoda denenmedi, kullanmadan önce provada doğrulayın |
 | K5 kip `stub` / `mock` | `.env` içinde `MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`, `VITE_USE_MOCKS=false`; sonra `docker compose up -d --build --wait` |
 | K6 seed eksik ya da K7'de aile grubu var | `npm run seed -- --reset` (tam seed; `db/seed/README.md`), sonra `npm run seed:check` ve K7 yeniden. `--reset` 22 koleksiyonu boşaltır; demo hesapları yeniden oluşur ve seed onları hiçbir gruba koymaz |
+| K10 atlanırsa | Volume eski bir şemayla kurulduysa yeni alan kuralları veritabanına gelmez. 2026-12-18 provasında `messages.sender = null` eski doğrulayıcıya takıldı, analiz 500 döndü (gateway logunda `Document failed validation`, kod 121). K10 komutu bunu veri silmeden düzeltir |
 | K8 değer farklı | `.env` içindeki `STATUS_STEP_SECONDS` satırını silin ya da `60` yapın, `docker compose up -d complaint-soap` |
 | Herhangi bir servis `down` | §2.5'teki yeniden başlatma komutu |
 
