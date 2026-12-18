@@ -17,7 +17,7 @@ Bilgi için başka eşikler:
 
 | Eşik | Yakalanan `fraud` | Yanlış alarm (`fraud` olmayan) | `normal` | `advertisement` | Bonus olmadan yakalanan |
 |---|---|---|---|---|---|
-| 30 | 20/24 (%83) | 5/716 (%1) | 3/342 (%1) | 2/374 (%1) | 20/24 (%83) |
+| 30 | 20/24 (%83) | 4/716 (%1) | 2/342 (%1) | 2/374 (%1) | 20/24 (%83) |
 | 50 | 19/24 (%79) | 3/716 (%0) | 2/342 (%1) | 1/374 (%0) | 18/24 (%75) |
 
 ![risk_score dağılımı](risk-distribution-v1.png)
@@ -37,8 +37,8 @@ Zor negatiflerden `normal` etiketli doğrulama kodu ve banka mesajları (bütün
 | Bölme | Mesaj | En yüksek risk_score | Kalıp bonusu alan | 70 ve üstü (risk, bonus) |
 |---|---|---|---|---|
 | train | 21 | 9 | 0 | yok |
-| val | 3 | 26 | 0 | yok |
-| test | 9 | 73 | 0 | `neg-000036` (73, +0) |
+| val | 3 | 28 | 0 | yok |
+| test | 9 | 76 | 0 | `neg-000036` (76, +0) |
 
 - Kalıp bonusu bu mesajlardan 0 tanesine puan ekliyor: bonus gerçek bildirimleri yukarı **itmiyor**.
 - 70 ve üstü: 1 mesaj; puanın tamamı modelin olasılığından geliyor (bonus 0). Kalıplarla düzeltilecek bir şey değil, model hatası (`reports/error-analysis.md` §4, gerçek banka bildirimi). Ölçüt bu mesajda **tutmadı**.
@@ -49,25 +49,25 @@ Katsayılar kullanıcıya gösterilmez; yalnızca kalıp listesindeki boşluklar
 
 | Kelime | Katsayı | Kalıp var mı |
 |---|---|---|
-| `nedeniyle` | 1.48 | aday |
-| `<AMOUNT>` | 1.42 | belirteç |
-| `bonusu` | 1.27 | aday |
+| `nedeniyle` | 1.47 | aday |
+| `<AMOUNT>` | 1.44 | belirteç |
+| `bonusu` | 1.28 | aday |
 | `<SHORT_URL>` | 1.18 | belirteç |
-| `saat` | 1.16 | aday |
+| `saat` | 1.17 | aday |
 | `yatirim` | 1.09 | aday |
-| `iban` | 1.07 | aday |
-| `saat icinde` | 1.07 | aday |
+| `saat icinde` | 1.08 | aday |
+| `iban` | 1.08 | aday |
 | `iade` | 1.04 | aday |
-| `kullanicisi` | 1.02 | aday |
-| `bahis` | 0.97 | aday |
-| `icin` | 0.96 | aday |
-| `uzerinden` | 0.94 | aday |
-| `trbet` | 0.93 | aday |
-| `cekim` | 0.92 | aday |
-| `uye` | 0.91 | aday |
+| `kullanicisi` | 1.04 | aday |
+| `icin` | 0.98 | aday |
+| `bahis` | 0.98 | aday |
+| `uzerinden` | 0.97 | aday |
+| `uye` | 0.92 | aday |
+| `cekim` | 0.91 | aday |
 | `kazandiniz` | 0.91 | aday |
 | `su iban` | 0.90 | aday |
-| `<URL> b000` | 0.90 | belirteç |
-| `icra` | 0.87 | aday |
+| `trbet` | 0.90 | aday |
+| `<URL> b000` | 0.89 | belirteç |
+| `cinsel` | 0.88 | aday |
 
 Model belirteçleri (`<SHORT_URL>`, `<AMOUNT>` ...) kalıp olamaz, aday sayılmaz.
