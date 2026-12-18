@@ -254,3 +254,9 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | Ön yüzün canlı kip ekran görüntüleri ve ağ sekmesi kaydı | Kişi 5 | K5-12, ORT-05 |
 | Ders slaytındaki katman tanımlarıyla karşılaştırma | Kişi 2 | K2-11 |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
+
+### 11.1 ORT-07 demo girdisi
+
+1. Demo öncesinde `GET /health` çıktısında `status: ok`, `modes.modelBackend: real`, `modes.safeBrowsingMode: live` ve beş servisin de `up` olduğunu doğrula. Ön yüzü `VITE_USE_MOCKS=false` ile derle. Tarayıcıda sahte kip uyarısının görünmediğini ve ağ sekmesinde isteklerin gateway'in `/api/v1` uçlarına gittiğini kaydet.
+2. M-SAFE için [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) dosyasındaki Google test adresli SMS'i, kanıttaki örnek gönderenle analiz et. İlk istekte bu URL için geçerli bir kara liste veya önbellek kaydı bulunmadığında `riskLevel: high`, `links[].verdict: malicious` ve `links[].source: safe_browsing` beklenir. Kayıt geçerliyken tekrarda `source: blacklist` beklenir. Teknik ayrıntıda `classify`, `link_check`, `reported_number`, `persist` ve `notify` adımlarını göster. Mesajın etiketi ve tetikleyicileri model çıktısına bağlıdır.
+3. Normal, reklam ve dolandırıcılık örneklerinin beklenen alanlarını Kişi 1'in K1-12 gerçek model doğrulamasından sonra ekle.
