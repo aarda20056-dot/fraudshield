@@ -143,4 +143,6 @@ K1-06 hata analizinde yanlış sınıflanan mesajlar okunurken Kişi 1, etiketi 
 | `fr-000035` | test | `advertisement` | `normal` | Başvuru bilgilendirmesi, satış yok |
 | `tsc-003181` | val | `normal` | `advertisement` | Şirketin kendi özellik tanıtımı; etiket TurkishSMSCollection'dan geliyordu |
 
-`fr-000028` ("Twitter giriş kodun …", eksik metin) incelendi, `fraud` olarak kaldı. Düzeltme öncesi özet: `69e0374e447cc1624ef0eade31488ecf9e2e3b78cf215969e252b6facabab015`.
+`fr-000028` ("Twitter giriş kodun …", eksik metin) incelendi, `fraud` olarak kaldı.
+
+Bu beş mesaj modelin yanlış bildikleri arasından seçildi; yalnızca hatalara bakarak düzeltmek ölçümü bir miktar iyimser gösterir (testte etkisi macro-F1 0,904 → 0,905). **Bundan sonra test bölmesindeki etiketler yalnızca model hatasına bakılarak düzeltilmez; düzeltme gerekirse test bölmesinden rastgele bir örneklemle birlikte yapılır** (Kişi 3 incelemesi, #197). Düzeltme öncesi özet: `69e0374e447cc1624ef0eade31488ecf9e2e3b78cf215969e252b6facabab015`.

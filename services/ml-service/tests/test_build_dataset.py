@@ -48,6 +48,7 @@ def test_uniform_text_masks_and_defangs():
     assert clean("hxxps://a.com ve ornek[.]com/a") == "hxxps://a.com ve ornek[.]com/a"
     assert clean("Ara 0532 123 45 67") == "Ara 0532XXXXXXX"
     assert clean("Ara 08501234567") == "Ara 0850XXXXXXX"
+    assert clean("Ara 0412 123 45 67") == "Ara 0412XXXXXXX"  # 04xx alan kodlari (Kisi 3 incelemesi)
     assert clean("TR12 0001 0002 0003 0004 0005 06 hesaba") == "TR" + "X" * 24 + " hesaba"
     assert clean("TC 12345678901 no") == "TC XXXXXXXXXXX no"
     assert clean("Sayin [...] borcunuz 1.250,00 TL, kod 123456, 4440724") == "Sayin borcunuz 1.250,00 TL, kod 123456, 4440724"

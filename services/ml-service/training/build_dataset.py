@@ -54,7 +54,7 @@ MIN_REAL_FRAUD = 150
 NORMAL_GROUP = 2
 
 TLD = r"(?:com|net|org|ly|me|co|app|xyz|info|link|site|vip|bet|live|tr|cc|io|gl|click|shop|online|to|biz|mobi)"
-PHONE = re.compile(r"(?<!\d)((?:\+?90 ?)?0?\(?[2358]\d{2}\)?)[ .-]?\d{3}[ .-]?\d{2}[ .-]?\d{2}(?!\d)")
+PHONE = re.compile(r"(?<!\d)((?:\+?90 ?)?0?\(?[2-58]\d{2}\)?)[ .-]?\d{3}[ .-]?\d{2}[ .-]?\d{2}(?!\d)")
 IBAN = re.compile(r"\bTR ?\d{2}(?: ?\d){22}(?!\d)", re.IGNORECASE)
 TC_NO = re.compile(r"(?<!\d)[1-9]\d{10}(?!\d)")
 BARE_DOMAIN = re.compile(rf"(?<![\w/@.:\-\]])((?:[\w-]+\.)+)({TLD})\b", re.IGNORECASE)
