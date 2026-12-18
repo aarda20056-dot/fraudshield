@@ -1,0 +1,228 @@
+/* ═════════════════════ TANITIM ═════════════════════ */
+.lp {
+  position: relative;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--ink);
+}
+:where(.lp) .wrap {
+  width: min(1180px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+.lp h1,
+.lp h2,
+.lp h3 {
+  font-family: var(--f-display);
+  letter-spacing: -0.03em;
+}
+:where(.lp) .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.8rem 0.42rem 0.65rem;
+  border-radius: var(--r-pill);
+  background: var(--navy-soft);
+  color: var(--navy);
+}
+:where(.lp) .eyebrow::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--navy);
+}
+:where(.lp) .h2 {
+  font-size: clamp(2rem, 4.4vw, 3.3rem);
+  line-height: 1.05;
+  font-weight: 700;
+  margin: 0.9rem 0 0.8rem;
+}
+:where(.lp) .h2 em {
+  font-style: normal;
+  color: var(--ink-4);
+}
+:where(.lp) .lead {
+  color: var(--mut);
+  font-size: var(--fs-7);
+  max-width: 38rem;
+}
+:where(.lp) .sec {
+  padding: clamp(4.5rem, 9vw, 8rem) 0;
+}
+/* düğmeler */
+:where(.lp) .btn {
+  position: relative;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0 1.4rem;
+  border-radius: var(--r-lg);
+  font: 600 var(--fs-5) var(--f-display);
+  letter-spacing: -0.01em;
+  transition:
+    transform var(--t-fast) var(--ease),
+    box-shadow var(--t-fast),
+    background-color var(--t-fast),
+    filter var(--t-fast);
+}
+:where(.lp) .btn > svg.arw {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.33rem;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.16);
+  transition: transform var(--t-fast) var(--ease);
+}
+:where(.lp) .btn:has(> svg.arw) {
+  padding-right: 0.75rem;
+}
+:where(.lp) .btn:hover > svg.arw {
+  transform: translateX(3px);
+}
+:where(.lp) .btn-main {
+  background: linear-gradient(180deg, var(--navy-up), var(--navy));
+  color: var(--on-dark);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(4, 12, 24, 0.32),
+    0 1px 2px rgba(14, 26, 43, 0.28),
+    0 10px 22px -12px rgba(30, 58, 95, 0.7);
+}
+:where(.lp) .btn-main:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(4, 12, 24, 0.32),
+    0 2px 4px rgba(14, 26, 43, 0.25),
+    0 16px 28px -12px rgba(30, 58, 95, 0.75);
+}
+:where(.lp) .btn-main:active {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+  box-shadow: inset 0 2px 5px rgba(4, 12, 24, 0.4);
+}
+:where(.lp) .btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--ring-2), var(--e1);
+}
+:where(.lp) .btn-ghost:hover {
+  background: var(--tint);
+  transform: translateY(-1px);
+  box-shadow: var(--ring-3), var(--e2);
+}
+:where(.lp) .btn-ghost:active {
+  transform: translateY(1px);
+  background: var(--tint-2);
+}
+:where(.lp) .btn-ghost > svg.arw {
+  background: var(--tint-2);
+}
+/* üst çubuk */
+:where(.lp) .nav {
+  position: fixed;
+  inset: 1rem 0 auto;
+  z-index: 50;
+  pointer-events: none;
+}
+:where(.lp) .nav-pill {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(1080px, 100% - 1.5rem);
+  margin-inline: auto;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: var(--r-xl);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--rule);
+  box-shadow: var(--e3);
+}
+:where(.lp) .nav-pill::after {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  right: 1.1rem;
+  bottom: -1px;
+  height: 2px;
+  border-radius: var(--r-xs);
+  background: var(--navy);
+  transform: scaleX(var(--sp, 0));
+  transform-origin: left;
+}
+:where(.lp) .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font: 700 var(--fs-5) var(--f-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+:where(.lp) .brand svg {
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+}
+:where(.lp) .nav-links {
+  display: flex;
+  gap: 1.6rem;
+  margin-left: auto;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: var(--fs-4);
+}
+:where(.lp) .nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  transition: color var(--t-fast);
+}
+:where(.lp) .nav-links a:hover {
+  color: var(--navy-up);
+}
+:where(.lp) .nav-cta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+:where(.lp) .nav-cta .btn {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: var(--fs-4);
+  border-radius: var(--r-md);
+}
+:where(.lp) .nav-cta .btn:has(> svg.arw) {
+  padding-right: 0.6rem;
+}
+:where(.lp) .nav-cta .btn > svg.arw {
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0.28rem;
+  border-radius: var(--r-sm);
+}
+:where(.lp) .nav-in {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+:where(.lp) .nav-in:hover {
+  color: var(--navy-up);
+}
+@media (max-width: 900px) {
+  :where(.lp) .nav-links,
+  :where(.lp) .nav-in {
+    display: none;
+  }
+  :where(.lp) .nav-pill {
+    justify-content: space-between;
+  }
+}
