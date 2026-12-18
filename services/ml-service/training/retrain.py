@@ -153,6 +153,10 @@ def run(db, *, dry_run: bool) -> dict:
         return summary
 
     version = next_version(parent, {d["version"] for d in db[ex.MODELS].find({}, {"version": 1})})
+    folder = MODELS_DIR / version
+    if folder.exists():
+        raise RetrainError(f"{folder} zaten var ama model_versions'ta {version} yok (yarım kalmış bir koşu?): "
+                           "klasörü inceleyip kaldırın; veritabanına dokunulmadı")
     train_x, train_y, train_docs = load_split(db, "train")
     train_x += [item["text"] for item in plan["accepted"]]
     train_y += [item["label"] for item in plan["accepted"]]
@@ -176,19 +180,15 @@ def run(db, *, dry_run: bool) -> dict:
         summary["result"] = "dry-run: veritabanına ve models/ altına yazılmadı"
         return summary
 
+    # Yazma sırası (Kişi 4, #204): önce dosyalar, sonra model_versions, en son örnekler ve geri bildirim
+    # işaretleri; aktif sürüm en son değişir. Arada bir adım hata verirse geri bildirimler işaretsiz kalır
+    # ve bir sonraki koşu onları yeniden okur.
     trained_at = datetime.datetime.now(datetime.timezone.utc)
     feedback_ids = [fid for item in plan["accepted"] for fid in item["feedbackIds"]]
     docs = [sample_doc(item, version) for item in plan["accepted"]]
-    db[ex.SAMPLES].bulk_write(
-        [UpdateOne({"textHash": d["textHash"]}, {"$set": d, "$setOnInsert": {"createdAt": trained_at}}, upsert=True) for d in docs],
-        ordered=False,
-    )
-    db[FEEDBACK].update_many({"_id": {"$in": feedback_ids}, "usedInModelVersion": None},
-                             {"$set": {"usedInModelVersion": version}})
-
     train_hash = hashlib.sha256("".join(sorted(ex.text_hash(t) + y for t, y in zip(train_x, train_y))).encode()).hexdigest()
     class_counts = {label: Counter(train_y)[label] for label in LABELS}
-    folder = MODELS_DIR / version
+
     folder.mkdir(parents=True, exist_ok=False)
     joblib.dump(model, folder / "model.joblib")
     metadata = {
@@ -199,6 +199,7 @@ def run(db, *, dry_run: bool) -> dict:
         "sklearnVersion": sklearn.__version__, "trainedAt": trained_at.isoformat(timespec="seconds"),
     }
     (folder / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     db[ex.MODELS].insert_one({
         "version": version, "parentVersion": parent, "feedbackCount": len(feedback_ids),
         "algorithm": parent_doc["algorithm"], "hyperparams": hyperparams,
@@ -208,6 +209,12 @@ def run(db, *, dry_run: bool) -> dict:
                     "val": {k: val[k] for k in ("macroF1", "fraudRecall")}},
         "sklearnVersion": sklearn.__version__, "isActive": False, "trainedAt": trained_at,
     })
+    db[ex.SAMPLES].bulk_write(
+        [UpdateOne({"textHash": d["textHash"]}, {"$set": d, "$setOnInsert": {"createdAt": trained_at}}, upsert=True) for d in docs],
+        ordered=False,
+    )
+    db[FEEDBACK].update_many({"_id": {"$in": feedback_ids}, "usedInModelVersion": None},
+                             {"$set": {"usedInModelVersion": version}})
     if promoted:
         ex.activate(db, version)
     summary["result"] = f"{version} kaydedildi" + (" ve aktif yapıldı" if promoted else ", terfi etmedi (aktif sürüm değişmedi)")

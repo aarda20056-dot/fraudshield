@@ -169,6 +169,28 @@ def test_next_version_skips_existing():
     assert rt.next_version("v1.0", {"v1.0", "v1.1", "v1.2"}) == "v1.3"
 
 
+def snapshot(db):
+    return copy.deepcopy([c.docs for c in db.values()])
+
+
+def test_existing_model_folder_stops_before_any_database_write(world, tmp_path):
+    (tmp_path / "v1.1").mkdir()  # yarım kalmış bir koşudan kalan klasör
+    before = snapshot(world)
+    with pytest.raises(rt.RetrainError, match="zaten var"):
+        rt.run(world, dry_run=False)
+    assert snapshot(world) == before
+
+
+def test_failed_model_insert_leaves_feedback_unmarked(world, monkeypatch):
+    def boom(doc):
+        raise RuntimeError("insert_one başarısız")
+    monkeypatch.setattr(world[ex.MODELS], "insert_one", boom)
+    with pytest.raises(RuntimeError):
+        rt.run(world, dry_run=False)
+    assert all(d.get("usedInModelVersion") is None for d in world[rt.FEEDBACK].docs)
+    assert count_feedback_samples(world) == 0
+
+
 def test_run_needs_an_active_version(world):
     world[ex.MODELS].docs[0]["isActive"] = False
     with pytest.raises(rt.RetrainError, match="aktif sürüm yok"):
