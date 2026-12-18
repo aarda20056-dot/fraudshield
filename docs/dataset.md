@@ -110,24 +110,37 @@ Dosya `services/ml-service/data/processed/dataset_v1.csv` (git dışı). Sütunl
 
 | | |
 |---|---|
-| SHA-256 | `69e0374e447cc1624ef0eade31488ecf9e2e3b78cf215969e252b6facabab015` |
-| Satır | 5.020 (5.038 okundu, 18 yinelenen atıldı) |
+| SHA-256 | `ef1e1aa45e4a09dbfc647da44c32b98ddbf3703185f911a31f4000d7a9cde652` |
+| Satır | 5.019 (5.038 okundu, 18 yinelenen atıldı, 1 etiket düzeltmesiyle çıkarıldı) |
 | Yakın kopya grubu | 4.502, en büyüğü 16 mesaj |
 
 | Sınıf | `turkish_sms` | `collected` | `synthetic` | Toplam |
 |---|---|---|---|---|
-| `normal` | 2218 | 69 | 0 | 2287 |
-| `advertisement` | 2459 | 18 | 0 | 2477 |
-| `fraud` | 50 | 108 | 98 | 256 |
+| `normal` | 2217 | 69 | 0 | 2286 |
+| `advertisement` | 2460 | 18 | 0 | 2478 |
+| `fraud` | 50 | 107 | 98 | 255 |
 
 | Bölme | `normal` | `advertisement` | `fraud` | Toplam | Sentetik |
 |---|---|---|---|---|---|
 | `train` | 1599 | 1733 | 207 | 3539 | 98 |
-| `val` | 344 | 372 | 25 | 741 | 0 |
-| `test` | 344 | 372 | 24 | 740 | 0 |
+| `val` | 342 | 374 | 24 | 740 | 0 |
+| `test` | 345 | 371 | 24 | 740 | 0 |
 
-- Gerçek `fraud`: 158 (ölçüt en az 150). Sentetik 98, `train`'deki gerçek `fraud` 109: sentetik payı yarıdan az.
+- Gerçek `fraud`: 157 (ölçüt en az 150). Sentetik 98, `train`'deki gerçek `fraud` 109: sentetik payı yarıdan az.
 - Test bölmesinde sentetik örnek sayısı 0 (betik çıktısı, son tablo). Betik bu sayı 0 değilse dosyayı yazmaz.
-- Gerçek `fraud` içinde bahis: `train` 47/109, `val` 9/25, `test` 7/24.
+- Gerçek `fraud` içinde bahis: `train` 47/109, `val` 9/24, `test` 7/24.
 - Testte 24 `fraud` örneği var; recall'da bir mesaj yaklaşık 4 puan eder. K1-06 sonuçları bu belirsizlikle okunmalı.
-- `collected` `normal` ve `advertisement` satırları: 67 zor negatif ve açık veri setlerinden gelip `fraud` çıkmayan 20 aday.
+- `collected` `normal` ve `advertisement` satırları: 67 zor negatif ve açık veri setlerinden gelip `fraud` çıkmayan 20 aday (biri düzeltmeyle `advertisement` oldu).
+
+### Etiket düzeltmeleri
+
+K1-06 hata analizinde yanlış sınıflanan mesajlar okunurken Kişi 1, etiketi tartışmalı beş mesaja kılavuza göre yeniden baktı. Dördünde karar değişti. Kararlar `data/labeled/label_overrides.csv` dosyasında (sample_id, label, reason, decided_by); betik bunları **bölmeden sonra** uygular, yani başka hiçbir satırın bölmesi değişmez.
+
+| sample_id | Bölme | Önceki | Yeni | Neden |
+|---|---|---|---|---|
+| `fr-000050` | val | `fraud` | çıkarıldı | Metin eksik, ne istediği okunmuyor |
+| `fr-000036` | val | `normal` | `advertisement` | Kılavuza göre yeniden bakıldı |
+| `fr-000035` | test | `advertisement` | `normal` | Başvuru bilgilendirmesi, satış yok |
+| `tsc-003181` | val | `normal` | `advertisement` | Şirketin kendi özellik tanıtımı; etiket TurkishSMSCollection'dan geliyordu |
+
+`fr-000028` ("Twitter giriş kodun …", eksik metin) incelendi, `fraud` olarak kaldı. Düzeltme öncesi özet: `69e0374e447cc1624ef0eade31488ecf9e2e3b78cf215969e252b6facabab015`.

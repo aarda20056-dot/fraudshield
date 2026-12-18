@@ -7,6 +7,8 @@ Girdiler (services/ml-service/data/, git'e girmez):
   collected/fraud_real.csv           elle etiketlenmiş gerçek fraud, source collected
   collected/other_real.csv           elle etiketlenmiş normal ve advertisement (zor negatifler dahil)
   collected/synthetic.csv            elemeden geçen sentetik örnekler (training/synth.py)
+  labeled/label_overrides.csv        sonradan düzeltilen etiketler (sample_id, label, reason, decided_by);
+                                     label boşsa satır çıkarılır
 
 Adımlar:
 
@@ -16,7 +18,9 @@ Adımlar:
 3. Yakın kopyalar ve aynı şablondan türeyenler tek grup olur; grup bölünmez.
 4. Gruplar sınıf ve kaynağa göre katmanlı olarak train / val / test'e dağıtılır (%70 / %15 / %15).
    İçinde sentetik olan grup train'e gider: testte sentetik örnek de, onun yakın kopyası da olmaz.
-5. Sentetik sayısı train'deki gerçek fraud sayısını geçerse fazlası atılır.
+5. Etiket düzeltmeleri bölmeden sonra uygulanır: düzeltilen satır bölmesinde kalır, diğer
+   satırların bölmesi değişmez. Böylece düzeltme öncesi ve sonrası model aynı testte karşılaştırılır.
+6. Sentetik sayısı train'deki gerçek fraud sayısını geçerse fazlası atılır.
 
 Kullanım (services/ml-service içinden):
   python -m training.build_dataset            # dosya varsa üzerine yazmaz
@@ -110,6 +114,25 @@ def load_sources(data: Path, *, check_hash: bool = True) -> list[dict]:
         }
         for r in rows
     ]
+
+
+def apply_overrides(rows: list[dict], data: Path) -> tuple[list[dict], dict]:
+    """labeled/label_overrides.csv'deki kararları uygular. Bilinmeyen sample_id ya da geçersiz etiket hatadır."""
+    path = data / "labeled" / "label_overrides.csv"
+    if not path.exists():
+        return rows, {"changed": 0, "removed": 0}
+    decisions = {}
+    for r in read_csv(path):
+        if r["sample_id"] in decisions:
+            raise ValueError(f"{path.name}: {r['sample_id']} iki kez var")
+        if r["label"] and r["label"] not in LABELS:
+            raise ValueError(f"{path.name}: {r['sample_id']} için label '{r['label']}' geçersiz")
+        decisions[r["sample_id"]] = r["label"]
+    unknown = sorted(set(decisions) - {r["sample_id"] for r in rows})
+    if unknown:
+        raise ValueError(f"{path.name}: veri setinde olmayan sample_id: {unknown[:5]}")
+    kept = [{**r, "label": decisions.get(r["sample_id"], r["label"])} for r in rows if decisions.get(r["sample_id"], r["label"])]
+    return kept, {"changed": sum(1 for v in decisions.values() if v), "removed": len(rows) - len(kept)}
 
 
 def validate(rows: list[dict]) -> None:
@@ -227,6 +250,7 @@ def build(data: Path, *, check_hash: bool = True, min_real_fraud: int = MIN_REAL
     rows, dropped = deduplicate(rows)
     groups = group_rows(rows)
     assign_splits(groups)
+    rows, overrides = apply_overrides(rows, data)
     before_cap = len(rows)
     rows = sorted(cap_synthetic(rows), key=lambda r: r["sample_id"])
     check_result(rows, min_real_fraud=min_real_fraud)
@@ -237,6 +261,7 @@ def build(data: Path, *, check_hash: bool = True, min_real_fraud: int = MIN_REAL
         "groups": len(groups),
         "largest_group": max(map(len, groups)),
         "synthetic_dropped": before_cap - len(rows),
+        "overrides": overrides,
     }
 
 
@@ -285,6 +310,7 @@ def main(argv: list[str] | None = None, data: Path = DATA_DIR) -> int:
     print(f"{info['loaded']} satır okundu, {info['duplicates']} yinelenen atıldı, "
           f"{info['synthetic_dropped']} fazla sentetik atıldı → {len(rows)} satır")
     print(f"{info['groups']} grup, en büyüğü {info['largest_group']} mesaj")
+    print(f"Etiket düzeltmesi: {info['overrides']['changed']} değişti, {info['overrides']['removed']} çıkarıldı")
     for conflict in info["label_conflicts"]:
         print("UYARI: aynı metin farklı etiketli: {} ({}) / {} ({})".format(*conflict))
     print(tables(rows))

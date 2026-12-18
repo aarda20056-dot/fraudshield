@@ -102,6 +102,25 @@ def test_real_copy_of_synthetic_never_reaches_test():
     assert rows[3]["split"] == rows[-1]["split"] == "train"
 
 
+def test_overrides_change_labels_and_remove_rows_without_moving_splits(data):
+    before = {r["sample_id"]: r for r in build.build(data, check_hash=False, min_real_fraud=38)[0]}
+    write(data / "labeled" / "label_overrides.csv", ["sample_id", "label", "reason", "decided_by"],
+          [("tsc-000000", "advertisement", "test", "Kisi 1"), ("fr-000001", "", "metin eksik", "Kisi 1")])
+    rows, info = build.build(data, check_hash=False, min_real_fraud=38)
+    after = {r["sample_id"]: r for r in rows}
+    assert info["overrides"] == {"changed": 1, "removed": 1}
+    assert after["tsc-000000"]["label"] == "advertisement" and "fr-000001" not in after
+    real = [i for i in after if not i.startswith("syn-")]
+    assert all(after[i]["split"] == before[i]["split"] for i in real)
+
+
+@pytest.mark.parametrize(("line", "message"), [(("yok-000001", "fraud", "", ""), "olmayan"), (("tsc-000000", "spam", "", ""), "geçersiz")])
+def test_overrides_reject_unknown_ids_and_labels(data, line, message):
+    write(data / "labeled" / "label_overrides.csv", ["sample_id", "label", "reason", "decided_by"], [line])
+    with pytest.raises(ValueError, match=message):
+        build.build(data, check_hash=False, min_real_fraud=38)
+
+
 def test_build_stops_below_real_fraud_minimum(data):
     with pytest.raises(ValueError, match="en az 41"):
         build.build(data, check_hash=False, min_real_fraud=41)
