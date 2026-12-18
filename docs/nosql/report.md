@@ -137,7 +137,7 @@ Veritabanında 23 standart koleksiyon ve 1 zaman serisi koleksiyonu vardır. Mon
 | İstatistik | `daily_stats`, `risk_events` | Günlük özet, zaman serisi |
 | Yönetim | `audit_logs`, `education_contents`, `settings` | Denetim izi, eğitim içeriği, ayarlar |
 
-Her koleksiyonun alanları, örnek belgesi ve tasarım gerekçesi [data-model.md](data-model.md) §2'dedir.
+Her koleksiyonun alanları, örnek belgesi ve tasarım gerekçesi [data-model.md](data-model.md) §2'dedir. Hangi servisin hangi koleksiyonu yazıp okuduğu Ek C'dedir.
 
 ### 3.1 Şema doğrulama
 
@@ -519,7 +519,7 @@ Hiçbir servis yerleşik `readWrite` rolünü kullanmaz. Her servisin rolü kole
 
 Amaç, bir servis ele geçirilse bile zararı sınırlamaktır. Örneğin gateway'in veritabanı parolası çalınsa bile saldırgan `audit_logs` içindeki kayıtları okuyamaz, değiştiremez ve silemez.
 
-Koleksiyon bazında tam matris [authz.md](authz.md) §2'dedir.
+Koleksiyon bazında tam matris Ek D'dedir.
 
 ### 11.2 Sınama
 
@@ -630,3 +630,78 @@ bash db/evidence/export-samples.sh    # koleksiyon başına 3 örnek belge (docs
 | Yetkilendirme | [authz.md](authz.md) |
 | API üzerinden CRUD | [api-crud.md](api-crud.md) |
 | Grafik ve pipeline eşlemesi | [stats-mapping.md](stats-mapping.md) |
+
+## Ek C. Servis–koleksiyon sahiplik matrisi
+
+**Y** = yazar (insert/update/delete), **O** = okur, **Y/O** = ikisi. Gateway modülleri ayrı sütunlardır; hepsi `gateway_rw` veritabanı kullanıcısıyla bağlanır. Kaynak: [data-model.md](data-model.md) §4.
+
+| Koleksiyon | auth | messages | complaints | family | notifications (modül) | stats | education | admin | link-check | notification (servis) | complaint-soap | ml-service | seed | admin DB kullanıcısı |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| users | Y/O | | | O | Y (preferences) | | | | | O | | | Y | |
+| roles | O | | | | | | | | | | | | Y | |
+| family_groups | | | | Y/O | | | | | | O | | | Y | |
+| devices | Y/O | | | | | | | | | | | | | |
+| sessions | Y/O | | | | | | | | | | | | | |
+| messages | | Y/O | O | O | | O | | O | | | | | Y | |
+| analysis_results | | Y/O | | | | O | | | | | | | Y | |
+| link_checks | | | | | | | | | Y/O | | | | | |
+| scam_categories | | | | | | O | O | | | | | | Y | |
+| scam_patterns | | O | | | | | | | | | | O | Y | |
+| reported_numbers | | O | Y/O | | | O | | | | | | | Y | |
+| blacklisted_domains | | | | | | O | | | Y/O | | | | Y | |
+| complaints | | | Y/O | | | O | | | | | | | Y | |
+| institution_complaints | | | | | | | | | | | Y/O | | Y | |
+| notifications | | | | | O | | | | | Y/O | | | Y | |
+| notification_templates | | | | | | | | | | O | | | Y | |
+| user_feedback | | Y | | | | | | Y/O | | | | Y/O (usedInModelVersion) | Y | |
+| training_samples | | | | | | | | | | | | Y/O | | |
+| model_versions | | O | | | | O | | O | | | | Y/O | | |
+| daily_stats | | Y | | | | O | | | | | | | Y | |
+| risk_events | | Y | | | | O | | | | | | | Y | |
+| audit_logs | Y | | Y | | | | | Y | | | | | Y | O |
+| education_contents | | | | | | | O | | | | | | Y | |
+| settings | | O | | | | | | Y/O | | | | | Y | |
+
+Denetim: 24 satırın her birinde en az bir Y ve en az bir O vardır. `training_samples` ve `model_versions` satırlarında seed yazmaz, aktarım yalnız Kişi 1'dedir. `notifications` koleksiyonunu (readAt dahil) yalnız notification servisi yazar. Seed yalnız demo geçmişi için doldurur (K4-05). `audit_logs` koleksiyonunu gateway yazar, `admin` DB kullanıcısı okur. `complaint-soap` yalnız `institution_complaints` koleksiyonuna dokunur.
+
+## Ek D. Rol-ayrıcalık matrisi
+
+Her servis kullanıcısının tek bir özel rolü vardır (`fs_<servis>`). Kısaltmalar: **O** find (okuma; aggregate, count ve `$lookup` dahil), **E** insert, **G** update, **S** remove, **İ** createIndex. "—" erişim yok. Gerekçeler: [authz.md](authz.md) §2.
+
+| Kullanıcı | Rol |
+|---|---|
+| `gateway_rw` | `fs_gateway` |
+| `link_check_rw` | `fs_link_check` |
+| `notification_rw` | `fs_notification` |
+| `complaint_soap_rw` | `fs_complaint_soap` |
+| `ml_service` | `fs_ml_service` |
+| `analyst_ro` | `fs_analyst` |
+| `admin` (admin DB) | `root` (kurulum, seed, kanıt betikleri, `audit_logs` okuma) |
+
+| Koleksiyon | `gateway_rw` | `link_check_rw` | `notification_rw` | `complaint_soap_rw` | `ml_service` | `analyst_ro` | `admin` |
+|---|---|---|---|---|---|---|---|
+| `users` | OEG | — | O | — | — | — | tümü |
+| `roles` | O | — | — | — | — | — | tümü |
+| `family_groups` | OEG | — | O | — | — | — | tümü |
+| `devices` | OEG | — | — | — | — | — | tümü |
+| `sessions` | OEGS | — | — | — | — | — | tümü |
+| `messages` | OES | — | — | — | — | — | tümü |
+| `analysis_results` | OEG | — | — | — | — | O | tümü |
+| `link_checks` | — | OEG | — | — | — | — | tümü |
+| `scam_categories` | O | — | — | — | — | O | tümü |
+| `scam_patterns` | O | — | — | — | O | — | tümü |
+| `reported_numbers` | OEG | — | — | — | — | O | tümü |
+| `blacklisted_domains` | O | OEG | — | — | — | O | tümü |
+| `complaints` | OEG | — | — | — | — | — | tümü |
+| `institution_complaints` | — | — | — | OEGİ | — | — | tümü |
+| `notifications` | O | — | OEGİ | — | — | — | tümü |
+| `notification_templates` | — | — | O | — | — | — | tümü |
+| `user_feedback` | OEG | — | — | — | OG | — | tümü |
+| `training_samples` | — | — | — | — | OEGS | — | tümü |
+| `model_versions` | O | — | — | — | OEG | O | tümü |
+| `daily_stats` | OEG | — | — | — | — | O | tümü |
+| `audit_logs` | E | — | — | — | — | — | tümü |
+| `education_contents` | O | — | — | — | — | — | tümü |
+| `settings` | OEG | — | — | — | — | — | tümü |
+| `risk_events` | OE | — | — | — | — | O | tümü |
+| `v_users_masked` | — | — | — | — | — | O | tümü |

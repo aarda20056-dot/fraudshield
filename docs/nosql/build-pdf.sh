@@ -39,6 +39,8 @@ cat > "$WORK/report.html" <<EOF
   h3 { font-size: 12pt; margin-top: 12pt; } h2, h3 { page-break-after: avoid; }
   table { border-collapse: collapse; margin: 6pt 0; width: 100%; font-size: 9pt; page-break-inside: avoid; }
   th, td { border: 1px solid #bbb; padding: 3pt 5pt; vertical-align: top; text-align: left; } th { background: #f0f0f0; }
+  /* Çok sütunlu tablolar (Ek C, Ek D) sayfa genişliğini aşmasın: küçük yazı, hücre içinde satır kırma. */
+  table.wide { font-size: 6pt; } table.wide, table.long { page-break-inside: auto; } table.wide th, table.wide td { padding: 2pt 2pt; overflow-wrap: anywhere; } table.wide code { font-size: 5.8pt; }
   code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f4f4f4; padding: 0 2pt; }
   pre { background: #f6f8fa; padding: 6pt; font-size: 8.3pt; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
   pre code { background: none; padding: 0; }
@@ -54,6 +56,10 @@ $(cat "$WORK/body.html")
     const pre = el.closest('pre') || el;
     const div = document.createElement('div'); div.className = 'mermaid'; div.textContent = pre.textContent;
     (pre.closest('section.js-render-needs-enrichment') || pre.closest('div.highlight') || pre).replaceWith(div);
+  }
+  for (const t of document.querySelectorAll('table')) {
+    if (t.rows[0]?.cells.length > 8) t.classList.add('wide');
+    if (t.rows.length > 20) t.classList.add('long'); // uzun tablo sayfa arasında bölünebilir
   }
   mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
   await mermaid.run();
