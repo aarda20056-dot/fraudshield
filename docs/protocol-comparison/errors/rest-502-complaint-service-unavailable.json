@@ -1,0 +1,61 @@
+{
+  "takenAt": "2026-12-16T16:47:56.742Z",
+  "modes": {
+    "modelBackend": "stub",
+    "safeBrowsingMode": "mock"
+  },
+  "stopped": "complaint-soap",
+  "request": "POST /api/v1/complaints  {\"messageId\":\"6b22c0bde2ed640e6d9af7a1\"}",
+  "status": 502,
+  "durationMs": 4015,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "x-request-id": "a39482c8-31d5-40e3-b1d6-fd3889a76c47"
+  },
+  "body": {
+    "code": "COMPLAINT_SERVICE_UNAVAILABLE",
+    "message": "İhbar servisine şu an ulaşılamıyor. Daha sonra yeniden gönderebilirsiniz.",
+    "details": {
+      "complaintId": "6b22c0bde2ed640e6d9af7a5"
+    },
+    "requestId": "a39482c8-31d5-40e3-b1d6-fd3889a76c47"
+  },
+  "complaintAfterFailure": {
+    "id": "6b22c0bde2ed640e6d9af7a5",
+    "status": "failed",
+    "statusHistory": [
+      {
+        "status": "pending",
+        "note": null
+      },
+      {
+        "status": "failed",
+        "note": "COMPLAINT_SERVICE_UNAVAILABLE"
+      }
+    ]
+  },
+  "retryAfterRestart": {
+    "request": "POST /api/v1/complaints  {\"messageId\":\"6b22c0bde2ed640e6d9af7a1\"}",
+    "status": 200,
+    "complaintStatus": "received",
+    "sameComplaint": true,
+    "statusHistory": [
+      {
+        "status": "pending",
+        "note": null
+      },
+      {
+        "status": "failed",
+        "note": "COMPLAINT_SERVICE_UNAVAILABLE"
+      },
+      {
+        "status": "pending",
+        "note": null
+      },
+      {
+        "status": "received",
+        "note": "CreateComplaint OK"
+      }
+    ]
+  }
+}
