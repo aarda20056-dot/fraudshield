@@ -1,4 +1,4 @@
-"""ml-service gRPC sunucusu (K1-03).
+"""ml-service gRPC sunucusu (K1-03, gerçek model K1-08).
 
 Sözleşme: contracts/proto/classifier.proto, açıklaması docs/grpc-contract.md.
 Çalıştırma (services/ml-service klasöründen, gen/ PYTHONPATH'te):
@@ -7,8 +7,17 @@ Sözleşme: contracts/proto/classifier.proto, açıklaması docs/grpc-contract.m
 
 Ortam değişkenleri (docker-compose.yml ile aynı adlar):
     GRPC_PORT      dinlenecek port, varsayılan 50051 (adres her zaman 0.0.0.0)
-    MODEL_BACKEND  stub | real. stub: kural tabanlı sınıflandırıcı (stub-0.1).
-                   real: gerçek model, K1-08'de gelir. Başka değerde servis açılmaz.
+    MODEL_BACKEND  stub | real. stub: kural tabanlı sınıflandırıcı (stub-0.1), kalıplar dosyadan.
+                   real: TF-IDF + LR modeli, kalıplar MongoDB scam_patterns'tan. Başka değerde
+                   servis açılmaz.
+    MODEL_DIR      real: model klasörü, varsayılan services/ml-service/models
+    MODEL_VERSION  real: yüklenecek sürüm, varsayılan v1.0 (MODEL_DIR/<sürüm>/model.joblib)
+    MONGO_URI      real: ml_service kullanıcısıyla bağlantı dizesi (veritabanı fraudshield)
+
+Açılış (docs/grpc-contract.md §1): model ve kalıplar bir kez yüklenir, bir ısınma tahmini yapılır,
+sunucu ancak bundan sonra dinlemeye başlar ve health SERVING döner. Model ya da kalıplar
+yüklenemezse süreç çıkış kodu 1 ile kapanır; sessizce stub kipine düşülmez. İstemci bağlanamaz,
+UNAVAILABLE alır (gateway: 503 ML_UNAVAILABLE); compose restart ile yeniden denenir.
 """
 from __future__ import annotations
 
@@ -20,6 +29,7 @@ import sys
 import threading
 import time
 from concurrent import futures
+from pathlib import Path
 
 import grpc
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
@@ -31,20 +41,45 @@ import classifier_pb2_grpc as pb_grpc
 from app.classifier.base import BaseClassifier
 
 MAX_TEXT_CHARS = 2000
+DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
+DEFAULT_MODEL_VERSION = "v1.0"
+WARMUP_TEXT = "Merhaba, yarın saat 10'da toplantı var."
 SERVICE_NAME = pb.DESCRIPTOR.services_by_name["ClassifierService"].full_name
 LABEL_TO_ENUM = {"normal": pb.LABEL_NORMAL, "advertisement": pb.LABEL_ADVERTISEMENT, "fraud": pb.LABEL_FRAUD}
 
 log = logging.getLogger("ml-service")
 
 
-def build_classifier(backend: str) -> BaseClassifier:
+class StartupError(RuntimeError):
+    """Servis açılamıyor; main() çıkış kodu 1 ile kapanır."""
+
+
+def build_classifier(backend: str, env=os.environ) -> tuple[BaseClassifier, dict]:
+    """Sınıflandırıcıyı ve açılış loguna girecek bilgiyi (kalıp sayısı ve kaynağı) döndürür."""
     if backend == "stub":
         from app.classifier.rule_based import RuleBasedClassifier
 
-        return RuleBasedClassifier()
+        classifier = RuleBasedClassifier()
+        return classifier, {"patterns": len(classifier.patterns), "pattern_source": "file"}
     if backend == "real":
-        raise SystemExit("MODEL_BACKEND=real henüz yok (K1-08). Şimdilik MODEL_BACKEND=stub kullanın.")
-    raise SystemExit(f"bilinmeyen MODEL_BACKEND: {backend!r} (stub | real)")
+        from app.classifier.tfidf_lr import ModelLoadError, TfidfLrClassifier, load_model
+        from app.pattern_store import COLLECTION, PatternStoreError, load_active_patterns
+
+        version = env.get("MODEL_VERSION", DEFAULT_MODEL_VERSION)
+        try:
+            model = load_model(Path(env.get("MODEL_DIR", DEFAULT_MODEL_DIR)), version)
+            patterns = load_active_patterns(env.get("MONGO_URI", ""))
+        except (ModelLoadError, PatternStoreError) as exc:
+            raise StartupError(str(exc)) from exc
+        return TfidfLrClassifier(model, patterns, version), {"patterns": len(patterns), "pattern_source": f"mongodb:{COLLECTION}"}
+    raise StartupError(f"bilinmeyen MODEL_BACKEND: {backend!r} (stub | real)")
+
+
+def warm_up(classifier: BaseClassifier) -> float:
+    """İlk tahmin (önbellekler, tembel yüklemeler) istemci beklemeden yapılır; süreyi ms döndürür."""
+    started = time.perf_counter()
+    classifier.predict(WARMUP_TEXT)
+    return round((time.perf_counter() - started) * 1000, 1)
 
 
 def log_event(**fields) -> None:
@@ -122,11 +157,18 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)
     port = int(os.environ.get("GRPC_PORT", "50051"))
     backend = os.environ.get("MODEL_BACKEND", "stub")
-    classifier = build_classifier(backend)
+    try:
+        classifier, info = build_classifier(backend)
+        warmup_ms = warm_up(classifier)
+    except Exception as exc:  # yığın izi yalnız logda; istemciye bir şey sızmaz, servis hiç açılmaz
+        log_event(event="start_failed", model_backend=backend, error=str(exc)[:300])
+        log.debug("açılış hatası", exc_info=True)
+        sys.exit(1)
 
     server, health_servicer, bound = create_server(classifier, port)
     server.start()
-    log_event(event="start", port=bound, model_backend=backend, model_version=classifier.model_version)
+    log_event(event="start", port=bound, model_backend=backend, model_version=classifier.model_version,
+              warmup_ms=warmup_ms, **info)
 
     stopped = threading.Event()
 

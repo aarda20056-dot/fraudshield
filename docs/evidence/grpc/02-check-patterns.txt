@@ -1,0 +1,6 @@
+# K1-08: patterns/scam_patterns.json ile scam_patterns koleksiyonu (2026-12-18T16:11Z, seed: npm run seed, ml_service kullanıcısıyla okundu)
+
+$ MONGO_URI=<ml_service> python services/ml-service/scripts/check_patterns.py
+dosya 71 kayıt, koleksiyon 71 kayıt (70 etkin)
+aynı
+(çıkış kodu 0)

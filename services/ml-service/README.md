@@ -177,6 +177,21 @@ Boş ya da yalnızca boşluk olan metin: `Code: InvalidArgument, Message: text b
 - Olasılıklar etiket başına sabittir. `risk_score` gerçek modelle aynı formülle hesaplanır (aşağıda).
 - TurkishSMSCollection üzerinde (yerel deneme): 2.215 Normal mesajın hiçbiri `fraud` olarak işaretlenmedi; 2.536 Spam mesajından 18'i `fraud` (çoğu yasa dışı bahis, `docs/labeling-guide.md` S1).
 
+### Gerçek model (K1-08)
+
+`MODEL_BACKEND=real` iken servis açılırken bir kez:
+
+1. `MODEL_DIR/<MODEL_VERSION>/model.joblib` yüklenir (compose'ta `services/ml-service/models` salt okunur olarak `/models`'a bağlanır). Sürüm adı `v<sayı>.<sayı>` olmalı; `metadata.json`'daki sürüm ve scikit-learn sürümü serviste kurulu olanla aynı olmalı.
+2. `scam_patterns` koleksiyonundan `isActive: true` kalıplar okunur (`MONGO_URI`, `ml_service` kullanıcısı, veritabanı `fraudshield`). Sıfır kalıp ya da bağlantı hatası açılışı durdurur.
+3. Bir ısınma tahmini yapılır; sunucu ancak ondan sonra dinler ve health `SERVING` döner.
+
+Biri yüklenemezse süreç `{"event": "start_failed", ...}` logu yazıp çıkış kodu 1 ile kapanır; stub kipine düşmez, compose `restart` ile yeniden dener. Başarılı açılış logu: `{"event": "start", "model_backend": "real", "model_version": "v1.0", "patterns": 70, "pattern_source": "mongodb:scam_patterns", "warmup_ms": ...}`.
+
+Model dosyası git'e girmez (eğitim verisi de girmez). Demo makinesine `models/v1.0/` klasörü (`model.joblib` + `metadata.json`) ekip içi paylaşımla kopyalanır.
+
+- Kalıp dosyası ile koleksiyonun aynı olduğunu denetlemek: `MONGO_URI=... python scripts/check_patterns.py` (fark varsa 1 ile çıkar; seed yenilenmeli).
+- Gecikme: `PYTHONPATH=gen:. python tests/bench.py --address 127.0.0.1:50051` (200 sıralı istek p50/p95, 20 paralel istek). Docker'daki servise (2026-12-18, model v1.0, 70 kalıp): p50 2,4 ms, p95 3,8 ms, en uzun 7,4 ms; 20 paralel istekte 0 hata. 15 demo mesajının sonuçları: [`reports/demo-messages-v1.md`](reports/demo-messages-v1.md); grpcurl çıktısı ve sunucu logu: [`docs/evidence/grpc/`](../../docs/evidence/grpc/).
+
 ### Kalıplar ve risk_score (K1-07)
 
 - Kalıplar `patterns/catalog.json` dosyasında düzenlenir: her kayıtta seed'e giden altı alan ve yalnızca katalogda kalan `examples`, `counterExamples`, `note`. `python scripts/export_patterns.py` kataloğu doğrular ve `patterns/scam_patterns.json` dosyasını yazar; `--check` dosyanın güncel olduğunu denetler (testlerde de var).
