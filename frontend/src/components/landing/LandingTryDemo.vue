@@ -66,7 +66,7 @@ function stepNote(index) {
 function pick(index) {
   if (busy.value) return
   select(index)
-  run()
+  void run()
 }
 
 // Sekme listesinde ok tuşları, Home ve End odağı taşır; seçim Enter ya da boşlukla yapılır.
@@ -94,7 +94,7 @@ onMounted(() => {
     (entries) => {
       if (!entries[0].isIntersecting) return
       observer.disconnect()
-      run()
+      void run()
     },
     { threshold: 0.4 }
   )
@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
           </div>
           <p class="try-msg">{{ sample.text }}</p>
           <button class="btn btn-main" type="button" @click="run">
-            <svg class="i"><use href="#i-scan" /></svg>Kontrol Et
+            <svg class="i" aria-hidden="true"><use href="#i-scan" /></svg>Kontrol Et
           </button>
         </div>
         <div
@@ -172,7 +172,8 @@ onBeforeUnmount(() => {
           <div class="try-foot" :hidden="!showResult">
             <span class="mono sample-tag">Örnek sonuç · demo verisi</span>
             <RouterLink class="btn btn-ghost" to="/login"
-              >Kendi mesajınızı kontrol edin <svg class="i arw"><use href="#i-arrow" /></svg
+              >Kendi mesajınızı kontrol edin
+              <svg class="i arw" aria-hidden="true"><use href="#i-arrow" /></svg
             ></RouterLink>
           </div>
         </div>

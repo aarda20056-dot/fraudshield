@@ -33,12 +33,12 @@ export function setupHeadlineRotator(root, scope, dive) {
   let current = 0
   // Yuva genişliği görünen kelimeye göre em cinsinden ayarlanır ki satır zıplamasın.
   const fit = () => {
-    const fontSize = parseFloat(getComputedStyle(slot).fontSize)
+    const fontSize = Number.parseFloat(getComputedStyle(slot).fontSize)
     if (!fontSize) return
     slot.style.width = (items[current].offsetWidth / fontSize).toFixed(3) + 'em'
   }
   fit()
-  if (document.fonts) document.fonts.ready.then(() => scope.alive && fit())
+  if (document.fonts) void document.fonts.ready.then(() => scope.alive && fit())
 
   const leaveTimers = new Set()
   const timer = setInterval(() => {
