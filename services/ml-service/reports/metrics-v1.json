@@ -1,0 +1,389 @@
+{
+  "version": "v1.0",
+  "datasetVersion": "dataset_v1",
+  "selection": {
+    "by": "val macroF1",
+    "chosen": {
+      "C": 10.0,
+      "word_ngram": [
+        1,
+        2
+      ],
+      "char_ngram": [
+        3,
+        5
+      ]
+    },
+    "tried": [
+      {
+        "params": {
+          "C": 0.1,
+          "word_ngram": [
+            1,
+            1
+          ],
+          "char_ngram": [
+            3,
+            5
+          ]
+        },
+        "val": {
+          "macroF1": 0.9056,
+          "fraudRecall": 0.9167
+        }
+      },
+      {
+        "params": {
+          "C": 0.1,
+          "word_ngram": [
+            1,
+            1
+          ],
+          "char_ngram": [
+            2,
+            4
+          ]
+        },
+        "val": {
+          "macroF1": 0.8988,
+          "fraudRecall": 0.875
+        }
+      },
+      {
+        "params": {
+          "C": 0.1,
+          "word_ngram": [
+            1,
+            2
+          ],
+          "char_ngram": [
+            3,
+            5
+          ]
+        },
+        "val": {
+          "macroF1": 0.9081,
+          "fraudRecall": 0.875
+        }
+      },
+      {
+        "params": {
+          "C": 0.1,
+          "word_ngram": [
+            1,
+            2
+          ],
+          "char_ngram": [
+            2,
+            4
+          ]
+        },
+        "val": {
+          "macroF1": 0.909,
+          "fraudRecall": 0.875
+        }
+      },
+      {
+        "params": {
+          "C": 1.0,
+          "word_ngram": [
+            1,
+            1
+          ],
+          "char_ngram": [
+            3,
+            5
+          ]
+        },
+        "val": {
+          "macroF1": 0.924,
+          "fraudRecall": 0.8333
+        }
+      },
+      {
+        "params": {
+          "C": 1.0,
+          "word_ngram": [
+            1,
+            1
+          ],
+          "char_ngram": [
+            2,
+            4
+          ]
+        },
+        "val": {
+          "macroF1": 0.9265,
+          "fraudRecall": 0.875
+        }
+      },
+      {
+        "params": {
+          "C": 1.0,
+          "word_ngram": [
+            1,
+            2
+          ],
+          "char_ngram": [
+            3,
+            5
+          ]
+        },
+        "val": {
+          "macroF1": 0.9239,
+          "fraudRecall": 0.8333
+        }
+      },
+      {
+        "params": {
+          "C": 1.0,
+          "word_ngram": [
+            1,
+            2
+          ],
+          "char_ngram": [
+            2,
+            4
+          ]
+        },
+        "val": {
+          "macroF1": 0.9153,
+          "fraudRecall": 0.7917
+        }
+      },
+      {
+        "params": {
+          "C": 10.0,
+          "word_ngram": [
+            1,
+            1
+          ],
+          "char_ngram": [
+            3,
+            5
+          ]
+        },
+        "val": {
+          "macroF1": 0.9222,
+          "fraudRecall": 0.7917
+        }
+      },
+      {
+        "params": {
+          "C": 10.0,
+          "word_ngram": [
+            1,
+            1
+          ],
+          "char_ngram": [
+            2,
+            4
+          ]
+        },
+        "val": {
+          "macroF1": 0.9222,
+          "fraudRecall": 0.7917
+        }
+      },
+      {
+        "params": {
+          "C": 10.0,
+          "word_ngram": [
+            1,
+            2
+          ],
+          "char_ngram": [
+            3,
+            5
+          ]
+        },
+        "val": {
+          "macroF1": 0.9346,
+          "fraudRecall": 0.7917
+        }
+      },
+      {
+        "params": {
+          "C": 10.0,
+          "word_ngram": [
+            1,
+            2
+          ],
+          "char_ngram": [
+            2,
+            4
+          ]
+        },
+        "val": {
+          "macroF1": 0.9292,
+          "fraudRecall": 0.7917
+        }
+      }
+    ]
+  },
+  "val": {
+    "macroF1": 0.9346,
+    "fraudRecall": 0.7917,
+    "perClass": {
+      "normal": {
+        "precision": 0.9912,
+        "recall": 0.9854,
+        "f1-score": 0.9883,
+        "support": 342
+      },
+      "advertisement": {
+        "precision": 0.9841,
+        "recall": 0.9947,
+        "f1-score": 0.9894,
+        "support": 374
+      },
+      "fraud": {
+        "precision": 0.8636,
+        "recall": 0.7917,
+        "f1-score": 0.8261,
+        "support": 24
+      }
+    },
+    "confusionMatrix": {
+      "labels": [
+        "normal",
+        "advertisement",
+        "fraud"
+      ],
+      "rows": [
+        [
+          337,
+          3,
+          2
+        ],
+        [
+          1,
+          372,
+          1
+        ],
+        [
+          2,
+          3,
+          19
+        ]
+      ]
+    }
+  },
+  "test": {
+    "macroF1": 0.9048,
+    "fraudRecall": 0.7083,
+    "perClass": {
+      "normal": {
+        "precision": 0.9885,
+        "recall": 0.9942,
+        "f1-score": 0.9913,
+        "support": 345
+      },
+      "advertisement": {
+        "precision": 0.9838,
+        "recall": 0.9838,
+        "f1-score": 0.9838,
+        "support": 371
+      },
+      "fraud": {
+        "precision": 0.7727,
+        "recall": 0.7083,
+        "f1-score": 0.7391,
+        "support": 24
+      }
+    },
+    "confusionMatrix": {
+      "labels": [
+        "normal",
+        "advertisement",
+        "fraud"
+      ],
+      "rows": [
+        [
+          343,
+          0,
+          2
+        ],
+        [
+          3,
+          365,
+          3
+        ],
+        [
+          1,
+          6,
+          17
+        ]
+      ]
+    }
+  },
+  "testFraudBySource": {
+    "collected": {
+      "fraud": 16,
+      "caught": 15,
+      "recall": 0.9375
+    },
+    "turkish_sms": {
+      "fraud": 8,
+      "caught": 2,
+      "recall": 0.25
+    }
+  },
+  "ruleBasedTest": {
+    "modelVersion": "stub-0.1",
+    "macroF1": 0.6315,
+    "fraudRecall": 0.0833,
+    "perClass": {
+      "normal": {
+        "precision": 0.78,
+        "recall": 0.9971,
+        "f1-score": 0.8753,
+        "support": 345
+      },
+      "advertisement": {
+        "precision": 0.9731,
+        "recall": 0.779,
+        "f1-score": 0.8653,
+        "support": 371
+      },
+      "fraud": {
+        "precision": 1.0,
+        "recall": 0.0833,
+        "f1-score": 0.1538,
+        "support": 24
+      }
+    },
+    "confusionMatrix": {
+      "labels": [
+        "normal",
+        "advertisement",
+        "fraud"
+      ],
+      "rows": [
+        [
+          344,
+          1,
+          0
+        ],
+        [
+          82,
+          289,
+          0
+        ],
+        [
+          15,
+          7,
+          2
+        ]
+      ]
+    }
+  },
+  "targets": {
+    "macroF1": 0.85,
+    "fraudRecall": 0.85
+  },
+  "targetsMet": {
+    "macroF1": true,
+    "fraudRecall": false
+  }
+}
