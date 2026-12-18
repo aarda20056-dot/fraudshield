@@ -35,6 +35,17 @@ python -m training.export_to_mongo --delete <sampleId>
 
 Yerel deneme (2026-12-18): 5.019 örnek, ikinci koşuda 0 yeni belge; `v1.0` aktif. Kişi 3'ün etiket kontrolünden sonra aynı komut 3 belgeyi güncelledi, 1 belgeyi sildi (5.018). Kanıt: [`docs/evidence/mongo/k1-09-export/`](../../docs/evidence/mongo/k1-09-export/).
 
+### Geri bildirimle yeniden eğitim (K1-10)
+
+`user_feedback` kayıtlarından yalnız admin onaylı olanlar (`status: approved`, `isCorrect: false`, `suggestedLabel` dolu, `usedInModelVersion` boş) eğitime girer; onayı gateway'deki `PATCH /admin/feedback/:id` verir. Metin kaydın `messageText` kopyasından okunur (`ml_service`, `messages` koleksiyonunu okuyamaz). Aynı metne çelişkili etiket gelenler ve `training_samples`'ta zaten olan metinler eğitime alınmaz, çıktıda ayrı listelenir.
+
+```bash
+python -m training.retrain --dry-run   # eğitir, test bölmesinde eski/yeni tablosunu basar, hiçbir şey yazmaz
+python -m training.retrain             # training_samples (source: feedback, split: train), usedInModelVersion, models/v1.N/, model_versions
+```
+
+Terfi kuralı: yeni sürümün test bölmesindeki macro-F1 ve fraud recall değeri aktif sürümden en çok 0,01 düşük olabilir; değilse kayıt pasif kalır. Eski sürüm kaydı silinmez. Servis yeni sürümü kendiliğinden yüklemez: `MODEL_VERSION` değiştirilip ml-service yeniden başlatılır. Yerel deneme (10 onaylı, 2 reddedilen, 3 bekleyen): [`docs/evidence/mongo/k1-10-retrain/`](../../docs/evidence/mongo/k1-10-retrain/).
+
 ## Etiketleme (K1-04)
 
 Spam havuzu Kişi 1 ve Kişi 3 tarafından elle `normal | advertisement | fraud` olarak etiketlenir; kurallar [`docs/labeling-guide.md`](../../docs/labeling-guide.md). Etiketleme dosyaları ham mesaj içerdiği için `data/labeling/` altında durur ve **git'e girmez**.
