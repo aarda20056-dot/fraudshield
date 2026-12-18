@@ -516,7 +516,7 @@ export function setupHeroLight(root, scope, { still, dive }) {
   if (canvas.dataset.gl) {
     /* webgl bağlamı alınmış bir tuval 2B bağlam vermez: temiz bir kopyayla değiştirilir */
     fallback = canvas.cloneNode(false)
-    fallback.removeAttribute('data-gl')
+    delete fallback.dataset.gl
     canvas.replaceWith(fallback)
   }
   startCanvas(fallback, pin, scope, still, dive)

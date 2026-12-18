@@ -112,7 +112,7 @@
   border: 1px solid var(--line);
   font-size: var(--fs-5);
   line-height: 1.65;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 :where(.lp) .rs-msg mark {
   background: var(--hl-bg);

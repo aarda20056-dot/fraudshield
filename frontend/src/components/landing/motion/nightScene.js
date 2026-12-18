@@ -5,6 +5,7 @@ export function setupNightScene(root, scope, still) {
   const svg = root.querySelector('#scene')
   if (!svg) return
   const NS = 'http://www.w3.org/2000/svg'
+  // mulberry32: | 0 değeri 32 bit tamsayıya sarar (Math.trunc aynı sonucu vermez)
   let seed = 20261218
   const rnd = () => {
     seed = (seed + 0x6d2b79f5) | 0
