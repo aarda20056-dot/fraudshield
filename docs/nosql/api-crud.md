@@ -21,7 +21,7 @@ Aşama 2'de mongosh ile gösterilen CRUD işlemleri (K4-05) burada gateway'in RE
 
 ## İz
 
-`bash db/evidence/09-api-crud.sh docs/evidence/mongo/09-api-crud`. Komut yerel gateway'i `gateway_rw` ile başlatır ve yerel seed'i değiştirir: bir geri bildirimi onaylar, eşikleri değiştirip geri alır.
+`bash db/evidence/09-api-crud.sh docs/evidence/mongo/09-api-crud`. Komut yerel gateway'i `gateway_rw` ile başlatır ve yerel seed'i değiştirir: bir geri bildirimi onaylar, eşikleri 45/75 yapıp sonunda baştaki değerlerine döndürür. Betik yarıda kalırsa (hata, zaman aşımı, Ctrl+C) baştaki `settings` belgeleri `admin` bağlantısıyla geri yazılır ve çıkış kodu 1 olur. Zorla sonlandırmada (`kill -9`, elektrik kesintisi) geri yükleme çalışmaz.
 
 - [`01-api-crud-trace.txt`](../evidence/mongo/09-api-crud/01-api-crud-trace.txt): 12 API çağrısı ve ml_service adımı. Her biri için `.http` isteği, ilgili mongosh sorgusu, ÖNCE belgesi, yanıt ve SONRA belgesi var.
   - Read: education ×3, feedback, settings.
@@ -47,3 +47,24 @@ Kanıt [`../evidence/mongo/09-analyze-trace/`](../evidence/mongo/09-analyze-trac
 
 - [`01-analyze-trace.txt`](../evidence/mongo/09-analyze-trace/01-analyze-trace.txt): tek POST, 4 koleksiyonda beklenen kayıt, `daily_stats.totals.count` ve o günün `risk_events` sayısı tam +1.
 - [`02-threshold-change.txt`](../evidence/mongo/09-analyze-trace/02-threshold-change.txt): eşik değişikliği PUT'tan 59,1 sn sonraki istekte `riskLevel`'e yansıdı; son mesajın izi yeni eşiklerle hesaplandığını gösteriyor.
+
+## Dar yetkiyle dört işlem (K4-11)
+
+`docker compose up -d --build --wait`, ardından `bash db/evidence/11-api-crud.sh docs/evidence/mongo/11-authz`. Betik beş servisi yeniden başlatır ve izi bu çalışan yığın üzerinde alır. Yukarıdaki K4-09 adımlarını tekrarlar, sonra eksik kalan işlemleri yapar:
+
+| İşlem | Uç | Veritabanındaki etki |
+|---|---|---|
+| Create | `POST /auth/register`, `/auth/login`, `/family-groups` | `users`, `sessions`, `family_groups` belgesi açılır |
+| Update + Create | `POST /family-groups/{id}/invites` | `gateway_rw` `invites[]`'e ekler, `notification_rw` `notifications` kaydını yazar |
+| Update | `POST /family-invites/{token}/accept` | `members[]`'a `guardian` eklenir |
+| Update | `PATCH /notifications/{id}/read` | `readAt` dolar. Gateway isteği iletir, alanı notification servisi yazar |
+| Delete | `DELETE /family-groups/{id}/members/{userId}` | Gömülü `members[]` öğesi `$pull` ile çıkar |
+| Delete | `POST /auth/logout` | `sessions` belgesi silinir |
+
+Kanıt [`../evidence/mongo/11-authz/`](../evidence/mongo/11-authz/):
+
+- [`02-api-crud-trace.txt`](../evidence/mongo/11-authz/02-api-crud-trace.txt): K4-09 adımları, 13 adım.
+- [`03-delete-readat-trace.txt`](../evidence/mongo/11-authz/03-delete-readat-trace.txt): yukarıdaki tablo, 10 API çağrısı. Parola ve belirteçler maskelidir.
+- [`04-service-users-and-logs.txt`](../evidence/mongo/11-authz/04-service-users-and-logs.txt): her servisin bağlandığı kullanıcı ve rolü, `readAt` yazımının notification logundaki satırı, servis ve mongod loglarında yetki hatası sayısı (0). Sonda `gateway_rw` ile yasak bir yazma denenir. Kod 13 alması ve mongod logunda görünmesi, sayacın çalıştığını gösterir.
+
+**Sınır.** İz gateway ve notification servislerinin yazmalarını kapsar. link-check ve complaint-soap dar yetkili kullanıcılarıyla bağlıdır ama bu izde uçları çağrılmaz; onların yazma yetkileri rol matrisi testinde denenir ([authz.md](authz.md) §4). ml-service'in çalışan kodu henüz veritabanına bağlanmaz; bu yüzden `ml_service` kullanıcısının okuma ve yazması betikten denenir (02'nin ml_service adımı).

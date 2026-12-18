@@ -1,0 +1,32 @@
+# K4-11 · servislerin DB kullanıcıları ve yetki hataları · yeniden başlatma: 2026-12-16T18:44:00Z
+
+## Servislerin bağlantı dizesindeki kullanıcı (docker exec <konteyner> printenv MONGO_URI, parola maskeli)
+gateway         mongodb://gateway_rw:***@mongo:27017/fraudshield?authSource=fraudshield
+link-check      mongodb://link_check_rw:***@mongo:27017/fraudshield?authSource=fraudshield
+notification    mongodb://notification_rw:***@mongo:27017/fraudshield?authSource=fraudshield
+complaint-soap  mongodb://complaint_soap_rw:***@mongo:27017/fraudshield?authSource=fraudshield
+ml-service      mongodb://ml_service:***@mongo:27017/fraudshield?authSource=fraudshield
+
+## Sunucunun gördüğü açık bağlantılar ($currentOp) ve bu kullanıcıların rolleri (db.getUsers())
+complaint_soap_rw  fs_complaint_soap@fraudshield
+gateway_rw         fs_gateway@fraudshield
+link_check_rw      fs_link_check@fraudshield
+notification_rw    fs_notification@fraudshield
+
+## readAt'i yazan servis: notification logu (requestId, 03'teki PATCH yanıtının X-Request-Id'si)
+{"level":30,"time":1797446651743,"pid":1,"hostname":"04e4cac13005","name":"notification","requestId":"f217d0d8-aa8f-482e-9a2c-69d50741472a","notificationId":"6b22dbfbc3427487de756705","userId":"6b22dbfb739b7aa1720ea545","msg":"bildirim okundu"}
+
+## Yetki hatası sayısı (yeniden başlatmadan izin sonuna kadar)
+gateway         0
+link-check      0
+notification    0
+complaint-soap  0
+ml-service      0
+mongo           0   (mongod logu, "Checking authorization failed")
+
+## Sayacın denetimi: gateway_rw ile bilerek yasak yazma, readAt'i gateway yazamaz
+db.notifications.updateOne({_id: new ObjectId()}, {$set: {readAt: new Date()}})
+reddedildi, kod 13 (Unauthorized)
+mongod logunda yetki hatası: 1 (beklenen 1)
+
+SONUÇ: CRUD izi dar yetkilerle hatasız, servislerde yetki hatası 0
