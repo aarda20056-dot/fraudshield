@@ -82,7 +82,17 @@ services:
     environment:
       GRPC_PORT: "50051"
       MODEL_BACKEND: ${MODEL_BACKEND:-stub}
+      # real: model models/<MODEL_VERSION>/ altından (git dışı, salt okunur birim), kalıplar
+      # scam_patterns koleksiyonundan bir kez yüklenir; yüklenemezse süreç 1 ile çıkar ve
+      # restart ile yeniden dener (K1-08). gateway'deki MODEL_BACKEND ile aynı değişken.
+      MODEL_DIR: /models
+      MODEL_VERSION: ${MODEL_VERSION:-v1.0}
       MONGO_URI: ${MONGO_URI_ML_SERVICE:?set MONGO_URI_ML_SERVICE in .env (see .env.example)}
+    volumes:
+      - ./services/ml-service/models:/models:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
     healthcheck:
       # grpc.health.v1 sorgusu (app/healthcheck.py): SERVING değilse çıkış kodu 1.
       test: ["CMD", "python", "-m", "app.healthcheck"]
