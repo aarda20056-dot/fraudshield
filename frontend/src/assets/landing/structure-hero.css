@@ -149,6 +149,24 @@
   border-bottom: 1px solid #e3e6ec;
   background: #fff;
 }
+/* süs telefonundaki puan ve uyarı gerçek bir sonuç sanılmasın diye ekranın köşesinde "Örnek" etiketi */
+:where(.lp) .ph-hd {
+  position: relative;
+}
+:where(.lp) .ph-tag {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.7rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid #c9cfda;
+  border-radius: var(--r-pill);
+  background: #eef0f4;
+  color: #4a5468;
+  font: 700 var(--fs-1) var(--f-display);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 :where(.lp) .ph-hd b {
   width: 2.5rem;
   height: 2.5rem;

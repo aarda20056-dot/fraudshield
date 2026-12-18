@@ -75,6 +75,7 @@
               </svg>
             </div>
             <div class="ph-hd">
+              <em class="ph-tag">Örnek</em>
               <b>?</b><span>+90 555 000 01 23</span><small>SMS · Kayıtlı olmayan numara</small>
             </div>
             <div class="ph-th">
