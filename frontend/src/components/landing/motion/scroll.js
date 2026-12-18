@@ -21,6 +21,9 @@ export function setupScroll(root, scope, still) {
   const tourSteps = [...root.querySelectorAll('.tour-s li')]
   const tourPanels = [...root.querySelectorAll('.tv-p')]
   const tourBars = [...root.querySelectorAll('.tv-bar i')]
+  // --dp yalnız onu kullanan öğelere yazılır: hero'nun köküne yazmak her karede bütün alt ağacın
+  // (telefon sahnesi dahil) stilini yeniden hesaplatıyordu.
+  const diveParts = hero ? [...hero.querySelectorAll('.grain, .anno, .hero-copy')] : []
 
   // Dalış: progress yumuşatılmış ilerleme, target kaydırmanın gösterdiği hedef.
   // Aşamalar: 0–.3 metin çekirdeğe çekilir, .1–.85 çekirdek büyür (zoom), .45–.85 telefon belirir.
@@ -55,7 +58,8 @@ export function setupScroll(root, scope, still) {
 
   function applyDive() {
     if (hero) {
-      hero.style.setProperty('--dp', progress.toFixed(4))
+      const value = progress.toFixed(4)
+      diveParts.forEach((part) => part.style.setProperty('--dp', value))
       hero.classList.toggle('diving', progress > 0.001)
       hero.classList.toggle('dived', progress > 0.3)
     }
@@ -83,74 +87,94 @@ export function setupScroll(root, scope, still) {
     if (progress !== target) diveFrame = requestAnimationFrame(diveStep)
   }
 
+  // Önce bütün ölçümler, sonra bütün yazımlar. Araya giren her ölçüm tarayıcıya o ana kadarki
+  // stil değişikliklerini hemen hesaplatır; eskiden tek karede altı yedi kez yerleşim çıkıyordu.
+  function measureTour(vh) {
+    if (!tour || !tourList || window.innerWidth <= 900) return null
+    const mid = vh * 0.5
+    let best = 0
+    let bestDistance = Infinity
+    tourSteps.forEach((step, i) => {
+      const box = step.getBoundingClientRect()
+      const distance = Math.abs(box.top + box.height / 2 - mid)
+      if (distance < bestDistance) {
+        bestDistance = distance
+        best = i
+      }
+    })
+    const listBox = tourList.getBoundingClientRect()
+    return { best, progress: clamp((mid - listBox.top) / (listBox.height || 1)) }
+  }
+  function measureDive() {
+    if (!diveEl || !pin) return null
+    const box = diveEl.getBoundingClientRect()
+    return clamp(-box.top / Math.max(1, box.height - pin.offsetHeight))
+  }
+  const topOf = (element) => (element ? element.getBoundingClientRect().top : null)
+  function measure() {
+    const vh = window.innerHeight
+    return {
+      vh,
+      y: window.scrollY,
+      max: Math.max(1, document.documentElement.scrollHeight - vh),
+      tour: measureTour(vh),
+      dive: measureDive(),
+      sceneTop: topOf(scene),
+      stageTop: still ? null : topOf(stage),
+      mani: maniWords.length ? mani.getBoundingClientRect() : null,
+      ctaTop: still ? null : topOf(cta),
+      wordTop: still ? null : topOf(word),
+    }
+  }
+
+  function setDiveTarget(value) {
+    const first = target < 0
+    target = still ? 0 : value
+    if (first || still) {
+      progress = target
+      applyDive()
+    } else if (!diveFrame && progress !== target) {
+      lastStep = performance.now()
+      diveFrame = requestAnimationFrame(diveStep)
+    }
+  }
+  function lightManifesto(box, vh) {
+    const lit = Math.round(
+      clamp((vh * 0.84 - box.top) / (box.height + vh * 0.4)) * maniWords.length
+    )
+    maniWords.forEach((w, i) => w.classList.toggle('on', i < lit))
+    maniMarks.forEach((mark) =>
+      mark.classList.toggle('hot', Boolean(mark.lastElementChild?.classList.contains('on')))
+    )
+  }
+
   let queued = false
   function update() {
     queued = false
     if (!scope.alive) return
-    const vh = window.innerHeight
-    const y = window.scrollY
-    const max = Math.max(1, document.documentElement.scrollHeight - vh)
-    pill?.style.setProperty('--sp', clamp(y / max).toFixed(4))
-
-    if (tour && tourList && window.innerWidth > 900) {
-      const mid = vh * 0.5
-      let best = 0
-      let bestDistance = Infinity
-      tourSteps.forEach((step, i) => {
-        const box = step.getBoundingClientRect()
-        const distance = Math.abs(box.top + box.height / 2 - mid)
-        if (distance < bestDistance) {
-          bestDistance = distance
-          best = i
-        }
-      })
-      setTour(best)
-      const listBox = tourList.getBoundingClientRect()
-      tour.style.setProperty('--tp', clamp((mid - listBox.top) / (listBox.height || 1)).toFixed(4))
+    const m = measure()
+    const { vh } = m
+    pill?.style.setProperty('--sp', clamp(m.y / m.max).toFixed(4))
+    if (m.tour) {
+      setTour(m.tour.best)
+      tourList.style.setProperty('--tp', m.tour.progress.toFixed(4))
     }
-
-    if (diveEl && pin) {
-      const box = diveEl.getBoundingClientRect()
-      const span = Math.max(1, box.height - pin.offsetHeight)
-      const first = target < 0
-      target = still ? 0 : clamp(-box.top / span)
-      if (first || still) {
-        progress = target
-        applyDive()
-      } else if (!diveFrame && progress !== target) {
-        lastStep = performance.now()
-        diveFrame = requestAnimationFrame(diveStep)
-      }
-    }
-
+    if (m.dive !== null) setDiveTarget(m.dive)
     // Sayfa sonundaki sahneye gelince gezinme çubuğu çekilir.
-    if (scene && nav) {
-      const atEnd = scene.getBoundingClientRect().top < vh * 0.4 || max - y < vh * 0.2
-      nav.classList.toggle('away', atEnd)
+    if (m.sceneTop !== null && nav) {
+      nav.classList.toggle('away', m.sceneTop < vh * 0.4 || m.max - m.y < vh * 0.2)
     }
     if (still) return
 
-    if (stage) {
-      const rise = clamp((vh - stage.getBoundingClientRect().top) / (vh * 0.95))
-      stage.style.setProperty('--hp', rise.toFixed(3))
+    if (m.stageTop !== null) {
+      stage.style.setProperty('--hp', clamp((vh - m.stageTop) / (vh * 0.95)).toFixed(3))
     }
-    if (maniWords.length) {
-      const box = mani.getBoundingClientRect()
-      const lit = Math.round(
-        clamp((vh * 0.84 - box.top) / (box.height + vh * 0.4)) * maniWords.length
-      )
-      maniWords.forEach((w, i) => w.classList.toggle('on', i < lit))
-      maniMarks.forEach((mark) =>
-        mark.classList.toggle('hot', Boolean(mark.lastElementChild?.classList.contains('on')))
-      )
+    if (m.mani) lightManifesto(m.mani, vh)
+    if (m.ctaTop !== null) {
+      cta.style.setProperty('--p', clamp((vh - m.ctaTop) / (vh * 0.55)).toFixed(3))
     }
-    if (cta) {
-      const box = cta.getBoundingClientRect()
-      cta.style.setProperty('--p', clamp((vh - box.top) / (vh * 0.55)).toFixed(3))
-    }
-    if (word) {
-      const box = word.getBoundingClientRect()
-      word.style.setProperty('--wp', clamp((vh - box.top) / (vh * 0.45)).toFixed(3))
+    if (m.wordTop !== null) {
+      word.style.setProperty('--wp', clamp((vh - m.wordTop) / (vh * 0.45)).toFixed(3))
     }
   }
 
