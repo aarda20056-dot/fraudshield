@@ -46,9 +46,16 @@ export function readPermissionTable() {
 // no built-in secret and refuses to start without JWT_SECRET.
 export const TEST_JWT_SECRET = 'gateway-test-suite-signing-key-0123456789';
 
-/** A config for tests; `env` overrides or adds environment variables. */
+/**
+ * A config for tests; `env` overrides or adds environment variables. The
+ * rate limits are off here, so that tests may log in or analyze as often as
+ * they need; test/rateLimit.test.js turns them on.
+ */
 export const buildConfig = (env = {}) =>
-  loadConfig({ NODE_ENV: 'test', JWT_SECRET: TEST_JWT_SECRET, LINK_CHECK_URL: 'http://127.0.0.1:1', NOTIFICATION_URL: 'http://127.0.0.1:1', ...env });
+  loadConfig({
+    NODE_ENV: 'test', JWT_SECRET: TEST_JWT_SECRET, LINK_CHECK_URL: 'http://127.0.0.1:1', NOTIFICATION_URL: 'http://127.0.0.1:1',
+    LOGIN_RATE_LIMIT: '0', ANALYZE_RATE_LIMIT: '0', ...env,
+  });
 
 /** A pino logger that keeps its JSON lines in memory: { logger, lines }. */
 export function createMemoryLogger(level = 'info') {
