@@ -43,6 +43,13 @@ void main(){
   float z=1.+uDp*uDp*uDp*uDp*8.;
   vec2 c=uM*uMs*.03,p=q/z-c,m=uM/z-c;
   float R2=uR*uR,r2=max(dot(p,p),1e-5),r=sqrt(r2);
+  float hole=smoothstep(uR*.86,uR*1.28,r); hole*=hole;
+  float hw=.5*uRes.x*uPx;
+  float front=uIntro*uIntro*(3.-2.*uIntro)*(hw+.7);
+  float rev=1.-smoothstep(front-.5,front,abs(q.x));
+  vec3 col=vec3(0.);
+  /* ışığın hiç düşmediği pikseller (çekirdeğin içi, açılışta henüz açılmamış alan, dalışın sonu) lifleri hesaplamaz: sonuç aynı, ekran kartı işi az */
+  if(hole*uLight*rev>0.){
   vec2 d=p-m; float a2=.0256,dd=dot(d,d),k=uMs*a2/(dd+a2*1.6)*clamp(1.-R2/r2,0.,1.);
   float cd=length(p-uClk.xy),fr=cd-uClk.z*.9,wv=exp(-uClk.z*1.8)*exp(-fr*fr/.008);
   float psi=p.y*(1.-R2/r2)-k*d.y+wv*.03*sin(fr*42.);
@@ -52,15 +59,12 @@ void main(){
   float ap=abs(psi);
   float E=exp(-ap*ap/.02),E2=exp(-ap/.34),Em=exp(-ap*ap/.0042),Ec=exp(-ap*ap/.0006)*(.6+.4*n1(phi*1.6-uT*.25));
   float mg=uMs*exp(-dd/(a2*1.5))+wv*.6;
-  vec3 col=vec3(.04,.27,.23)*(E*.6+E2*.1)+vec3(.2,.62,.54)*Em*.42+vec3(.76,.92,.88)*F*E*2.2+vec3(.93,.99,.97)*(Ec*.32+F*(Ec+Em*.5)*1.3);
+  col=vec3(.04,.27,.23)*(E*.6+E2*.1)+vec3(.2,.62,.54)*Em*.42+vec3(.76,.92,.88)*F*E*2.2+vec3(.93,.99,.97)*(Ec*.32+F*(Ec+Em*.5)*1.3);
   float A=mix(exp(-p.y*p.y/.075),1.,uArc);
   col=col*A+vec3(.76,.92,.88)*F*mg*1.1*(1.-E*A)+vec3(.3,.6,.53)*mg*.06;
-  float hole=smoothstep(uR*.86,uR*1.28,r); hole*=hole;
-  float hw=.5*uRes.x*uPx;
-  float front=uIntro*uIntro*(3.-2.*uIntro)*(hw+.7);
-  float rev=1.-smoothstep(front-.5,front,abs(q.x));
   col*=hole*uLight*rev*(1.-.3*smoothstep(.6,1.,abs(q.x)/hw));
   col=1.-exp(-col*1.25);
+  }
   if(uDp>.02){
     float an=atan(q.y,q.x)/6.2832+.5,ci=floor(an*140.),cf=fract(an*140.);
     float s1=h1(ci+3.),s2=h1(ci*1.7+11.),s3=h1(ci*2.3+5.),e=uDp*uDp*(3.-2.*uDp),rq=length(q);
