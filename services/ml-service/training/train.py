@@ -26,6 +26,7 @@ import datetime
 import hashlib
 import itertools
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
@@ -65,7 +66,21 @@ def split(rows: list[dict], name: str) -> tuple[list[str], list[str]]:
     return [r["text"] for r in part], [r["label"] for r in part]
 
 
-def build_pipeline(*, C: float, word_ngram: tuple, char_ngram: tuple, seed: int = SEED) -> Pipeline:
+def inside(path: Path, base: Path) -> Path:
+    """Komut satırından gelen yolu base altıyla sınırlar; dışarıdaki bir dosya okunmaz, yazılmaz."""
+    root = os.path.realpath(base)
+    full = os.path.realpath(path)
+    if full != root and not full.startswith(root + os.sep):
+        raise ValueError(f"{path}: {root} altında olmalı")
+    return Path(full)
+
+
+def from_params(params: dict, seed: int = SEED) -> Pipeline:
+    """Izgara kaydındaki {C, word_ngram, char_ngram} değerlerinden Pipeline kurar."""
+    return build_pipeline(c=params["C"], word_ngram=params["word_ngram"], char_ngram=params["char_ngram"], seed=seed)
+
+
+def build_pipeline(*, c: float, word_ngram: tuple, char_ngram: tuple, seed: int = SEED) -> Pipeline:
     features = FeatureUnion([
         ("word", TfidfVectorizer(analyzer="word", ngram_range=tuple(word_ngram), token_pattern=TOKEN_PATTERN,
                                  lowercase=False, sublinear_tf=True)),
@@ -75,8 +90,8 @@ def build_pipeline(*, C: float, word_ngram: tuple, char_ngram: tuple, seed: int 
     return Pipeline([
         ("normalize", FunctionTransformer(normalize_many)),
         ("features", features),
-        ("clf", LogisticRegression(C=C, class_weight="balanced", max_iter=1000, random_state=seed)),
-    ])
+        ("clf", LogisticRegression(C=c, class_weight="balanced", max_iter=1000, random_state=seed)),
+    ], memory=None)  # önbellek yok: ızgara küçük, her aday baştan eğitilir
 
 
 def scores(y_true: list[str], y_pred: list[str]) -> dict:
@@ -91,7 +106,7 @@ def select(train: tuple, val: tuple, grid: dict = GRID, seed: int = SEED) -> tup
     tried = []
     for C, word, char in itertools.product(grid["C"], grid["word_ngram"], grid["char_ngram"]):
         params = {"C": C, "word_ngram": list(word), "char_ngram": list(char)}
-        model = build_pipeline(**params, seed=seed).fit(*train)
+        model = from_params(params, seed).fit(*train)
         tried.append({"params": params, "val": scores(val[1], list(model.predict(val[0])))})
     best = max(tried, key=lambda t: (t["val"]["macroF1"], t["val"]["fraudRecall"], -t["params"]["C"]))
     return best["params"], tried
@@ -157,7 +172,7 @@ def run(data: Path, out: Path, reports: Path, *, version: str = DEFAULT_VERSION,
     rows = read_dataset(data)
     train, val, test = (split(rows, name) for name in ("train", "val", "test"))
     params, tried = select(train, val, grid, seed)
-    model = build_pipeline(**params, seed=seed).fit(*train)
+    model = from_params(params, seed).fit(*train)
 
     test_rows = [r for r in rows if r["split"] == "test"]
     test_pred = list(model.predict(test[0]))
@@ -216,10 +231,12 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    out = args.out or SERVICE_DIR / "models" / args.version
     short = args.version.split(".")[0]
     try:
-        result = run(args.data, out, args.reports, version=args.version, seed=args.seed,
+        data = inside(args.data, SERVICE_DIR / "data")
+        out = inside(args.out or SERVICE_DIR / "models" / args.version, SERVICE_DIR / "models")
+        reports = inside(args.reports, SERVICE_DIR / "reports")
+        result = run(data, out, reports, version=args.version, seed=args.seed,
                      predictions=SERVICE_DIR / "data" / "processed" / f"test_predictions_{short}.csv")
     except (FileNotFoundError, ValueError) as error:
         print(f"HATA: {error}", file=sys.stderr)

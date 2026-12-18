@@ -24,7 +24,9 @@ from __future__ import annotations
 import re
 import unicodedata
 
-TOKENS = ("<SHORT_URL>", "<URL>", "<IBAN>", "<PHONE>", "<AMOUNT>", "<CODE>", "<EMOJI>")
+URL_TOKEN = "<URL>"
+SHORT_URL_TOKEN = "<SHORT_URL>"
+TOKENS = (SHORT_URL_TOKEN, URL_TOKEN, "<IBAN>", "<PHONE>", "<AMOUNT>", "<CODE>", "<EMOJI>")
 
 # Genel amaçlı kısaltma servisleri. Kurumların kendi kısa alan adları (turkcell.li gibi) burada yok.
 SHORTENERS = (
@@ -81,7 +83,7 @@ def normalize(text: str) -> str:
     text = EXISTING.sub(lambda m: keep(m.group().upper())(m), text)  # ikinci kez çağrılırsa aynı sonuç
     for pattern in (SCHEME_URL, WWW_URL, BARE_URL):
         text = pattern.sub(lambda m: keep(url_token(m.group()))(m), text)
-    text = MASKED_URL.sub(keep("<URL>"), text)
+    text = MASKED_URL.sub(keep(URL_TOKEN), text)
     text = MASKS.sub(" ", text)
     text = IBAN.sub(keep("<IBAN>"), text)
     text = PHONE.sub(keep("<PHONE>"), text)
@@ -100,7 +102,7 @@ def normalize(text: str) -> str:
 def url_token(url: str) -> str:
     host = re.sub(r"^(?:h[tx]{2}ps?|ftp)://", "", url, flags=re.IGNORECASE).replace("[.]", ".").lower()
     host = host.split("/")[0].removeprefix("www.")
-    return "<SHORT_URL>" if host in SHORTENERS else "<URL>"
+    return SHORT_URL_TOKEN if host in SHORTENERS else URL_TOKEN
 
 
 def normalize_many(texts) -> list[str]:

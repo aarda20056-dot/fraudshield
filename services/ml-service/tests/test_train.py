@@ -48,14 +48,16 @@ def test_run_writes_model_metadata_and_reports(tmp_path):
     meta = json.loads((tmp_path / "m" / "metadata.json").read_text(encoding="utf-8"))
     assert {"version", "algorithm", "hyperparams", "datasetVersion", "datasetHash", "classCounts", "metrics",
             "sklearnVersion", "trainedAt"} <= set(meta)
-    assert meta["version"] == "v9.0" and len(meta["datasetHash"]) == 64
+    assert meta["version"] == "v9.0"
+    assert len(meta["datasetHash"]) == 64
     assert meta["classCounts"]["train"]["fraud"] == sum(1 for i in range(40) if i % 6 < 4)
 
     metrics = json.loads((tmp_path / "r" / "metrics-v9.json").read_text(encoding="utf-8"))
     assert set(metrics["test"]["perClass"]) == {"normal", "advertisement", "fraud"}
     assert len(metrics["test"]["confusionMatrix"]["rows"]) == 3
     assert len(metrics["selection"]["tried"]) == 2
-    assert "ruleBasedTest" in metrics and "collected" in metrics["testFraudBySource"]
+    assert "ruleBasedTest" in metrics
+    assert "collected" in metrics["testFraudBySource"]
     assert result["metrics"]["targetsMet"] == {k: metrics["test"][k] >= v for k, v in train.TARGETS.items()}
     with preds.open(encoding="utf-8", newline="") as file:
         assert len(list(csv.DictReader(file))) == sum(r["split"] == "test" for r in make_rows())
@@ -74,19 +76,28 @@ def test_same_seed_same_model_scores(tmp_path):
     data = write(tmp_path / "d.csv", make_rows())
     a = train.run(data, tmp_path / "a", tmp_path / "ra", grid=SMALL_GRID)["metrics"]
     b = train.run(data, tmp_path / "b", tmp_path / "rb", grid=SMALL_GRID)["metrics"]
-    assert a["test"] == b["test"] and a["selection"] == b["selection"]
+    assert a["test"] == b["test"]
+    assert a["selection"] == b["selection"]
 
 
 def test_invalid_label_or_split_is_rejected(tmp_path):
     rows = make_rows()
     rows[0]["label"] = "spam"
+    path = write(tmp_path / "d.csv", rows)
     with pytest.raises(ValueError, match="geçersiz"):
-        train.read_dataset(write(tmp_path / "d.csv", rows))
+        train.read_dataset(path)
 
 
 def test_tokens_are_single_features():
-    pipeline = train.build_pipeline(C=1.0, word_ngram=(1, 1), char_ngram=(3, 3))
+    pipeline = train.build_pipeline(c=1.0, word_ngram=(1, 1), char_ngram=(3, 3))
     texts = ["tikla http://bit.ly/a", "hemen tikla http://bit.ly/b", "selam nasilsin", "selam ne var", "indirim var", "indirim basladi"]
     pipeline.fit(texts, ["fraud", "fraud", "normal", "normal", "advertisement", "advertisement"])
     words = pipeline.named_steps["features"].transformer_list[0][1].get_feature_names_out()
-    assert "<SHORT_URL>" in words and "short_url" not in words
+    assert "<SHORT_URL>" in words
+    assert "short_url" not in words
+
+
+@pytest.mark.parametrize("flag", ["--data", "--out", "--reports"])
+def test_main_refuses_paths_outside_service_folders(tmp_path, flag, capsys):
+    assert train.main([flag, str(tmp_path / "x")]) == 2
+    assert "altında olmalı" in capsys.readouterr().err
