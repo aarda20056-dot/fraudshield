@@ -21,7 +21,8 @@ npm run check:mocks  # MSW handler'larını gateway.yaml ile karşılaştır
 ## Klasör Yapısı (`src/`)
 
 - `views/`: Rota görünümleri (lazy-load).
-- `components/`: Ortak arayüz bileşenleri.
+- `components/`: Ortak arayüz bileşenleri. `components/landing/` tanıtım sayfasının (`/`) bölümleri ve `motion/` altındaki hareket katmanıdır.
+- `assets/landing/`: Tanıtım sayfasının `.lp` köküne kapsamlı stilleri (içe aktarma sırası `index.css` içinde).
 - `stores/`: Pinia durum depoları.
 - `services/`: Axios istemcisi ve kaynak başına API servis modülleri.
 - `router/`: Vue Router 5 rota tanımları ve yetki korumaları.
