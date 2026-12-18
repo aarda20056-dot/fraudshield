@@ -1,0 +1,71 @@
+[
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf6788699e3"
+    },
+    "name": "user",
+    "createdAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "permissions": [
+      "auth:read-profile",
+      "auth:update-profile",
+      "auth:list-devices",
+      "messages:analyze",
+      "messages:list",
+      "messages:read",
+      "messages:feedback",
+      "complaints:create",
+      "complaints:list",
+      "complaints:read",
+      "family:create-group",
+      "family:read-group",
+      "family:invite",
+      "family:accept-invite",
+      "family:remove-member",
+      "family:read-alerts",
+      "notifications:list",
+      "notifications:mark-read",
+      "notifications:read-preferences",
+      "notifications:update-preferences",
+      "education:read"
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf6788699e5"
+    },
+    "name": "admin",
+    "createdAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "permissions": [
+      "auth:read-profile",
+      "auth:update-profile",
+      "auth:list-devices",
+      "messages:analyze",
+      "messages:list",
+      "messages:read",
+      "messages:feedback",
+      "complaints:create",
+      "complaints:list",
+      "complaints:read",
+      "family:create-group",
+      "family:read-group",
+      "family:invite",
+      "family:accept-invite",
+      "family:remove-member",
+      "family:read-alerts",
+      "notifications:list",
+      "notifications:mark-read",
+      "notifications:read-preferences",
+      "notifications:update-preferences",
+      "stats:read",
+      "education:read",
+      "admin:read-feedback",
+      "admin:review-feedback",
+      "admin:read-settings",
+      "admin:update-settings"
+    ]
+  }
+]

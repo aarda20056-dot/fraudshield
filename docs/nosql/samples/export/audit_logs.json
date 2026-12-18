@@ -1,0 +1,68 @@
+[
+  {
+    "_id": {
+      "$oid": "6a209c6ed300000000000028"
+    },
+    "actorId": {
+      "$oid": "6a1ec6f5a100000000000008"
+    },
+    "actorRole": "user",
+    "action": "auth.login.success",
+    "resource": {
+      "type": "users",
+      "id": "6a1ec6f5a100000000000008"
+    },
+    "details": {
+      "deviceId": "6a209c6ea200000000000014"
+    },
+    "requestId": "66ee751f-0445-42c1-ba11-e3d81f3d2d08",
+    "ip": "198.51.100.238",
+    "at": {
+      "$date": "2026-06-03T21:28:14.679Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a2791ebd3000000000002c3"
+    },
+    "actorId": {
+      "$oid": "6a264e33a1000000000000ae"
+    },
+    "actorRole": "user",
+    "action": "auth.login.success",
+    "resource": {
+      "type": "users",
+      "id": "6a264e33a1000000000000ae"
+    },
+    "details": {
+      "deviceId": "6a2791eba200000000000154"
+    },
+    "requestId": "7e8f5fe9-56c9-46ab-a011-36c507f5f12b",
+    "ip": "198.51.100.195",
+    "at": {
+      "$date": "2026-06-09T04:09:15.621Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a27c9cad3000000000001b1"
+    },
+    "actorId": {
+      "$oid": "6a225a58a10000000000006c"
+    },
+    "actorRole": "user",
+    "action": "auth.login.success",
+    "resource": {
+      "type": "users",
+      "id": "6a225a58a10000000000006c"
+    },
+    "details": {
+      "deviceId": "6a27c9caa2000000000000d0"
+    },
+    "requestId": "1d140c04-9644-4cf5-a00c-8cbeec748892",
+    "ip": "198.51.100.116",
+    "at": {
+      "$date": "2026-06-09T08:07:38.761Z"
+    }
+  }
+]

@@ -611,6 +611,14 @@ bash db/evidence/11-authz.sh          # yetki sınaması
 
 Betikler çıktıyı varsayılan olarak geçici bir klasöre yazar, depodaki kanıtları değiştirmez.
 
+Bütün kanıtlar tek komutla da üretilebilir. Bu komut yığının tamamını ister ve çıktıları `docs/evidence/mongo/` altına yazar (sırası ve ön koşulları `db/evidence/all.sh` başında):
+
+```bash
+docker compose up -d --build --wait
+npm run nosql:evidence                # 12 betik sırayla; temiz kurulumda denendi (k4-12-nosql-evidence/01-clean-run.txt)
+bash db/evidence/export-samples.sh    # koleksiyon başına 3 örnek belge (docs/nosql/samples/export/)
+```
+
 ## Ek B. Ayrıntılı belgeler
 
 | Konu | Belge |

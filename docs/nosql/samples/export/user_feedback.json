@@ -1,0 +1,83 @@
+[
+  {
+    "_id": {
+      "$oid": "6a3964ebd200000000000311"
+    },
+    "userId": {
+      "$oid": "6a2d9f87a10000000000007a"
+    },
+    "messageId": {
+      "$oid": "6a393a5ab100000000004712"
+    },
+    "messageText": "Toplantı yarın 10:00'a alındı, gündem ekte.",
+    "isCorrect": true,
+    "suggestedLabel": null,
+    "note": null,
+    "status": "rejected",
+    "reviewedBy": {
+      "$oid": "6a309e4da100000000000001"
+    },
+    "reviewedAt": {
+      "$date": "2026-10-09T20:59:43.568Z"
+    },
+    "usedInModelVersion": null,
+    "createdAt": {
+      "$date": "2026-06-22T16:38:03.305Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a398bacd200000000000266"
+    },
+    "userId": {
+      "$oid": "6a27faa5a1000000000000a1"
+    },
+    "messageId": {
+      "$oid": "6a38d1c7b1000000000007f1"
+    },
+    "messageText": "Merhaba, ilanınızı gördüm, ürünü almak istiyorum. Kuryem gelip alacak, ödemeyi şu linkten onaylayın: https://icra-dosyasi.example/dogrula",
+    "isCorrect": false,
+    "suggestedLabel": "normal",
+    "note": "Bildiğim bir numara.",
+    "status": "approved",
+    "reviewedBy": {
+      "$oid": "6650a0000000000000000002"
+    },
+    "reviewedAt": {
+      "$date": "2026-12-18T17:30:04.016Z"
+    },
+    "usedInModelVersion": "k4-09-trace",
+    "createdAt": {
+      "$date": "2026-06-22T19:23:24.627Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-18T17:30:04.016Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a39ea00d200000000000095"
+    },
+    "userId": {
+      "$oid": "6a2f34c3a10000000000005e"
+    },
+    "messageId": {
+      "$oid": "6a38e4d8b100000000009795"
+    },
+    "messageText": "TEKNOSEPET: Sepetinizde unuttuğunuz ürünler %27 indirimle sizi bekliyor. https://kargom.example/takip",
+    "isCorrect": false,
+    "suggestedLabel": "normal",
+    "note": "Bence dolandırıcılık.",
+    "status": "rejected",
+    "reviewedBy": {
+      "$oid": "6b256d16d58c5cf678869a94"
+    },
+    "reviewedAt": {
+      "$date": "2026-08-14T12:34:18.705Z"
+    },
+    "usedInModelVersion": null,
+    "createdAt": {
+      "$date": "2026-06-23T02:05:52.466Z"
+    }
+  }
+]

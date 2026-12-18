@@ -1,0 +1,186 @@
+[
+  {
+    "_id": {
+      "$oid": "6a46cc5fa400000000000006"
+    },
+    "name": "Tüzün Ailesi",
+    "ownerId": {
+      "$oid": "6a336ee1a100000000000065"
+    },
+    "members": [
+      {
+        "userId": {
+          "$oid": "6a336ee1a100000000000065"
+        },
+        "role": "protected",
+        "joinedAt": {
+          "$date": "2026-07-02T20:38:55.839Z"
+        }
+      },
+      {
+        "userId": {
+          "$oid": "6a2cac0aa100000000000023"
+        },
+        "role": "guardian",
+        "joinedAt": {
+          "$date": "2026-07-04T23:56:29.836Z"
+        }
+      },
+      {
+        "userId": {
+          "$oid": "6a2ba0f8a10000000000003f"
+        },
+        "role": "guardian",
+        "joinedAt": {
+          "$date": "2026-07-05T21:18:34.596Z"
+        }
+      }
+    ],
+    "invites": [
+      {
+        "email": "verda.okur@example.com",
+        "token": "[gizli]",
+        "role": "guardian",
+        "expiresAt": {
+          "$date": "2026-07-10T12:00:27.084Z"
+        },
+        "acceptedAt": {
+          "$date": "2026-07-04T23:56:29.836Z"
+        }
+      },
+      {
+        "email": "baybora.tokgoz@example.com",
+        "token": "[gizli]",
+        "role": "guardian",
+        "expiresAt": {
+          "$date": "2026-07-10T16:40:34.077Z"
+        },
+        "acceptedAt": {
+          "$date": "2026-07-05T21:18:34.596Z"
+        }
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-07-02T20:38:55.839Z"
+    },
+    "updatedAt": {
+      "$date": "2026-07-05T21:18:34.596Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a47ea0da400000000000028"
+    },
+    "name": "Akar Ailesi",
+    "ownerId": {
+      "$oid": "6a1e1428a10000000000006e"
+    },
+    "members": [
+      {
+        "userId": {
+          "$oid": "6a1e1428a10000000000006e"
+        },
+        "role": "protected",
+        "joinedAt": {
+          "$date": "2026-07-03T16:57:49.969Z"
+        }
+      },
+      {
+        "userId": {
+          "$oid": "6a3091f2a100000000000022"
+        },
+        "role": "guardian",
+        "joinedAt": {
+          "$date": "2026-07-04T19:05:08.992Z"
+        }
+      }
+    ],
+    "invites": [
+      {
+        "email": "sinem_akkor@example.com",
+        "token": "[gizli]",
+        "role": "guardian",
+        "expiresAt": {
+          "$date": "2026-07-10T23:08:41.306Z"
+        },
+        "acceptedAt": {
+          "$date": "2026-07-04T19:05:08.992Z"
+        }
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-07-03T16:57:49.969Z"
+    },
+    "updatedAt": {
+      "$date": "2026-07-04T19:05:08.992Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a4a0be0a40000000000000c"
+    },
+    "name": "Aytek Ailesi",
+    "ownerId": {
+      "$oid": "6a20eabaa1000000000000ab"
+    },
+    "members": [
+      {
+        "userId": {
+          "$oid": "6a20eabaa1000000000000ab"
+        },
+        "role": "protected",
+        "joinedAt": {
+          "$date": "2026-07-05T07:46:40.871Z"
+        }
+      },
+      {
+        "userId": {
+          "$oid": "6a27a530a100000000000086"
+        },
+        "role": "guardian",
+        "joinedAt": {
+          "$date": "2026-07-06T10:27:41.527Z"
+        }
+      },
+      {
+        "userId": {
+          "$oid": "6a2d9528a100000000000056"
+        },
+        "role": "guardian",
+        "joinedAt": {
+          "$date": "2026-07-09T06:13:09.683Z"
+        }
+      }
+    ],
+    "invites": [
+      {
+        "email": "necdet_aky8hld8hz44@example.com",
+        "token": "[gizli]",
+        "role": "guardian",
+        "expiresAt": {
+          "$date": "2026-07-12T17:16:41.023Z"
+        },
+        "acceptedAt": {
+          "$date": "2026-07-06T10:27:41.527Z"
+        }
+      },
+      {
+        "email": "simge.tanr8hkulu@example.com",
+        "token": "[gizli]",
+        "role": "guardian",
+        "expiresAt": {
+          "$date": "2026-07-13T23:21:45.305Z"
+        },
+        "acceptedAt": {
+          "$date": "2026-07-09T06:13:09.683Z"
+        }
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-07-05T07:46:40.871Z"
+    },
+    "updatedAt": {
+      "$date": "2026-07-09T06:13:09.683Z"
+    }
+  }
+]
