@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .base import Trigger
 from .normalize import normalize
 
 CATEGORY_SLUGS = (
@@ -82,3 +83,28 @@ def load_patterns(records: list[dict]) -> list[Pattern]:
 def load_pattern_file(path: Path = DEFAULT_PATH) -> list[Pattern]:
     with open(path, encoding="utf-8") as f:
         return load_patterns(json.load(f))
+
+
+class PatternMatcher:
+    """Etkin kalıpları bellekte tutar ve metindeki eşleşmeleri tetikleyiciye çevirir (K1-07).
+
+    Eşleşme normalize metinde aranır (normalize uzunluğu korur); `term` orijinal metnin aynı
+    konumundan kesilir, böylece ön yüz vurgulamayı bu değeri metinde arayarak yapabilir.
+    Her kalıp en çok bir tetikleyici üretir (ilk eşleşme).
+    """
+
+    def __init__(self, patterns: list[Pattern]):
+        self.patterns = list(patterns)
+
+    @classmethod
+    def from_file(cls, path: Path = DEFAULT_PATH) -> "PatternMatcher":
+        return cls(load_pattern_file(path))
+
+    def find(self, text: str) -> list[Trigger]:
+        norm = normalize(text)
+        triggers = []
+        for p in self.patterns:
+            m = p.regex.search(norm)
+            if m and m.end() > m.start():
+                triggers.append(Trigger(text[m.start() : m.end()], p.category_slug, p.weight, p.code))
+        return triggers
