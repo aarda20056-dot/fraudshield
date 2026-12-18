@@ -2,6 +2,7 @@ import { createScope, prefersReducedMotion } from './env.js'
 import { setupGlassWord } from './glassWord.js'
 import { setupHeadlineRotator, setupHeadlines } from './headline.js'
 import { setupHeroLight } from './heroLight.js'
+import { setupIdleZones } from './idle.js'
 import { setupNightScene } from './nightScene.js'
 import { setupReveal } from './reveal.js'
 import { setupScroll } from './scroll.js'
@@ -27,6 +28,7 @@ export function setupLandingMotion(root) {
   setupHeroLight(root, scope, { still, dive })
   setupGlassWord(root, scope)
   setupNightScene(root, scope, still)
+  if (!still) setupIdleZones(root, scope)
 
   return () => scope.dispose()
 }

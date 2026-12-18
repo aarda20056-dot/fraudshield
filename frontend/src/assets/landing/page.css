@@ -43,3 +43,10 @@ html.fs-landing.fs-landing-light body {
 :where(.lp) ::after {
   background-repeat: repeat;
 }
+/* Ekranda olmayan bölümlerin animasyonları bekler (sınıfı motion/idle.js yönetir). */
+.lp .idle,
+.lp .idle *,
+.lp .idle *::before,
+.lp .idle *::after {
+  animation-play-state: paused !important;
+}
