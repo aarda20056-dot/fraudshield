@@ -4,7 +4,10 @@ import { useAuthStore } from '@/stores/auth.js'
 const routes = [
   {
     path: '/',
-    redirect: '/analyze',
+    name: 'landing',
+    // bare: tanıtım sayfası uygulama çubuğu ve kapsayıcı olmadan, tam genişlikte çizilir
+    meta: { guestOnly: true, bare: true },
+    component: () => import('@/views/LandingView.vue'),
   },
   {
     path: '/login',
