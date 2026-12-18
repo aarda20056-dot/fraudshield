@@ -1,0 +1,41 @@
+[
+  {
+    "_id": {
+      "$oid": "6a38de12c30000000000001d"
+    },
+    "number": "+905550001014",
+    "reportCount": 67,
+    "firstReportedAt": {
+      "$date": "2026-06-22T07:02:42.73Z"
+    },
+    "lastReportedAt": {
+      "$date": "2026-12-18T17:26:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a39a554c30000000000003f"
+    },
+    "number": "+905550001938",
+    "reportCount": 5,
+    "firstReportedAt": {
+      "$date": "2026-06-22T21:12:52.228Z"
+    },
+    "lastReportedAt": {
+      "$date": "2026-09-17T12:18:54.706Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a39faa2c30000000000011a"
+    },
+    "number": "+905550002225",
+    "reportCount": 2,
+    "firstReportedAt": {
+      "$date": "2026-06-23T03:16:50.539Z"
+    },
+    "lastReportedAt": {
+      "$date": "2026-11-02T00:48:41.831Z"
+    }
+  }
+]
