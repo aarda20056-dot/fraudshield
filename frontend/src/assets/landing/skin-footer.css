@@ -197,7 +197,11 @@
 :where(.lp) .sc-eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: lp-blinkEye 5.5s infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.lp) .sc-eye {
+    animation: lp-blinkEye 5.5s infinite;
+  }
 }
 @keyframes lp-blinkEye {
   0%,
