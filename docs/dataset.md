@@ -1,6 +1,6 @@
 # Veri seti (K1-05)
 
-**Durum:** hazırlanıyor. Sınıf x kaynak tablosu, bölme büyüklükleri ve `dataset_v1.csv` özeti dosya dondurulunca buraya yazılır.
+**Durum:** dondu (2026-12-18). Sınıf x kaynak tablosu, bölme büyüklükleri ve dosya özeti [bölüm 9](#9-dataset_v1)'da.
 
 ## 1. Gerçek fraud örnekleri: hedef
 
@@ -81,13 +81,13 @@ En az 150 ölçütü karşılandı. Eksik kısım Bulwark'tan 20 bahis mesajıyl
 
 ## 6. Sentetik örnekler
 
-`training/synth.py` 12 türde 34 şablondan üçer aday üretir (102). Bağlantılar uydurmadır. Çeşitlemeler: Türkçe karaktersiz yazım, büyük harf, yazım hatası. Adaylar elle elenir: gerçekçi olana `fraud` verilir, olmayan boş bırakılır ve atılır.
+`training/synth.py` 12 türde 34 şablondan üçer aday üretir (102). Bağlantılar uydurmadır. Çeşitlemeler: Türkçe karaktersiz yazım, büyük harf, yazım hatası. Adaylar elle elenir: gerçekçi olana `fraud` verilir, olmayan boş bırakılır ve atılır. Kişi 1 102 adayın hepsini gerçekçi buldu; 4'ü normalize edilince başka bir adayla aynı çıktığı için ayıklandı, 98 kaldı.
 
 Sentetik örnekler yalnızca `train`'dedir ve oradaki `fraud`'un en fazla yarısıdır. 150 gerçek örnek ölçütüne sayılmazlar.
 
 ## 7. Zor negatifler
 
-Gerçek banka, kargo, fatura, e-Devlet ve doğrulama kodu mesajları. Bunlar olmazsa model "banka" ya da "kargo" gören her mesaja `fraud` der: TurkishSMSCollection'ın 2.215 normal mesajında hiç bağlantı yok, yalnızca 13'ünde banka ya da hesap, 9'unda kargo geçiyor. Adaylar Bulwark Bench TR'den seçilen 68 mesajdır ve elle etiketlenir.
+Gerçek banka, kargo, fatura, e-Devlet ve doğrulama kodu mesajları. Bunlar olmazsa model "banka" ya da "kargo" gören her mesaja `fraud` der: TurkishSMSCollection'ın 2.215 normal mesajında hiç bağlantı yok, yalnızca 13'ünde banka ya da hesap, 9'unda kargo geçiyor. Adaylar Bulwark Bench TR'den seçilen 68 mesajdır ve elle etiketlendi: 66 `normal`, 1 `advertisement`, 1 emin olunamadığı için boş (veri setine girmedi).
 
 ## 8. Dosyayı üretmek
 
@@ -103,3 +103,31 @@ python -m training.build_dataset        # dataset_v1.csv, tablolar ve SHA-256 ö
 - Harf üçlülerinin Jaccard benzerliği en az 0,7 olan mesajlar ve aynı şablondan türeyenler tek gruptur; grup bölünmez.
 - Bölme %70 / %15 / %15, sınıf ve kaynağa göre katmanlıdır (tohum 42).
 - 150'den az gerçek `fraud` varsa ya da `train` dışında sentetik kalırsa dosya yazılmaz.
+
+## 9. dataset_v1
+
+Dosya `services/ml-service/data/processed/dataset_v1.csv` (git dışı). Sütunlar `sample_id`, `text`, `label`, `source`, `split`, `template`, `url`.
+
+| | |
+|---|---|
+| SHA-256 | `69e0374e447cc1624ef0eade31488ecf9e2e3b78cf215969e252b6facabab015` |
+| Satır | 5.020 (5.038 okundu, 18 yinelenen atıldı) |
+| Yakın kopya grubu | 4.502, en büyüğü 16 mesaj |
+
+| Sınıf | `turkish_sms` | `collected` | `synthetic` | Toplam |
+|---|---|---|---|---|
+| `normal` | 2218 | 69 | 0 | 2287 |
+| `advertisement` | 2459 | 18 | 0 | 2477 |
+| `fraud` | 50 | 108 | 98 | 256 |
+
+| Bölme | `normal` | `advertisement` | `fraud` | Toplam | Sentetik |
+|---|---|---|---|---|---|
+| `train` | 1599 | 1733 | 207 | 3539 | 98 |
+| `val` | 344 | 372 | 25 | 741 | 0 |
+| `test` | 344 | 372 | 24 | 740 | 0 |
+
+- Gerçek `fraud`: 158 (ölçüt en az 150). Sentetik 98, `train`'deki gerçek `fraud` 109: sentetik payı yarıdan az.
+- Test bölmesinde sentetik örnek sayısı 0 (betik çıktısı, son tablo). Betik bu sayı 0 değilse dosyayı yazmaz.
+- Gerçek `fraud` içinde bahis: `train` 47/109, `val` 9/25, `test` 7/24.
+- Testte 24 `fraud` örneği var; recall'da bir mesaj yaklaşık 4 puan eder. K1-06 sonuçları bu belirsizlikle okunmalı.
+- `collected` `normal` ve `advertisement` satırları: 67 zor negatif ve açık veri setlerinden gelip `fraud` çıkmayan 20 aday.
