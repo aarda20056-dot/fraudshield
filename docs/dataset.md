@@ -110,19 +110,19 @@ Dosya `services/ml-service/data/processed/dataset_v1.csv` (git dışı). Sütunl
 
 | | |
 |---|---|
-| SHA-256 | `ef1e1aa45e4a09dbfc647da44c32b98ddbf3703185f911a31f4000d7a9cde652` |
-| Satır | 5.019 (5.038 okundu, 18 yinelenen atıldı, 1 etiket düzeltmesiyle çıkarıldı) |
+| SHA-256 | `6162bc25c1146d69f8580e333804c0d8ba56563bd474d26ceaeed571703380b8` |
+| Satır | 5.018 (5.038 okundu, 18 yinelenen atıldı, 2 etiket düzeltmesiyle çıkarıldı) |
 | Yakın kopya grubu | 4.502, en büyüğü 16 mesaj |
 
 | Sınıf | `turkish_sms` | `collected` | `synthetic` | Toplam |
 |---|---|---|---|---|
-| `normal` | 2217 | 69 | 0 | 2286 |
-| `advertisement` | 2460 | 18 | 0 | 2478 |
+| `normal` | 2217 | 72 | 0 | 2289 |
+| `advertisement` | 2460 | 14 | 0 | 2474 |
 | `fraud` | 50 | 107 | 98 | 255 |
 
 | Bölme | `normal` | `advertisement` | `fraud` | Toplam | Sentetik |
 |---|---|---|---|---|---|
-| `train` | 1599 | 1733 | 207 | 3539 | 98 |
+| `train` | 1602 | 1729 | 207 | 3538 | 98 |
 | `val` | 342 | 374 | 24 | 740 | 0 |
 | `test` | 345 | 371 | 24 | 740 | 0 |
 
@@ -130,7 +130,7 @@ Dosya `services/ml-service/data/processed/dataset_v1.csv` (git dışı). Sütunl
 - Test bölmesinde sentetik örnek sayısı 0 (betik çıktısı, son tablo). Betik bu sayı 0 değilse dosyayı yazmaz.
 - Gerçek `fraud` içinde bahis: `train` 47/109, `val` 9/24, `test` 7/24.
 - Testte 24 `fraud` örneği var; recall'da bir mesaj yaklaşık 4 puan eder. K1-06 sonuçları bu belirsizlikle okunmalı.
-- `collected` `normal` ve `advertisement` satırları: 67 zor negatif ve açık veri setlerinden gelip `fraud` çıkmayan 20 aday (biri düzeltmeyle `advertisement` oldu).
+- `collected` `normal` ve `advertisement` satırları: 67 zor negatif ve açık veri setlerinden gelip `fraud` çıkmayan 20 aday (etiket düzeltmeleri aşağıda).
 
 ### Etiket düzeltmeleri
 
@@ -146,3 +146,14 @@ K1-06 hata analizinde yanlış sınıflanan mesajlar okunurken Kişi 1, etiketi 
 `fr-000028` ("Twitter giriş kodun …", eksik metin) incelendi, `fraud` olarak kaldı.
 
 Bu beş mesaj modelin yanlış bildikleri arasından seçildi; yalnızca hatalara bakarak düzeltmek ölçümü bir miktar iyimser gösterir (testte etkisi macro-F1 0,904 → 0,905). **Bundan sonra test bölmesindeki etiketler yalnızca model hatasına bakılarak düzeltilmez; düzeltme gerekirse test bölmesinden rastgele bir örneklemle birlikte yapılır** (Kişi 3 incelemesi, #197). Düzeltme öncesi özet: `69e0374e447cc1624ef0eade31488ecf9e2e3b78cf215969e252b6facabab015`.
+
+**Kişi 3'ün ikinci kontrolü (#197).** Etiketi tartışmalı 11 mesaj (`arda_kontrol.csv`, git dışı) Kişi 3'e boş etiketle gönderildi. Yedisinde Kişi 3'ün etiketi mevcut etiketle aynı çıktı (`fr-000035` dahil); dördünde farklıydı ve Kişi 1 dördünü de kabul etti. Dördü de `train` bölmesinde; `val` ve `test` değişmedi.
+
+| sample_id | Bölme | Önceki | Yeni | Neden |
+|---|---|---|---|---|
+| `fr-000022` | train | `advertisement` | `normal` | Şirketin kendi adına gönderilen SMS'i dikkate almama uyarısı, satış yok |
+| `fr-000029` | train | `advertisement` | `normal` | Kişisel veri olayı bilgilendirmesi |
+| `fr-000039` | train | `advertisement` | `normal` | Staj başvurusu hatırlatması |
+| `fr-000013` | train | `advertisement` | çıkarıldı | Kişi 3 emin olamadı (boş) |
+
+Kontrol öncesi özet: `ef1e1aa45e4a09dbfc647da44c32b98ddbf3703185f911a31f4000d7a9cde652`.
