@@ -86,6 +86,7 @@ def test_invalid_label_or_split_is_rejected(tmp_path):
 
 def test_tokens_are_single_features():
     pipeline = train.build_pipeline(C=1.0, word_ngram=(1, 1), char_ngram=(3, 3))
-    pipeline.fit(["tikla http://bit.ly/a", "selam nasilsin", "indirim var"], ["fraud", "normal", "advertisement"])
+    texts = ["tikla http://bit.ly/a", "hemen tikla http://bit.ly/b", "selam nasilsin", "selam ne var", "indirim var", "indirim basladi"]
+    pipeline.fit(texts, ["fraud", "fraud", "normal", "normal", "advertisement", "advertisement"])
     words = pipeline.named_steps["features"].transformer_list[0][1].get_feature_names_out()
     assert "<SHORT_URL>" in words and "short_url" not in words
