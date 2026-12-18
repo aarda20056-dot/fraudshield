@@ -48,6 +48,8 @@
   letter-spacing: 0;
   background: none;
   margin: 2rem auto -1.4rem;
+  /* kaydırmayla kayarken cam süzgeci her karede yeniden hesaplanmasın: yazı kendi katmanında durur */
+  will-change: transform;
 }
 :where(.lp) .word.glass svg {
   display: block;
