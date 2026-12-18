@@ -1,6 +1,6 @@
 <!--
 TESLİMDEN ÖNCE (bu not PDF'e girmez):
-1. Kapaktaki köşeli parantezli alanları doldurun (öğretim elemanı, öğrenci numaraları, teslim tarihi).
+1. Kapak dolduruldu (2026-12-18).
 2. §10 (performans) ve §12 (ön yüz) #167'nin, §11'deki 22 senaryo #173'ün kanıtlarına dayanır. İki PR birleşmeden o bağlantılar ve Şekil 2 açılmaz. S2, S3 ve §11.3'teki aile üyesi maddesi #154'teki uçları anlatır; #154 de birleşmiş olmalı.
 3. Son kanıtlar kod dondurmadan sonra yeniden alınırsa sayıları güncelleyin. Sayılar seed'in yüklendiği güne bağlıdır (§1.4).
 4. Şekil 2'de "Sahte kip etkin" rozeti var ve "Etkin Model" boş. Görüntü gerçek modelle yeniden alınınca §12 ve §13'teki ilgili cümleleri düzeltin.
@@ -13,18 +13,18 @@ TESLİMDEN ÖNCE (bu not PDF'e girmez):
 | | |
 |---|---|
 | Ders | YZM 3101 Veritabanı Yönetim Sistemleri |
-| Öğretim elemanı | [doldurulacak] |
-| Teslim tarihi | [doldurulacak] |
+| Öğretim elemanı | Doç. Dr. Yusuf Özçevik |
+| Teslim tarihi | 27.12.2026 |
 | Kaynak kod | https://github.com/aarda20056-dot/fraudshield |
 | Veritabanı | MongoDB 7.0.50, tek düğüm, kimlik doğrulama açık |
 
 | Ekip üyesi | Öğrenci no | Sorumluluk |
 |---|---|---|
-| Hüseyin Kocagöz | [doldurulacak] | Veri seti, makine öğrenmesi modeli, gRPC servisi |
-| Hasan Recep Müslim | [doldurulacak] | API geçidi (gateway) çekirdeği, bağlantı denetimi servisi |
-| Ahmet Arda Öztürk | [doldurulacak] | SOAP ihbar servisi, bildirim servisi, aile modülü |
-| Erdem Murat | [doldurulacak] | MongoDB tasarımı, istatistik, eğitim ve yönetim modülleri |
-| Muhammet Mücahit Aydın | [doldurulacak] | Vue.js ön yüzü |
+| Hüseyin Kocagöz | 242802022 | Veri seti, makine öğrenmesi modeli, gRPC servisi |
+| Hasan Recep Müslim | 2528002095 | API geçidi (gateway) çekirdeği, bağlantı denetimi servisi |
+| Ahmet Arda Öztürk | 242802057 | SOAP ihbar servisi, bildirim servisi, aile modülü |
+| Erdem Murat | 242804008 | MongoDB tasarımı, istatistik, eğitim ve yönetim modülleri |
+| Muhammet Mücahit Aydın | 242802055 | Vue.js ön yüzü |
 
 ## Özet
 
