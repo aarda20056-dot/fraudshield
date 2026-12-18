@@ -45,8 +45,8 @@
           ]
         },
         "val": {
-          "macroF1": 0.9066,
-          "fraudRecall": 0.9167
+          "macroF1": 0.8988,
+          "fraudRecall": 0.875
         }
       },
       {
@@ -62,8 +62,8 @@
           ]
         },
         "val": {
-          "macroF1": 0.9159,
-          "fraudRecall": 0.9167
+          "macroF1": 0.9081,
+          "fraudRecall": 0.875
         }
       },
       {
@@ -96,7 +96,7 @@
           ]
         },
         "val": {
-          "macroF1": 0.9183,
+          "macroF1": 0.924,
           "fraudRecall": 0.8333
         }
       },
@@ -147,8 +147,8 @@
           ]
         },
         "val": {
-          "macroF1": 0.9239,
-          "fraudRecall": 0.8333
+          "macroF1": 0.9153,
+          "fraudRecall": 0.7917
         }
       },
       {
@@ -164,8 +164,8 @@
           ]
         },
         "val": {
-          "macroF1": 0.9131,
-          "fraudRecall": 0.75
+          "macroF1": 0.9222,
+          "fraudRecall": 0.7917
         }
       },
       {
@@ -181,7 +181,7 @@
           ]
         },
         "val": {
-          "macroF1": 0.9231,
+          "macroF1": 0.9222,
           "fraudRecall": 0.7917
         }
       },
