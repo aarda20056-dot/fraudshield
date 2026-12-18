@@ -20,6 +20,21 @@ Python gRPC servisi, port 50051. Sözleşme: [`contracts/proto/classifier.proto`
 
 TurkishSMSCollection, lisansı belirtilmediği için depoya konmaz. Kaynak, atıf, indirme komutu ve gerçek satır sayıları: [`data/README.md`](data/README.md). Keşif defteri: [`notebooks/01-exploration.ipynb`](notebooks/01-exploration.ipynb). Etiketleme kuralları: [`docs/labeling-guide.md`](../../docs/labeling-guide.md).
 
+### MongoDB'ye aktarım (K1-09)
+
+`training_samples` ve `model_versions` koleksiyonlarının tek yazanı bu betiktir (seed yalnız şema ve indeksleri kurar). Bağlantı `MONGO_URI` ortam değişkeninden, `ml_service` kullanıcısıyla; yollar `data/` ve `models/` ile sınırlı.
+
+```bash
+python -m training.export_to_mongo --samples data/processed/dataset_v1.csv   # textHash ile upsert, CSV'de olmayan eski örnekler silinir
+python -m training.export_to_mongo --model models/v1.0/metadata.json         # metrikler reports/metrics-v1.json'dan (test bölmesi)
+python -m training.export_to_mongo --activate v1.0                           # önce eski aktif sürüm pasif
+python -m training.export_to_mongo --verify data/processed/dataset_v1.csv    # CSV satırı = belge, sınıf × kaynak aynı
+python -m training.export_to_mongo --fix-label <sampleId> <label>
+python -m training.export_to_mongo --delete <sampleId>
+```
+
+Yerel deneme (2026-12-18): 5.019 örnek, ikinci koşuda 0 yeni belge; `v1.0` aktif. Kişi 3'ün etiket kontrolünden sonra aynı komut 3 belgeyi güncelledi, 1 belgeyi sildi (5.018). Kanıt: [`docs/evidence/mongo/k1-09-export/`](../../docs/evidence/mongo/k1-09-export/).
+
 ## Etiketleme (K1-04)
 
 Spam havuzu Kişi 1 ve Kişi 3 tarafından elle `normal | advertisement | fraud` olarak etiketlenir; kurallar [`docs/labeling-guide.md`](../../docs/labeling-guide.md). Etiketleme dosyaları ham mesaj içerdiği için `data/labeling/` altında durur ve **git'e girmez**.
