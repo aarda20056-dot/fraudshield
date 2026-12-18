@@ -8,6 +8,10 @@
 //
 // Yalnız okur. Örnek belge bir izin listesiyle (SAFE) yazılır: çıktıya yalnız listedeki alanlar
 // girer, listede olmayan her alan (yeni eklenenler dahil) kendiliğinden dışarıda kalır.
+// Listede yalnız yaprak yollar var: bir üst nesne (preferences, meta, settings.value) bütün
+// olarak alınmaz, böylece içine sonradan eklenen alan da gizli kalır. Yaprakta yalnız düz değer
+// (sayı, metin, mantıksal, tarih, kimlik, null) ya da düz değerlerden oluşan dizi basılır; nesne
+// çıkarsa yerine [gizli] yazılır. settings.value yalnız bilinen sayısal ayarlarda gösterilir.
 // Listeye kimlik, enum, sayı ve tarih alanları alındı. Kişiyi tanıtabilecek ya da serbest metin
 // taşıyan alanlar bilerek yok: e-posta, ad, telefon numarası, gönderen, mesaj metni, konu,
 // bağlantı adresi, IP, tarayıcı bilgisi, davet e-postası ve token'ı, parola özeti, belirteç özeti,
@@ -19,14 +23,17 @@ const t = db.getSiblingDB(DB_NAME);
 
 // koleksiyon → örnek belgede gösterilecek alanlar (MongoDB projeksiyonu, noktalı yol desteklenir)
 const SAFE = {
-  users: ['role', 'preferences', 'lastLoginAt', 'createdAt', 'updatedAt'],
+  users: ['role', 'preferences.notifications.email', 'preferences.notifications.inApp', 'preferences.shareMessageText',
+    'lastLoginAt', 'createdAt', 'updatedAt'],
   roles: ['name', 'permissions', 'createdAt'],
   devices: ['userId', 'lastSeenAt', 'createdAt'],
   sessions: ['userId', 'deviceId', 'expiresAt', 'createdAt'],
-  family_groups: ['ownerId', 'members', 'invites.role', 'invites.expiresAt', 'invites.acceptedAt', 'createdAt', 'updatedAt'],
-  messages: ['userId', 'channel', 'senderKind', 'countryCode', 'analysis', 'links.verdict', 'links.source', 'createdAt'],
-  analysis_results: ['messageId', 'userId', 'label', 'probabilities', 'riskScore', 'riskLevel', 'modelVersion',
-    'triggers.category', 'triggers.weight', 'triggers.patternCode', 'matchedPatternIds', 'familyNotified', 'steps', 'createdAt'],
+  family_groups: ['ownerId', 'members.userId', 'members.role', 'members.joinedAt', 'invites.role', 'invites.expiresAt', 'invites.acceptedAt', 'createdAt', 'updatedAt'],
+  messages: ['userId', 'channel', 'senderKind', 'countryCode', 'analysis.label', 'analysis.riskScore',
+    'analysis.riskLevel', 'analysis.modelVersion', 'links.verdict', 'links.source', 'createdAt'],
+  analysis_results: ['messageId', 'userId', 'label', 'probabilities.normal', 'probabilities.advertisement',
+    'probabilities.fraud', 'riskScore', 'riskLevel', 'modelVersion',
+    'triggers.category', 'triggers.weight', 'triggers.patternCode', 'matchedPatternIds', 'familyNotified', 'steps.name', 'steps.durationMs', 'createdAt'],
   user_feedback: ['userId', 'messageId', 'isCorrect', 'suggestedLabel', 'status', 'reviewedBy', 'reviewedAt',
     'usedInModelVersion', 'createdAt', 'updatedAt'],
   link_checks: ['verdict', 'source', 'checkedAt', 'expiresAt'],
@@ -40,17 +47,63 @@ const SAFE = {
   notifications: ['userId', 'eventType', 'channel', 'status', 'attempts', 'nextAttemptAt', 'readAt', 'sentAt', 'createdAt'],
   notification_templates: ['eventType', 'channel', 'variables', 'updatedAt'],
   training_samples: ['sampleId', 'label', 'source', 'split', 'datasetVersion', 'createdAt'],
-  model_versions: ['version', 'algorithm', 'datasetVersion', 'classCounts', 'metrics.macroF1', 'isActive', 'trainedAt'],
-  daily_stats: ['totals', 'updatedAt'],
-  risk_events: ['ts', 'meta', 'riskScore'],
+  model_versions: ['version', 'algorithm', 'datasetVersion', 'classCounts.normal', 'classCounts.advertisement',
+    'classCounts.fraud', 'metrics.macroF1', 'isActive', 'trainedAt'],
+  daily_stats: ['totals.count', 'totals.riskScoreSum', 'totals.label.normal', 'totals.label.advertisement',
+    'totals.label.fraud', 'totals.riskLevel.low', 'totals.riskLevel.medium', 'totals.riskLevel.high', 'totals.channel.sms',
+    'totals.channel.whatsapp', 'totals.channel.email', 'updatedAt'],
+  risk_events: ['ts', 'meta.label', 'meta.riskLevel', 'meta.channel', 'meta.category', 'riskScore'],
   audit_logs: ['actorId', 'actorRole', 'action', 'resource.type', 'requestId', 'at'],
   education_contents: ['slug', 'title', 'categorySlug', 'tags', 'publishedAt', 'updatedAt'],
   settings: ['value', 'updatedAt'],
 };
 const EXPECTED = Object.keys(SAFE);
+// settings.value Mixed'tir: yalnız bu anahtarlarda ve sayıysa basılır, diğer her durumda [gizli].
+const NUMERIC_SETTINGS = ['risk.mediumThreshold', 'risk.highThreshold'];
+const HIDDEN = '[gizli]';
 
 function projection(fields) {
   return Object.fromEntries(fields.map((f) => [f, 1]));
+}
+
+function isScalar(v) {
+  return v === null || ['string', 'number', 'boolean'].includes(typeof v) || v instanceof Date || Boolean(v && v._bsontype);
+}
+
+// Belgeden yalnız listedeki yaprak yolları kopyalar. Dizi içindeki yollar öğe öğe izlenir.
+// Yaprakta nesne (ya da nesne içeren dizi) varsa değer yerine [gizli] yazılır.
+function pickPath(src, parts, dst) {
+  if (src === undefined || src === null || typeof src !== 'object') return;
+  const [head, ...rest] = parts;
+  if (Array.isArray(src)) return; // yolun ortasında beklenmeyen dizi: hiçbir şey alınmaz
+  if (!(head in src)) return;
+  const v = src[head];
+  if (!rest.length) {
+    if (isScalar(v)) dst[head] = v;
+    else if (Array.isArray(v) && v.every(isScalar)) dst[head] = v;
+    else dst[head] = HIDDEN;
+    return;
+  }
+  if (Array.isArray(v)) {
+    const out = Array.isArray(dst[head]) ? dst[head] : v.map(() => ({}));
+    v.forEach((item, i) => {
+      if (item && typeof item === 'object' && !Array.isArray(item) && !item._bsontype) pickPath(item, rest, out[i]);
+    });
+    dst[head] = out;
+    return;
+  }
+  if (v === null || typeof v !== 'object' || v._bsontype || v instanceof Date) return;
+  dst[head] = dst[head] && typeof dst[head] === 'object' ? dst[head] : {};
+  pickPath(v, rest, dst[head]);
+}
+
+function pick(doc, fields, name) {
+  const out = { _id: isScalar(doc._id) ? doc._id : HIDDEN };
+  for (const f of fields) pickPath(doc, f.split('.'), out);
+  if (name === 'settings' && 'value' in out) {
+    if (!(NUMERIC_SETTINGS.includes(doc._id) && typeof doc.value === 'number')) out.value = HIDDEN;
+  }
+  return out;
 }
 
 // Dizilerin yalnız ilk iki öğesi; derinlik sınırı.
@@ -92,5 +145,5 @@ for (const name of EXPECTED) {
   const doc = t.getCollection(name).find({}, projection(SAFE[name])).sort(sort).limit(1).toArray()[0];
   print('');
   print(`### ${name}`);
-  print(doc ? EJSON.stringify(shorten(doc), null, 2, { relaxed: true }) : '(boş)');
+  print(doc ? EJSON.stringify(shorten(pick(doc, SAFE[name], name)), null, 2, { relaxed: true }) : '(boş)');
 }
