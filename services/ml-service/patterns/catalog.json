@@ -1,0 +1,1102 @@
+[
+  {
+    "code": "URG-001",
+    "categorySlug": "urgency",
+    "type": "keyword",
+    "pattern": "acil",
+    "weight": 0.3,
+    "isActive": true,
+    "examples": [
+      "Acil! Hesabiniz kontrol ediliyor"
+    ],
+    "counterExamples": [
+      "acilen degil, aciliyet yok"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-002",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "hesabiniz(\\s+\\w+){0,2}\\s+(bloke|askiya|kapatil|dondurul)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Hesabiniz gecici olarak bloke edilmistir"
+    ],
+    "counterExamples": [
+      "Hesabiniza para yatirildi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-003",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\b(24|48)\\s+saat\\s+icinde\\b",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "24 saat icinde odeme yapin"
+    ],
+    "counterExamples": [
+      "Saat 24'te kapaniyoruz"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-004",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\baksi\\s+(halde|takdirde)\\b",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Aksi takdirde icra baslatilacaktir"
+    ],
+    "counterExamples": [
+      "Aksiyon filmi yarin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-005",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\bson\\s+(onay\\s+)?gun(u|udur|dur)\\b",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "Uzlasma dosyanizin son onay gunudur",
+      "Basvuru icin son gunudur"
+    ],
+    "counterExamples": [
+      "Son gun 3 kisi geldi",
+      "Bugun son gun indirim"
+    ],
+    "note": "Son gün baskısı; 'son gün indirim' gibi yalın reklam kalıbını almaz."
+  },
+  {
+    "code": "URG-006",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\bmagdur(iyet)?\\w*\\s+(olmamak|yasamamak|yasamamaniz|olmamaniz)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Magdur olmamak icin arayiniz",
+      "Magduriyet yasamamaniz icin inceleyin"
+    ],
+    "counterExamples": [
+      "Depremzedeler magdur oldu"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-007",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\b(cezai|yasal|hukuki)\\s+(islem|takip|yaptirim)",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Hakkinizda yasal islem baslatilacak",
+      "Cezai islemle karsilasmamak icin"
+    ],
+    "counterExamples": [
+      "Yasal uyari: SMS almak istemiyorsaniz"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-008",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\b(iade|iptal)\\s+(olacaktir|edilecektir)\\b",
+    "weight": 0.4,
+    "isActive": true,
+    "examples": [
+      "Almamaniz durumunda iade olacaktir",
+      "Telefonunuz IPTAL olacaktir"
+    ],
+    "counterExamples": [
+      "Iade talebiniz alindi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-009",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\b(suresiz|kalici)\\s+olarak\\s+(askiya|kapat|silin|iptal)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Ehliyetiniz suresiz olarak askiya alinacaktir",
+      "Hesabiniz kalici olarak silinecektir"
+    ],
+    "counterExamples": [
+      "Kalici olarak indirim"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-010",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\bkisit\\w*\\s+(kaldir|kalk)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Kisitinizi kaldirabilirsiniz",
+      "Kisitlamayi kaldirin"
+    ],
+    "counterExamples": [
+      "Kisitli sayida urun"
+    ],
+    "note": ""
+  },
+  {
+    "code": "URG-011",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\bhemen\\s+(odeme\\s+yap|ode|onaylayin|onaylayiniz|dogrulayin|dogrulayiniz)",
+    "weight": 0.4,
+    "isActive": true,
+    "examples": [
+      "Hemen odeme yapin",
+      "Hemen onaylayin"
+    ],
+    "counterExamples": [
+      "Hemen arayin, firsati kacirmayin",
+      "Hemen geliyorum"
+    ],
+    "note": "'hemen arayin' reklamlarda çok geçtiği için kalıba alınmadı."
+  },
+  {
+    "code": "CRED-001",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "(sifre|parola|sms kodu)(nizi|niz)?\\s*(giriniz|girin|gonderin|gonderiniz|paylasin|paylasiniz)",
+    "weight": 0.9,
+    "isActive": true,
+    "examples": [
+      "Sifrenizi giriniz"
+    ],
+    "counterExamples": [
+      "Sifrenizi kimseyle paylasmayiniz"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-002",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "(dogrulama|onay|guvenlik)\\s+kod(u|unu|unuzu)\\s+(gonder|paylas|bildir|soyle|ilet)",
+    "weight": 0.9,
+    "isActive": false,
+    "examples": [
+      "Dogrulama kodunu gonder"
+    ],
+    "counterExamples": [],
+    "note": "Pasif: 'paylasmayiniz' gibi uyarılarda da tetikleniyordu. Yerine CRED-009."
+  },
+  {
+    "code": "CRED-003",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "kart\\s+(numaranizi|bilgilerinizi|sifrenizi)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Kart numaranizi yazin"
+    ],
+    "counterExamples": [
+      "Kartiniz yola cikti"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-004",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "(kimlik|hesap)\\s+bilgilerinizi\\s+(guncelleyin|guncelleyiniz|dogrulayin|dogrulayiniz)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Kimlik bilgilerinizi guncelleyin"
+    ],
+    "counterExamples": [
+      "Bilgileriniz guncellendi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-005",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "\\bdogrula(mak|yarak)\\s+icin\\s+(\\w+\\s+){0,2}(tikla|link|giris)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Tekrar dogrulamak icin burayi tiklayin"
+    ],
+    "counterExamples": [
+      "Dogrulama kodunuz 123456"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-006",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "\\b(link|baglanti)\\w*\\s+(\\w+\\s+){0,2}dogrula",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Link uzerinden dogrulayarak kisitlamayi kaldirin"
+    ],
+    "counterExamples": [
+      "Linki dogru yazdim"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-007",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "\\bhesab\\w*\\s+(onaylayin|onaylamayan|dogrulayin|dogrulamayan|dogrulamaniz)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Hesabini onaylamayan kullanicilarimizin varliklari"
+    ],
+    "counterExamples": [
+      "Hesabiniz onaylandi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-008",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "\\bkod\\w*\\s+(\\w+\\s+){0,2}(atabilir|yollayabilir|gonderebilir|iletebilir|yazabilir|soyleyebilir)\\s*mi",
+    "weight": 0.9,
+    "isActive": true,
+    "examples": [
+      "Kodu bana atabilir misin",
+      "6 haneli kodu yazabilir misin"
+    ],
+    "counterExamples": [
+      "Kodu kimseyle paylasmayin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-009",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "(dogrulama|onay|guvenlik)\\s+kod(u|unu|unuzu)\\s+(gonder|paylas|bildir|soyle|ilet)(?!m)",
+    "weight": 0.9,
+    "isActive": true,
+    "examples": [
+      "Dogrulama kodunu gonderin",
+      "Onay kodunu paylasin"
+    ],
+    "counterExamples": [
+      "Onay kodunu paylasmayiniz",
+      "Dogrulama kodunu kimseye iletmeyin"
+    ],
+    "note": "CRED-002'nin yerine: 'paylasmayiniz', 'gondermeyin' gibi uyarılarda tetiklenmez."
+  },
+  {
+    "code": "CRED-010",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "\\bkart\\s+bilgi\\w*\\s+(guncelle|gir|dogrula)(?!m)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Kart bilgilerinizi guncelleyin"
+    ],
+    "counterExamples": [
+      "Kart bilgilerinizi kimseye girmeyin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-011",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "\\badres\\w*\\s+(bilgi\\w*\\s+)?(guncelleyin|guncelleyiniz|guncellemek|dogrulayin)",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Lutfen adresinizi guncelleyiniz",
+      "Adres bilgilerinizi guncellemek icin"
+    ],
+    "counterExamples": [
+      "Adresiniz guncellendi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "CRED-012",
+    "categorySlug": "credential-request",
+    "type": "regex",
+    "pattern": "\\bbilgi\\w*\\s+girerek\\b",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Bilgilerinizi girerek basvurunuzu tamamlayin"
+    ],
+    "counterExamples": [
+      "Bilgileriniz guncellendi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-001",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "kazandiniz[^a-z0-9]{0,5}(hemen\\s+)?(arayin|araymaniz|tiklayin)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Yemek takimi kazandiniz hemen arayin"
+    ],
+    "counterExamples": [
+      "Kazandiginiz puanlar yuklendi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-002",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\btebrik(ler| ederiz)\\b.{0,60}kazan",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Tebrikler! 5000 TL kazandiniz"
+    ],
+    "counterExamples": [
+      "Tebrikler, mezun oldun"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-003",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "(hediye|odul)\\w*\\s+(icin|almak icin|teslimi icin)\\s+(arayin|tiklayin|kargo)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Hediyeniz icin tiklayin"
+    ],
+    "counterExamples": [
+      "Hediye paketi istemiyorum"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-004",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "(cep telefonu|iphone|araba|otomobil|tatil)\\s+kazandiniz",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Cep telefonu kazandiniz"
+    ],
+    "counterExamples": [
+      "Cep telefonunuz onarildi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-005",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\bdeneme\\s+(bonus|hediye)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "500 TL deneme bonusu",
+      "Deneme hediye 100 TL"
+    ],
+    "counterExamples": [
+      "Deneme surumu"
+    ],
+    "note": "Yasa dışı bahis (S1)."
+  },
+  {
+    "code": "PRZ-006",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\bfree\\s*(spin|bet)|\\bfreespin|\\bfreebet",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "300 freespin hesabinda",
+      "Free bet senin"
+    ],
+    "counterExamples": [
+      "Free shipping"
+    ],
+    "note": "Yasa dışı bahis (S1)."
+  },
+  {
+    "code": "PRZ-007",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\b(hosgeldin|hos\\s+geldin|yatirim|kayip|cevrimsiz|sartsiz|havale|cepbank)\\s+(bonus|b0nus)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "%100 hosgeldin bonusu",
+      "%30 kayip bonusu"
+    ],
+    "counterExamples": [
+      "Yatirim fonu getirisi"
+    ],
+    "note": "Yasa dışı bahis (S1)."
+  },
+  {
+    "code": "PRZ-008",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\baidat\\w*\\s+(\\w+\\s+){0,2}iade",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Kart aidat iadeniz onaylanmistir",
+      "Aidatlariniz size iade edilecektir"
+    ],
+    "counterExamples": [
+      "Aidatsiz kart kampanyasi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-009",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\biade\\w*\\s+(\\w+\\s+){0,3}(tanimlanmistir|aktarilmistir|bulunmaktadir|onaylanmistir)",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "348 TL iadeniz bulunmaktadir",
+      "Iadeniz hesabiniza aktarilmistir"
+    ],
+    "counterExamples": [
+      "Iade talebinizi aldik"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-010",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\b(destek|yardim|ikramiye)\\w*\\s+(\\w+\\s+){0,2}(tanimlan|aktarilmis|onaylan)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Bayram ikramiyeniz tanimlandi",
+      "Destek yardiminiz hesabiniza aktarilmistir"
+    ],
+    "counterExamples": [
+      "Destek ekibimize ulasin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-011",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\badiniza\\s+tanim(li|lanan|lanmis)\\w*",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Adiniza tanimlanan cep telefonunuzu almamaniz durumunda",
+      "Adiniza tanimli 6284 TL aidat"
+    ],
+    "counterExamples": [
+      "Adiniza kargo var"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-012",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\b(kripto|bnb|usdt|btc|eth|prb|coin|token)\\w*\\s+(\\w+\\s+){0,2}hediye",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Bakiyenizin %35'i tutarinda BNB hediye",
+      "4500 dolar degerinde PRB Hediye"
+    ],
+    "counterExamples": [
+      "Kripto piyasasi bugun"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-013",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\bpuan\\w*\\s+(\\w+\\s+){0,1}(aktiflestir|aktif\\s+et)",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Bizi arayarak puanlarinizi aktiflestirin"
+    ],
+    "counterExamples": [
+      "Puanlariniz hesabiniza yuklendi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "PRZ-014",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\b(burs|hibe|yardim|destek)\\s+basvuru\\w*\\s+(\\w+\\s+){0,1}onaylan",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Geri odemesiz burs basvurunuz onaylanmistir"
+    ],
+    "counterExamples": [
+      "Kredi basvurunuz onaylanmistir"
+    ],
+    "note": "Kredi başvurusu bilerek dışarıda: gerçek bildirimlerde sık."
+  },
+  {
+    "code": "PRZ-015",
+    "categorySlug": "prize-reward",
+    "type": "regex",
+    "pattern": "\\bhak\\s+kazandiniz\\b|\\bkazandiniz\\b.{0,80}\\bhemen\\s+arayin",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "Asil olarak hak kazandiniz",
+      "Set kazandiniz. Ayrica saat hediye. Hemen arayin"
+    ],
+    "counterExamples": [
+      "Haklisiniz",
+      "Kazandiniz puanlar yuklendi"
+    ],
+    "note": "Kazandınız iddiası: 'hak kazandınız' ya da arada başka cümleyle 'hemen arayın' (PRZ-001'in geniş hâli)."
+  },
+  {
+    "code": "INST-001",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\bbanka\\s+tarafindan\\b",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Banka tarafindan telefon kazandiniz"
+    ],
+    "counterExamples": [
+      "Bankamiz subesine bekleriz"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-002",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(icra|haciz|dava)\\s+(islemi|dosyasi|kaydi|baslatil)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Icra islemi baslatilacak"
+    ],
+    "counterExamples": [
+      "Icra mudurlugu binasi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-003",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(gumruk|kargo|teslimat)\\w*\\s+(ucreti|bedeli|odemesi)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Gumruk ucreti odenmedi"
+    ],
+    "counterExamples": [
+      "Kargonuz yola cikti"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-004",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(emniyet mudurlugu|savcilik|jandarma|vergi dairesi)\\b",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "Emniyet mudurlugu adina ariyoruz"
+    ],
+    "counterExamples": [
+      "Emniyet kemeri takin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-005",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(uzlasma|uzlastirma)\\s+(dosya|evre|surec)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Uzlasma dosyanizin son onay gunudur"
+    ],
+    "counterExamples": [
+      "Taraflar uzlasmaya vardi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-006",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(hgs|ogs|gecis)\\s+(ihlal|borc)\\w*",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "HGS borcunuz var",
+      "Gecis ihlali tespit edildi"
+    ],
+    "counterExamples": [
+      "HGS etiketiniz hazir"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-007",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(tahkim|arabuluculuk)\\s+merkez",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Evraklariniz tahkim merkezimize ulasmistir"
+    ],
+    "counterExamples": [
+      "Tahkim heyeti"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-008",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(masak|bddk)\\b",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Masak denetiminiz tamamlanmistir"
+    ],
+    "counterExamples": [
+      "Masa ayagi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-009",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\be-?devlet\\w*\\b.{0,40}(iade|tanimla|tanimli|odeme|aidat)",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "E-DEVLET 5410 TL kart aidat iadeniz tanimlanmistir",
+      "e-DEVLET Adiniza Tanimli 6284 TL Kredi Kart Aidat"
+    ],
+    "counterExamples": [
+      "e-Devlet sifrenizi kimseyle paylasmayin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-010",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\bfazla\\s+(kesilen|alinan|odenen|tahsil)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Adiniza 580 TL fazla kesilen vergi bulunmakta"
+    ],
+    "counterExamples": [
+      "Fazla mesai"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-011",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(ehliyet|surucu\\s+belge)\\w*\\s+(\\w+\\s+){0,3}(askiya|iptal|el\\s+konul)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Ehliyetiniz suresiz olarak askiya alinacaktir"
+    ],
+    "counterExamples": [
+      "Ehliyet sinavi yarin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "INST-012",
+    "categorySlug": "institution-impersonation",
+    "type": "regex",
+    "pattern": "\\b(trafik|idari)\\s+(para\\s+)?ceza\\w*\\s+(\\w+\\s+){0,3}(yansitil|indirimli|odeme|ode)",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "Trafik para cezasi sisteme yansitilmistir",
+      "Trafik cezanizi indirimli odeyin"
+    ],
+    "counterExamples": [
+      "Trafik yogun"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-001",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "https?://\\S+\\.(xyz|top|click|tk|ml|ga|cf|gq|icu|buzz)(/\\S*)?",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Giris: https://ornek.xyz/a"
+    ],
+    "counterExamples": [
+      "https://ornek.com.tr"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-002",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "https?://(\\d{1,3}\\.){3}\\d{1,3}",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "http://203.0.113.5/giris"
+    ],
+    "counterExamples": [
+      "https://ornek.com"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-003",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "\\b(bit\\.ly|goo\\.gl|tinyurl\\.com|cutt\\.ly|t\\.ly)/\\S+",
+    "weight": 0.2,
+    "isActive": true,
+    "examples": [
+      "Detay: https://bit.ly/abc"
+    ],
+    "counterExamples": [
+      "bitly sirketi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-004",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "\\b(\\w*(bahis|casino|slot)\\w*|\\w*bet\\w*\\d+|betist\\w*)\\.(com|net|org)\\b",
+    "weight": 0.9,
+    "isActive": true,
+    "examples": [
+      "superbet123.com adresinde"
+    ],
+    "counterExamples": [
+      "betonarme.com"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-005",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "https?://[^\\s/]*\\b(e-?devlet|edevlet|turkiye-?gov|hgs|ptt|gib|egm)[-.][^\\s/]*\\.(com|net|org|info|xyz|site|online|live|top|app)\\b",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "https://edevlet-iade.com/basvuru",
+      "http://hgs-odeme.net"
+    ],
+    "counterExamples": [
+      "https://www.turkiye.gov.tr"
+    ],
+    "note": "Kurum adı geçen ama .gov.tr olmayan alan adı."
+  },
+  {
+    "code": "LINK-006",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "\\b(t2m\\.io|4link\\.li|sivo\\.ac|kazancli\\.link|kisa\\.link|shorturl\\.at|rb\\.gy|is\\.gd|clk\\d*\\.com)/\\S+",
+    "weight": 0.3,
+    "isActive": true,
+    "examples": [
+      "https://t2m.io/abc",
+      "4link.li/x"
+    ],
+    "counterExamples": [
+      "t2m dergisi"
+    ],
+    "note": "LINK-003'te olmayan kısaltma servisleri."
+  },
+  {
+    "code": "LINK-007",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "\\b[a-z0-9-]*giris[a-z0-9-]*\\.(com|net|org|xyz|site|online|live|vip)\\b",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "hlygiris.com adresinden",
+      "https://yenigiris.net/a"
+    ],
+    "counterExamples": [
+      "Giris kapisi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-008",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "\\b(whatsapp|telegram)\\b\\s*(:|@|hattimiz|uzerinden|grubu|kanal)",
+    "weight": 0.4,
+    "isActive": true,
+    "examples": [
+      "Detaylar icin Telegram: @is_firsati",
+      "Whatsapp uzerinden yazin"
+    ],
+    "counterExamples": [
+      "Whatsapp ve Telegram'dan gelen mesajlara itibar etmeyin"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-009",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "\\b(wa\\.me|t\\.me)/\\S+",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "https://wa.me/905000000000",
+      "t.me/kanal"
+    ],
+    "counterExamples": [
+      "wa me"
+    ],
+    "note": ""
+  },
+  {
+    "code": "LINK-010",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "https?://\\S*(bonus|casino|slot|spin|bahis)\\S*",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "https://cutt.ly/bonus500",
+      "https://tinyurl.com/savoycasino"
+    ],
+    "counterExamples": [
+      "https://ornek.com/bet-on"
+    ],
+    "note": "Bağlantı yolunda bahis sözcüğü."
+  },
+  {
+    "code": "LINK-011",
+    "categorySlug": "suspicious-link",
+    "type": "regex",
+    "pattern": "https?://[^\\s/]*(hediye|odul|iade|bonus)[^\\s/]*",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "https://hediyeceki.net/a",
+      "http://iade-onay.com"
+    ],
+    "counterExamples": [
+      "https://www.ornek.com/hediye"
+    ],
+    "note": "Alan adında hediye, ödül, iade ya da bonus."
+  },
+  {
+    "code": "MNY-001",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(iban|hesap numarasi)\\w*\\s+(\\w+\\s+){0,2}(gonder|yatir|havale)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "IBAN numarasina gonderin"
+    ],
+    "counterExamples": [
+      "IBAN bilginiz guncellendi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "MNY-002",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(havale|eft)\\s+(yapin|yapiniz|gonderin|gonderiniz)\\b",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Havale yapin"
+    ],
+    "counterExamples": [
+      "Havale ucreti 5 TL"
+    ],
+    "note": ""
+  },
+  {
+    "code": "MNY-003",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(on odeme|kapora|dosya masrafi)\\s+(yatir|gonder|ode)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Kapora yatirin"
+    ],
+    "counterExamples": [
+      "Kapora iade edildi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "MNY-004",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "borcunuz(u)?\\s+(kapat|yapilandir|sil)",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Borcunuzu kapatin"
+    ],
+    "counterExamples": [
+      "Borcunuz yoktur"
+    ],
+    "note": ""
+  },
+  {
+    "code": "MNY-005",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(payfix|paykasa|cepbank|vippay)\\b",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Payfix ile 1000 TL yatirima",
+      "Paykasa satis sitesi"
+    ],
+    "counterExamples": [
+      "Papara hesabiniza para geldi"
+    ],
+    "note": "Bahis sitelerinin ödeme yöntemleri."
+  },
+  {
+    "code": "MNY-006",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(gunluk|gunde)\\s+\\d[\\d.]*\\s*(-\\s*\\d[\\d.]*\\s*)?(tl|lira)\\b",
+    "weight": 0.5,
+    "isActive": true,
+    "examples": [
+      "Gunluk 500-2800 TL kazanc",
+      "Gunde 1500 TL"
+    ],
+    "counterExamples": [
+      "Gunluk 5 GB paket"
+    ],
+    "note": ""
+  },
+  {
+    "code": "MNY-007",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(iban|hesab)[\\w']*\\s+(\\w+\\s+){0,3}(iade\\s+eder|geri\\s+gonder|atabilir|gonderebilir|yatirabilir)",
+    "weight": 0.8,
+    "isActive": true,
+    "examples": [
+      "Su IBAN'a 3000 TL atabilir misin",
+      "Hesabima iade eder misiniz"
+    ],
+    "counterExamples": [
+      "IBAN bilginiz kaydedildi"
+    ],
+    "note": ""
+  },
+  {
+    "code": "MNY-008",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\byanlislikla\\s+(\\w+\\s+){0,3}(gonder|yatir|attim|havale)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "Yanlislikla hesabiniza 5000 TL gonderdim"
+    ],
+    "counterExamples": [
+      "Yanlislikla sildim"
+    ],
+    "note": ""
+  },
+  {
+    "code": "MNY-009",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(anlik|aninda|sinirsiz|limitsiz)\\s+(para\\s+)?cek(im|)",
+    "weight": 0.7,
+    "isActive": true,
+    "examples": [
+      "30 milyon TL anlik cekim",
+      "Sinirsiz para cek"
+    ],
+    "counterExamples": [
+      "Aninda kargoya verildi"
+    ],
+    "note": "Yasa dışı bahis (S1)."
+  },
+  {
+    "code": "MNY-010",
+    "categorySlug": "money-transfer",
+    "type": "regex",
+    "pattern": "\\b(kar|kazanc|getiri)\\w*\\s+(garanti|garantili)",
+    "weight": 0.6,
+    "isActive": true,
+    "examples": [
+      "Yuzde 30 kar garantili yatirim"
+    ],
+    "counterExamples": [
+      "Garanti BBVA hesabiniz"
+    ],
+    "note": ""
+  }
+]

@@ -2,7 +2,7 @@
 
 Gerçek model (K1-06, K1-08) gelene kadar servisin uçtan uca çalışmasını sağlar.
 Olasılıklar sabittir; asıl amaç sözleşmeye uyan, tetikleyicileri pattern_code
-taşıyan yanıtlar üretmektir. Risk formülünün kesin hali K1-07'de yazılır.
+taşıyan yanıtlar üretmektir. risk_score, gerçek modelle aynı formülle hesaplanır (risk.py).
 """
 from __future__ import annotations
 
@@ -11,7 +11,9 @@ from pathlib import Path
 
 from .base import BaseClassifier, Prediction, Trigger
 from .normalize import normalize
-from .patterns import DEFAULT_PATH, Pattern, load_pattern_file
+from .explain import top_triggers
+from .patterns import DEFAULT_PATH, Pattern, PatternMatcher, load_pattern_file
+from .risk import risk_score
 
 MODEL_VERSION = "stub-0.1"
 
@@ -32,7 +34,6 @@ AD_MARKERS = re.compile(
 
 FRAUD_MAX_WEIGHT = 0.8  # tek bir güçlü kalıp yeter
 FRAUD_TOTAL_WEIGHT = 1.0  # ya da zayıf kalıpların toplamı
-MAX_BONUS = 20  # risk_score'a kalıplardan gelen en büyük ek (K1-07 ile aynı üst sınır)
 
 
 class RuleBasedClassifier(BaseClassifier):
@@ -42,15 +43,10 @@ class RuleBasedClassifier(BaseClassifier):
         self.patterns = patterns if patterns is not None else load_pattern_file(path)
         if not self.patterns:
             raise ValueError("etkin kalıp yok")
+        self.matcher = PatternMatcher(self.patterns)
 
     def find_triggers(self, text: str) -> list[Trigger]:
-        norm = normalize(text)
-        triggers = []
-        for p in self.patterns:
-            m = p.regex.search(norm)
-            if m and m.end() > m.start():
-                triggers.append(Trigger(text[m.start() : m.end()], p.category_slug, p.weight, p.code))
-        return triggers
+        return self.matcher.find(text)
 
     def predict(self, text: str) -> Prediction:
         triggers = self.find_triggers(text)
@@ -63,6 +59,5 @@ class RuleBasedClassifier(BaseClassifier):
         else:
             label = "normal"
         probabilities = PROBABILITIES[label]
-        bonus = round(MAX_BONUS * min(1.0, total))
-        risk_score = min(100, round(100 * probabilities["fraud"]) + bonus)
-        return Prediction(label, dict(probabilities), risk_score, MODEL_VERSION, triggers)
+        triggers = top_triggers(triggers)
+        return Prediction(label, dict(probabilities), risk_score(probabilities["fraud"], triggers), MODEL_VERSION, triggers)

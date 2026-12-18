@@ -8,8 +8,8 @@ Python gRPC servisi, port 50051. Sözleşme: [`contracts/proto/classifier.proto`
 |---|---|
 | `app/` | gRPC sunucusu (`server.py`) ve sınıflandırıcılar (`classifier/`) |
 | `training/` | Etiketleme (bölüştürme, ekran, kappa), eğitim ve MongoDB aktarım betikleri |
-| `scripts/` | Yardımcı betikler (`gen_proto.sh`) |
-| `patterns/` | `scam_patterns.json` kalıp listesi |
+| `scripts/` | Yardımcı betikler (`gen_proto.sh`, `export_patterns.py`) |
+| `patterns/` | Kalıp kataloğu (`catalog.json`, düzenlenen dosya) ve seed'e giden `scam_patterns.json` |
 | `notebooks/` | Keşif defterleri |
 | `tests/` | pytest testleri |
 | `reports/` | Metrikler ve grafikler |
@@ -174,8 +174,15 @@ Boş ya da yalnızca boşluk olan metin: `Code: InvalidArgument, Message: text b
 
 - Etkin kalıplardan her biri metnin normalize edilmiş halinde aranır (küçük harf, Türkçe karakterler sadeleşmiş: `şifrenizi` → `sifrenizi`). Bulunan her kalıp bir tetikleyici olur; `term` orijinal metinden kesilir.
 - Ağırlığı 0,8 ve üstü bir kalıp ya da ağırlıkları toplamı 1,0 ve üstü → `fraud`. Değilse ticari tanıtım işareti (indirim, kampanya, `%`, "RET yaz", Mersis ...) varsa `advertisement`, yoksa `normal`.
-- Olasılıklar etiket başına sabittir. `risk_score = min(100, round(100 × P(fraud)) + bonus)`, bonus en çok 20 (kalıp ağırlıkları toplamından). Kesin formül K1-07'de yazılır.
+- Olasılıklar etiket başına sabittir. `risk_score` gerçek modelle aynı formülle hesaplanır (aşağıda).
 - TurkishSMSCollection üzerinde (yerel deneme): 2.215 Normal mesajın hiçbiri `fraud` olarak işaretlenmedi; 2.536 Spam mesajından 18'i `fraud` (çoğu yasa dışı bahis, `docs/labeling-guide.md` S1).
+
+### Kalıplar ve risk_score (K1-07)
+
+- Kalıplar `patterns/catalog.json` dosyasında düzenlenir: her kayıtta seed'e giden altı alan ve yalnızca katalogda kalan `examples`, `counterExamples`, `note`. `python scripts/export_patterns.py` kataloğu doğrular ve `patterns/scam_patterns.json` dosyasını yazar; `--check` dosyanın güncel olduğunu denetler (testlerde de var).
+- Doğrulama: code benzersiz ve öneki kategoriyle uyumlu; yayımlanmış code silinmez, kategorisi, türü ve kalıbı değişmez (kaldırmak için `isActive: false`); regex JavaScript'te de geçerli (Kişi 4'ün seed'i `db/seed/lib/patterns.js` aynı kalıpları derler); her kalıp örneklerinde eşleşir, karşı örneklerinde eşleşmez; kategori başına 8-15 etkin kalıp.
+- `risk_score = min(100, round(100 × P(fraud) + bonus))`, `bonus = 20 × min(1, tetikleyici ağırlıkları toplamı)`. En çok 8 tetikleyici döner, ağırlığa göre sıralı. `riskLevel` gateway'dedir ([`docs/grpc-contract.md`](../../docs/grpc-contract.md)).
+- Eşik raporu: `python -m training.risk_report` → [`reports/risk-thresholds.md`](reports/risk-thresholds.md).
 
 ### Testler
 
