@@ -190,7 +190,7 @@ Biri yüklenemezse süreç `{"event": "start_failed", ...}` logu yazıp çıkı�
 Model dosyası git'e girmez (eğitim verisi de girmez). Demo makinesine `models/v1.0/` klasörü (`model.joblib` + `metadata.json`) ekip içi paylaşımla kopyalanır.
 
 - Kalıp dosyası ile koleksiyonun aynı olduğunu denetlemek: `MONGO_URI=... python scripts/check_patterns.py` (fark varsa 1 ile çıkar; seed yenilenmeli).
-- Gecikme: `PYTHONPATH=gen:. python tests/bench.py --address 127.0.0.1:50051` (200 sıralı istek p50/p95, 20 paralel istek). Yerelde (konteyner dışı, 2026-12-18): p50 1,8 ms, p95 2,1 ms, 20 paralel istekte 0 hata.
+- Gecikme: `PYTHONPATH=gen:. python tests/bench.py --address 127.0.0.1:50051` (200 sıralı istek p50/p95, 20 paralel istek). Docker'daki servise (2026-12-18, model v1.0, 70 kalıp): p50 2,4 ms, p95 3,8 ms, en uzun 7,4 ms; 20 paralel istekte 0 hata. 15 demo mesajının sonuçları: [`reports/demo-messages-v1.md`](reports/demo-messages-v1.md); grpcurl çıktısı ve sunucu logu: [`docs/evidence/grpc/`](../../docs/evidence/grpc/).
 
 ### Kalıplar ve risk_score (K1-07)
 
