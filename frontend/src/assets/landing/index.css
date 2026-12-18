@@ -1,0 +1,16 @@
+/* Tanıtım sayfası stilleri. Bütün seçiciler .lp köküne kapsamlıdır, uygulamanın geri kalanına sızmaz.
+   Sıra önemlidir: önce iskelet (structure-*), sonra görünüm katmanı (skin-*), en sonda açık tema.
+   Aynı öğeye iki katmanda da kural yazıldığı için dosyaların yerini değiştirmeyin. */
+@import './page.css';
+@import './tokens.css';
+@import './result-card.css';
+@import './structure-base.css';
+@import './structure-hero.css';
+@import './structure-sections.css';
+@import './structure-footer.css';
+@import './skin-base.css';
+@import './skin-hero.css';
+@import './skin-sections.css';
+@import './skin-footer.css';
+@import './theme-light.css';
+@import './reduced-motion.css';
