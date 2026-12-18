@@ -56,6 +56,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (see .env.example)}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
       REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
+      # 429 RATE_LIMITED: login attempts per address and e-mail in 15 minutes,
+      # analyses per user in a minute; 0 turns a limit off.
+      LOGIN_RATE_LIMIT: ${LOGIN_RATE_LIMIT:-10}
+      ANALYZE_RATE_LIMIT: ${ANALYZE_RATE_LIMIT:-30}
       # No depends_on for link-check: when it is down the analysis goes on with
       # verdict "unknown" (docs/api-conventions.md §6).
       LINK_CHECK_URL: http://link-check:3001
