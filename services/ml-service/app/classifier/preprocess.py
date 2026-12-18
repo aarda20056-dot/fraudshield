@@ -55,7 +55,9 @@ PHONE = re.compile(
 NUMBER = r"\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?"
 CURRENCY = r"(?:tl|try|lira|₺|\$|€|usd|eur|euro|dolar|dollar)"
 AMOUNT = re.compile(rf"(?:[₺$€] ?(?:{NUMBER})|(?<![\w.,])(?:{NUMBER}) ?{CURRENCY}(?![a-zçğıöşü]))", re.IGNORECASE)
-CODE = re.compile(r"(?<![\w./])(?:\d{4,}|X{4,}|\[KOD\])(?![\w])", re.IGNORECASE)  # tarihteki yıl kod değil
+YEAR = r"(?:19|20)\d{2}(?![\w])"
+# Tarihteki yıl (25.08.2026) ve tek başına yıl (2026 yılında) kod değildir; 0000 olur.
+CODE = re.compile(rf"(?<![\w./])(?!{YEAR})(?:\d{{4,}}|X{{4,}}|\[KOD\])(?![\w])", re.IGNORECASE)
 EXISTING = re.compile("|".join(re.escape(t) for t in TOKENS), re.IGNORECASE)
 MASKS = re.compile(r"\[(?:AD|\.\.\.|TARIH/SAYI)\]", re.IGNORECASE)
 

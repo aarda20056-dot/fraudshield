@@ -97,6 +97,17 @@ def test_tokens_are_single_features():
     assert "short_url" not in words
 
 
+@pytest.mark.parametrize("version", ["v1", "1.0", "v1.0/../../x", "../v1.0", "v1.0.1", "V1.0"])
+def test_main_refuses_bad_versions(version, capsys):
+    assert train.main(["--version", version]) == 2
+    assert "v<sayı>.<sayı>" in capsys.readouterr().err
+
+
+def test_version_tag():
+    assert train.version_tag("v1.0") == "v1"
+    assert train.version_tag("v12.3") == "v12"
+
+
 @pytest.mark.parametrize("flag", ["--data", "--out", "--reports"])
 def test_main_refuses_paths_outside_service_folders(tmp_path, flag, capsys):
     assert train.main([flag, str(tmp_path / "x")]) == 2

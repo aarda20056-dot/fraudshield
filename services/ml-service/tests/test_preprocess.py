@@ -77,6 +77,16 @@ def test_dates_and_small_numbers_become_zeros_not_codes():
     assert normalize("25.08.2026 tarihinde 3 adet") == "00.00.0000 tarihinde 0 adet"
 
 
+@pytest.mark.parametrize(("text", "expected"), [
+    ("2026 yilinda", "0000 yilinda"),
+    ("1999 dan beri", "0000 dan beri"),
+    ("kod 2150", "kod <CODE>"),  # 19xx / 20xx dışındaki dört hane kod
+    ("kod 202612", "kod <CODE>"),  # altı hane yıl değil
+])
+def test_standalone_years_are_not_codes(text, expected):
+    assert normalize(text) == expected
+
+
 def test_mask_markers_are_removed():
     assert normalize("Sayin [AD], [...] borcunuz [TARIH/SAYI]") == "sayin , borcunuz"
 

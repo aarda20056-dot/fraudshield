@@ -27,6 +27,7 @@ import hashlib
 import itertools
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -50,6 +51,7 @@ SEED = 42
 GRID = {"C": (0.1, 1.0, 10.0), "word_ngram": ((1, 1), (1, 2)), "char_ngram": ((3, 5), (2, 4))}
 TOKEN_PATTERN = r"<\w+>|\b\w\w+\b"  # <URL> gibi belirteçler tek kelime sayılır
 TARGETS = {"macroF1": 0.85, "fraudRecall": 0.85}
+VERSION = re.compile(r"v(\d+)\.(\d+)")  # model_versions.version, ör. v1.0
 
 
 def read_dataset(path: Path) -> list[dict]:
@@ -64,6 +66,14 @@ def read_dataset(path: Path) -> list[dict]:
 def split(rows: list[dict], name: str) -> tuple[list[str], list[str]]:
     part = [r for r in rows if r["split"] == name]
     return [r["text"] for r in part], [r["label"] for r in part]
+
+
+def version_tag(version: str) -> str:
+    """Dosya adlarındaki kısa sürüm (v1.0 → v1). Yalnızca v<sayı>.<sayı> kabul edilir."""
+    match = VERSION.fullmatch(version)
+    if not match:
+        raise ValueError(f"sürüm {version!r}: v<sayı>.<sayı> biçiminde olmalı (ör. v1.0)")
+    return f"v{int(match.group(1))}"
 
 
 def inside(path: Path, base: Path) -> Path:
@@ -176,7 +186,7 @@ def run(data: Path, out: Path, reports: Path, *, version: str = DEFAULT_VERSION,
 
     test_rows = [r for r in rows if r["split"] == "test"]
     test_pred = list(model.predict(test[0]))
-    short = version.split(".")[0]
+    short = version_tag(version)
     metrics = {
         "version": version,
         "datasetVersion": DATASET_VERSION,
@@ -231,8 +241,8 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    short = args.version.split(".")[0]
     try:
+        short = version_tag(args.version)
         data = inside(args.data, SERVICE_DIR / "data")
         out = inside(args.out or SERVICE_DIR / "models" / args.version, SERVICE_DIR / "models")
         reports = inside(args.reports, SERVICE_DIR / "reports")
