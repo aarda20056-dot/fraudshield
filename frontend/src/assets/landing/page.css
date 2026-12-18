@@ -1,0 +1,41 @@
+/* Tanıtım sayfası açıkken belge kökü. Sayfa 16px tabanla tasarlandı; uygulamanın geri kalanı 18px
+   kullanır (theme.css). Sınıfları LandingView ekler ve sayfadan çıkarken kaldırır. */
+html.fs-landing {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+html.fs-landing.large-text {
+  font-size: 19px;
+}
+html.fs-landing body {
+  background: #090802;
+}
+html.fs-landing.fs-landing-light {
+  color-scheme: light;
+}
+html.fs-landing.fs-landing-light body {
+  background: #f8f7f1;
+}
+.lp {
+  font-family: var(--f-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  /* Vuetify'ın kök ayarları geri alınır; text-rendering harf aralığını, dolayısıyla satır kırılımını değiştirir */
+  text-rendering: auto;
+  tab-size: 8;
+  -webkit-tap-highlight-color: initial;
+}
+/* Vuetify sıfırlaması sözde öğelere de border-box verir; sayfanın süs öğeleri content-box ile ölçülü. */
+:where(.lp) ::before,
+:where(.lp) ::after {
+  box-sizing: content-box;
+}
+/* Vuetify sıfırlaması arka plan tekrarını kapatır; noktalı dokular tekrar ister. */
+:where(.lp),
+:where(.lp) *,
+:where(.lp) ::before,
+:where(.lp) ::after {
+  background-repeat: repeat;
+}
