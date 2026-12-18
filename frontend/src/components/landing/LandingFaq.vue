@@ -52,7 +52,7 @@ function onToggle(index, event) {
           @toggle="onToggle(i, $event)"
         >
           <summary>
-            {{ item.q }}<svg class="i"><use href="#i-down" /></svg>
+            {{ item.q }}<svg class="i" aria-hidden="true"><use href="#i-down" /></svg>
           </summary>
           <p>{{ item.a }}</p>
         </details>

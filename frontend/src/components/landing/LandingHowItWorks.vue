@@ -43,8 +43,8 @@
               <div class="tv-p">
                 <span class="mono"><span>İhbarlı numara sorgusu</span><span>3 ms</span></span>
                 <div class="rowx">
-                  <svg class="i"><use href="#i-flag" /></svg><b>+90 555 000 01 23</b
-                  ><span class="vd vd-unknown">Sorgulandı</span>
+                  <svg class="i" aria-hidden="true"><use href="#i-flag" /></svg
+                  ><b>+90 555 000 01 23</b><span class="vd vd-unknown">Sorgulandı</span>
                 </div>
                 <p class="tv-note">Gönderenin numarası ihbar kayıtlarında aranır.</p>
               </div>
@@ -56,7 +56,9 @@
                     <b>Sayın müşterimiz, hesabınız güvenlik nedeniyle…</b
                     ><small>SMS · 9 Ara · 09:15</small>
                   </div>
-                  <svg class="i" style="color: var(--green-700)"><use href="#i-check" /></svg>
+                  <svg class="i" style="color: var(--green-700)" aria-hidden="true">
+                    <use href="#i-check" />
+                  </svg>
                 </div>
                 <p class="tv-note">Sonuç Geçmiş ekranına yazıldı.</p>
               </div>

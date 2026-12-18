@@ -12,7 +12,7 @@
       <p>Hesap açmak bir dakika sürer. İlk mesajınızı hemen kontrol edebilirsiniz.</p>
       <div class="hero-cta" style="margin: 0">
         <RouterLink class="btn btn-main" to="/login"
-          >Panele gir <svg class="i arw"><use href="#i-arrow" /></svg
+          >Panele gir <svg class="i arw" aria-hidden="true"><use href="#i-arrow" /></svg
         ></RouterLink>
         <RouterLink class="btn btn-ghost" to="/register">Hesap aç</RouterLink>
       </div>

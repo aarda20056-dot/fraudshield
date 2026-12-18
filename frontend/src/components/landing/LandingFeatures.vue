@@ -86,8 +86,8 @@ const largeText = ref(false)
               <div>Sonuçlandı</div>
             </div>
             <p class="warnline">
-              <svg class="i"><use href="#i-warn" /></svg>Bu bir ders projesidir, ihbar gerçek bir
-              kuruma iletilmez.
+              <svg class="i" aria-hidden="true"><use href="#i-warn" /></svg>Bu bir ders projesidir,
+              ihbar gerçek bir kuruma iletilmez.
             </p>
           </div>
         </article>
@@ -97,14 +97,16 @@ const largeText = ref(false)
           <p>Her sonuçtan o dolandırıcılık türünü anlatan kısa rehbere geçebilirsiniz.</p>
           <div class="ui">
             <div class="art">
-              <svg class="i"><use href="#i-book" /></svg>Şifrenizi isteyen mesajlara dikkat
+              <svg class="i" aria-hidden="true"><use href="#i-book" /></svg>Şifrenizi isteyen
+              mesajlara dikkat
             </div>
             <div class="art">
-              <svg class="i"><use href="#i-book" /></svg>Sahte kargo ve gümrük ücreti tuzakları
+              <svg class="i" aria-hidden="true"><use href="#i-book" /></svg>Sahte kargo ve gümrük
+              ücreti tuzakları
             </div>
             <div class="art">
-              <svg class="i"><use href="#i-book" /></svg>Savcılık ve icra tehdidi içeren sahte
-              mesajlar
+              <svg class="i" aria-hidden="true"><use href="#i-book" /></svg>Savcılık ve icra tehdidi
+              içeren sahte mesajlar
             </div>
           </div>
         </article>

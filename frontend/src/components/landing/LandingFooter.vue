@@ -4,7 +4,7 @@
       <div class="foot-g">
         <div>
           <a class="brand" href="#ust"
-            ><svg><use href="#logo" /></svg>Dolandırıcılık Kalkanı</a
+            ><svg aria-hidden="true"><use href="#logo" /></svg>Dolandırıcılık Kalkanı</a
           >
           <p style="margin-top: 0.8rem; max-width: 26rem">
             Türkçe mesajlardaki dolandırıcılık girişimlerini tespit eden, kullanıcıyı ve ailesini

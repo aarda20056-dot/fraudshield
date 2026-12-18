@@ -33,7 +33,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   <div class="rs" :class="`rs-${analysis.riskLevel}`">
     <div class="rs-top">
       <div class="rs-ring">
-        <svg viewBox="0 0 100 100">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle class="tr" cx="50" cy="50" r="42" />
           <circle class="vl" cx="50" cy="50" r="42" :style="{ strokeDashoffset: ringOffset }" />
         </svg>

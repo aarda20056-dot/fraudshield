@@ -2,7 +2,7 @@
   <section id="ust" class="hero">
     <div class="dive">
       <div class="dive-pin">
-        <canvas id="hole" aria-hidden="true"></canvas>
+        <canvas id="hole" role="presentation"></canvas>
         <div class="grain" aria-hidden="true"></div>
         <div class="anno a-tl mono" aria-hidden="true">
           ml-service · gRPC<br />link-check · REST<br />gateway · REST<br />notification
@@ -18,7 +18,7 @@
         </div>
         <div class="hero-copy">
           <div class="hero-mark" aria-hidden="true">
-            <svg><use href="#logo" /></svg>Dolandırıcılık Kalkanı
+            <svg aria-hidden="true"><use href="#logo" /></svg>Dolandırıcılık Kalkanı
           </div>
           <span class="mono eyebrow">Türkçe mesajlar için dolandırıcılık kontrolü</span>
           <h1>Tıklamadan önce<br /><span class="hl">buraya yapıştırın</span></h1>
@@ -29,7 +29,7 @@
           </p>
           <div class="hero-cta">
             <RouterLink class="btn btn-main" to="/login"
-              >Mesaj kontrol et <svg class="i arw"><use href="#i-arrow" /></svg
+              >Mesaj kontrol et <svg class="i arw" aria-hidden="true"><use href="#i-arrow" /></svg
             ></RouterLink>
             <a class="btn btn-ghost" href="#dene">Önce örnekle deneyin</a>
           </div>
@@ -41,7 +41,7 @@
     </div>
     <div class="wrap hero-stage">
       <div class="stage" aria-hidden="true">
-        <svg class="rings" viewBox="-60 -40 520 520">
+        <svg class="rings" viewBox="-60 -40 520 520" aria-hidden="true">
           <path
             d="M200 20c46 34 93 49 145 52v123c0 88-56 144-145 175-89-31-145-87-145-175V72c52-3 99-18 145-52Z"
           />
@@ -56,7 +56,7 @@
           <div class="ph">
             <div class="ph-st">
               <span>9:41</span><i></i
-              ><svg viewBox="0 0 62 15" fill="#141A28">
+              ><svg viewBox="0 0 62 15" fill="#141A28" aria-hidden="true">
                 <rect x="0" y="9" width="3" height="6" rx="1" />
                 <rect x="5" y="6" width="3" height="9" rx="1" />
                 <rect x="10" y="3" width="3" height="12" rx="1" />
@@ -85,7 +85,7 @@
                 <mark>şifrenizi</mark> giriniz. <mark>Acil!</mark><span class="scan"></span>
               </p>
               <div class="ph-ver">
-                <svg class="i"><use href="#i-alert" /></svg>
+                <svg class="i" aria-hidden="true"><use href="#i-alert" /></svg>
                 <div>Yüksek Risk · 92 / 100<small>Dolandırıcılık şüphesi yüksek</small></div>
               </div>
             </div>
@@ -94,19 +94,19 @@
         </div>
         <div class="float f1">
           <span class="ic"
-            ><svg class="i"><use href="#i-warn" /></svg
+            ><svg class="i" aria-hidden="true"><use href="#i-warn" /></svg
           ></span>
           <div><b>Şifre / Kod Talebi</b><small>“şifrenizi” ifadesi işaretlendi</small></div>
         </div>
         <div class="float f2">
           <span class="ic"
-            ><svg class="i"><use href="#i-link" /></svg
+            ><svg class="i" aria-hidden="true"><use href="#i-link" /></svg
           ></span>
           <div><b>Bağlantı: Tehlikeli</b><small>Google Safe Browsing</small></div>
         </div>
         <div class="float f3">
           <span class="ic"
-            ><svg class="i"><use href="#i-users" /></svg
+            ><svg class="i" aria-hidden="true"><use href="#i-users" /></svg
           ></span>
           <div><b>Ailenize haber verildi</b><small>Koruyucu: Mehmet Demir</small></div>
         </div>
