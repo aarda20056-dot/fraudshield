@@ -230,3 +230,20 @@ Model dosyası git'e girmez (eğitim verisi de girmez). Demo makinesine `models/
 ```bash
 cd services/ml-service && .venv/Scripts/python -m pytest -q
 ```
+
+Kapsam raporu (`pytest-cov`, `requirements-dev.txt`'de):
+
+```bash
+cd services/ml-service && .venv/Scripts/python -m pytest -q --cov=app --cov-report=term
+```
+
+| Dosya | Ne denetler | Model dosyası gerekir mi | Nerede atlanır |
+|---|---|---|---|
+| `test_preprocess.py`, `test_risk*.py`, `test_rule_based.py`, `test_export_patterns.py` | Birim: ön işleme, kalıplar, risk_score | Hayır | Hiçbir yerde |
+| `test_server.py` | gRPC: health, boş metin → INVALID_ARGUMENT, uzun metin kırpılır | Hayır | Hiçbir yerde |
+| `test_contract.py` (K1-11) | Üretilmiş stub'lar `classifier.proto` ile aynı; her yanıtta LABEL_UNSPECIFIED yok, risk 0-100, olasılıklar, her tetikleyicide `pattern_code` | Gerçek model kısmı için | Model yoksa gerçek model kısmı |
+| `test_real_backend.py` (K1-08) | Gerçek model gRPC üzerinden; üç kanal; model ya da kalıp yoksa açılmama (çıkış 1) | Evet | Model yoksa (CI) |
+| `test_golden.py` (K1-11) | Altın küme: 26 mesajın beklenen etiketi ve risk aralığı; sapmalar [reports/golden-deviations.md](reports/golden-deviations.md) | Evet | Model yoksa (CI) |
+| `test_pattern_store_mongo.py` (K1-11) | Geçici `mongo:7.0` konteyneriyle kalıp deposu: yalnız etkin kalıplar; boş, pasif, geçersiz ya da ulaşılamaz durumda açılmama | Bir kısmı | Docker kapalıysa ya da `mongo:7.0` imajı yoksa (imaj indirilmez) |
+
+Model dosyası git'e girmez. Model yeniden eğitildiğinde altın küme ve gerçek model testlerini yerelde çalıştırın.
