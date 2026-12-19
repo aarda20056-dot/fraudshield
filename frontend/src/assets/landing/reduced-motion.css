@@ -1,0 +1,29 @@
+@media (prefers-reduced-motion: reduce) {
+  :where(.lp) .channels {
+    grid-template-columns: repeat(4, auto);
+  }
+  :where(.lp) .channels span {
+    grid-area: auto;
+    animation: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.lp) *,
+  :where(.lp) *::before,
+  :where(.lp) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .lp .rv {
+    opacity: 1;
+    transform: none;
+  }
+  .lp .scene svg,
+  .lp .scene-cap {
+    opacity: 1;
+    transform: none;
+  }
+}
