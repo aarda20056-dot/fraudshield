@@ -11,6 +11,7 @@ const { test } = require('node:test');
 const { promisify } = require('node:util');
 const { MongoClient } = require('mongodb');
 const { applyInitScript } = require('../../../packages/db-models/scripts/init-schema.js');
+const { readPatternFile } = require('../lib/patterns.js');
 
 const run = promisify(execFile);
 const URI = process.env.TEST_MONGO_URI;
@@ -45,7 +46,8 @@ test('MongoDB ile seed', { skip: !URI && 'TEST_MONGO_URI verilmedi', timeout: 18
       for (const name of ['roles', 'settings', 'scam_patterns', 'notification_templates', 'blacklisted_domains', 'users', 'messages']) {
         counts[name] = await db.collection(name).countDocuments({});
       }
-      assert.deepEqual(counts, { roles: 2, settings: 2, scam_patterns: 24, notification_templates: 6, blacklisted_domains: 15, users: 3, messages: 0 });
+      // scam_patterns: Kişi 1'in dosyasındaki kayıt sayısı (dosya büyüdükçe sabit sayı eskimesin).
+      assert.deepEqual(counts, { roles: 2, settings: 2, scam_patterns: readPatternFile().length, notification_templates: 6, blacklisted_domains: 15, users: 3, messages: 0 });
     }
     assert.equal((await db.collection('scam_categories').countDocuments({})) > 20, true);
     const admin = await db.collection('users').findOne({ email: 'demo.admin@example.com' });

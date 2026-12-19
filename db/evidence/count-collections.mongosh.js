@@ -14,7 +14,8 @@ const views = visible.filter((c) => c.type === 'view');
 
 print(`# ${DB_NAME}: koleksiyonlar (mongo ${db.version()})\n`);
 print(`${'ad'.padEnd(24)} ${'tür'.padEnd(11)} ${'doğrulayıcı'.padEnd(12)} indeks`);
-for (const c of visible) {
+// View'ların indeksi yoktur; getIndexes() view'da hata verir (Namespace ... is a view, not a collection).
+for (const c of visible.filter((v) => v.type !== 'view')) {
   const hasValidator = c.options && c.options.validator ? 'var' : '-';
   const idx = t.getCollection(c.name).getIndexes().map((i) => i.name).filter((n) => n !== '_id_');
   print(`${c.name.padEnd(24)} ${c.type.padEnd(11)} ${hasValidator.padEnd(12)} ${idx.join(', ') || '-'}`);

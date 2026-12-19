@@ -105,6 +105,6 @@ meta alanlarının sözlük denetimi yazan tarafta (gateway / packages/db-models
 
 # 5) TTL: sessions.expiresAt (expireAfterSeconds: 0)
 
-süresi geçmiş oturum 46 sn içinde silindi (TTL monitörü 60 sn'de bir çalışır)
+süresi geçmiş oturum 10 sn içinde silindi (TTL monitörü 60 sn'de bir çalışır)
 
 (deneme veritabanları fraudshield_k4_validate ve fraudshield_k4_validate_all silindi)
