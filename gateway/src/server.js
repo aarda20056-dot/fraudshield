@@ -93,6 +93,7 @@ function main() {
           { eventType: 'HIGH_RISK_DETECTED', userId, payload },
           { requestId: req.id },
         );
+        req.log.info({ recipientCount, path: '/internal/notifications' }, 'risk notification completed');
         return recipientCount > 0;
       } catch {
         req.log.warn('risk notification unavailable');
