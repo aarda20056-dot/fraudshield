@@ -1,0 +1,15 @@
+services:
+  frontend:
+    build:
+      args:
+        VITE_USE_MOCKS: "false"
+  gateway:
+    environment:
+      MODEL_BACKEND: real
+  ml-service:
+    environment:
+      MODEL_BACKEND: real
+  link-check:
+    environment:
+      SAFE_BROWSING_MODE: live
+      SAFE_BROWSING_API_KEY: ${SAFE_BROWSING_API_KEY:?set SAFE_BROWSING_API_KEY in .env for the live demo}
