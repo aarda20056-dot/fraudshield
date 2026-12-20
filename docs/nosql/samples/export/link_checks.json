@@ -1,0 +1,86 @@
+[
+  {
+    "_id": {
+      "$oid": "6a3a155cb300000000000178"
+    },
+    "urlHash": "b22c601bd79c82baef56029542b0b0fb1889d69dd5906e41c26b00698a536338",
+    "url": "http://secure.giris-yap.test/giris",
+    "domain": "secure.giris-yap.test",
+    "verdict": "malicious",
+    "source": "safe_browsing",
+    "rawResponse": {
+      "matches": [
+        {
+          "threatType": "SOCIAL_ENGINEERING",
+          "platformType": "ANY_PLATFORM",
+          "threat": {
+            "url": "http://secure.giris-yap.test/giris"
+          },
+          "cacheDuration": "300s"
+        }
+      ]
+    },
+    "checkedAt": {
+      "$date": "2026-06-23T05:10:52.993Z"
+    },
+    "expiresAt": {
+      "$date": "2027-01-17T17:27:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a3a4d0fb3000000000001a2"
+    },
+    "urlHash": "bc52a1e86fc98f068bc0a141a865ed8005bf233d0308c2fb555c57ac96b8303d",
+    "url": "http://203.0.113.39/giris",
+    "domain": "203.0.113.39",
+    "verdict": "malicious",
+    "source": "safe_browsing",
+    "rawResponse": {
+      "matches": [
+        {
+          "threatType": "SOCIAL_ENGINEERING",
+          "platformType": "ANY_PLATFORM",
+          "threat": {
+            "url": "http://203.0.113.39/giris"
+          },
+          "cacheDuration": "300s"
+        }
+      ]
+    },
+    "checkedAt": {
+      "$date": "2026-06-23T09:08:31.969Z"
+    },
+    "expiresAt": {
+      "$date": "2027-01-17T17:27:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a3a7e70b3000000000001ab"
+    },
+    "urlHash": "e8c8b21d77ff2e948021ba063d3ea96049b28aabb8a312d96a68ebb99c968671",
+    "url": "http://203.0.113.40/giris",
+    "domain": "203.0.113.40",
+    "verdict": "malicious",
+    "source": "safe_browsing",
+    "rawResponse": {
+      "matches": [
+        {
+          "threatType": "SOCIAL_ENGINEERING",
+          "platformType": "ANY_PLATFORM",
+          "threat": {
+            "url": "http://203.0.113.40/giris"
+          },
+          "cacheDuration": "300s"
+        }
+      ]
+    },
+    "checkedAt": {
+      "$date": "2026-06-23T12:39:12.956Z"
+    },
+    "expiresAt": {
+      "$date": "2027-01-17T17:27:00Z"
+    }
+  }
+]
