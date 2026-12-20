@@ -12,46 +12,34 @@ import LandingManifesto from '@/components/landing/LandingManifesto.vue'
 import LandingNav from '@/components/landing/LandingNav.vue'
 import LandingTryDemo from '@/components/landing/LandingTryDemo.vue'
 import { setupLandingMotion } from '@/components/landing/motion/index.js'
-
-const THEME_KEY = 'fs_landing_theme'
-const THEME_COLOR = { dark: '#090802', light: '#f8f7f1' }
-
-function readStoredTheme() {
-  try {
-    return localStorage.getItem(THEME_KEY) === 'light'
-  } catch {
-    return false
-  }
-}
+import { THEME_META_COLORS } from '@/assets/tokens/palette.js'
+import { applyThemeMode, readStoredTheme, useAppTheme } from '@/composables/useAppTheme.js'
 
 const root = ref(null)
-const light = ref(readStoredTheme())
+const { isLight, toggleTheme: toggleAppTheme } = useAppTheme()
 const html = document.documentElement
 let themeMeta = null
 let createdMeta = false
 let previousThemeColor = null
 let stopMotion = null
 
-function applyTheme() {
-  html.classList.toggle('fs-landing-light', light.value)
-  if (themeMeta) themeMeta.content = light.value ? THEME_COLOR.light : THEME_COLOR.dark
+function syncThemeMeta() {
+  if (themeMeta) {
+    themeMeta.content = isLight.value ? THEME_META_COLORS.light : THEME_META_COLORS.dark
+  }
 }
 
 function toggleTheme() {
-  light.value = !light.value
-  try {
-    localStorage.setItem(THEME_KEY, light.value ? 'light' : 'dark')
-  } catch {
-    // Depolama kapalıysa seçim yalnız bu ziyaret boyunca geçerli olur
-  }
-  applyTheme()
+  toggleAppTheme()
+  html.classList.toggle('fs-landing-light', isLight.value)
+  syncThemeMeta()
   // Ölçüye bağlı efektler (hero ışığı, kaydırma hesapları) yeni temayla yeniden hesaplansın
   window.dispatchEvent(new Event('resize'))
 }
 
-// Kök sınıflar ilk boyamadan önce eklenir; yoksa sayfa bir an uygulamanın açık zeminiyle görünür.
+// Kök sınıflar ilk boyamadan önce eklenir; yoksa sayfa bir an farklı zeminle görünür.
 html.classList.add('fs-landing')
-applyTheme()
+applyThemeMode(readStoredTheme())
 
 onMounted(() => {
   themeMeta = document.querySelector('meta[name="theme-color"]')
@@ -63,7 +51,7 @@ onMounted(() => {
     document.head.append(themeMeta)
     createdMeta = true
   }
-  applyTheme()
+  syncThemeMeta()
   stopMotion = setupLandingMotion(root.value)
 })
 
@@ -78,7 +66,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="lp">
     <LandingIcons />
-    <LandingNav :light="light" @toggle-theme="toggleTheme" />
+    <LandingNav :light="isLight" @toggle-theme="toggleTheme" />
     <LandingHero />
     <LandingManifesto />
     <LandingTryDemo />

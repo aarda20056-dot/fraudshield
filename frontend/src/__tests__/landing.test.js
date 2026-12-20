@@ -69,12 +69,14 @@ describe('Tanıtım sayfası', () => {
     expect(toggle.attributes('aria-label')).toBe('Açık temaya geç')
     await toggle.trigger('click')
     expect(html.classList.contains('fs-landing-light')).toBe(true)
-    expect(localStorage.getItem('fs_landing_theme')).toBe('light')
+    expect(localStorage.getItem('fs_theme')).toBe('light')
+    expect(html.classList.contains('fs-theme-light')).toBe(true)
     expect(toggle.attributes('aria-label')).toBe('Koyu temaya geç')
 
     wrapper.unmount()
     expect(html.classList.contains('fs-landing')).toBe(false)
     expect(html.classList.contains('fs-landing-light')).toBe(false)
+    expect(html.classList.contains('fs-theme-light')).toBe(true)
   })
 
   it('deneme modülü adımları yürütüp seçili örneğin sonucunu gösterir', async () => {

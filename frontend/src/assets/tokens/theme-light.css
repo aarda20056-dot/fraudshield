@@ -1,0 +1,41 @@
+/* ───────── Paylaşılan açık tema belirteçleri ─────────
+   Hem uygulama paneli (html.fs-theme-light) hem tanıtım sayfası (html.fs-landing-light)
+   bu belirteç kümesini paylaşır. */
+html.fs-theme-light,
+html.fs-landing-light {
+  color-scheme: light;
+  --bg: #f8f7f1;
+  --tint: #f1f0e9;
+  --tint-2: #e5e4dc;
+  --surface: #ffffff;
+  --rule: rgba(9, 8, 2, 0.11);
+  --rule-2: rgba(9, 8, 2, 0.22);
+  --ink: #12110c;
+  --ink-2: #3a3934;
+  --ink-3: #62615b;
+  --ink-4: #75746e;
+  --navy: #0e6b5a;
+  --navy-up: #0a5648;
+  --navy-down: #084237;
+  --navy-soft: rgba(14, 107, 90, 0.08);
+  --night: #f8f7f1;
+  --night-2: #f1f0e9;
+  --night-fg: #12110c;
+  --night-mut: #62615b;
+  --mark: #ffe45c;
+  --mark-ink: #3b2f00;
+  --red-700: #b42318;
+  --red-900: #7a1a12;
+  --red-soft: #fdecea;
+  --red-line: #f3b4ae;
+  --amber-700: #8a5a00;
+  --amber-soft: #fff5d1;
+  --amber-line: #ead28a;
+  --green-700: #0c7a4b;
+  --green-soft: #e2f4ea;
+  --info-700: #1d4ed8;
+  --on-dark: #12110c;
+  --on-accent: #ffffff;
+  --ring-3: inset 0 0 0 1px rgba(9, 8, 2, 0.36);
+  --e3: 0 24px 48px -24px rgba(9, 8, 2, 0.28);
+}

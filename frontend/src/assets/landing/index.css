@@ -1,6 +1,8 @@
 /* Tanıtım sayfası stilleri. Bütün seçiciler .lp köküne kapsamlıdır, uygulamanın geri kalanına sızmaz.
+   Renk, yazı, köşe ve geçiş belirteçleri paylaşılan src/assets/tokens/ katmanından gelir.
    Sıra önemlidir: önce iskelet (structure-*), sonra görünüm katmanı (skin-*), en sonda açık tema.
    Aynı öğeye iki katmanda da kural yazıldığı için dosyaların yerini değiştirmeyin. */
+@import '../tokens/index.css';
 @import './page.css';
 @import './tokens.css';
 @import './result-card.css';
