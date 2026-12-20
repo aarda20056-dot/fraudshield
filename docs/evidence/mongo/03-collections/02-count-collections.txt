@@ -1,20 +1,20 @@
 # fraudshield: koleksiyonlar (mongo 7.0.50)
 
 ad                       tür         doğrulayıcı  indeks
-analysis_results         collection  var          -
+analysis_results         collection  var          messageId_1
 audit_logs               collection  var          -
 blacklisted_domains      collection  var          domain_1_source_1, domain_1_isActive_1, expiresAt_1
-complaints               collection  var          userId_1_messageId_1, status_1_lastSyncedAt_1__id_1
+complaints               collection  var          userId_1_messageId_1, status_1_lastSyncedAt_1__id_1, createdAt_reportedNumber
 daily_stats              collection  var          -
 devices                  collection  var          userId_1_deviceKey_1
 education_contents       collection  var          -
 family_groups            collection  var          members.userId_1, invites.token_1, ownerId_1
 institution_complaints   collection  var          complaintNo_1, clientReferenceNo_1
 link_checks              collection  var          urlHash_1, expiresAt_1
-messages                 collection  var          -
-model_versions           collection  var          version_1
+messages                 collection  var          userId_label_createdAt_riskScore_esr, userId_riskLevel_createdAt, links.verdict_createdAt, text_tr
+model_versions           collection  var          version_1, isActive_1_single_active
 notification_templates   collection  var          eventType_1_channel_1
-notifications            collection  var          dedupeKey_1, nextAttemptAt_1_queued
+notifications            collection  var          dedupeKey_1, nextAttemptAt_1_queued, userId_channel_createdAt
 reported_numbers         collection  var          number_1
 risk_events              timeseries  -            meta_1_ts_1
 roles                    collection  var          -
@@ -23,11 +23,11 @@ scam_patterns            collection  var          code_1
 sessions                 collection  var          expiresAt_1
 settings                 collection  var          -
 training_samples         collection  var          textHash_1, label_1_split_1
-user_feedback            collection  var          userId_1_messageId_1
+user_feedback            collection  var          userId_1_messageId_1, status_createdAt_id
 users                    collection  var          email_1
 
-sayılmayan system.*: system.views, system.buckets.risk_events
-sayılmayan view: -
+sayılmayan system.*: system.views, system.profile, system.buckets.risk_events
+sayılmayan view: v_users_masked
 
 collection: 23 (doğrulayıcılı: 23)
 timeseries: 1 (risk_events)
