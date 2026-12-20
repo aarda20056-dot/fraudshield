@@ -25,9 +25,8 @@ onUnmounted(() => {
   <v-btn
     to="/notifications"
     icon
-    color="white"
     variant="text"
-    class="tap-target"
+    class="tap-target fs-bell-btn"
     :aria-label="ariaLabel"
     data-testid="notification-bell"
   >
@@ -42,3 +41,20 @@ onUnmounted(() => {
     </v-badge>
   </v-btn>
 </template>
+
+<style scoped>
+.fs-bell-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--ink) !important;
+  border-radius: var(--r-md);
+  box-shadow: var(--ring);
+}
+
+.fs-bell-btn:hover {
+  background: var(--navy-soft) !important;
+  box-shadow: var(--ring-3);
+}
+</style>

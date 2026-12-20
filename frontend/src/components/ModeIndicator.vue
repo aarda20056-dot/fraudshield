@@ -87,8 +87,8 @@ onUnmounted(() => {
         variant="flat"
         :color="indicatorMeta.color"
         size="small"
-        rounded="pill"
-        class="tap-target px-3 font-weight-bold"
+        rounded="sm"
+        class="tap-target px-2 px-md-3 font-weight-bold fs-mode-btn"
         :aria-label="`Sistem kipi: ${indicatorMeta.text}`"
         data-testid="mode-indicator"
       >
@@ -97,9 +97,9 @@ onUnmounted(() => {
       </v-btn>
     </template>
 
-    <v-card min-width="320" max-width="380" class="pa-4">
+    <v-card min-width="320" max-width="380" class="pa-4 fs-mode-menu">
       <div class="d-flex align-center justify-space-between mb-3">
-        <h2 class="text-subtitle-1 font-weight-bold mb-0">Çalışma Kipleri ve Sağlık</h2>
+        <h2 class="fs-mono-label mb-0">Çalışma Kipleri ve Sağlık</h2>
         <v-btn
           size="small"
           variant="text"
@@ -131,22 +131,22 @@ onUnmounted(() => {
 
       <div class="d-flex flex-column ga-2 text-body-2 mb-3">
         <div class="d-flex justify-space-between ga-2">
-          <span class="text-secondary">Ön Yüz:</span>
-          <strong data-testid="mode-frontend">
+          <span style="color: var(--ink-3)">Ön Yüz</span>
+          <strong class="font-mono" data-testid="mode-frontend">
             {{ tr.modes.frontendMocks[String(healthStore.isFrontendMock)] }}
           </strong>
         </div>
         <template v-if="!healthStore.unreachable">
           <div class="d-flex justify-space-between ga-2">
-            <span class="text-secondary">ML Modeli:</span>
-            <strong data-testid="mode-ml">
+            <span style="color: var(--ink-3)">ML Modeli</span>
+            <strong class="font-mono" data-testid="mode-ml">
               {{ tr.modes.modelBackend[healthStore.modes.modelBackend] || tr.verdicts.unknown }}
               <span v-if="healthStore.modelVersion">({{ healthStore.modelVersion }})</span>
             </strong>
           </div>
           <div class="d-flex justify-space-between ga-2">
-            <span class="text-secondary">Link Kontrolü:</span>
-            <strong data-testid="mode-link">
+            <span style="color: var(--ink-3)">Link Kontrolü</span>
+            <strong class="font-mono" data-testid="mode-link">
               {{
                 tr.modes.safeBrowsingMode[healthStore.modes.safeBrowsingMode] || tr.verdicts.unknown
               }}
@@ -156,9 +156,9 @@ onUnmounted(() => {
       </div>
 
       <template v-if="!healthStore.unreachable">
-        <v-divider class="my-2" />
+        <v-divider class="my-2" style="border-color: var(--rule)" />
 
-        <div class="text-subtitle-2 font-weight-bold mb-2">Bağlı Servisler</div>
+        <div class="fs-mono-label mb-2">Bağlı Servisler</div>
         <div class="d-flex flex-column ga-1">
           <div
             v-for="svc in SERVICE_LABELS"
@@ -169,8 +169,9 @@ onUnmounted(() => {
             <v-chip
               size="x-small"
               variant="tonal"
+              rounded="sm"
               :color="serviceStatusColor(healthStore.services[svc.key])"
-              class="font-weight-bold"
+              class="font-weight-bold font-mono"
             >
               {{ serviceStatusLabel(healthStore.services[svc.key]) }}
             </v-chip>
@@ -180,3 +181,17 @@ onUnmounted(() => {
     </v-card>
   </v-menu>
 </template>
+
+<style scoped>
+.fs-mode-btn {
+  min-width: 44px;
+  min-height: 44px;
+  letter-spacing: 0.01em;
+}
+
+.fs-mode-menu {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--ring-2), var(--e3);
+}
+</style>
