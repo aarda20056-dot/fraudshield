@@ -88,6 +88,8 @@ Senaryoların kullandığı modüllerin hepsi main'de gerçektir (#110, #137, #1
 
 Senaryo 6 durdurduğu servisi `finally` içinde yeniden başlatır ve gateway `/health`'inde yeniden `up` görünene dek bekler. Paylaşılan bir yığında (başka oturumlar kullanırken) koşturulmamalı.
 
+**Senaryo 4 ve `STATUS_STEP_SECONDS`.** Senaryo 4 elle ilerletmeden sonra `in_review` bekler. complaint-soap'ın zamanlayıcısı kısa adımla (ör. `.env`'de `STATUS_STEP_SECONDS=5`) çalışırsa ihbar, 60 sn'de bir soran eşitleme işi onu görmeden `resolved` olur ve test `resolved !== in_review` ile düşer (2026-12-20 koşusu: [`docs/evidence/e2e/02-e2e-step5-s4-fail.txt`](../../docs/evidence/e2e/02-e2e-step5-s4-fail.txt)). Takım demo değeriyle (60) koşulmalı: `STATUS_STEP_SECONDS=60 docker compose up -d --wait complaint-soap`.
+
 **Senaryo 4 ve tam seed.** Durum eşitleme işi 60 sn'de bir en çok 100 açık ihbar sorar (`SYNC_BATCH_SIZE`); hiç sorulmamış olanlar önce, `_id` sırasıyla gelir. Tam seed'den (`npm run seed -- --reset`) hemen sonra seed'in açık ihbarları testin yeni ihbarından önce sıraya girer ve 90 sn yetmez. Böyle bir veritabanında seed'in açık ihbarları birer kez sorulana dek beklenmeli ya da `E2E_COMPLAINT_SYNC_TIMEOUT_MS` büyütülmelidir. CI bu yüzden yalnız referans veri yükler.
 
 ## CI
