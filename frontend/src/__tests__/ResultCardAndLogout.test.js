@@ -24,6 +24,7 @@ import { useAdminStore } from '@/stores/admin.js'
 import { useStatsStore } from '@/stores/stats.js'
 import AppLayout from '@/components/AppLayout.vue'
 import ResultCard from '@/components/ResultCard.vue'
+import AnalyzeView from '@/views/AnalyzeView.vue'
 
 const server = setupServer(
   ...authHandlers,
@@ -376,6 +377,35 @@ describe('K5-05 ResultCard feedback errors, medium risk band, and logout reset',
     expect(statsStore.summary.data).toBeNull()
 
     notificationsStore.stopPolling()
+    wrapper.unmount()
+  })
+
+  it('exposes aria-live polite region on AnalyzeView and role=status on ResultCard', async () => {
+    const analysisStore = useAnalysisStore()
+    const wrapper = mount(AnalyzeView, {
+      global: { plugins: [vuetify, router] },
+    })
+    await flushPromises()
+
+    const liveRegion = wrapper.find('[aria-live="polite"][aria-atomic="false"]')
+    expect(liveRegion.exists()).toBe(true)
+    expect(liveRegion.find('[role="status"]').exists()).toBe(false)
+
+    analysisStore.result = {
+      id: '6650a0000000000000000051',
+      label: 'normal',
+      riskScore: 10,
+      riskLevel: 'low',
+      triggers: [],
+      links: [],
+      recommendations: [],
+      familyNotified: false,
+      steps: [],
+    }
+    analysisStore.analyzedText = 'Merhaba, akşam yemeğe geliyorum.'
+    await nextTick()
+
+    expect(liveRegion.find('[role="status"]').exists()).toBe(true)
     wrapper.unmount()
   })
 })

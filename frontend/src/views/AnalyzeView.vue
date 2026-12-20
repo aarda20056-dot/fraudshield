@@ -167,28 +167,30 @@ function handleReport() {
       @retry="submitAnalysis"
     />
 
-    <template v-if="analysisStore.result">
-      <ResultCard
-        :result="analysisStore.result"
-        :message-text="analysisStore.analyzedText"
-        :sender="analysisStore.analyzedSender"
-        :show-new-button="true"
-        :feedback-loading="analysisStore.feedbackLoading"
-        :feedback-submitted="analysisStore.feedbackSubmitted"
-        :feedback-error="analysisStore.feedbackError"
-        :on-submit-feedback="analysisStore.submitFeedback"
-        @report="handleReport"
-        @new-analysis="handleNewAnalysis"
-      />
+    <div aria-live="polite" aria-atomic="false">
+      <template v-if="analysisStore.result">
+        <ResultCard
+          :result="analysisStore.result"
+          :message-text="analysisStore.analyzedText"
+          :sender="analysisStore.analyzedSender"
+          :show-new-button="true"
+          :feedback-loading="analysisStore.feedbackLoading"
+          :feedback-submitted="analysisStore.feedbackSubmitted"
+          :feedback-error="analysisStore.feedbackError"
+          :on-submit-feedback="analysisStore.submitFeedback"
+          @report="handleReport"
+          @new-analysis="handleNewAnalysis"
+        />
 
-      <TechnicalDetailPanel mode="analysis" :analysis="analysisStore.result" />
+        <TechnicalDetailPanel mode="analysis" :analysis="analysisStore.result" />
 
-      <ComplaintConfirmDialog
-        v-model="complaintDialogOpen"
-        :message-id="analysisStore.result.id"
-        :sender="analysisStore.analyzedSender"
-        :message-preview="analysisStore.analyzedText.slice(0, 140)"
-      />
-    </template>
+        <ComplaintConfirmDialog
+          v-model="complaintDialogOpen"
+          :message-id="analysisStore.result.id"
+          :sender="analysisStore.analyzedSender"
+          :message-preview="analysisStore.analyzedText.slice(0, 140)"
+        />
+      </template>
+    </div>
   </div>
 </template>

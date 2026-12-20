@@ -77,7 +77,7 @@ async function sendWrongFeedback() {
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-5 pa-md-6">
+  <v-card variant="outlined" class="pa-5 pa-md-6" role="status">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
       <div>
         <span class="text-body-2 text-secondary d-block">Mesaj Türü</span>
