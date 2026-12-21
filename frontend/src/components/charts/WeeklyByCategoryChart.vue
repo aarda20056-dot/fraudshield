@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Bar } from 'vue-chartjs'
-import { getChartTheme } from './chartSetup.js'
+import { buildBarChartOptions, getChartTheme } from './chartSetup.js'
 import { useAppTheme } from '@/composables/useAppTheme.js'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
@@ -35,54 +35,13 @@ const chartData = computed(() => ({
   })),
 }))
 
-const chartOptions = computed(() => {
-  const t = chartTheme.value
-  return {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'bottom',
-        labels: { color: t.textColor, font: { family: t.fontFamily, size: 12 } },
-      },
-      tooltip: {
-        enabled: true,
-        backgroundColor: t.tooltipBg,
-        titleColor: t.tooltipText,
-        bodyColor: t.tooltipText,
-        borderColor: t.tooltipBorder,
-        borderWidth: 1,
-        titleFont: { family: t.monoFamily },
-        bodyFont: { family: t.fontFamily },
-      },
-    },
-    scales: {
-      x: {
-        stacked: true,
-        grid: { color: t.gridColor },
-        ticks: { color: t.mutedColor, font: { family: t.monoFamily, size: 11 } },
-        title: {
-          display: true,
-          text: 'Hafta Başlangıcı',
-          color: t.textColor,
-          font: { family: t.fontFamily },
-        },
-      },
-      y: {
-        stacked: true,
-        beginAtZero: true,
-        grid: { color: t.gridColor },
-        ticks: { color: t.mutedColor, font: { family: t.monoFamily, size: 11 } },
-        title: {
-          display: true,
-          text: 'Olay Sayısı',
-          color: t.textColor,
-          font: { family: t.fontFamily },
-        },
-      },
-    },
-  }
-})
+const chartOptions = computed(() =>
+  buildBarChartOptions(chartTheme.value, {
+    xTitle: 'Hafta Başlangıcı',
+    yTitle: 'Olay Sayısı',
+    stacked: true,
+  })
+)
 </script>
 
 <template>

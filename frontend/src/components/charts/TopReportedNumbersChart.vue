@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Bar } from 'vue-chartjs'
-import { getChartTheme } from './chartSetup.js'
+import { buildBarChartOptions, getChartTheme } from './chartSetup.js'
 import { useAppTheme } from '@/composables/useAppTheme.js'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
@@ -39,52 +39,13 @@ const chartData = computed(() => ({
   ],
 }))
 
-const chartOptions = computed(() => {
-  const t = chartTheme.value
-  return {
+const chartOptions = computed(() =>
+  buildBarChartOptions(chartTheme.value, {
     indexAxis: 'y',
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'bottom',
-        labels: { color: t.textColor, font: { family: t.fontFamily, size: 12 } },
-      },
-      tooltip: {
-        backgroundColor: t.tooltipBg,
-        titleColor: t.tooltipText,
-        bodyColor: t.tooltipText,
-        borderColor: t.tooltipBorder,
-        borderWidth: 1,
-        titleFont: { family: t.monoFamily },
-        bodyFont: { family: t.fontFamily },
-      },
-    },
-    scales: {
-      x: {
-        beginAtZero: true,
-        grid: { color: t.gridColor },
-        ticks: { color: t.mutedColor, font: { family: t.monoFamily, size: 11 } },
-        title: {
-          display: true,
-          text: 'İhbar Sayısı',
-          color: t.textColor,
-          font: { family: t.fontFamily },
-        },
-      },
-      y: {
-        grid: { color: t.gridColor },
-        ticks: { color: t.mutedColor, font: { family: t.monoFamily, size: 11 } },
-        title: {
-          display: true,
-          text: 'Maskelenmiş Numara / Gönderen',
-          color: t.textColor,
-          font: { family: t.fontFamily },
-        },
-      },
-    },
-  }
-})
+    xTitle: 'İhbar Sayısı',
+    yTitle: 'Maskelenmiş Numara / Gönderen',
+  })
+)
 </script>
 
 <template>

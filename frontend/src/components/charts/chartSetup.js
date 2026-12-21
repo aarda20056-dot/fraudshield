@@ -45,3 +45,53 @@ export function getChartTheme(isLight = false) {
     palette: isLight ? LIGHT_CHART_PALETTE : DARK_CHART_PALETTE,
   }
 }
+
+export function buildBarChartOptions(theme, { xTitle, yTitle, indexAxis = 'x', stacked = false }) {
+  return {
+    indexAxis,
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color: theme.textColor, font: { family: theme.fontFamily, size: 12 } },
+      },
+      tooltip: {
+        enabled: true,
+        backgroundColor: theme.tooltipBg,
+        titleColor: theme.tooltipText,
+        bodyColor: theme.tooltipText,
+        borderColor: theme.tooltipBorder,
+        borderWidth: 1,
+        titleFont: { family: theme.monoFamily },
+        bodyFont: { family: theme.fontFamily },
+      },
+    },
+    scales: {
+      x: {
+        ...(stacked ? { stacked: true } : {}),
+        ...(indexAxis === 'y' ? { beginAtZero: true } : {}),
+        grid: { color: theme.gridColor },
+        ticks: { color: theme.mutedColor, font: { family: theme.monoFamily, size: 11 } },
+        title: {
+          display: true,
+          text: xTitle,
+          color: theme.textColor,
+          font: { family: theme.fontFamily },
+        },
+      },
+      y: {
+        ...(stacked ? { stacked: true } : {}),
+        ...(indexAxis === 'x' ? { beginAtZero: true } : {}),
+        grid: { color: theme.gridColor },
+        ticks: { color: theme.mutedColor, font: { family: theme.monoFamily, size: 11 } },
+        title: {
+          display: true,
+          text: yTitle,
+          color: theme.textColor,
+          font: { family: theme.fontFamily },
+        },
+      },
+    },
+  }
+}
