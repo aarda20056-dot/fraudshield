@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth.js'
 import { useSettingsStore } from '@/stores/settings.js'
+import { useAppTheme } from '@/composables/useAppTheme.js'
 import PageHeader from '@/components/PageHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
@@ -10,6 +11,7 @@ import tr from '@/locales/tr.js'
 
 const authStore = useAuthStore()
 const settingsStore = useSettingsStore()
+const { isLight, setTheme } = useAppTheme()
 
 const fullName = ref('')
 const profileSaved = ref(false)
@@ -161,9 +163,10 @@ onMounted(() => {
       subtitle="Hesap bilgilerinizi, bildirim kanallarınızı, cihazlarınızı ve okuma boyutunu yönetin."
     />
 
-    <v-card variant="outlined" class="pa-5 mb-5" data-testid="settings-profile-card">
-      <h2 class="text-h6 font-weight-bold mb-1">1. Profil Bilgileri</h2>
-      <p class="text-body-2 text-secondary mb-4">
+    <v-card class="fs-surface-card pa-5 mb-5" data-testid="settings-profile-card">
+      <div class="fs-mono-label mb-1">01 · Profil</div>
+      <h2 class="fs-section-heading mb-1">Profil Bilgileri</h2>
+      <p class="text-body-2 fs-muted mb-4">
         Ad soyad bilginizi güncelleyebilirsiniz. E-posta adresi değiştirilemez.
       </p>
 
@@ -219,9 +222,10 @@ onMounted(() => {
       </template>
     </v-card>
 
-    <v-card variant="outlined" class="pa-5 mb-5" data-testid="settings-prefs-card">
-      <h2 class="text-h6 font-weight-bold mb-1">2. Bildirim Tercihleri</h2>
-      <p class="text-body-2 text-secondary mb-4">
+    <v-card class="fs-surface-card pa-5 mb-5" data-testid="settings-prefs-card">
+      <div class="fs-mono-label mb-1">02 · Bildirim Tercihleri</div>
+      <h2 class="fs-section-heading mb-1">Bildirim Tercihleri</h2>
+      <p class="text-body-2 fs-muted mb-4">
         Yüksek risk uyarıları ve ihbar güncellemelerinin size hangi kanallardan iletileceğini seçin.
       </p>
 
@@ -278,9 +282,10 @@ onMounted(() => {
       </template>
     </v-card>
 
-    <v-card variant="outlined" class="pa-5 mb-5" data-testid="settings-share-card">
-      <h2 class="text-h6 font-weight-bold mb-1">3. Aileyle Mesaj Paylaşımı</h2>
-      <p class="text-body-2 text-secondary mb-4">
+    <v-card class="fs-surface-card pa-5 mb-5" data-testid="settings-share-card">
+      <div class="fs-mono-label mb-1">03 · Aileyle Mesaj Paylaşımı</div>
+      <h2 class="fs-section-heading mb-1">Aileyle Mesaj Paylaşımı</h2>
+      <p class="text-body-2 fs-muted mb-4">
         Mesaj metni kişisel veri içerir; bu seçenek varsayılan olarak kapalıdır. Kapalıyken aile
         koruyucularınız yalnızca risk puanını ve uyarıyı görür, mesaj metnini göremez.
       </p>
@@ -316,11 +321,10 @@ onMounted(() => {
       </template>
     </v-card>
 
-    <v-card variant="outlined" class="pa-5 mb-5" data-testid="settings-devices-card">
-      <h2 class="text-h6 font-weight-bold mb-1">4. Cihazlarım</h2>
-      <p class="text-body-2 text-secondary mb-4">
-        Hesabınıza giriş yapmış cihazlar (salt okunur liste).
-      </p>
+    <v-card class="fs-surface-card pa-5 mb-5" data-testid="settings-devices-card">
+      <div class="fs-mono-label mb-1">04 · Cihazlarım</div>
+      <h2 class="fs-section-heading mb-1">Cihazlarım</h2>
+      <p class="text-body-2 fs-muted mb-4">Hesabınıza giriş yapmış cihazlar (salt okunur liste).</p>
 
       <ErrorBox
         v-if="settingsStore.devicesError"
@@ -343,7 +347,7 @@ onMounted(() => {
       />
 
       <template v-else>
-        <v-list variant="outlined" rounded="lg">
+        <v-list class="fs-tint-box pa-1">
           <v-list-item v-for="device in settingsStore.devices" :key="device.id" class="py-3">
             <template #prepend>
               <v-icon icon="mdi-cellphone-link" color="primary" aria-hidden="true" />
@@ -354,7 +358,7 @@ onMounted(() => {
               </span>
             </template>
             <template #subtitle>
-              <span>
+              <span class="font-mono">
                 Son görülme: {{ formatDate(device.lastSeenAt) }} • İlk kayıt:
                 {{ formatDate(device.createdAt) }}
               </span>
@@ -373,12 +377,24 @@ onMounted(() => {
       </template>
     </v-card>
 
-    <v-card variant="outlined" class="pa-5" data-testid="settings-appearance-card">
-      <h2 class="text-h6 font-weight-bold mb-1">5. Görünüm</h2>
-      <p class="text-body-2 text-secondary mb-4">
-        Okunabilirliği artırmak için sayfa genelindeki temel yazı boyutunu büyütebilirsiniz (18 px →
-        21 px).
+    <v-card class="fs-surface-card pa-5" data-testid="settings-appearance-card">
+      <div class="fs-mono-label mb-1">05 · Görünüm</div>
+      <h2 class="fs-section-heading mb-1">Görünüm</h2>
+      <p class="text-body-2 fs-muted mb-4">
+        Tanıtım sayfası ve panel arasında paylaşılan tema seçimini ve okuma boyutunu
+        ayarlayabilirsiniz (18 px → 21 px).
       </p>
+
+      <v-switch
+        :model-value="isLight"
+        color="primary"
+        label="Açık tema kullan"
+        inset
+        hide-details
+        class="mb-2"
+        data-testid="appearance-light-theme-switch"
+        @update:model-value="(val) => setTheme(val ? 'light' : 'dark')"
+      />
 
       <v-switch
         :model-value="settingsStore.largeText"

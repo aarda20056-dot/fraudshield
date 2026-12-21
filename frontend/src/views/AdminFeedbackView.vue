@@ -109,28 +109,27 @@ onMounted(() => {
       <v-card
         v-for="item in adminStore.feedbackItems"
         :key="item.id"
-        variant="outlined"
-        class="pa-5"
+        class="fs-surface-card pa-5"
         data-testid="feedback-item-card"
       >
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
           <div class="d-flex flex-wrap align-center ga-2">
-            <v-chip color="secondary" variant="tonal" size="small">
+            <v-chip color="secondary" variant="tonal" rounded="sm" size="small" class="font-mono">
               Model: {{ tr.labels[item.modelLabel] || item.modelLabel }}
             </v-chip>
             <v-icon icon="mdi-arrow-right" size="18" aria-hidden="true" />
-            <v-chip color="primary" variant="tonal" size="small">
+            <v-chip color="primary" variant="tonal" rounded="sm" size="small" class="font-mono">
               Öneri: {{ tr.labels[item.suggestedLabel] || item.suggestedLabel || '—' }}
             </v-chip>
           </div>
-          <span class="text-body-2 text-secondary">{{ formatDate(item.createdAt) }}</span>
+          <span class="font-mono text-body-2 fs-muted">{{ formatDate(item.createdAt) }}</span>
         </div>
 
-        <div class="pa-3 rounded-lg bg-grey-lighten-4 text-body-1 mb-3">
+        <div class="fs-tint-box pa-3 text-body-1 mb-3" style="color: var(--ink)">
           {{ item.messageText || 'Mesaj özeti bulunmuyor' }}
         </div>
 
-        <p v-if="item.note" class="text-body-2 text-secondary mb-4">
+        <p v-if="item.note" class="text-body-2 fs-muted mb-4">
           <strong>Kullanıcı Notu:</strong> {{ item.note }}
         </p>
 
@@ -138,6 +137,7 @@ onMounted(() => {
           <v-btn
             color="error"
             variant="outlined"
+            rounded="sm"
             class="tap-target"
             prepend-icon="mdi-close"
             :loading="adminStore.reviewingId === item.id"
@@ -149,6 +149,7 @@ onMounted(() => {
           <v-btn
             color="success"
             variant="flat"
+            rounded="sm"
             class="tap-target"
             prepend-icon="mdi-check"
             :loading="adminStore.reviewingId === item.id"

@@ -97,9 +97,15 @@ onMounted(() => {
       subtitle="Risk puanı bantlarının alt ve üst sınır eşiklerini yönetin."
     />
 
-    <v-alert type="info" variant="tonal" border="start" class="mb-5">
-      {{ tr.disclaimers.thresholdCacheNote }}
-    </v-alert>
+    <div
+      class="fs-tint-box pa-4 mb-5 d-flex align-start ga-3"
+      style="border-left: 3px solid var(--navy)"
+    >
+      <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
+      <span class="text-body-2" style="color: var(--ink-2)">
+        {{ tr.disclaimers.thresholdCacheNote }}
+      </span>
+    </div>
 
     <ErrorBox
       v-if="adminStore.settingsError"
@@ -125,8 +131,9 @@ onMounted(() => {
 
     <v-skeleton-loader v-if="adminStore.settingsLoading" type="article" />
 
-    <v-card v-else variant="outlined" class="pa-5">
-      <h2 class="text-h6 font-weight-bold mb-4">Risk Bandı Eşikleri</h2>
+    <v-card v-else class="fs-surface-card pa-5">
+      <div class="fs-mono-label mb-1">Sistem Ayarı</div>
+      <h2 class="fs-section-heading mb-4">Risk Bandı Eşikleri</h2>
 
       <v-form @submit.prevent="handleSave">
         <v-row class="mb-4">
@@ -159,39 +166,32 @@ onMounted(() => {
         </v-row>
 
         <div class="mb-6">
-          <div class="text-subtitle-2 font-weight-bold mb-2">Önizleme Şeridi (0–100)</div>
+          <div class="fs-mono-label mb-2">Önizleme Şeridi (0–100)</div>
           <div
-            class="d-flex rounded-lg overflow-hidden border font-weight-bold text-center"
-            style="min-height: 44px; font-size: 0.85rem"
+            class="d-flex overflow-hidden font-mono font-weight-bold text-center"
+            style="
+              min-height: 46px;
+              font-size: 0.8rem;
+              border-radius: var(--r-lg);
+              border: 1px solid var(--rule);
+            "
             data-testid="threshold-preview-strip"
           >
             <div
-              class="d-flex align-center justify-center px-2"
-              :style="{
-                width: previewBands.lowWidth,
-                backgroundColor: '#DCFCE7',
-                color: '#14532D',
-              }"
+              class="d-flex align-center justify-center px-2 fs-band-low"
+              :style="{ width: previewBands.lowWidth }"
             >
               Düşük ({{ previewBands.lowRange }})
             </div>
             <div
-              class="d-flex align-center justify-center px-2"
-              :style="{
-                width: previewBands.medWidth,
-                backgroundColor: '#FEF9C3',
-                color: '#713F12',
-              }"
+              class="d-flex align-center justify-center px-2 fs-band-medium"
+              :style="{ width: previewBands.medWidth }"
             >
               Orta ({{ previewBands.medRange }})
             </div>
             <div
-              class="d-flex align-center justify-center px-2"
-              :style="{
-                width: previewBands.highWidth,
-                backgroundColor: '#FEE2E2',
-                color: '#7F1D1D',
-              }"
+              class="d-flex align-center justify-center px-2 fs-band-high"
+              :style="{ width: previewBands.highWidth }"
             >
               Yüksek ({{ previewBands.highRange }})
             </div>
@@ -202,6 +202,7 @@ onMounted(() => {
           <v-btn
             type="submit"
             color="primary"
+            rounded="sm"
             class="tap-target"
             prepend-icon="mdi-content-save-outline"
             :loading="adminStore.settingsSaving"
@@ -213,6 +214,7 @@ onMounted(() => {
             type="button"
             variant="outlined"
             color="secondary"
+            rounded="sm"
             class="tap-target"
             prepend-icon="mdi-restore"
             :loading="adminStore.settingsSaving"

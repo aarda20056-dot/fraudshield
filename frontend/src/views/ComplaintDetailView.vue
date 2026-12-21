@@ -66,9 +66,15 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
       </template>
     </PageHeader>
 
-    <v-alert type="info" variant="tonal" border="start" class="mb-4">
-      {{ tr.disclaimers.complaintSimulation }} {{ tr.disclaimers.complaintSyncNote }}
-    </v-alert>
+    <div
+      class="fs-tint-box pa-4 mb-4 d-flex align-start ga-3"
+      style="border-left: 3px solid var(--navy)"
+    >
+      <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
+      <span class="text-body-2" style="color: var(--ink-2)">
+        {{ tr.disclaimers.complaintSimulation }} {{ tr.disclaimers.complaintSyncNote }}
+      </span>
+    </div>
 
     <v-skeleton-loader v-if="complaintsStore.detailLoading" type="article, actions" />
 
@@ -119,19 +125,20 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
         </div>
       </v-alert>
 
-      <v-card variant="outlined" class="pa-5 mb-5">
+      <v-card class="fs-surface-card pa-5 mb-5">
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
           <div>
-            <div class="text-body-2 text-secondary">Kurum İhbar Numarası</div>
-            <div class="text-h5 font-weight-bold">
+            <div class="fs-mono-label mb-1">Kurum İhbar Numarası</div>
+            <div class="font-mono text-h5 font-weight-bold" style="color: var(--ink)">
               {{ complaintsStore.current.complaintNo || 'Henüz oluşturulmadı' }}
             </div>
           </div>
           <v-chip
             :color="statusColor(complaintsStore.current.status)"
-            variant="flat"
+            variant="tonal"
+            rounded="sm"
             size="large"
-            class="font-weight-bold"
+            class="font-weight-bold font-mono"
           >
             {{
               tr.complaintStatuses[complaintsStore.current.status] || complaintsStore.current.status
@@ -139,13 +146,20 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
           </v-chip>
         </div>
 
-        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
+        <div
+          class="d-flex flex-wrap align-center justify-space-between ga-3 mb-5 pb-4"
+          style="border-bottom: 1px solid var(--rule)"
+        >
           <div>
-            <strong>İhbar Edilen Gönderen:</strong> {{ complaintsStore.current.reportedNumber }}
+            <span class="fs-mono-label d-block">İhbar Edilen Gönderen</span>
+            <span class="font-mono font-weight-semibold">
+              {{ complaintsStore.current.reportedNumber }}
+            </span>
           </div>
           <v-btn
             variant="outlined"
             color="primary"
+            rounded="sm"
             prepend-icon="mdi-message-text-outline"
             :to="`/history/${complaintsStore.current.messageId}`"
           >
@@ -153,7 +167,7 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
           </v-btn>
         </div>
 
-        <h3 class="text-subtitle-1 font-weight-bold mb-3">Durum Geçmişi</h3>
+        <h3 class="fs-mono-label mb-3">Durum Geçmişi</h3>
         <v-timeline density="compact" side="end">
           <v-timeline-item
             v-for="(entry, idx) in complaintsStore.current.statusHistory || []"
@@ -164,8 +178,8 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
             <div class="font-weight-bold">
               {{ tr.complaintStatuses[entry.status] || entry.status }}
             </div>
-            <div class="text-body-2 text-secondary">{{ formatDate(entry.at) }}</div>
-            <div v-if="entry.note" class="text-body-2 mt-1">{{ entry.note }}</div>
+            <div class="font-mono text-body-2 fs-muted">{{ formatDate(entry.at) }}</div>
+            <div v-if="entry.note" class="text-body-2 mt-1 fs-muted">{{ entry.note }}</div>
           </v-timeline-item>
         </v-timeline>
       </v-card>

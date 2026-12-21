@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Bar } from 'vue-chartjs'
-import { COLORBLIND_PALETTE } from './chartSetup.js'
+import { getChartTheme } from './chartSetup.js'
+import { useAppTheme } from '@/composables/useAppTheme.js'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import tr from '@/locales/tr.js'
@@ -21,44 +22,76 @@ const seriesList = computed(() => props.data?.series || [])
 
 const hasData = computed(() => weekStarts.value.length > 0 && seriesList.value.length > 0)
 
+const { isLight } = useAppTheme()
+const chartTheme = computed(() => getChartTheme(isLight.value))
+
 const chartData = computed(() => ({
   labels: weekStarts.value,
   datasets: seriesList.value.map((serie, idx) => ({
     label: serie.name || tr.categories[serie.slug] || serie.slug,
-    backgroundColor: COLORBLIND_PALETTE[idx % COLORBLIND_PALETTE.length],
+    backgroundColor: chartTheme.value.palette[idx % chartTheme.value.palette.length],
+    borderRadius: 3,
     data: weekStarts.value.map((_, wIdx) => serie.counts?.[wIdx] ?? 0),
   })),
 }))
 
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { position: 'bottom' },
-    tooltip: { enabled: true },
-  },
-  scales: {
-    x: {
-      stacked: true,
-      title: { display: true, text: 'Hafta Başlangıcı' },
+const chartOptions = computed(() => {
+  const t = chartTheme.value
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color: t.textColor, font: { family: t.fontFamily, size: 12 } },
+      },
+      tooltip: {
+        enabled: true,
+        backgroundColor: t.tooltipBg,
+        titleColor: t.tooltipText,
+        bodyColor: t.tooltipText,
+        borderColor: t.tooltipBorder,
+        borderWidth: 1,
+        titleFont: { family: t.monoFamily },
+        bodyFont: { family: t.fontFamily },
+      },
     },
-    y: {
-      stacked: true,
-      beginAtZero: true,
-      title: { display: true, text: 'Olay Sayısı' },
+    scales: {
+      x: {
+        stacked: true,
+        grid: { color: t.gridColor },
+        ticks: { color: t.mutedColor, font: { family: t.monoFamily, size: 11 } },
+        title: {
+          display: true,
+          text: 'Hafta Başlangıcı',
+          color: t.textColor,
+          font: { family: t.fontFamily },
+        },
+      },
+      y: {
+        stacked: true,
+        beginAtZero: true,
+        grid: { color: t.gridColor },
+        ticks: { color: t.mutedColor, font: { family: t.monoFamily, size: 11 } },
+        title: {
+          display: true,
+          text: 'Olay Sayısı',
+          color: t.textColor,
+          font: { family: t.fontFamily },
+        },
+      },
     },
-  },
-}
+  }
+})
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-5" data-testid="chart-weekly-category">
+  <v-card class="fs-surface-card pa-5" data-testid="chart-weekly-category">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <h2 class="text-h6 font-weight-bold mb-0">Haftalara Göre Risk Kategorileri</h2>
-        <div class="text-body-2 text-secondary">
-          Yığılmış sütun — hafta sınırları sunucudan alınır
-        </div>
+        <div class="fs-mono-label mb-1">Kategoriler · GET /stats/weekly-by-category</div>
+        <h2 class="fs-section-heading mb-0">Haftalara Göre Risk Kategorileri</h2>
+        <div class="text-body-2 fs-muted">Yığılmış sütun — hafta sınırları sunucudan alınır</div>
       </div>
       <v-switch
         v-model="showTable"
@@ -115,7 +148,7 @@ const chartOptions = {
       </figure>
     </template>
 
-    <div class="text-caption text-secondary mt-3">
+    <div class="font-mono text-caption fs-muted mt-3">
       Kaynak: <code>risk_events</code> → haftalık kategori kümeleme →
       <code>GET /stats/weekly-by-category</code>
     </div>

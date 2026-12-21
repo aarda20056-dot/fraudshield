@@ -157,7 +157,8 @@ watch(() => route.query, syncFromRoute, { immediate: true })
       subtitle="Daha önce kontrol ettiğiniz mesajları tür, risk düzeyi ve tarihe göre süzebilirsiniz."
     />
 
-    <v-card variant="outlined" class="pa-4 mb-5">
+    <v-card class="fs-surface-card pa-4 mb-5">
+      <div class="fs-mono-label mb-3">Filtreler</div>
       <v-row align="end">
         <v-col cols="12" sm="6" md="3">
           <label for="hist-q" class="d-block font-weight-bold mb-1">Metin Ara</label>
@@ -236,10 +237,16 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         </template>
 
         <v-col cols="12" class="d-flex flex-wrap ga-2 pt-2">
-          <v-btn color="primary" variant="flat" prepend-icon="mdi-filter" @click="applyFilters">
+          <v-btn
+            color="primary"
+            variant="flat"
+            rounded="sm"
+            prepend-icon="mdi-filter"
+            @click="applyFilters"
+          >
             Filtrele
           </v-btn>
-          <v-btn variant="outlined" @click="clearFilters">Filtreleri Temizle</v-btn>
+          <v-btn variant="outlined" rounded="sm" @click="clearFilters">Filtreleri Temizle</v-btn>
         </v-col>
       </v-row>
     </v-card>
@@ -271,10 +278,10 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         :items-per-page="historyStore.limit"
         :page="currentPage"
         hide-default-footer
-        class="border rounded-lg mb-4"
+        class="mb-4"
       >
         <template #[`item.createdAt`]="{ item }">
-          {{ formatDate(item.createdAt) }}
+          <span class="font-mono text-body-2">{{ formatDate(item.createdAt) }}</span>
         </template>
         <template #[`item.textPreview`]="{ item }">
           <span>{{ preview80(item.textPreview) }}</span>
@@ -286,32 +293,39 @@ watch(() => route.query, syncFromRoute, { immediate: true })
           <RiskIndicator :risk-level="item.riskLevel" :risk-score="item.riskScore" compact />
         </template>
         <template #[`item.actions`]="{ item }">
-          <v-btn variant="outlined" color="primary" size="small" :to="`/history/${item.id}`">
+          <v-btn
+            variant="outlined"
+            color="primary"
+            size="small"
+            rounded="sm"
+            :to="`/history/${item.id}`"
+          >
             Detay
           </v-btn>
         </template>
       </v-data-table-server>
 
       <div v-else class="d-flex flex-column ga-3 mb-4">
-        <v-card v-for="item in historyStore.items" :key="item.id" variant="outlined" class="pa-4">
+        <v-card v-for="item in historyStore.items" :key="item.id" class="fs-surface-card pa-4">
           <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-2">
-            <span class="text-body-2 text-secondary">{{ formatDate(item.createdAt) }}</span>
+            <span class="font-mono text-body-2 fs-muted">{{ formatDate(item.createdAt) }}</span>
             <RiskIndicator :risk-level="item.riskLevel" :risk-score="item.riskScore" compact />
           </div>
           <div class="font-weight-bold mb-1">{{ tr.labels[item.label] || item.label }}</div>
           <p class="text-body-1 mb-3">{{ preview80(item.textPreview) }}</p>
-          <v-btn color="primary" variant="outlined" block :to="`/history/${item.id}`">
+          <v-btn color="primary" variant="outlined" rounded="sm" block :to="`/history/${item.id}`">
             Detayı Gör
           </v-btn>
         </v-card>
       </div>
 
       <div class="d-flex flex-wrap align-center justify-space-between ga-3">
-        <div class="text-body-2 text-secondary">Toplam {{ historyStore.total }} kayıt</div>
+        <div class="font-mono text-body-2 fs-muted">Toplam {{ historyStore.total }} kayıt</div>
         <v-pagination
           :model-value="currentPage"
           :length="totalPages"
-          :total-visible="5"
+          :total-visible="mdAndUp ? 5 : 3"
+          density="comfortable"
           @update:model-value="changePage"
         />
       </div>

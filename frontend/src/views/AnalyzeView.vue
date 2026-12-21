@@ -86,13 +86,15 @@ function handleReport() {
       subtitle="Şüphelendiğiniz SMS, WhatsApp veya e-posta mesajını buraya yapıştırıp risk durumunu kontrol edin."
     />
 
-    <v-card variant="outlined" class="pa-5 pa-md-6 mb-6">
+    <v-card class="fs-surface-card pa-5 pa-md-6 mb-6">
+      <div class="fs-mono-label mb-4">Mesaj Analizi · Metin ve Kaynak</div>
       <v-form @submit.prevent="submitAnalysis">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-2">
           <label for="analyze-text" class="font-weight-bold">Şüpheli Mesaj Metni</label>
           <v-btn
             variant="outlined"
             size="small"
+            rounded="sm"
             prepend-icon="mdi-content-paste"
             :disabled="analysisStore.loading"
             @click="pasteFromClipboard"
@@ -147,16 +149,19 @@ function handleReport() {
           </v-col>
         </v-row>
 
-        <v-btn
-          type="submit"
-          color="primary"
-          size="large"
-          block
-          :loading="analysisStore.loading"
-          :disabled="analysisStore.loading"
-        >
-          {{ analysisStore.loading ? 'Mesajınız inceleniyor…' : tr.buttons.checkMessage }}
-        </v-btn>
+        <div class="pt-4" style="border-top: 1px solid var(--rule)">
+          <v-btn
+            type="submit"
+            color="primary"
+            size="large"
+            rounded="sm"
+            block
+            :loading="analysisStore.loading"
+            :disabled="analysisStore.loading"
+          >
+            {{ analysisStore.loading ? 'Mesajınız inceleniyor…' : tr.buttons.checkMessage }}
+          </v-btn>
+        </div>
       </v-form>
     </v-card>
 

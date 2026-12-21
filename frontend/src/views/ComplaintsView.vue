@@ -65,9 +65,15 @@ onMounted(() => {
       subtitle="Oluşturduğunuz ihbarları ve kurum tarafındaki son durumlarını buradan izleyebilirsiniz."
     />
 
-    <v-alert type="info" variant="tonal" border="start" class="mb-5">
-      {{ tr.disclaimers.complaintSimulation }}
-    </v-alert>
+    <div
+      class="fs-tint-box pa-4 mb-5 d-flex align-start ga-3"
+      style="border-left: 3px solid var(--navy)"
+    >
+      <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
+      <span class="text-body-2" style="color: var(--ink-2)">
+        {{ tr.disclaimers.complaintSimulation }}
+      </span>
+    </div>
 
     <ErrorBox
       v-if="retryError"
@@ -103,16 +109,22 @@ onMounted(() => {
         :items-per-page="complaintsStore.limit"
         :page="complaintsStore.page"
         hide-default-footer
-        class="border rounded-lg mb-4"
+        class="mb-4"
       >
         <template #[`item.complaintNo`]="{ item }">
-          <code>{{ item.complaintNo || '—' }}</code>
+          <code class="font-mono">{{ item.complaintNo || '—' }}</code>
         </template>
         <template #[`item.createdAt`]="{ item }">
-          {{ formatDate(item.createdAt) }}
+          <span class="font-mono text-body-2">{{ formatDate(item.createdAt) }}</span>
         </template>
         <template #[`item.status`]="{ item }">
-          <v-chip :color="statusColor(item.status)" variant="flat" class="font-weight-bold">
+          <v-chip
+            :color="statusColor(item.status)"
+            variant="tonal"
+            rounded="sm"
+            size="small"
+            class="font-weight-bold font-mono"
+          >
             {{ tr.complaintStatuses[item.status] || item.status }}
           </v-chip>
         </template>
@@ -122,13 +134,20 @@ onMounted(() => {
               v-if="item.status === 'failed'"
               color="error"
               variant="flat"
+              rounded="sm"
               size="small"
               :loading="retryingId === item.id"
               @click="retryComplaint(item)"
             >
               {{ tr.buttons.resend }}
             </v-btn>
-            <v-btn variant="outlined" color="primary" size="small" :to="`/complaints/${item.id}`">
+            <v-btn
+              variant="outlined"
+              color="primary"
+              rounded="sm"
+              size="small"
+              :to="`/complaints/${item.id}`"
+            >
               Detay
             </v-btn>
           </div>
@@ -136,32 +155,43 @@ onMounted(() => {
       </v-data-table-server>
 
       <div v-else class="d-flex flex-column ga-3 mb-4">
-        <v-card
-          v-for="item in complaintsStore.items"
-          :key="item.id"
-          variant="outlined"
-          class="pa-4"
-        >
+        <v-card v-for="item in complaintsStore.items" :key="item.id" class="fs-surface-card pa-4">
           <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-2">
-            <code class="font-weight-bold">{{ item.complaintNo || '—' }}</code>
-            <v-chip :color="statusColor(item.status)" variant="flat" class="font-weight-bold">
+            <code class="font-mono font-weight-bold">{{ item.complaintNo || '—' }}</code>
+            <v-chip
+              :color="statusColor(item.status)"
+              variant="tonal"
+              rounded="sm"
+              size="small"
+              class="font-weight-bold font-mono"
+            >
               {{ tr.complaintStatuses[item.status] || item.status }}
             </v-chip>
           </div>
-          <div class="mb-1"><strong>Gönderen:</strong> {{ item.reportedNumber }}</div>
-          <div class="text-body-2 text-secondary mb-3">{{ formatDate(item.createdAt) }}</div>
+          <div class="mb-1">
+            <span class="fs-mono-label mr-2">Gönderen</span>
+            <span class="font-mono">{{ item.reportedNumber }}</span>
+          </div>
+          <div class="font-mono text-body-2 fs-muted mb-3">{{ formatDate(item.createdAt) }}</div>
           <div class="d-flex flex-column ga-2">
             <v-btn
               v-if="item.status === 'failed'"
               color="error"
               variant="flat"
+              rounded="sm"
               block
               :loading="retryingId === item.id"
               @click="retryComplaint(item)"
             >
               {{ tr.buttons.resend }}
             </v-btn>
-            <v-btn color="primary" variant="outlined" block :to="`/complaints/${item.id}`">
+            <v-btn
+              color="primary"
+              variant="outlined"
+              rounded="sm"
+              block
+              :to="`/complaints/${item.id}`"
+            >
               Detayı Gör
             </v-btn>
           </div>
@@ -169,11 +199,12 @@ onMounted(() => {
       </div>
 
       <div class="d-flex flex-wrap align-center justify-space-between ga-3">
-        <div class="text-body-2 text-secondary">Toplam {{ complaintsStore.total }} ihbar</div>
+        <div class="font-mono text-body-2 fs-muted">Toplam {{ complaintsStore.total }} ihbar</div>
         <v-pagination
           :model-value="complaintsStore.page"
           :length="totalPages"
-          :total-visible="5"
+          :total-visible="mdAndUp ? 5 : 3"
+          density="comfortable"
           @update:model-value="complaintsStore.fetchList($event)"
         />
       </div>

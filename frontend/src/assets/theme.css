@@ -100,6 +100,86 @@ pre,
   background-color: var(--navy-soft);
 }
 
+.fs-surface-card {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--ring) !important;
+  border-radius: var(--r-xl) !important;
+}
+
+.fs-tint-box {
+  background-color: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+
+.fs-section-heading {
+  font-family: var(--f-display);
+  font-size: var(--fs-8);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.fs-muted {
+  color: var(--ink-3);
+}
+
+.fs-feature-card {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--ring) !important;
+  border-radius: var(--r-xl) !important;
+  transition:
+    background-color var(--t-base) var(--ease-ui),
+    box-shadow var(--t-base) var(--ease-ui);
+}
+
+.fs-feature-card:hover {
+  background-color: var(--tint) !important;
+  box-shadow: var(--ring-2) !important;
+}
+
+.fs-eyebrow {
+  font-family: var(--f-mono);
+  font-size: var(--fs-1);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.fs-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-3);
+  font-size: var(--fs-3);
+  text-decoration: none;
+  border-radius: var(--r-sm);
+  transition: color var(--t-fast) var(--ease-ui);
+}
+
+.fs-back-link:hover {
+  color: var(--navy);
+}
+
+.fs-band-low {
+  background-color: var(--green-soft);
+  color: var(--green-700);
+}
+
+.fs-band-medium {
+  background-color: var(--amber-soft);
+  color: var(--amber-700);
+}
+
+.fs-band-high {
+  background-color: var(--red-soft);
+  color: var(--red-700);
+}
+
 :focus-visible {
   outline: 3px solid var(--navy);
   outline-offset: 2px;

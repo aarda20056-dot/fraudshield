@@ -41,6 +41,7 @@ onMounted(() => {
         <v-btn
           color="primary"
           variant="outlined"
+          rounded="sm"
           class="tap-target"
           prepend-icon="mdi-refresh"
           @click="refreshAll"
@@ -50,7 +51,8 @@ onMounted(() => {
       </template>
     </PageHeader>
 
-    <v-card variant="outlined" class="pa-4 mb-5">
+    <v-card class="fs-surface-card pa-4 mb-5">
+      <div class="fs-mono-label mb-3">Dönem ve Sıralama</div>
       <v-row align="center">
         <v-col cols="12" sm="6" md="4">
           <v-select

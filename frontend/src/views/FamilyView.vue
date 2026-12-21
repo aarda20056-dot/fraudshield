@@ -177,8 +177,9 @@ onMounted(() => {
         class="mb-6"
       />
 
-      <v-card variant="outlined" class="pa-5">
-        <h2 class="text-h6 font-weight-bold mb-3">Aile Grubu Kur</h2>
+      <v-card class="fs-surface-card pa-5">
+        <div class="fs-mono-label mb-1">Aile Grubu</div>
+        <h2 class="fs-section-heading mb-3">Aile Grubu Kur</h2>
         <ErrorBox
           v-if="createError"
           :message="createError.message"
@@ -213,23 +214,23 @@ onMounted(() => {
         <v-card
           v-for="group in familyStore.protectedGroups"
           :key="group.id"
-          variant="outlined"
-          class="pa-5 mb-4"
+          class="fs-surface-card pa-5 mb-4"
         >
           <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
             <div>
-              <h2 class="text-h6 font-weight-bold">{{ group.name }}</h2>
-              <div class="text-body-2 text-secondary">
+              <div class="fs-mono-label mb-1">Korunan Grup</div>
+              <h2 class="fs-section-heading">{{ group.name }}</h2>
+              <div class="font-mono text-body-2 fs-muted">
                 Kuruluş: {{ formatDate(group.createdAt) }}
               </div>
             </div>
-            <v-chip color="primary" variant="tonal" class="font-weight-bold">
+            <v-chip color="primary" variant="tonal" rounded="sm" class="font-weight-bold">
               {{ tr.memberRoles.protected }}
             </v-chip>
           </div>
 
-          <h3 class="text-subtitle-1 font-weight-bold mb-2">Grup Üyeleri</h3>
-          <v-list variant="outlined" rounded="lg" class="mb-5">
+          <h3 class="fs-mono-label mb-2">Grup Üyeleri</h3>
+          <v-list class="fs-tint-box pa-1 mb-5">
             <v-list-item v-for="member in group.members" :key="member.userId" class="py-3">
               <template #title>
                 <span class="font-weight-medium">{{ member.fullName }}</span>
@@ -257,8 +258,8 @@ onMounted(() => {
           </v-list>
 
           <div v-if="group.pendingInvites?.length" class="mb-5">
-            <h3 class="text-subtitle-1 font-weight-bold mb-2">Bekleyen Davetler</h3>
-            <v-list variant="outlined" rounded="lg">
+            <h3 class="fs-mono-label mb-2">Bekleyen Davetler</h3>
+            <v-list class="fs-tint-box pa-1">
               <v-list-item
                 v-for="invite in group.pendingInvites"
                 :key="`${invite.email}-${invite.expiresAt}`"
@@ -282,10 +283,16 @@ onMounted(() => {
             </v-list>
           </div>
 
-          <h3 class="text-subtitle-1 font-weight-bold mb-2">Koruyucu Davet Et</h3>
-          <v-alert type="info" variant="tonal" border="start" class="mb-3">
-            {{ tr.disclaimers.guardianInviteNote }}
-          </v-alert>
+          <h3 class="fs-mono-label mb-2">Koruyucu Davet Et</h3>
+          <div
+            class="fs-tint-box pa-3 mb-3 d-flex align-start ga-3"
+            style="border-left: 3px solid var(--navy)"
+          >
+            <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
+            <span class="text-body-2" style="color: var(--ink-2)">
+              {{ tr.disclaimers.guardianInviteNote }}
+            </span>
+          </div>
           <ErrorBox
             v-if="inviteErrors[group.id]"
             :message="inviteErrors[group.id].message"
@@ -317,16 +324,17 @@ onMounted(() => {
       </section>
 
       <section v-if="familyStore.isGuardian" class="mb-6" aria-label="Yakınlarımın uyarıları">
-        <v-card variant="outlined" class="pa-5 mb-4">
+        <v-card class="fs-surface-card pa-5 mb-4">
           <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
             <div>
-              <h2 class="text-h6 font-weight-bold">Yakınlarımın Uyarıları</h2>
-              <p class="text-body-2 text-secondary mb-0">
+              <div class="fs-mono-label mb-1">Koruyucu Görünümü</div>
+              <h2 class="fs-section-heading">Yakınlarımın Uyarıları</h2>
+              <p class="text-body-2 fs-muted mb-0">
                 Koruduğunuz yakınlarınız yüksek riskli bir mesajla karşılaştığında burada
                 listelenir.
               </p>
             </div>
-            <v-chip color="secondary" variant="tonal" class="font-weight-bold">
+            <v-chip color="secondary" variant="tonal" rounded="sm" class="font-weight-bold">
               {{ tr.memberRoles.guardian }}
             </v-chip>
           </div>
@@ -355,15 +363,14 @@ onMounted(() => {
             <v-card
               v-for="alert in familyStore.alerts"
               :key="alert.messageId"
-              variant="outlined"
-              class="pa-4"
+              class="fs-surface-card pa-4"
             >
               <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
                 <div>
                   <div class="text-subtitle-1 font-weight-bold">
                     {{ alert.protectedUser?.fullName || 'Korunan Üye' }}
                   </div>
-                  <div class="text-body-2 text-secondary">
+                  <div class="font-mono text-body-2 fs-muted">
                     {{ formatDate(alert.createdAt) }}
                   </div>
                 </div>
@@ -373,17 +380,17 @@ onMounted(() => {
                     :risk-score="alert.riskScore"
                     compact
                   />
-                  <v-chip color="error" variant="tonal" size="small">
+                  <v-chip color="error" variant="tonal" rounded="sm" size="small">
                     {{ tr.labels[alert.label] || alert.label }}
                   </v-chip>
                 </div>
               </div>
 
-              <div class="pa-3 rounded-lg bg-grey-lighten-4 text-body-1">
+              <div class="fs-tint-box pa-3 text-body-1" style="color: var(--ink)">
                 <template v-if="alert.messageText">
                   {{ alert.messageText }}
                 </template>
-                <span v-else class="d-inline-flex align-center ga-2 text-secondary">
+                <span v-else class="d-inline-flex align-center ga-2 fs-muted">
                   <v-icon icon="mdi-lock-outline" size="18" aria-hidden="true" />
                   <span>Mesaj metni paylaşılmadı</span>
                 </span>
@@ -401,9 +408,9 @@ onMounted(() => {
           </div>
         </v-card>
 
-        <v-card variant="outlined" class="pa-5">
-          <h2 class="text-h6 font-weight-bold mb-3">Koruyucu Olduğum Gruplar</h2>
-          <v-list variant="outlined" rounded="lg">
+        <v-card class="fs-surface-card pa-5">
+          <h2 class="fs-section-heading mb-3">Koruyucu Olduğum Gruplar</h2>
+          <v-list class="fs-tint-box pa-1">
             <v-list-item v-for="group in familyStore.guardianGroups" :key="group.id" class="py-3">
               <template #title>
                 <span class="font-weight-medium">{{ group.name }}</span>
@@ -434,8 +441,9 @@ onMounted(() => {
         </v-card>
       </section>
 
-      <v-card v-if="!familyStore.isProtected" variant="outlined" class="pa-5">
-        <h2 class="text-h6 font-weight-bold mb-2">Kendi Aile Grubunuzu Kurun</h2>
+      <v-card v-if="!familyStore.isProtected" class="fs-surface-card pa-5">
+        <div class="fs-mono-label mb-1">Yeni Grup</div>
+        <h2 class="fs-section-heading mb-2">Kendi Aile Grubunuzu Kurun</h2>
         <p class="text-body-2 text-secondary mb-3">
           Başka bir grupta koruyucu olsanız bile, kendiniz için de bir korunan grup kurup
           yakınlarınızı davet edebilirsiniz.
