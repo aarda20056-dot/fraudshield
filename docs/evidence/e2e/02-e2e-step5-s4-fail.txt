@@ -1,0 +1,57 @@
+# Aynı yığında STATUS_STEP_SECONDS=5 ile ilk koşu: senaryo 4 düştü (beklenen in_review, görülen resolved)
+# Neden: zamanlayıcı 5 sn'de bir adım atıyor, eşitleme işi 60 sn'de bir soruyor; ihbar sorulmadan resolved'a varıyor.
+
+
+> fraudshield@0.1.0 test:e2e
+> node tests/e2e/wait-for-stack.mjs && node --test --test-concurrency=1 "tests/e2e/*.test.mjs"
+
+Gateway bekleniyor: http://127.0.0.1:8080/health
+Gateway hazır: status=ok modes={"modelBackend":"stub","safeBrowsingMode":"mock"} services={"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}
+Mailpit: v1.34.1
+✔ a user can register, use a session and revoke it through Gateway (212.0487ms)
+✔ senaryo 1: normal mesaj düşük risk, aileye bildirim yok (1099.1554ms)
+▶ senaryo 2: aile daveti ve yüksek riskli mesajda guardian uyarısı
+  ✔ grup kur → davet → Mailpit'ten token → kabul → guardian (942.2794ms)
+  ✔ kara listedeki alan adı → high, familyNotified, notify adımı (37.5587ms)
+  ✔ guardian'a e-posta (Mailpit) (513.7769ms)
+  ✔ guardian'da in_app HIGH_RISK_DETECTED kaydı (4.3218ms)
+✔ senaryo 2: aile daveti ve yüksek riskli mesajda guardian uyarısı (1683.3469ms)
+✔ senaryo 3: family-alerts metin paylaşımı ve grup dışı erişim (1021.2711ms)
+▶ senaryo 4: ihbar, tekrar 409, durum eşitleme ve bildirim
+  ✖ elle ilerletme → status ilerler, COMPLAINT_STATUS_CHANGED (44675.6215ms)
+✖ senaryo 4: ihbar, tekrar 409, durum eşitleme ve bildirim (45256.9519ms)
+✔ senaryo 5: e-posta kanalı kapalı guardian yalnız in_app alır (1694.6915ms)
+✔ senaryo 6a: complaint-soap kapalı → 502 ve failed, açılınca yineleme received (9538.0689ms)
+✔ senaryo 6b: ml-service kapalı → 503 ML_UNAVAILABLE (7534.2631ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69060.1781
+
+✖ failing tests:
+
+test at tests\e2e\s4-complaint-status.test.mjs:55:11
+✖ elle ilerletme → status ilerler, COMPLAINT_STATUS_CHANGED (44675.6215ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'resolved'
+  - 'in_review'
+  
+      at TestContext.<anonymous> (file:///C:/Users/Ahmet%20Arda/Motivex/fraudshield/tests/e2e/s4-complaint-status.test.mjs:61:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async TestContext.<anonymous> (file:///C:/Users/Ahmet%20Arda/Motivex/fraudshield/tests/e2e/s4-complaint-status.test.mjs:55:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'resolved',
+    expected: 'in_review',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
