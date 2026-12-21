@@ -1,0 +1,10 @@
+K2-10 (#22) — Gateway ve ML gerçek model log eşleştirmesi
+Taban: main 112c74ce (#213), izole Compose ve MongoDB demo verisi.
+
+Gateway GET /health: {"status":"ok","modes":{"modelBackend":"real","safeBrowsingMode":"live"},"modelVersion":"v1.0","services":{"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}}
+Gateway POST /api/v1/messages/analyze: HTTP 200, label=fraud, modelVersion=v1.0, requestId=33806fc0-6115-4295-9b0d-3ec4efd4f0e6, message_id=6b27b670ee8ddf5883a364ed
+Gateway logu: {"message_id":"6b27b670ee8ddf5883a364ed","requestId":"33806fc0-6115-4295-9b0d-3ec4efd4f0e6","modelVersion":"v1.0","durationMs":10,"msg":"message classified"}
+ML logu: {"event":"classify","message_id":"6b27b670ee8ddf5883a364ed","status":"OK","label":"fraud","model_version":"v1.0","duration_ms":3.2}
+
+OpenAPI: npm run check:contracts, Redocly ve 14 sözleşme testi geçti.
+İzole MongoDB ile gateway/test/contract-real.test.js: 2 test geçti, auth/messages/complaints altında 14 operasyon kapsandı.
