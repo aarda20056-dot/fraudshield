@@ -8,7 +8,7 @@
 | 2. 6 katmanlı SOA tasarımı | Kişi 2 | Yazıldı; slayt karşılaştırması bekliyor |
 | 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | K1-08 ölçümleri, grpcurl ve Gateway/ML logları eklendi |
 | 4. SOAP ile iletişim | Kişi 3 | Yazıldı |
-| 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı; canlı ekran görüntüleri ve ağ kaydı bekleniyor (ORT-05) |
+| 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı. Canlı kip ekran görüntüsü ve ağ kaydı için bkz. §5.4 |
 | 6. Hazır API | Kişi 2 | Yazıldı |
 | 7. Mimariye uygun API | Kişi 2 | Yazıldı |
 | 8. Protokol karşılaştırması | Kişi 3 | Protokol ölçümü ve ayrı gerçek model ölçümü eklendi |
@@ -244,7 +244,7 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | 6 katmanlı SOA tasarımı | [`soa-layers.md`](soa-layers.md), §2'deki diyagramlar | Var; slayt karşılaştırması bekliyor |
 | gRPC ile iletişim | [grpcurl](evidence/grpc/03-classify-15-demo.txt), [ML logları](evidence/grpc/04-server-log.txt), [Gateway/ML eşleşmesi](https://github.com/aarda20056-dot/fraudshield/blob/7f0472a6f2a226e68c63ec18c374b20152fb80b1/docs/evidence/grpc/05-gateway-real-model.txt) | Gerçek `v1.0` ile doğrulandı |
 | SOAP ile iletişim | [`evidence/soap/`](evidence/soap/README.md), §4'teki Compose akış kaydı ve Teknik ayrıntı paneli | WSDL, SoapUI, Fault ve çalışan SOAP akışı doğrulandı |
-| Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md) | Gateway var; ön yüz görüntüsü bekliyor |
+| Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md), [canlı kip ekran görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png), [tarayıcı ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) | Vue ön yüzü ve gerçek Express Gateway doğrulandı |
 | En az bir hazır API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) | Var |
 | Mimariye uygun API | [ORT-04 canlı ön yüz ve analiz kaydı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062): `steps[]`, `familyNotified`, MongoDB kaydı ve bağımlılık kesintisi | Gerçek `v1.0` ve canlı Safe Browsing ile doğrulandı |
 
@@ -253,7 +253,6 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | Eksik | Kimden | Bağlı olduğu iş |
 |---|---|---|
 | Nihai model bölümünün çapraz okuması | Kişi 1 | K1-12, ORT-06 |
-| Ön yüzün canlı kip ekran görüntüleri ve ağ sekmesi kaydı | Kişi 5 | K5-12, ORT-05 |
 | Ders slaytındaki katman tanımlarıyla karşılaştırma | Kişi 2 | K2-11 |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
 
