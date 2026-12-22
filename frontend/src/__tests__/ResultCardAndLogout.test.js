@@ -25,6 +25,7 @@ import { useStatsStore } from '@/stores/stats.js'
 import AppLayout from '@/components/AppLayout.vue'
 import ResultCard from '@/components/ResultCard.vue'
 import AnalyzeView from '@/views/AnalyzeView.vue'
+import tr from '@/locales/tr.js'
 
 const server = setupServer(
   ...authHandlers,
@@ -380,32 +381,78 @@ describe('K5-05 ResultCard feedback errors, medium risk band, and logout reset',
     wrapper.unmount()
   })
 
-  it('exposes aria-live polite region on AnalyzeView and role=status on ResultCard', async () => {
+  it('exposes a single pre-mounted status region on AnalyzeView and updates concise summary for low, medium, and high risk', async () => {
     const analysisStore = useAnalysisStore()
     const wrapper = mount(AnalyzeView, {
       global: { plugins: [vuetify, router] },
     })
     await flushPromises()
 
-    const liveRegion = wrapper.find('[aria-live="polite"][aria-atomic="false"]')
-    expect(liveRegion.exists()).toBe(true)
-    expect(liveRegion.find('[role="status"]').exists()).toBe(false)
+    const statusRegions = wrapper.findAll('[role="status"]')
+    expect(statusRegions).toHaveLength(1)
 
-    analysisStore.result = {
-      id: '6650a0000000000000000051',
-      label: 'normal',
-      riskScore: 10,
-      riskLevel: 'low',
-      triggers: [],
-      links: [],
-      recommendations: [],
-      familyNotified: false,
-      steps: [],
+    const announcement = wrapper.find('[data-testid="analysis-status-announcement"]')
+    expect(announcement.exists()).toBe(true)
+    expect(announcement.attributes('role')).toBe('status')
+    expect(announcement.attributes('aria-live')).toBe('polite')
+    expect(announcement.attributes('aria-atomic')).toBe('true')
+    expect(announcement.text()).toBe('')
+
+    const cases = [
+      {
+        riskLevel: 'low',
+        label: 'normal',
+        riskScore: 10,
+        text: 'Merhaba, akşam yemeğe geliyorum.',
+        expectedRisk: tr.riskLevels.low.label,
+        expectedLabel: tr.labels.normal,
+      },
+      {
+        riskLevel: 'medium',
+        label: 'advertisement',
+        riskScore: 55,
+        text: 'Hafta sonuna özel indirim fırsatlarını kaçırmayın.',
+        expectedRisk: tr.riskLevels.medium.label,
+        expectedLabel: tr.labels.advertisement,
+      },
+      {
+        riskLevel: 'high',
+        label: 'fraud',
+        riskScore: 92,
+        text: 'Hesabınız bloke edildi, şifrenizi hemen doğrulayın.',
+        expectedRisk: tr.riskLevels.high.label,
+        expectedLabel: tr.labels.fraud,
+      },
+    ]
+
+    for (const sample of cases) {
+      analysisStore.result = {
+        id: '6650a0000000000000000051',
+        label: sample.label,
+        riskScore: sample.riskScore,
+        riskLevel: sample.riskLevel,
+        triggers: [],
+        links: [],
+        recommendations: [],
+        familyNotified: false,
+        steps: [],
+      }
+      analysisStore.analyzedText = sample.text
+      await nextTick()
+
+      expect(wrapper.findAll('[role="status"]')).toHaveLength(1)
+      expect(announcement.text()).toContain(sample.expectedRisk)
+      expect(announcement.text()).toContain(`${sample.riskScore} / 100`)
+      expect(announcement.text()).toContain(sample.expectedLabel)
+      expect(announcement.find('button').exists()).toBe(false)
+      expect(announcement.findComponent({ name: 'ResultCard' }).exists()).toBe(false)
+      expect(announcement.findComponent({ name: 'TechnicalDetailPanel' }).exists()).toBe(false)
     }
-    analysisStore.analyzedText = 'Merhaba, akşam yemeğe geliyorum.'
-    await nextTick()
 
-    expect(liveRegion.find('[role="status"]').exists()).toBe(true)
+    analysisStore.result = null
+    await nextTick()
+    expect(announcement.text()).toBe('')
+
     wrapper.unmount()
   })
 })
