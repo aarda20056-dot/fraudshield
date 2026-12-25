@@ -5,7 +5,7 @@
 | Bölüm | Yazan | Durum |
 |---|---|---|
 | 1. Giriş | Kişi 2 | Yazıldı |
-| 2. 6 katmanlı SOA tasarımı | Kişi 2 (aktörler ve paneller: Kişi 5) | Yazıldı. Aktör, süreç ve bileşen ↔ katman tabloları `soa-layers.md`'den §2.1–§2.3'e taşındı; slayt karşılaştırması bekliyor |
+| 2. 6 katmanlı SOA tasarımı | Kişi 2 (aktörler ve paneller: Kişi 5) | Yazıldı. Aktör, süreç ve bileşen ↔ katman tabloları `soa-layers.md`'den §2.1–§2.3'e taşındı; ders slaytıyla karşılaştırıldı |
 | 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | K1-08 ölçümleri, kalıp deposu, grpcurl ve Gateway/ML logları eklendi |
 | 4. SOAP ile iletişim | Kişi 3 | Yazıldı; WSDL, zarf, Fault ve SoapUI kanıtları dosya dosya bağlandı |
 | 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı. Ön yüzün oturum, güvenlik ve kip göstergesi bölümü Kişi 5'in girdisinden eklendi; canlı kip ekran görüntüsü ve ağ kaydı §5.4'te |
@@ -40,7 +40,7 @@ Altı ders isteri bu raporda şu bölümlerde karşılanır:
 
 | Katman | Projedeki karşılığı | Protokol ve port |
 |---|---|---|
-| **1. İşletme alanı** | Dört aktör (kullanıcı, aile üyesi, admin, kurum) ve Vue panelleri | REST / JSON; ön yüz 5173, gateway 8080 |
+| **1. İşletme alanı** | Dolandırıcılıktan korunma alanı; dört aktör (kullanıcı, aile üyesi, admin, kurum) ve Vue panelleri | REST / JSON; ön yüz 5173, gateway 8080 |
 | **2. İş prosesi** | Gateway'deki üç süreç: mesaj analizi, ihbar, aile uyarısı | REST / JSON, 8080 |
 | **3. İş hizmeti** | ClassifierService, ComplaintService; family, notifications, stats, education ve admin REST hizmetleri | gRPC 50051; SOAP 8001; REST 8080 |
 | **4. Altyapı hizmetleri** | Kimlik doğrulama (JWT) ve izinler, link-check, bildirim gönderimi, denetim kaydı | REST 8080; dahili REST 3001 ve 3002; SMTP 1025 |
@@ -55,7 +55,7 @@ Bir bileşen birden çok katmana düşebilir. Gateway bunun en belirgin örneği
 
 ![Dağıtım görünümü](diagrams/deployment.png)
 
-Teknoloji sürümleri, portlar ve depo klasörleriyle ayrıntılı katman tablosu, diyagramların kaynakları ve slayt karşılaştırması [`soa-layers.md`](soa-layers.md) dosyasındadır.
+Teknoloji sürümleri, portlar ve depo klasörleriyle ayrıntılı katman tablosu, diyagramların kaynakları [`soa-layers.md`](soa-layers.md) dosyasındadır. Eşleme, dersin SOA4 slaytlarındaki altı katman tanımıyla tek tek karşılaştırıldı ([`soa-layers.md` §3](soa-layers.md#3-ders-slaytıyla-karşılaştırma)).
 
 ### 2.1 Aktörler ve panelleri (1. İşletme alanı)
 
@@ -295,7 +295,7 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 
 | İster | Kanıt | Durum |
 |---|---|---|
-| 6 katmanlı SOA tasarımı | §2'deki tablolar ve diyagramlar, [`soa-layers.md`](soa-layers.md); bir isteğin katmanlar boyunca beş servisteki izi: [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) | Var; slayt karşılaştırması bekliyor |
+| 6 katmanlı SOA tasarımı | §2'deki tablolar ve diyagramlar, [`soa-layers.md`](soa-layers.md); bir isteğin katmanlar boyunca beş servisteki izi: [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) | Var; SOA4 slaytlarındaki tanımlarla karşılaştırıldı |
 | gRPC ile iletişim | [grpcurl](evidence/grpc/03-classify-15-demo.txt), [ML logları](evidence/grpc/04-server-log.txt), [Gateway/ML eşleşmesi](evidence/grpc/05-gateway-real-model.txt) | Gerçek `v1.0` ile doğrulandı |
 | SOAP ile iletişim | [Zarflar](evidence/soap/02-create-complaint.txt), [Fault](evidence/soap/05-fault-invalid-request.txt), [SoapUI koşusu](evidence/soap/11-soapui-testrunner.txt), [gateway üzerinden ihbar akışı](evidence/soap/17-gateway-complaint-flow.txt) | WSDL, SoapUI, Fault ve çalışan SOAP akışı doğrulandı |
 | Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md), [canlı kip ekran görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png), [tarayıcı ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) | Vue ön yüzü ve gerçek Express Gateway doğrulandı |
@@ -320,7 +320,6 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | Eksik | Kimden | Bağlı olduğu iş |
 |---|---|---|
 | Nihai model bölümünün çapraz okuması | Kişi 1 | K1-12, ORT-06 |
-| Ders slaytındaki katman tanımlarıyla karşılaştırma | Kişi 2 | K2-11 |
 | Gerçek modelle REST analizi ve gRPC için 100'er çağrılık gecikme ölçümü (§8); model dosyası olan makine gerekir | Kişi 3 | K3-11 (#35) |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
 

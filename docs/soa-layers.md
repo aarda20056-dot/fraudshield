@@ -2,9 +2,7 @@
 
 > **Durum: son hal (K2-11).** Gerçekte kurulan sisteme göre yazıldı. Katman adları ve sırası hocanın verdiği kesin adlardır ([`decisions.md`](decisions.md) §13.1); bu belgede başka katman adı kullanılmaz.
 >
-> Henüz kapanmayan iki nokta:
-> - Slayt karşılaştırması: §3'te **doğrulanacak** olarak duruyor.
-> - Ön yüzün canlı kip ağ sekmesi görüntüsü §7'de **bekliyor** olarak işaretli.
+> Slayt karşılaştırması tamamlandı (§3). §7'deki altı isterin kanıtı bağlı.
 
 **Girdiler:**
 - 1\. satır: Kişi 5 ([`frontend/screens.md`](frontend/screens.md) §1 ve §7).
@@ -16,7 +14,7 @@
 
 | Katman | Bizdeki karşılığı | Teknoloji | Protokol | Port | Depo klasörü | Sahibi |
 |---|---|---|---|---|---|---|
-| **1. İşletme alanı** | Dört aktör ve kullandıkları **Vue panelleri** (§1.1): kullanıcı, aile üyesi (`guardian`), admin, kurum. Ön yüz yalnızca gateway REST API'sine bağlanır, arka uç servisleriyle doğrudan konuşmaz. | Vue 3, Vite, Vuetify 4, Pinia, Vue Router 5, axios; nginx ile sunulur | HTTP / REST JSON (`/api/v1`) ve kökte `GET /health` | 5173 (ön yüz), 8080 (çağırdığı gateway) | `frontend/` | Kişi 5 |
+| **1. İşletme alanı** | İş alanı: **dolandırıcılıktan korunma** (şüpheli mesajı tanımak, yakını uyarmak, ihbar etmek). Dört aktör ve kullandıkları **Vue panelleri** (§1.1): kullanıcı, aile üyesi (`guardian`), admin, kurum. Ön yüz yalnızca gateway REST API'sine bağlanır, arka uç servisleriyle doğrudan konuşmaz. | Vue 3, Vite, Vuetify 4, Pinia, Vue Router 5, axios; nginx ile sunulur | HTTP / REST JSON (`/api/v1`) ve kökte `GET /health` | 5173 (ön yüz), 8080 (çağırdığı gateway) | `frontend/` | Kişi 5 |
 | **2. İş prosesi** | Gateway'deki üç süreç (§1.2): **mesaj analizi**, **ihbar** (durum eşitleme dahil), **aile uyarısı** | Node.js 24, Express 5 | REST / JSON | 8080 | `gateway/src/modules/messages/`, `gateway/src/modules/complaints/`, `gateway/src/clients/` | Kişi 2 (analiz, ihbar), Kişi 3 (durum eşitleme işi, SOAP istemcisi) |
 | **3. İş hizmeti** | **ClassifierService** (`contracts/proto/classifier.proto`), **ComplaintService** (`contracts/wsdl/complaint.wsdl`), **family**, **notifications**, **stats**, **education** ve **admin** REST hizmetleri (`contracts/openapi/gateway.yaml`) | Python 3.11 + grpcio 1.86; `soap` 1.14.2 + Express 5 (SOAP 1.1 document/literal); Node.js/Express 5 | gRPC / HTTP/2; SOAP / XML over HTTP (`/complaint`, WSDL `/complaint?wsdl`); REST / JSON | 50051; 8001; 8080 | `services/ml-service/`, `services/complaint-soap/`, `gateway/src/modules/{family,notifications,stats,education,admin}/` | Kişi 1 (Classifier), Kişi 3 (Complaint, family, notifications), Kişi 4 (stats, education, admin) |
 | **4. Altyapı hizmetleri** | **auth / JWT** (kayıt, giriş, belirteç yenileme, `<module>:<action>` izinleri), **link-check** (`POST /internal/link-check`), **notification gönderimi** (`POST /internal/notifications`, okundu uçları; e-posta ve uygulama içi), **audit kaydı** (`audit_logs`, `writeAuditLog`) | Node.js/Express 5, JWT (HS256), bcryptjs, Nodemailer 10 | REST / JSON; dahili REST; SMTP | 8080; 3001 ve 3002 (yalnız iç ağ); 1025 (yalnız iç ağ) | `gateway/src/modules/auth/`, `gateway/src/middleware/`, `gateway/src/lib/audit.js`, `services/link-check/`, `services/notification/` | Kişi 2 (auth, link-check, audit), Kişi 3 (notification) |
@@ -76,16 +74,18 @@ Birden çok katmana düşen bileşende hangi parçanın hangi katmanda olduğu a
 
 ## 3. Ders slaytıyla karşılaştırma
 
-Eşlemenin dersteki katman tanımlarıyla örtüşüp örtüşmediği henüz denetlenmedi; slayttaki tanımlar depoda yok. Her satır slayttan alınan tanımla doldurulur. Örtüşmeyen satır çıkarsa ORT-03'e soru olarak gider; yanıtı ve tarihi bu tabloya yazılır. Karşılaştırma bitene dek sütun **doğrulanacak** kalır.
+Kaynak: YZM 3219, Doç. Dr. Müge Özçevik, SOA4 slaytları, s. 24 (katman şekli) ve s. 25–30 (her sayfada bir katman). Tanımlar kısaltılarak alındı. Karşılaştırma tarihi: 2026-12-25.
 
 | Katman | Slayttaki tanım | Eşleme tanımla örtüşüyor mu? |
 |---|---|---|
-| 1. İşletme alanı | doğrulanacak | doğrulanacak |
-| 2. İş prosesi | doğrulanacak | doğrulanacak |
-| 3. İş hizmeti | doğrulanacak | doğrulanacak |
-| 4. Altyapı hizmetleri | doğrulanacak | doğrulanacak |
-| 5. Bileşen gerçekleme | doğrulanacak | doğrulanacak |
-| 6. Operasyonel bileşenler | doğrulanacak | doğrulanacak |
+| 1. İşletme alanı (s. 25) | Ortak yetenekleri ve işlevleri paylaşan, üst düzey bir iş hedefi için iş birliği yapan iş süreçlerini içeren işlevsel etki alanı. Örnek: krediler, sigorta, bankacılık | **Evet, düzeltmeyle.** Tanım bir iş alanını anlatır; eşlememizde yalnız aktörler ve paneller vardı. §1'e iş alanımız eklendi: dolandırıcılıktan korunma. Aktörler ve Vue panelleri slaytta geçmez; bu alanın kullanıcıya açılan yüzü olarak burada tutulur ([`decisions.md`](decisions.md) §13.1) |
+| 2. İş prosesi (s. 26) | İyi tanımlanmış, iri taneli süreçler. Çok sayıda ince taneli işlem ek yük ve verimsizlik doğurur | **Evet.** Üç iri taneli süreç var: mesaj analizi, ihbar, aile uyarısı. Ön yüz analizin adımlarını tek tek çağırmaz, tek istek gönderir |
+| 3. İş hizmeti (s. 27) | İşin, daha fazla parçalanamayana kadar küçük alt işlemlere ayrılması; ince taneli. Arayüzler WSDL ile dışa açılır | **Evet.** Sınıflandırma ve ihbar kaydı süreçlerden ayrılmış hizmetlerdir. WSDL'i yalnız ComplaintService kullanır; ClassifierService'in sözleşmesi `.proto`, REST hizmetlerininki OpenAPI'dir |
+| 4. Altyapı hizmetleri (s. 28) | Tek bir iş koluna özgü olmayan, birden fazla iş kolunda kullanılabilen servisler: teknik hizmet (kimlik ve olay yönetimi gibi), erişim, yönetim ve izleme, etkileşim servisleri | **Evet.** auth kimlik yönetimine, notification olay bildirimine, audit kaydı yönetim ve izlemeye karşılık gelir. link-check de başka bir iş alanında olduğu gibi kullanılabilir |
+| 5. Bileşen gerçekleme (s. 29) | Servis işlevselliğini uygulayan, birlikte çalıştığı bileşenlerden yalıtılabilen özerk yazılım birimleri | **Evet.** Her servis ayrı konteynerde çalışan kendi kodudur; gateway modülleri ve `packages/db-models` de bu katmandadır |
+| 6. Operasyonel bileşenler (s. 30) | CRM ve ERP sistemleri, veritabanı sistemleri ve uygulamaları, diğer paket uygulamalar | **Evet.** MongoDB veritabanı sistemidir; Mailpit ve Google Safe Browsing hazır alınan yazılımlardır; kurum sistemi benzetimi CRM/ERP gibi dış bir iş sisteminin yerini tutar. Model dosyası ve konteynerler slaytta geçmez, çalışma ortamının parçası olarak eklendi |
+
+**Ad farkı.** Slayt 6. katmana "Operasyonel sistemler" der. Bu belge, hocanın verdiği ad olan "Operasyonel bileşenler"i kullanır ([`instructor-answers.md`](instructor-answers.md)).
 
 ## 4. Katman diyagramı ve dağıtım görünümü
 
@@ -304,14 +304,14 @@ Akışın sıra diyagramı [`analysis-flow.md`](analysis-flow.md) dosyasındadı
 
 ## 7. İzlenebilirlik tablosu (6 SOA isteri)
 
-Kanıt sütunundaki **bekliyor**, kanıtın gerçek kiplerle ([`decisions.md`](decisions.md) §11) henüz alınmadığını gösterir. Tablo ORT-08 kanıt tablosuna girdi olarak iletilir.
+Altı isterin kanıtı da alındı; hangi kanıtın hangi kipte alındığı [`soa-report.md`](soa-report.md) §10.1'de. Tablo ORT-08 kanıt tablosuna girdi olarak iletilir.
 
 | İster | Katman ve bileşen | Dosya yolu | Uç ya da operasyon | Kanıt | Sahibi |
 |---|---|---|---|---|---|
 | 6 katmanlı SOA tasarımı | Altı katmanın tamamı | `docs/soa-layers.md`, `docs/diagrams/` | – | Bu belge, §4'teki diyagramlar | Kişi 2 |
 | gRPC ile iletişim | 3. İş hizmeti: ClassifierService (ml-service) ← gateway | `contracts/proto/classifier.proto`, `services/ml-service/app/server.py`, `gateway/src/clients/classifierClient.js` | `fraudshield.v1.ClassifierService/ClassifyMessage`, `grpc.health.v1.Health/Check` | [Gerçek modelin grpcurl çıktısı](evidence/grpc/03-classify-15-demo.txt) ve [ML logları](evidence/grpc/04-server-log.txt). Gateway üzerinden alınan ayrı koşunun [aynı `message_id` değerli Gateway ve ML logları](https://github.com/aarda20056-dot/fraudshield/blob/7f0472a6f2a226e68c63ec18c374b20152fb80b1/docs/evidence/grpc/05-gateway-real-model.txt) (#215) | Kişi 1 (sunucu), Kişi 2 (istemci) |
 | SOAP ile iletişim | 3. İş hizmeti: ComplaintService (complaint-soap) ← gateway | `contracts/wsdl/complaint.wsdl`, `services/complaint-soap/src/`, `gateway/src/clients/complaintSoapClient.js` | `CreateComplaint`, `GetComplaintStatus`, `ComplaintFault` | [`docs/evidence/soap/`](evidence/soap/README.md): WSDL, iki operasyonun istek ve yanıt zarfları, iki Fault, SoapUI koşusu (`11`–`16`). Gateway ile complaint-soap loglarının `X-Request-Id` eşleşmesi: [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) (K2-10). [Gerçek kip REST uçtan uca koşusu](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7887737959): SOAP zarfı, durum eşitlemesi, 502 ve yeniden deneme | Kişi 3 (servis, istemci), Kişi 2 (ihbar akışı) |
-| Node.js/Vue.js ile yazılmış API | 2. İş prosesi ve 3. İş hizmeti: gateway; 1. İşletme alanı: Vue panelleri | `contracts/openapi/gateway.yaml`, `gateway/src/`, `frontend/src/` | `/api/v1/*` (Swagger UI `/api/v1/docs`), `GET /health` | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt) (auth akışı), [`08-stats-api/`](evidence/mongo/08-stats-api/) (stats uçları); ön yüz ağ sekmesi görüntüsü (`VITE_USE_MOCKS=false`): **bekliyor** | Kişi 2 (gateway, sözleşme), Kişi 5 (ön yüz), Kişi 3 ve Kişi 4 (modüller) |
+| Node.js/Vue.js ile yazılmış API | 2. İş prosesi ve 3. İş hizmeti: gateway; 1. İşletme alanı: Vue panelleri | `contracts/openapi/gateway.yaml`, `gateway/src/`, `frontend/src/` | `/api/v1/*` (Swagger UI `/api/v1/docs`), `GET /health` | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt) (auth akışı), [`08-stats-api/`](evidence/mongo/08-stats-api/) (stats uçları); gerçek kipte ön yüz (`VITE_USE_MOCKS=false`): [ekran görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png) ve [tarayıcı ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) | Kişi 2 (gateway, sözleşme), Kişi 5 (ön yüz), Kişi 3 ve Kişi 4 (modüller) |
 | En az bir hazır API | 6. Operasyonel bileşenler: Google Safe Browsing, 4. katmandaki link-check'in arkasında | `services/link-check/src/` | Safe Browsing Lookup API v4 `threatMatches:find`; içte `POST /internal/link-check` | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt): `SAFE_BROWSING_MODE=live`, Google test adresi için `verdict: malicious`, `source: safe_browsing` ve tekrarında blacklist. Aynı yol [gerçek v1.0 model ve canlı Safe Browsing ile yeniden doğrulandı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062) | Kişi 2 |
 | Mimariye uygun API | 2 → 3 → 4 → 6: gateway → ClassifierService → link-check → Safe Browsing | `gateway/src/modules/messages/`, `docs/analysis-flow.md` | `POST /api/v1/messages/analyze` | §5'teki adım tablosu, [`analysis-flow.md`](analysis-flow.md); [gerçek model ve canlı link-check ile tarayıcı analizi](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062): `steps[]`, `familyNotified`, MongoDB kaydı ve link-check kesintisinde HTTP 200 | Kişi 2 |
 
