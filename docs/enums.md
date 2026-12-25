@@ -112,7 +112,7 @@ Kart metinlerinde geçen ve yalnız veritabanında görülen değerler. Ayrınt�
 | `blacklisted_domains.source` | `seed` · `safe_browsing` | blacklisted_domains | Kişi 2 / Kişi 4 |
 | `training_samples.source` | `turkish_sms` · `collected` · `synthetic` · `feedback` | training_samples | Kişi 1 |
 | `training_samples.split` | `train` · `val` · `test` | training_samples | Kişi 1 |
-| `audit_logs.action` biçimi | `<module>.<işlem>` (ör. `auth.login.success`, `auth.login.failure`, `complaints.create`, `admin.feedback.review`, `admin.settings.update`) | audit_logs | Kişi 2 (sahip) · Açık nokta: kesin aksiyon listesi Kişi 2 + Kişi 4 onayıyla 2026-12-14'e kadar sabitlenecek |
+| `audit_logs.action` | `auth.login.success` · `auth.login.failure` · `messages.analyze` · `complaints.create` · `admin.feedback.review` · `admin.settings.update` (biçim: `<module>.<işlem>`; yeni ad eklenirken bu satır da güncellenir) | audit_logs (`gateway/src/lib/audit.js`) | Kişi 2 |
 | `daily_stats` sayaç anahtarları | `totals.label.{normal, advertisement, fraud}` · `totals.riskLevel.{low, medium, high}` · `totals.channel.{sms, whatsapp, email}` · `hourly.<"00"-"23">` | daily_stats (`recordAnalysisStats()`) | Kişi 4 |
 
 ## Toplantıda kapatılan açık noktalar (`ORT-02` — `contracts-v1`)
