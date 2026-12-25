@@ -5,15 +5,15 @@
 | Bölüm | Yazan | Durum |
 |---|---|---|
 | 1. Giriş | Kişi 2 | Yazıldı |
-| 2. 6 katmanlı SOA tasarımı | Kişi 2 | Yazıldı; slayt karşılaştırması bekliyor |
-| 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | K1-08 ölçümleri, grpcurl ve Gateway/ML logları eklendi |
-| 4. SOAP ile iletişim | Kişi 3 | Yazıldı |
-| 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı. Canlı kip ekran görüntüsü ve ağ kaydı için bkz. §5.4 |
+| 2. 6 katmanlı SOA tasarımı | Kişi 2 (aktörler ve paneller: Kişi 5) | Yazıldı. Aktör, süreç ve bileşen ↔ katman tabloları `soa-layers.md`'den §2.1–§2.3'e taşındı; slayt karşılaştırması bekliyor |
+| 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | K1-08 ölçümleri, kalıp deposu, grpcurl ve Gateway/ML logları eklendi |
+| 4. SOAP ile iletişim | Kişi 3 | Yazıldı; WSDL, zarf, Fault ve SoapUI kanıtları dosya dosya bağlandı |
+| 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı. Ön yüzün oturum, güvenlik ve kip göstergesi bölümü Kişi 5'in girdisinden eklendi; canlı kip ekran görüntüsü ve ağ kaydı §5.4'te |
 | 6. Hazır API | Kişi 2 | Yazıldı |
-| 7. Mimariye uygun API | Kişi 2 | Yazıldı |
+| 7. Mimariye uygun API | Kişi 2 | Yazıldı; gerçek kipte `steps[]` çıktısı eklendi |
 | 8. Protokol karşılaştırması | Kişi 3 | Protokol ölçümü ve ayrı gerçek model ölçümü eklendi |
 | 9. Hata davranışı ve izlenebilirlik | Kişi 2 | Yazıldı |
-| 10. Kanıtlar | Herkes | Gerçek model ve canlı Gateway kanıtları eklendi |
+| 10. Kanıtlar | Herkes | Altı isterin gerçek çağrı kanıtı denetlendi (§10.1) |
 
 İç teslim tarihleri, ORT-05'te kod dondurma günü belirlenince buraya yazılır.
 
@@ -55,9 +55,45 @@ Bir bileşen birden çok katmana düşebilir. Gateway bunun en belirgin örneği
 
 ![Dağıtım görünümü](diagrams/deployment.png)
 
-Aktörlerin kullandığı paneller, bileşen ↔ katman tablosunun tamamı ve slayt karşılaştırması [`soa-layers.md`](soa-layers.md) dosyasındadır.
+Teknoloji sürümleri, portlar ve depo klasörleriyle ayrıntılı katman tablosu, diyagramların kaynakları ve slayt karşılaştırması [`soa-layers.md`](soa-layers.md) dosyasındadır.
 
-### Öne çıkan tasarım kararları
+### 2.1 Aktörler ve panelleri (1. İşletme alanı)
+
+| Aktör | İhtiyacı | Vue panelleri (`frontend/src/views/`) |
+|---|---|---|
+| Kullanıcı (`role: user`) | Mesajı kontrol etmek, geçmişe bakmak, ihbar etmek, bildirimleri ve tercihlerini yönetmek | `AnalyzeView`, `HistoryView`, `HistoryDetailView`, `ComplaintsView`, `ComplaintDetailView`, `NotificationsView`, `EducationListView`, `EducationDetailView`, `SettingsView`, `FamilyView` |
+| Aile üyesi (`guardian`) | Korunan kişinin yüksek riskli mesajlarından haberdar olmak | `FamilyView` (uyarı listesi), `FamilyInviteView` (daveti kabul), `NotificationsView` |
+| Admin (`role: admin`) | İstatistikleri izlemek, geri bildirimleri onaylamak, risk eşiklerini ayarlamak | `AdminStatsView`, `AdminFeedbackView`, `AdminSettingsView` |
+| Kurum | İhbarı almak ve durumunu ilerletmek | Paneli yok. Kurum, complaint-soap'ın arkasındaki benzetimdir; durum zamanlayıcıyla ya da `advance-status.js` betiğiyle ilerler |
+
+`guardian` ayrı bir uygulama rolü değildir; aile grubundaki üyelik rolüdür. Giriş, kayıt, `/403` ve bulunamadı ekranlarıyla birlikte ön yüzde 18 görünüm vardır.
+
+### 2.2 Süreçler ve giriş uçları (2. İş prosesi)
+
+| Süreç | Gateway'deki giriş ucu | Çağırdığı hizmetler (sırayla) |
+|---|---|---|
+| Mesaj analizi | `POST /api/v1/messages/analyze` | ClassifierService (gRPC) → link-check (dahili REST) → `reported_numbers` sorgusu → kayıt (`messages`, `analysis_results`, istatistik) → yüksek riskte aile uyarısı |
+| İhbar | `POST /api/v1/complaints` | ComplaintService `CreateComplaint` (SOAP). Gateway'deki 60 sn'lik eşitleme işi açık ihbarlar için `GetComplaintStatus` çağırır; durum değişince notification `COMPLAINT_STATUS_CHANGED` olayını gönderir |
+| Aile uyarısı | Ayrı ucu yok; mesaj analizi yüksek risk bulunca tetiklenir | notification `HIGH_RISK_DETECTED` (dahili REST). Alıcıları notification servisi belirler; guardian uyarıları `GET /api/v1/family-alerts` ile görür |
+
+### 2.3 Bileşen ↔ katman
+
+Birden çok katmana düşen bileşende hangi parçanın hangi katmanda olduğu ayrıca yazılmıştır.
+
+| Konteyner | Katman(lar) | Hangi parçası |
+|---|---|---|
+| `frontend` | 1 | Vue panelleri |
+| `gateway` | 2, 3, 4, 5 | `messages` ve `complaints` orkestrasyonu (2); `family`, `notifications`, `stats`, `education` ve `admin` REST hizmetleri (3); `auth`, izin ara katmanı ve denetim kaydı (4); modüllerin kodu ve istemciler (5) |
+| `ml-service` | 3, 5 | `ClassifierService` arayüzü (3); Python modeli ve kalıp eşleştirici (5) |
+| `link-check` | 4, 5 | `POST /internal/link-check` (4); kara liste, önbellek ve Safe Browsing istemcisi (5) |
+| `notification` | 4, 5 | `POST /internal/notifications` ve okundu uçları (4); şablon, alıcı ve e-posta kodu (5) |
+| `complaint-soap` | 3, 5, 6 | `ComplaintService` SOAP arayüzü (3); servis kodu (5); kurum benzetimi ve `institution_complaints` (6) |
+| `mongo` | 6 | MongoDB 7.0, 24 koleksiyon |
+| `mailpit` | 6 | Geliştirme ve demo SMTP sunucusu |
+
+Gateway'in sekiz modülünden `messages` ve `complaints` 2. katmanda; `family`, `notifications`, `stats`, `education` ve `admin` 3. katmanda; `auth` 4. katmandadır. `gateway/src/middleware/` (JWT, izin denetimi, `X-Request-Id`) ve denetim kaydı da 4. katmandadır. `gateway/src/clients/` (gRPC, link-check, notification ve SOAP istemcileri) ile ortak `packages/db-models` paketi 5. katmandadır. Model dosyası, MongoDB ve Compose tanımı 6. katmandadır.
+
+### 2.4 Öne çıkan tasarım kararları
 
 - **Seviye tek yerde hesaplanır.** ml-service yalnız 0-100 arası bir puan verir. Düşük, orta ya da yüksek kararını gateway verir, çünkü eşikler admin panelinden değişebilen bir iş kuralıdır. Eşik değişince modeli yeniden eğitmek gerekmez.
 - **link-check ayrı bir servistir.** Kendi verisi ve dış bağımlılığı vardır; Google anahtarı yalnız orada durur. Servis çökerse analiz yine tamamlanır.
@@ -72,13 +108,15 @@ Gateway, mesajı Python ile yazılmış ml-service'e gRPC ile sınıflandırtır
 - **Yanıt:** etiket (`normal`, `advertisement`, `fraud`), risk puanı, olasılıklar, tetikleyiciler ve model sürümü.
 - **Sağlık denetimi:** standart `grpc.health.v1.Health/Check`.
 
+**Kalıp deposu ve açılış.** `MODEL_BACKEND=real` kipinde ml-service tetikleyici kalıplarını MongoDB'deki `scam_patterns` koleksiyonundan okur. Model ve kalıplar açılışta bir kez yüklenir, bir ısınma tahmini yapılır; sunucu ancak bundan sonra dinler ve sağlık denetimi `SERVING` döner. Model ya da etkin kalıp yoksa servis açılmaz, sessizce `stub` kipine de düşmez. Gateway bu durumda 503 `ML_UNAVAILABLE` alır ([boş kalıp deposuyla açılış denemesi](evidence/grpc/01-startup-without-patterns.txt), [dosya ile koleksiyonun karşılaştırması](evidence/grpc/02-check-patterns.txt)).
+
 **Neden gRPC?** Servis Python'da, gateway Node.js'tedir. Tek `.proto` dosyası iki dilde de aynı alanları ve etiketleri kullandırır. Bu çağrı her analizde yapılır; HTTP/2 üzerinde ikili kodlama böyle sık bir iç çağrıya uygundur.
 
 **Gateway istemcisi** ([`classifierClient.js`](../gateway/src/clients/classifierClient.js)) her çağrıya 2 saniye süre tanır ve iki arızayı birbirinden ayırır. Bağlantı hiç kurulamadıysa servis kapalıdır (503 `ML_UNAVAILABLE`). Bağlantı var ama yanıt gelmiyorsa servis yavaştır (504 `ML_TIMEOUT`). İki durumda da veritabanına kayıt yazılmaz.
 
 Model `v1.0`, `dataset_v1` ile eğitildi. Ayrı test bölmesinde macro-F1 0,9048 ve dolandırıcılık sınıfının duyarlılığı 0,7083 oldu (24 örneğin 17'si). Bu sonuç 0,85 hedefinin altında kaldı. Kaçan yedi dolandırıcılık örneğinin altısı reklam, biri normal olarak sınıflandırıldı. [Hata analizi](../services/ml-service/reports/error-analysis.md), reklam diline benzeyen dolandırıcılık örneklerini öne çıkarıyor. Kalıp eşleşmeleri ve zararlı bağlantı tespiti uygun vakalarda nihai risk puanını yükseltebilir. Veri ve etiketleme için [etiketleme özeti](../services/ml-service/reports/labeling-summary.md), sınıf bazında ölçümler için [model metrikleri](../services/ml-service/reports/metrics-v1.json) ve risk puanı için [risk eşikleri](../services/ml-service/reports/risk-thresholds.md) kullanıldı.
 
-15 sentetik mesajın gerçek model [grpcurl çıktısı](evidence/grpc/03-classify-15-demo.txt) ve [ML logları](evidence/grpc/04-server-log.txt) depoda. Gateway üzerinden gönderilen ayrı bir analizin `message_id`, `requestId`, model sürümü ve süre alanları [eşleşen Gateway/ML kaydında](https://github.com/aarda20056-dot/fraudshield/blob/7f0472a6f2a226e68c63ec18c374b20152fb80b1/docs/evidence/grpc/05-gateway-real-model.txt) yer alıyor.
+15 sentetik mesajın gerçek model [grpcurl çıktısı](evidence/grpc/03-classify-15-demo.txt) ve [ML logları](evidence/grpc/04-server-log.txt) depoda. Gateway üzerinden gönderilen ayrı bir analizin `message_id`, `requestId`, model sürümü ve süre alanları [eşleşen Gateway/ML kaydında](evidence/grpc/05-gateway-real-model.txt) yer alıyor.
 
 Alanların tam listesi: [`grpc-contract.md`](grpc-contract.md).
 
@@ -99,7 +137,7 @@ Alanların tam listesi: [`grpc-contract.md`](grpc-contract.md).
 
 **Durum takibi.** SOAP'ta kurum gateway'e kendiliğinden haber veremez. Gateway 60 saniyede bir açık ihbarların durumunu sorar, değişikliği `statusHistory[]` alanına ekler ve kullanıcıya bildirim gönderir. Kuruma ulaşılamazsa tur durur, sonraki turda yeniden denenir.
 
-Servisin iç tasarımı, zamanlayıcı ve eşitleme işinin ayrıntıları: [`report/soa-k3.md`](report/soa-k3.md) §1 ve §4. Kanıtlar: [`evidence/soap/`](evidence/soap/README.md).
+Servisin iç tasarımı, zamanlayıcı ve eşitleme işinin ayrıntıları: [`report/soa-k3.md`](report/soa-k3.md) §1 ve §4. Kanıtlar [`evidence/soap/`](evidence/soap/README.md) klasöründedir: yayımlanan [WSDL](evidence/soap/01-wsdl.txt), iki operasyonun istek ve yanıt zarfları ([`CreateComplaint`](evidence/soap/02-create-complaint.txt), [`GetComplaintStatus`](evidence/soap/04-get-status.txt)), aynı `clientReferenceNo` ile [tekrar denemesi](evidence/soap/03-create-duplicate.txt), iki Fault ([`INVALID_REQUEST`](evidence/soap/05-fault-invalid-request.txt), [`COMPLAINT_NOT_FOUND`](evidence/soap/06-fault-not-found.txt)) ve SoapUI koşusu: 5 test durumu, 9 adım, 39 doğrulama, 0 hata ([`11-soapui-testrunner.txt`](evidence/soap/11-soapui-testrunner.txt), [oluşturma](evidence/soap/14-soapui-create.png) ve [Fault](evidence/soap/15-soapui-fault.png) ekranları).
 
 **Compose kanıtı.** Gateway üzerinden oluşturulan ihbar HTTP 201 döndü. Gateway ve SOAP servisinin loglarında oluşturma isteğinin kimliği eşleşti. Ayrı bir eşitleme turunda ihbar `received` durumundan `in_review` durumuna geçti. Bu turun istek kimliği gateway, SOAP ve bildirim servislerinin loglarında eşleşti. Yığın `MODEL_BACKEND=stub` ve `SAFE_BROWSING_MODE=mock` kiplerinde çalıştı. [Ham akış kaydı](https://github.com/aarda20056-dot/fraudshield/blob/6ea59b669c4a40b38ef63ed15a0960a5eee18a86/docs/evidence/soap/17-gateway-complaint-flow.txt) · [Teknik ayrıntı paneli](https://github.com/aarda20056-dot/fraudshield/blob/6ea59b669c4a40b38ef63ed15a0960a5eee18a86/docs/evidence/soap/18-technical-detail-panel.png)
 
@@ -148,6 +186,10 @@ Ayrıntılar: [`report/soa-k3.md`](report/soa-k3.md) §2 ve §3. `GET /notificat
 
 Vue 3, Vuetify, Pinia ve Vue Router ile geliştirilen ön yüz, İşletme alanı katmanında kullanıcı, aile üyesi ve yönetici ekranlarını sunar. HTTP çağrıları Axios kullanan servis modüllerinden yalnız gateway'e gider. Mesaj analizi, ihbar ve bildirim kuralları gateway ve ilgili servislerde uygulanır. Başarısız bir ihbarı yeniden gönderen ekran aynı `messageId` ile `POST /complaints` çağrısını tekrarlar. Ekranlar ve uç eşlemeleri [Kişi 5’in rapor girdisinde](https://github.com/aarda20056-dot/fraudshield/blob/7183c9d28415bf2d1385686b8ef844d6df63b547/docs/report/soa-k5.md) ve [`frontend/screens.md`](frontend/screens.md) §1’de yer alır.
 
+**Oturum ve güvenlik.** Erişim belirtecinin süresi dolunca aynı anda gelen 401 yanıtları tek bir `POST /auth/refresh` çağrısını paylaşır; yenileme başarısız olursa oturum temizlenir ve giriş ekranına dönülür. Çıkıştan ya da yeni girişten sonra geç dönen eski yanıtlar yeni oturumun verisini ezmez. `/admin/*` rotaları `user` rolüne `/403` ekranını gösterir. Kullanıcıdan ya da modelden gelen metin HTML olarak işlenmez; zararlı ve `unknown` bağlantılar tıklanamaz düz metin olarak gösterilir.
+
+**Kip göstergesi ve hata dili.** Üst çubuktaki gösterge, ön yüz `VITE_USE_MOCKS=true` ile derlendiyse ya da `GET /health` yanıtında `stub` veya `mock` görürse "Sahte kip etkin" uyarısı verir; gerçek kiplerde görünmez. Gateway'in `{code, message, details, requestId}` hataları koda göre Türkçe metne çevrilir ve destek için `requestId` ile gösterilir. Ayrıntılar: [Kişi 5'in girdisi](report/soa-k5.md) §2 ve §3.
+
 **Canlı ön yüz kanıtı.** Ana dal 70d39e9 ile yapılan izole Edge koşusunda gerçek Gateway, gerçek ML ve canlı Safe Browsing göstergeleri doğrulandı. Tarayıcı ağ kaydında Gateway istekleri 200 döndü ve service worker yanıtı görülmedi. [Canlı kip görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png) · [Gateway ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) · [Analizin teknik ayrıntısı](evidence/frontend/real-gateway/S6-analiz-teknik-ayrinti.png)
 
 ## 6. Hazır API: Google Safe Browsing
@@ -192,6 +234,18 @@ Gerekmeyen adım çalışmaz: mesajda bağlantı yoksa `link_check`, gönderen y
 3. Puan orta eşiğin altındaysa seviye düşük, yüksek eşiğe ulaşmışsa yüksek, arasındaysa ortadır. Eşikler varsayılan olarak 40 ve 70'tir.
 
 §6'daki denemede bu kural görülür: sınıflandırıcı mesaja 5 puan verdi, zararlı bağlantı puanı 70'e çıkardı, seviye yüksek oldu ve guardian'a bildirim gitti. Bu deneme, gerçek model yerine kural tabanlı `stub` sınıflandırıcıyla yapıldı.
+
+**Gerçek kipte aynı akış.** `MODEL_BACKEND=real` ve `SAFE_BROWSING_MODE=live` ile Google test adresli bir mesaj gateway üzerinden iki kez analiz edildi ([`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt)). İki yanıt da HTTP 200 döndü: `label: fraud`, `modelVersion: v1.0`, `riskScore: 100`, `riskLevel: high` ve `familyNotified: true`. `steps[]` beş adımı sırayla gösterdi:
+
+| Adım | 1. analiz (ms) | 2. analiz (ms) |
+|---|---|---|
+| `classify` | 26 | 7 |
+| `link_check` | 369 (`source: safe_browsing`) | 8 (`source: blacklist`) |
+| `reported_number` | 3 | 2 |
+| `persist` | 21 | 7 |
+| `notify` | 27 | 15 |
+
+İkinci analizde adres kara listede bulunduğu için Google'a gidilmedi; `link_check` süresinin düşmesi bundandır. Aynı akışın tarayıcıdaki Teknik ayrıntı paneli §5.4'teki görüntüdedir.
 
 ## 8. Protokol karşılaştırması
 
@@ -241,12 +295,25 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 
 | İster | Kanıt | Durum |
 |---|---|---|
-| 6 katmanlı SOA tasarımı | [`soa-layers.md`](soa-layers.md), §2'deki diyagramlar | Var; slayt karşılaştırması bekliyor |
-| gRPC ile iletişim | [grpcurl](evidence/grpc/03-classify-15-demo.txt), [ML logları](evidence/grpc/04-server-log.txt), [Gateway/ML eşleşmesi](https://github.com/aarda20056-dot/fraudshield/blob/7f0472a6f2a226e68c63ec18c374b20152fb80b1/docs/evidence/grpc/05-gateway-real-model.txt) | Gerçek `v1.0` ile doğrulandı |
-| SOAP ile iletişim | [`evidence/soap/`](evidence/soap/README.md), §4'teki Compose akış kaydı ve Teknik ayrıntı paneli | WSDL, SoapUI, Fault ve çalışan SOAP akışı doğrulandı |
+| 6 katmanlı SOA tasarımı | §2'deki tablolar ve diyagramlar, [`soa-layers.md`](soa-layers.md); bir isteğin katmanlar boyunca beş servisteki izi: [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) | Var; slayt karşılaştırması bekliyor |
+| gRPC ile iletişim | [grpcurl](evidence/grpc/03-classify-15-demo.txt), [ML logları](evidence/grpc/04-server-log.txt), [Gateway/ML eşleşmesi](evidence/grpc/05-gateway-real-model.txt) | Gerçek `v1.0` ile doğrulandı |
+| SOAP ile iletişim | [Zarflar](evidence/soap/02-create-complaint.txt), [Fault](evidence/soap/05-fault-invalid-request.txt), [SoapUI koşusu](evidence/soap/11-soapui-testrunner.txt), [gateway üzerinden ihbar akışı](evidence/soap/17-gateway-complaint-flow.txt) | WSDL, SoapUI, Fault ve çalışan SOAP akışı doğrulandı |
 | Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md), [canlı kip ekran görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png), [tarayıcı ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) | Vue ön yüzü ve gerçek Express Gateway doğrulandı |
-| En az bir hazır API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) | Var |
-| Mimariye uygun API | [ORT-04 canlı ön yüz ve analiz kaydı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062): `steps[]`, `familyNotified`, MongoDB kaydı ve bağımlılık kesintisi | Gerçek `v1.0` ve canlı Safe Browsing ile doğrulandı |
+| En az bir hazır API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt), [`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt) | Canlı Google çağrısı (HTTP 200); gerçek `v1.0` ile yeniden doğrulandı |
+| Mimariye uygun API | [`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt): `steps[]` ve `familyNotified`; [ORT-04 canlı ön yüz ve analiz kaydı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062): MongoDB kaydı ve bağımlılık kesintisi | Gerçek `v1.0` ve canlı Safe Browsing ile doğrulandı |
+
+### 10.1 İster ↔ kanıt denetimi
+
+2026-12-25'te her ister için raporda en az bir gerçek çağrı kanıtına atıf olduğu ve atıf yapılan dosyaların depoda bulunduğu denetlendi. Altı isterin altısında var. Kanıtın hangi kipte alındığı aşağıdadır; `stub` ya da `mock` ile alınan kanıtların gerçek kipteki karşılığı da gösterilmiştir.
+
+| İster | Gerçek çağrı kanıtı | Kip | Not |
+|---|---|---|---|
+| 6 katmanlı SOA tasarımı | `request-tracing.txt` | `stub` model | Tasarım isteri; çağrı izi katman sınırlarını gösterir. Gerçek kipte iz: `05-gateway-real-model.txt` |
+| gRPC ile iletişim | `03`, `04`, `05` (`evidence/grpc/`) | `real`, `v1.0` | – |
+| SOAP ile iletişim | `02`–`06`, `11`–`16`, `17` (`evidence/soap/`) | SOAP yolunda sahte kip yok | `17` alınırken model `stub` idi; SOAP akışı modelden bağımsızdır. Gerçek kiplerle uçtan uca koşu: ORT-04 (#64) |
+| Node.js/Vue.js ile yazılmış API | `S4-canli-kip.png`, Gateway ağ kaydı, `auth-flow.txt` | Ekran ve ağ kaydı: `real`, `live`, `VITE_USE_MOCKS=false` | – |
+| En az bir hazır API | `01-live-match.txt`, `10-live-analysis-steps.txt` | `live` | `01` alınırken model `stub` idi; `10` aynı yolu `real` ile gösterir |
+| Mimariye uygun API | `10-live-analysis-steps.txt` | `real`, `live` | – |
 
 ## 11. Eksikler
 
@@ -254,6 +321,7 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 |---|---|---|
 | Nihai model bölümünün çapraz okuması | Kişi 1 | K1-12, ORT-06 |
 | Ders slaytındaki katman tanımlarıyla karşılaştırma | Kişi 2 | K2-11 |
+| Gerçek modelle REST analizi ve gRPC için 100'er çağrılık gecikme ölçümü (§8); model dosyası olan makine gerekir | Kişi 3 | K3-11 (#35) |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
 
 ### 11.1 ORT-07 demo girdisi
