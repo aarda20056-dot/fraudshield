@@ -4,35 +4,49 @@ Kart: ORT-08 (#68). Sahibi: Kişi 3. Kişisel kartlar yalnızca satır girdisi v
 
 İki dersin 16 isteri (6 SOA + 10 NoSQL) ve 24 koleksiyon, her biri kanıtıyla. Kanıt dosyaları `docs/evidence/` altındadır. Kural ([`decisions.md`](decisions.md) §11): protokol kanıtları gerçek kiplerle alınır, `stub` ya da `mock` kipiyle alınmış kanıt "tamam" sayılmaz.
 
-**Durum değerleri:** **tamam** (kanıt depoda, gerçek kiplerle) · **kısmen** (kanıt var ama bir parçası eksik ya da sahte kipte alınmış; gerekçe yanında) · **bekliyor** (kanıt yok; sahibi ve bağlı kart yanında).
+**Kod ile kanıt ayrı tutulur.** Bir isterin kodunun `main`'de bulunması, o isterin çalıştığının kanıtlandığı anlamına gelmez. SOA tablosunda **Kod (main)** sütunu isteri karşılayan kodun `main`'de olup olmadığını, **Durum** sütunu çalıştığının depodaki bir kanıt dosyasıyla gösterilip gösterilmediğini söyler.
+
+**Durum değerleri:**
+
+- **tamam**: kanıt `main`'de, gerçek kiplerle alınmış.
+- **PR'da bekliyor (#n)**: kanıt alınmış ama açık bir PR'da duruyor; PR birleşince "tamam" olur.
+- **eksik**: kanıt henüz alınmamış ya da depoda dosya olarak yok; sahibi ve kartı yanında.
+
+Bir isterin parçaları farklı durumdaysa satırın durumunu en geride kalan parça belirler; diğer parçalar ayrı sütunlarda görünür.
 
 **Etiket:** Henüz `rc` ya da `v1.0` etiketi yok (ORT-05, #65). Aşağıdaki kanıtlar, yanlarındaki tarihte `main`'den alınmıştır. Kod dondurma günü (ORT-05) son koşu aynı etiketle alınıp bu sütun güncellenir.
 
-Son güncelleme: 2026-12-18.
+Son güncelleme: 2026-12-25 (`main` 47e88e8; açık PR'lar aynı gün denetlendi).
 
 ## Özet
 
-| Bölüm | Toplam | tamam | kısmen | bekliyor |
-|---|---|---|---|---|
-| (a) SOA isterleri | 6 | 3 | 2 | 1 |
-| (b) NoSQL isterleri | 10 | 10 | 0 | 0 |
-| (c) Koleksiyonlar: yazan/okuyan kodda | 24 | 22 | 0 | 2 |
-| (c) Koleksiyonlar: gerçek akış sonrası sayım ve örnek | 24 | 0 | 0 | 24 (ORT-05) |
+| Bölüm | Toplam | Kodu `main`'de | tamam | PR'da bekliyor | eksik |
+|---|---|---|---|---|---|
+| (a) SOA isterleri | 6 | 6 | 6 | 0 | 0 |
+| (b) NoSQL isterleri | 10 | 10 | 10 | 0 | 0 |
+| (c) Koleksiyonlar: yazan/okuyan kodda | 24 | 24 | 24 | 0 | 0 |
+| (c) Koleksiyonlar: gerçek akış sonrası sayım ve örnek | 24 | – | 0 | 0 | 24 (ORT-05) |
 
-Teslimi engelleyen iki şey var: gerçek model (K1-08, #8) bağlanmadan gRPC satırı ve iki "kısmen" satırı kapanmaz; `training_samples` ile `model_versions` koleksiyonlarına kodda yazan yok (K1-09, #9). Ayrıntı ve sahipler en altta, [Açık işler](#açık-işler-ve-sahipleri) bölümünde.
+Altı SOA isterinin altısının da kodu ve gerçek kiplerle alınmış kanıtı `main`'de. 2026-12-21'de tamamlananlar:
+
+- **S3 gRPC:** Gateway tarafı da gerçek modelle `main`'de (K2-10, #215).
+- **S4 Node.js/Vue.js:** Canlı kip ekranı ve tarayıcı ağ kaydı `main`'de (#217).
+- **S6 Mimariye uygun API:** Gerçek modelle `steps[]` çıktısı `main`'de (K2-10, #215).
+
+2026-12-18'deki iki engel kalktı: gerçek model `main`'de (K1-08, #213), `training_samples` ve `model_versions` koleksiyonlarına yazan betikler birleşti (K1-09 #201, K1-10 #204). Ayrıntı ve sahipler en altta, [Açık işler](#açık-işler-ve-sahipleri) bölümünde.
 
 ## (a) SOA isterleri
 
 Girdi: Kişi 2'nin izlenebilirlik tablosu ([`soa-layers.md`](soa-layers.md) §7, #23).
 
-| # | İster | Sorumlu | Kanıt | Tarih | Durum |
-|---|---|---|---|---|---|
-| S1 | 6 katmanlı SOA tasarımı | Kişi 2 | [`soa-layers.md`](soa-layers.md) §1 katman tablosu (§13.1'deki adlarla: İşletme alanı, İş prosesi, İş hizmeti, Altyapı hizmetleri, Bileşen gerçekleme, Operasyonel bileşenler), §2 bileşen ↔ katman, diyagramlar [`soa-layers.png`](diagrams/soa-layers.png) ve [`deployment.png`](diagrams/deployment.png) | 2026-12-17 | **tamam** |
-| S2 | SOAP ile iletişim | Kişi 3 | [`evidence/soap/`](evidence/soap/README.md): WSDL gerçek HTTP'den, port 8001 (`01`); `CreateComplaint`, `GetComplaintStatus` istek/yanıt zarfları (`02`–`04`); iki `ComplaintFault` (`05`, `06`); SoapUI koşusu ve görüntüleri (`11`–`16`); gateway ile complaint-soap loglarında aynı `requestId` ve `complaintNo` (`17`, ayrıca [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt)); complaint-soap kapalıyken `502 COMPLAINT_SERVICE_UNAVAILABLE` ve `failed` kaydı ([`k2-09-compose-retry.txt`](evidence/soap/k2-09-compose-retry.txt), uçtan uca senaryo 6a); Teknik ayrıntı paneli (`18`) | 2026-12-14 – 16 | **tamam** |
-| S3 | gRPC ile iletişim | Kişi 1 (sunucu), Kişi 2 (istemci) | `docs/evidence/grpc/` boş. Gerekenler: `ClassifierService.ClassifyMessage` için `grpcurl` isteği ve yanıtı, aynı `message_id`'yi gösteren ml-service ve gateway logları, `modes.modelBackend=real` görünen `GET /health`. Stub modelle alınmış log eşleşmesi var ([`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt)) ama kural gereği sayılmaz | – | **bekliyor** (K1-08 #8, K1-12 #12) |
-| S4 | Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway, sözleşme), Kişi 5 (ön yüz) | [`gateway.yaml`](../contracts/openapi/gateway.yaml) (Swagger UI `/api/v1/docs`); auth akışı [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt); stats uçları [`08-stats-api/`](evidence/mongo/08-stats-api/01-api-vs-mongosh.txt); ön yüzün gerçek gateway'e bağlı olduğu ekran [`10-stats-mapping/screens/`](evidence/mongo/10-stats-mapping/screens/00-admin-stats.png). Eksik: (a) `VITE_USE_MOCKS=false` iken ağ sekmesinde isteklerin `:8080/api/v1`'e gittiğini gösteren görüntü, bugün alınabilir; (b) "Sahte kip etkin" rozetinin olmadığı görüntü. Rozet yalnız `VITE_USE_MOCKS=false` ile kaybolmaz: `GET /health` içinde `modes.modelBackend=real` ve `modes.safeBrowsingMode=live` de gerekir (`frontend/src/stores/health.js`, `stub` ya da `mock` iken rozet bilerek görünür kalır), yani (b) K1-08'e bağlı | 2026-12-11 – 15 | **kısmen** (ağ sekmesi: Kişi 5, K5-12 #60; rozetsiz görüntü: K1-08 #8 sonrası) |
-| S5 | En az bir hazır API | Kişi 2 | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt): `SAFE_BROWSING_MODE=live`, Google test adresi için `verdict: malicious`, `source: safe_browsing`; aynı mesaj tekrarında `source: blacklist`. Aynı isteğin link-check logu [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) içinde. Hazır API gerçek kipte; o koşuda model `stub` idi, bu satırı etkilemez | 2026-12-15 | **tamam** |
-| S6 | Mimariye uygun API | Kişi 2 | [`soa-layers.md`](soa-layers.md) §5 katman eşlemesi (2 İş prosesi → 3 İş hizmeti → 4 Altyapı hizmeti → 6 hazır API), [`analysis-flow.md`](analysis-flow.md); `steps[]` çıktısı [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) içinde. Eksik: aynı çağrının `MODEL_BACKEND=real` ile alınmış hali | 2026-12-15 | **kısmen** (gerçek modelle son koşu: Kişi 2, K2-10 #22, K1-08'e bağlı) |
+| # | İster | Sorumlu | Kod (`main`) | Kanıt `main`'de | Kanıt açık PR'da | Eksik | Tarih | Durum |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 6 katmanlı SOA tasarımı | Kişi 2 | Tasarım isteri; belge ve diyagramlar `main`'de | [`soa-layers.md`](soa-layers.md) §1 katman tablosu (§13.1'deki adlarla: İşletme alanı, İş prosesi, İş hizmeti, Altyapı hizmetleri, Bileşen gerçekleme, Operasyonel bileşenler), §2 bileşen ↔ katman, diyagramlar [`soa-layers.png`](diagrams/soa-layers.png) ve [`deployment.png`](diagrams/deployment.png) | #224: §7 izlenebilirlik tablosunu gerçek kip kanıtlarına bağlar (satırın durumunu değiştirmez) | – | 2026-12-17 | **tamam** |
+| S2 | SOAP ile iletişim | Kişi 3 | var: `services/complaint-soap/`, [`complaint.wsdl`](../contracts/wsdl/complaint.wsdl), `gateway/src/clients/complaintSoapClient.js` | [`evidence/soap/`](evidence/soap/README.md): WSDL gerçek HTTP'den, port 8001 (`01`); `CreateComplaint`, `GetComplaintStatus` istek/yanıt zarfları (`02`–`04`); iki `ComplaintFault` (`05`, `06`); SoapUI koşusu ve görüntüleri (`11`–`16`); gateway ile complaint-soap loglarında aynı `requestId` ve `complaintNo` (`17`, ayrıca [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt)); complaint-soap kapalıyken `502 COMPLAINT_SERVICE_UNAVAILABLE` ve `failed` kaydı ([`k2-09-compose-retry.txt`](evidence/soap/k2-09-compose-retry.txt), uçtan uca senaryo 6a); Teknik ayrıntı paneli (`18`) | – | – | 2026-12-14 – 16 | **tamam** |
+| S3 | gRPC ile iletişim | Kişi 1 (sunucu), Kişi 2 (istemci) | var: `services/ml-service/app/server.py`, [`classifier.proto`](../contracts/proto/classifier.proto), `gateway/src/clients/classifierClient.js` | K1-08 (#213), `MODEL_BACKEND=real`, model `v1.0`: `ClassifierService/ClassifyMessage` için 15 demo mesajının `grpcurl` isteği ve yanıtı [`03-classify-15-demo.txt`](evidence/grpc/03-classify-15-demo.txt); aynı 15 `message_id` ile ml-service logu, açılış satırında `model_backend: real` ve `pattern_source: mongodb:scam_patterns` [`04-server-log.txt`](evidence/grpc/04-server-log.txt); `grpc.health.v1` denetimi ve `scam_patterns` boşken servisin açılmaması [`01-startup-without-patterns.txt`](evidence/grpc/01-startup-without-patterns.txt); kalıp denetimi [`02-check-patterns.txt`](evidence/grpc/02-check-patterns.txt). Gateway tarafı (K2-10, #215): `GET /health` içinde `modelBackend: real`, `POST /messages/analyze` HTTP 200 ve gateway ile ml-service loglarında aynı `message_id` [`05-gateway-real-model.txt`](evidence/grpc/05-gateway-real-model.txt) | #223: `06`, `07` ve ML sözleşme/altın küme testleri (değişiklik istendi; satırın durumunu değiştirmez) | – | 2026-12-18 – 21 | **tamam** |
+| S4 | Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway, sözleşme), Kişi 5 (ön yüz) | var: Express gateway `gateway/src/` (35 operasyon, [`gateway.yaml`](../contracts/openapi/gateway.yaml)), Vue 3 ön yüz `frontend/` | Sözleşme ve Swagger UI `/api/v1/docs`; auth akışı [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt); stats uçları [`08-stats-api/`](evidence/mongo/08-stats-api/01-api-vs-mongosh.txt); ön yüzün gerçek gateway'e bağlı olduğu ekran [`10-stats-mapping/screens/`](evidence/mongo/10-stats-mapping/screens/00-admin-stats.png). Canlı kip (#217): "Canlı kip" rozeti, Gerçek Gateway, Gerçek ML Modeli ve Canlı Safe Browsing göstergeleri [`S4-canli-kip.png`](evidence/frontend/real-gateway/S4-canli-kip.png); tarayıcı ağ kaydında Gateway istekleri HTTP 200, service worker yok [`S4-Gercek-Gateway-Ag-Kaydi.md`](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) | #229: SOA raporunda S4 satırını bu kanıtlara bağlar (satırın durumunu değiştirmez) | – | 2026-12-11 – 21 | **tamam** |
+| S5 | En az bir hazır API | Kişi 2 | var: Google Safe Browsing, `services/link-check/src/checkUrls.js` | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt): `SAFE_BROWSING_MODE=live`, Google test adresi için `verdict: malicious`, `source: safe_browsing`; aynı mesaj tekrarında `source: blacklist`. Aynı isteğin link-check logu [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) içinde. Hazır API gerçek kipte; o koşuda model `stub` idi, bu satırı etkilemez | – | – | 2026-12-15 | **tamam** |
+| S6 | Mimariye uygun API | Kişi 2 | var: `gateway/src/modules/messages/` (`POST /api/v1/messages/analyze` akışı) | [`soa-layers.md`](soa-layers.md) §5 katman eşlemesi (2 İş prosesi → 3 İş hizmeti → 4 Altyapı hizmeti → 6 hazır API), [`analysis-flow.md`](analysis-flow.md); gerçek kipte (`MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`) `steps[]` çıktısı: `classify`, `link_check`, `reported_number`, `persist`, `notify`, HTTP 200, `modelVersion: v1.0` [`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt) (#215); aynı adımların arayüzdeki görüntüsü [`S6-analiz-teknik-ayrinti.png`](evidence/frontend/real-gateway/S6-analiz-teknik-ayrinti.png) (#217); gerçek kipte servis hataları [`error-mapping-real.md`](evidence/gateway/10-error-mapping/error-mapping-real.md) (#217) | #224: izlenebilirlik tablosunu gerçek kip kanıtlarına bağlar (satırın durumunu değiştirmez) | – | 2026-12-20 – 21 | **tamam** |
 
 ## (b) NoSQL isterleri
 
@@ -48,12 +62,12 @@ Girdi: Kişi 4'ün NoSQL raporu ([`nosql/report.md`](nosql/report.md), "İsterle
 | N6 | Kümeleme ve fonksiyonlar | Kişi 4 | Rapor §8: uygulamadaki 4 aggregation pipeline + 4 ek; [`06-aggregation/`](evidence/mongo/06-aggregation/01-stats.txt), çapraz denetim `02-cross-check.txt` | 2026-12-13 | **tamam** |
 | N7 | Kullanıcı tanımlı fonksiyon | Kişi 4 | Rapor §9: 2 `$function`, 1 `$accumulator`, 2 kabuk fonksiyonu; [`01-udf-demo.txt`](evidence/mongo/07-udf/01-udf-demo.txt), [`02-function-vs-switch.txt`](evidence/mongo/07-udf/02-function-vs-switch.txt) | 2026-12-13 | **tamam** |
 | N8 | Sorgu performansı | Kişi 4 | Rapor §10: 11 indeks, 12 sorguda `explain()` önce/sonra; [`03-measure.txt`](evidence/mongo/10-performance/03-measure.txt), ham çıktı `explain-raw.json` | 2026-12-15 | **tamam** |
-| N9 | Yetkilendirme | Kişi 4 | Rapor §11: 7 DB kullanıcısı, 6 özel rol, 22 senaryo; [`01-authz-test.txt`](evidence/mongo/11-authz/01-authz-test.txt); servis kullanıcıları [`k3-10-service-users/`](evidence/mongo/k3-10-service-users/README.md). K4-11'in açık PR'ı (#184) birleşince bu iki dosya yenilenir | 2026-12-15 – 17 | **tamam** |
+| N9 | Yetkilendirme | Kişi 4 | Rapor §11: 7 DB kullanıcısı, 6 özel rol, 22 senaryo; [`01-authz-test.txt`](evidence/mongo/11-authz/01-authz-test.txt); servis kullanıcıları [`k3-10-service-users/`](evidence/mongo/k3-10-service-users/README.md). API üzerinden dar yetkili servis kullanıcılarıyla CRUD izi (K4-11, #184): [`02-api-crud-trace.txt`](evidence/mongo/11-authz/02-api-crud-trace.txt), `03`, `04`. İlk iki dosyanın #184 sonrası yenilenmesi açık işlerde | 2026-12-15 – 18 | **tamam** |
 | N10 | Ön yüz | Kişi 4, Kişi 5 | Rapor §12: 4 grafik ↔ 4 uç ↔ 4 pipeline, değerler birebir; [`10-stats-mapping/`](evidence/mongo/10-stats-mapping/README.md) (API, mongosh, arayüz JSON'u ve ekran görüntüleri); ön yüz girdisi [`report/soa-k5.md`](report/soa-k5.md) §4 | 2026-12-15 | **tamam** |
 
 ## (c) 24 koleksiyon: yazan ve okuyan
 
-Amaç, sayıyı doldurmak için açılmış koleksiyon olmadığını göstermek. "Yazan" ve "okuyan" sütunları kaynak koddan doğrulandı (2026-12-18, `main` 612128d); [`data-model.md`](nosql/data-model.md) §2 ve §4 ile karşılaştırıldı. Çalışma anında bütün erişim resmî `mongodb` sürücüsüyle (`db.collection('<ad>')`) yapılır; `packages/db-models` paketindeki Mongoose modelleri çalışma anında kullanılmaz, paketten yalnız istatistik yazıcısı ve pipeline üreticileri kullanılır. Satır numaraları o commit'e göredir.
+Amaç, sayıyı doldurmak için açılmış koleksiyon olmadığını göstermek. "Yazan" ve "okuyan" sütunları kaynak koddan doğrulandı (2026-12-18, `main` 612128d); [`data-model.md`](nosql/data-model.md) §2 ve §4 ile karşılaştırıldı. Çalışma anında bütün erişim resmî `mongodb` sürücüsüyle (`db.collection('<ad>')`) yapılır; `packages/db-models` paketindeki Mongoose modelleri çalışma anında kullanılmaz, paketten yalnız istatistik yazıcısı ve pipeline üreticileri kullanılır. Satır numaraları o commit'e göredir; 8, 12, 18 ve 19. satırlar 2026-12-20'de `main` a96ef9c üzerinde yeniden doğrulandı (K1-08, K1-09, K1-10 birleştikten sonra). ml-service tarafı Python resmî sürücüsüyle (`pymongo`) erişir.
 
 **Sayım ve örnek belge:** [`db/evidence/ort-08-collections.mongosh.js`](../db/evidence/ort-08-collections.mongosh.js) her koleksiyon için `countDocuments` ve bir örnek belge yazar. Örnek belgeye yalnız koleksiyon başına bir izin listesindeki yaprak yollar girer (kimlik, enum, sayı, tarih); üst nesneler (`preferences`, `meta`, `totals`, `settings.value` ...) bütün olarak alınmaz, içlerine sonradan eklenen alan da gizli kalır. Yaprakta nesne çıkarsa yerine `[gizli]` yazılır; `settings.value` yalnız bilinen sayısal ayarlarda (`risk.mediumThreshold`, `risk.highThreshold`) gösterilir. E-posta, ad, telefon, gönderen, mesaj metni, bağlantı adresi, IP, davet bilgisi, bildirim içeriği ve benzeri alanlar listede olmadığı için çıkmaz. [`ort-08-collections.selftest.sh`](../db/evidence/ort-08-collections.selftest.sh) bu alanlara ve izinli üst nesnelerin içine saklanmış alanlara sahte değerler yazıp çıktıda arar, yaprak alanların hâlâ basıldığını ve sayısal ayarın göründüğünü de denetler; 2026-12-18: sızan satır 0, 24 örneğin 24'ü basıldı, `[gizli]` 4 yerde (listeye bilerek `email` ya da `preferences.secret` eklenince test kaldı). Kart, bu çıktının tam seed üzerinde gerçek akış koştuktan sonra alınmasını istiyor; bu yüzden ORT-05 günü alınıp `docs/evidence/mongo/ort-08-collections.txt` olarak eklenecek. 2026-12-18'de yerel bir veritabanında denendi: 24 koleksiyonun 24'ü var, betik çalışıyor (o veritabanı tam seed'li olmadığı için çıktı kanıt olarak konmadı).
 
@@ -66,18 +80,18 @@ Amaç, sayıyı doldurmak için açılmış koleksiyon olmadığını göstermek
 | 5 | `family_groups` | `mongoStore.js:209` (POST /family-groups), `:247`–`:281` davet, kabul, üye çıkarma | `mongoStore.js:234` → GET /family-groups/mine, /family-alerts; notification `repository.js:57` (alıcı seçimi) | tamam |
 | 6 | `messages` | `gateway/src/modules/messages/analysis.js:91` (POST /messages/analyze) | `modules/messages/history.js:36` → GET /messages; `mongoStore.js:433` → /family-alerts; malicious-domains pipeline | tamam |
 | 7 | `analysis_results` | `analysis.js:95`, `:119` | `history.js:53` → GET /messages/:id; `modules/complaints/writer.js:37` | tamam |
-| 8 | `user_feedback` | `history.js:75`, `:83` (POST /messages/:id/feedback); `modules/admin/service.js:211` (PATCH /admin/feedback/:id) | `admin/service.js:184` → GET /admin/feedback | tamam (not: `usedInModelVersion` alanını yazan kod yok, K1-10 #10) |
+| 8 | `user_feedback` | `history.js:75`, `:83` (POST /messages/:id/feedback); `modules/admin/service.js:211` (PATCH /admin/feedback/:id) | `admin/service.js:184` → GET /admin/feedback | tamam (`usedInModelVersion` alanını `services/ml-service/training/retrain.py:216` yazar, K1-10 #204) |
 | 9 | `link_checks` | link-check `services/link-check/src/checkUrls.js:110` (önbellek upsert) | `checkUrls.js:75` → POST /internal/link-check | tamam |
 | 10 | `blacklisted_domains` | `checkUrls.js:111` (Safe Browsing `malicious` dediğinde); seed `seed.js:128` | `checkUrls.js:69`; stats `$lookup` → GET /stats/malicious-domains | tamam |
 | 11 | `scam_categories` | seed (`seed.js:86`); referans veri | `packages/db-models/pipelines/stats.js:94` `$lookup` → GET /stats/weekly-by-category | tamam (referans veri) |
-| 12 | `scam_patterns` | seed (`seed.js:101`, Kişi 1'in kalıp dosyasından); referans veri | `gateway/src/lib/classifierCatalog.js:16` (analiz akışı). ml-service bugün kalıpları dosyadan okur; Mongo'ya geçiş K1-08 (#8) | tamam (referans veri) |
+| 12 | `scam_patterns` | seed (`seed.js:101`, Kişi 1'in kalıp dosyasından); referans veri | `gateway/src/lib/classifierCatalog.js:16` (analiz akışı); ml-service `services/ml-service/app/pattern_store.py:26` (açılışta etkin kalıplar, K1-08 #213) | tamam (referans veri) |
 | 13 | `complaints` | `mongoStore.js:325`, `:339` (POST /complaints); durum eşitleme işi `gateway/src/jobs/complaintStatusSync.js` → `mongoStore.js:366`, `:375` | `mongoStore.js:311` → GET /complaints, `:318` → GET /complaints/:id; top-reported-numbers pipeline | tamam |
 | 14 | `institution_complaints` | complaint-soap `services/complaint-soap/src/repository.js:27` (`CreateComplaint`), `:45`–`:61` durum zamanlayıcısı ve elle ilerletme | `repository.js:31` → `GetComplaintStatus` (gateway bu koleksiyona SOAP üzerinden ulaşır) | tamam |
 | 15 | `reported_numbers` | `modules/complaints/writer.js:74` (POST /complaints, upsert) | `analysis.js:82` (öneriler); stats `$lookup` → GET /stats/top-reported-numbers | tamam |
 | 16 | `notifications` | yalnız notification: `services/notification/src/repository.js:95`, `:119`–`:148` (yazma, yeniden deneme, okundu) | gateway `mongoStore.js:399` → GET /notifications; notification `repository.js:111` | tamam |
 | 17 | `notification_templates` | seed (`seed.js:108`) ve elle yükleme betiği `services/notification/scripts/load-templates.js:31`; referans veri | notification `repository.js:83` (şablon seçimi) | tamam (referans veri) |
-| 18 | `training_samples` | **yok.** Seed bilerek dokunmuyor, ml-service'in veritabanı kodu yok | **yok** | **bekliyor** (Kişi 1, K1-09 #9) |
-| 19 | `model_versions` | **yok.** Seed bilerek dokunmuyor | `classifierCatalog.js:46` (etkin model sürümü), summary pipeline `$lookup` → GET /stats/summary | **bekliyor** (Kişi 1, K1-09 #9) |
+| 18 | `training_samples` | Eğitim betikleri (çevrimdışı, `ml_service` kullanıcısı): `services/ml-service/training/export_to_mongo.py:114` veri seti aktarımı (K1-09, #201); `training/retrain.py:212` onaylı geri bildirim örnekleri (K1-10, #204). Seed bilerek dokunmuyor | `retrain.py:132`, `:146` (eğitim/doğrulama bölmeleri, sızıntı denetimi). Kanıt: [`k1-09-export/`](evidence/mongo/k1-09-export/01-export-crud.txt), [`k1-10-retrain/`](evidence/mongo/k1-10-retrain/01-retrain.txt) | tamam (yazanı eğitim betiği) |
+| 19 | `model_versions` | `export_to_mongo.py:172`, `:181`–`:183` (sürüm kaydı ve etkinleştirme, K1-09 #201); `retrain.py:203` (yeni sürüm, K1-10 #204). Seed bilerek dokunmuyor | `classifierCatalog.js:46` (etkin model sürümü), summary pipeline `$lookup` → GET /stats/summary; `retrain.py:137` | tamam |
 | 20 | `daily_stats` | `packages/db-models/src/stats.js:79` `recordAnalysisStats` (analiz akışından) | `modules/stats/service.js:22` → GET /stats/summary | tamam |
 | 21 | `risk_events` (zaman serisi) | `packages/db-models/src/stats.js:97` | `stats/service.js:22` → GET /stats/weekly-by-category | tamam |
 | 22 | `audit_logs` | `gateway/src/lib/audit.js:21` `writeAuditLog` (auth, analiz, ihbar, admin) → `mongoStore.js:452` | Uygulamada okuyan uç yok; tasarım gereği `admin` DB kullanıcısı okur ([`data-model.md`](nosql/data-model.md) §2.22): [`02-audit-logs-mongosh.txt`](evidence/mongo/09-api-crud/02-audit-logs-mongosh.txt), [`03-compass-audit-logs.png`](evidence/mongo/09-api-crud/03-compass-audit-logs.png) | tamam (yalnız ekleme, okuyan yönetici) |
@@ -93,24 +107,29 @@ Entegrasyon gününden önce, bugün mümkün olan kısım denendi (`main` 61212
 - `VITE_USE_MOCKS=false docker compose up -d --build --wait`: sekiz konteynerin sekizi `healthy`; kökteki `GET /health` beş servisi `up` gösterdi. Kipler `modelBackend: stub`, `safeBrowsingMode: mock`: gerçek model yok (K1-08), bu makinede Safe Browsing anahtarı yok.
 - Uçtan uca testler (`E2E_DESTRUCTIVE=1 npm run test:e2e`, `tests/e2e/`): 13 testin 13'ü geçti (senaryo 1-6 ve auth). Servis düşmesi senaryoları dahil: complaint-soap kapalıyken 502 + `failed`, açılınca `received`; ml-service kapalıyken 503.
 - Prova sırasında bulunan iki ortam sorunu (kod hatası değil):
-  1. Volume'u eski bir veritabanında doğrulayıcılar güncel değildi; `messages.sender = null` reddedildi ve analiz 500 döndü. Çözüm, veri silmeden: `db/init/01-collections.js`'i yeniden uygulamak. Komut [`demo/k3-demo.md`](demo/k3-demo.md) §3'e K10 olarak eklendi. (`bash db/evidence/03-collections.sh` da 1. adımda aynı işi yapar ama 2. adımda duruyor; aşağıda Kişi 4'ün satırı.)
+  1. Volume'u eski bir veritabanında doğrulayıcılar güncel değildi; `messages.sender = null` reddedildi ve analiz 500 döndü. Çözüm, veri silmeden: `db/init/01-collections.js`'i yeniden uygulamak. Komut [`demo/k3-demo.md`](demo/k3-demo.md) §3'e K10 olarak eklendi. (`bash db/evidence/03-collections.sh` da 1. adımda aynı işi yapar ama o gün 2. adımda duruyordu; K4-12 #205 ile düzeldi.)
   2. `.env`'de `STATUS_STEP_SECONDS=5` iken senaryo 4 durumu `in_review` yerine `resolved` görür (kurum iki adım atar, eşitleme 60 sn'de bir). Varsayılan 60 ile geçti. Kontrol listesindeki "STATUS_STEP_SECONDS varsayılan 60'ta kalır" maddesi bu yüzden önemli.
 
 ## Açık işler ve sahipleri
 
 Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin kendi kartına bağlı.
 
-| İş | Sahip | Kart | Bağımlılık |
+| İş | Sahip | Kart | Durum (2026-12-25) |
 |---|---|---|---|
-| Gerçek modeli servise bağla; `GET /health` `modelBackend: real` | Kişi 1 | K1-08 #8 | K1-05, K1-06, K1-07 |
-| gRPC kanıtı: `grpcurl` + iki tarafın logu + `real` `/health` → `docs/evidence/grpc/` (S3) | Kişi 1, Kişi 2 | K1-12 #12 | K1-08 |
-| `training_samples` ve `model_versions`'a yazan aktarım betiği (c-18, c-19); `user_feedback.usedInModelVersion` | Kişi 1 | K1-09 #9, K1-10 #10 | K1-06 |
-| Mimariye uygun API'nin gerçek modelle son koşusu (S6) | Kişi 2 | K2-10 #22 | K1-08 |
-| Ağ sekmesi görüntüsü, `VITE_USE_MOCKS=false`: istekler `:8080/api/v1`'e gidiyor (S4) | Kişi 5 | K5-12 #60 | – (bugün alınabilir) |
-| "Sahte kip etkin" rozetinin olmadığı ekran (S4): `VITE_USE_MOCKS=false`, `modes.modelBackend=real`, `modes.safeBrowsingMode=live` | Kişi 5 | K5-12 #60 | K1-08 #8; Safe Browsing anahtarı olan makine |
-| Yetki kanıtını K4-11 birleşince yenile (N9) | Kişi 4 | K4-11 #47, K4-12 #48 | #184'ün onayları |
-| `db/evidence/count-collections.mongosh.js` görünümde (`v_users_masked`, `db/init/03-roles.js`) `getIndexes()` çağırıp hata veriyor; bu yüzden `bash db/evidence/03-collections.sh` bugünkü `main` şemasında 2. adımda duruyor. Görünümler indeks listesinden atlanmalı, sonra N2 kanıtı yenilenmeli | Kişi 4 | K4-12 #48 | – |
-| 24 koleksiyonun sayım ve örnek çıktısı, tam seed + gerçek akış sonrası (c) | Kişi 3, Kişi 4 | ORT-08 #68 | ORT-05 #65 |
-| Her kanıtı sahibi olmayan biri doğrular; gizli bilgi taraması; paket, `v1.0` etiketi, `docs/delivery/` | Herkes, yürüten Kişi 3 | ORT-08 #68 | ORT-05, ORT-06 #66 |
+| ML testleri ve güncel gRPC kanıtı (`06`, `07`) (S3) | Kişi 1 | K1-11 #11 | PR'da bekliyor: #223, değişiklik istendi (#11'deki maddeler işaretlenecek) |
+| İzlenebilirlik tablosunu gerçek kip kanıtlarına bağla (S1, S6) | Kişi 2 | K2-11 #23 | PR'da bekliyor: #224, Kişi 1'in onayı eksik |
+| SOA raporunda ön yüz kanıtına bağlantı (S4) | Kişi 2 | K2-12 #24 | PR'da bekliyor: #229, Kişi 1'in onayı eksik |
+| N9 satırındaki iki yetki kanıtını (`01-authz-test.txt`, `k3-10-service-users/`) yenile; #184 birleşti ama bu iki dosyaya dokunmadı | Kişi 4 | K4-12 #48 | eksik |
+| 24 koleksiyonun sayım ve örnek çıktısı, tam seed + gerçek akış sonrası (c) | Kişi 3, Kişi 4 | ORT-08 #68 | eksik (ORT-05 #65 günü) |
+| Her kanıtı sahibi olmayan biri doğrular; gizli bilgi taraması; paket, `v1.0` etiketi, `docs/delivery/` | Herkes, yürüten Kişi 3 | ORT-08 #68 | eksik (ORT-05, ORT-06 #66) |
+
+**2026-12-18'den beri kapananlar** (birleşen PR'larla, tablodan çıkarıldı):
+
+- Gerçek model servise bağlandı, kalıplar `scam_patterns`'tan okunuyor; ML tarafı gRPC kanıtı `docs/evidence/grpc/` altında (K1-08, #213).
+- `training_samples` ve `model_versions`'a yazan aktarım betiği (K1-09, #201); `user_feedback.usedInModelVersion` alanını yazan yeniden eğitim (K1-10, #204).
+- `count-collections.mongosh.js` görünümleri atlıyor, N2 kanıtı yenilendi (K4-12, #205).
+- K4-11'in API CRUD izi birleşti (#184); yeni dosyalar `11-authz/02`–`04`.
+- Gateway tarafı gRPC kanıtı: gerçek modelle `/health` ve gateway ↔ ml-service log eşleşmesi; gerçek modelle `steps[]` dosyası (S3, S6; K2-10, #215).
+- SOA raporunda gerçek kip ve canlı hata kanıtları, canlı kip ekranı ve tarayıcı ağ kaydı (S4, S6; K2-12, #217).
 
 Gizli bilgi taraması 2026-12-18'de bir kez yapıldı (depo public yapılmadan önce): çalışma ağacında, 547 commit'lik git geçmişinde, PR, issue ve yorumlarda API anahtarı, gerçek parola ya da gerçek kişisel veri bulunmadı. Teslimden önce yeniden yapılacak.
