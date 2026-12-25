@@ -658,7 +658,7 @@ bash db/evidence/export-samples.sh    # koleksiyon başına 3 örnek belge (docs
 | model_versions | | O | | | | O | | O | | | | Y/O | | |
 | daily_stats | | Y | | | | O | | | | | | | Y | |
 | risk_events | | Y | | | | O | | | | | | | Y | |
-| audit_logs | Y | | Y | | | | | Y | | | | | Y | O |
+| audit_logs | Y | Y | Y | | | | | Y | | | | | Y | O |
 | education_contents | | | | | | | O | | | | | | Y | |
 | settings | | O | | | | | | Y/O | | | | | Y | |
 
