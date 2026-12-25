@@ -34,45 +34,7 @@ html.fs-landing-light .thm .moon {
     height: 2.5rem;
   }
 }
-html.fs-landing-light .lp {
-  color-scheme: light;
-  --bg: #f8f7f1;
-  --tint: #f1f0e9;
-  --tint-2: #e5e4dc;
-  --rule: rgba(9, 8, 2, 0.11);
-  --rule-2: rgba(9, 8, 2, 0.22);
-  --ink: #12110c;
-  --ink-2: #3a3934;
-  --ink-3: #62615b;
-  --ink-4: #75746e;
-  --navy: #0e6b5a;
-  --navy-up: #0a5648;
-  --navy-down: #084237;
-  --navy-soft: rgba(14, 107, 90, 0.08);
-  --night: #f8f7f1;
-  --night-2: #f1f0e9;
-  --night-fg: #12110c;
-  --night-mut: #62615b;
-  --mark: #ffe45c;
-  --mark-ink: #3b2f00;
-  --red-700: #b42318;
-  --red-900: #7a1a12;
-  --red-soft: #fdecea;
-  --red-line: #f3b4ae;
-  --amber-700: #8a5a00;
-  --amber-soft: #fff5d1;
-  --amber-line: #ead28a;
-  --green-700: #0c7a4b;
-  --green-soft: #e2f4ea;
-  --surface: #fff;
-  --on-dark: #12110c;
-  --on-accent: #fff;
-  --ring-3: inset 0 0 0 1px rgba(9, 8, 2, 0.36);
-  --e3: 0 24px 48px -24px rgba(9, 8, 2, 0.28);
-}
-html.fs-landing-light .lp {
-  --surface: #fff;
-}
+/* Kök açık tema belirteçleri paylaşılan src/assets/tokens/theme-light.css dosyasındadır. */
 html.fs-landing-light .btn-ghost,
 html.fs-landing-light .cta .btn-ghost {
   background: rgba(9, 8, 2, 0.04);

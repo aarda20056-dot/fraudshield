@@ -8,9 +8,6 @@
 .lp :focus-visible {
   outline-color: var(--navy);
 }
-.lp {
-  --surface: #15140f;
-}
 .lp h1,
 .lp h2,
 .lp h3 {
