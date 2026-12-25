@@ -27,10 +27,22 @@ const feedbackNote = ref('')
 
 const labelText = computed(() => tr.labels[props.result.label] || props.result.label)
 
+const riskLabelText = computed(
+  () => tr.riskLevels[props.result.riskLevel]?.label || props.result.riskLevel
+)
+
+const summaryAnnouncement = computed(
+  () =>
+    `Analiz tamamlandı. ${riskLabelText.value}, puan ${props.result.riskScore} / 100. Mesaj türü: ${labelText.value}.`
+)
+
+const triggerCategories = computed(() => [
+  ...new Set((props.result?.triggers || []).map((t) => t?.category).filter(Boolean)),
+])
+
 const learnRoute = computed(() => {
-  const triggers = props.result?.triggers || []
-  for (const trigger of triggers) {
-    const slug = educationStore.findSlugByCategory(trigger?.category)
+  for (const cat of triggerCategories.value) {
+    const slug = educationStore.findSlugByCategory(cat)
     if (slug) return `/education/${slug}`
   }
   return '/education'
@@ -77,35 +89,42 @@ async function sendWrongFeedback() {
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-5 pa-md-6">
-    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
-      <div>
-        <span class="text-body-2 text-secondary d-block">Mesaj Türü</span>
-        <h2 class="text-h5 font-weight-bold">{{ labelText }}</h2>
-      </div>
-      <v-btn
-        variant="outlined"
-        color="primary"
-        prepend-icon="mdi-book-open-variant"
-        :to="learnRoute"
-        data-testid="learn-scam-link"
-      >
-        {{ tr.buttons.learnScamType }}
-      </v-btn>
+  <v-card class="pa-5 pa-md-6 fs-result-card">
+    <div class="sr-only" aria-live="polite" aria-atomic="true">
+      {{ summaryAnnouncement }}
     </div>
 
-    <RiskIndicator :risk-level="result.riskLevel" :risk-score="result.riskScore" class="mb-4" />
+    <RiskIndicator :risk-level="result.riskLevel" :risk-score="result.riskScore" class="mb-4">
+      <template #title>
+        <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
+          <h2 class="fs-result-title">Mesaj Türü: {{ labelText }}</h2>
+          <v-btn
+            variant="outlined"
+            color="primary"
+            size="small"
+            rounded="sm"
+            prepend-icon="mdi-book-open-variant"
+            :to="learnRoute"
+            data-testid="learn-scam-link"
+          >
+            {{ tr.buttons.learnScamType }}
+          </v-btn>
+        </div>
+      </template>
+    </RiskIndicator>
 
-    <v-alert
-      v-if="result.familyNotified"
-      type="info"
-      variant="tonal"
-      border="start"
-      icon="mdi-account-group"
-      class="mb-4 font-weight-bold"
-    >
-      Ailenize haber verildi. Güvenliğiniz için aile koruyucularınıza bildirim gönderildi.
-    </v-alert>
+    <div v-if="result.familyNotified" class="fs-family-notice mb-4">
+      <v-icon
+        icon="mdi-account-group"
+        size="20"
+        style="color: var(--navy)"
+        class="flex-shrink-0"
+        aria-hidden="true"
+      />
+      <span
+        >Ailenize haber verildi. Güvenliğiniz için aile koruyucularınıza bildirim gönderildi.</span
+      >
+    </div>
 
     <HighlightedText
       v-if="messageText"
@@ -114,20 +133,30 @@ async function sendWrongFeedback() {
       class="mb-4"
     />
 
+    <div v-if="triggerCategories.length" class="d-flex flex-wrap ga-2 mb-4">
+      <span v-for="category in triggerCategories" :key="category" class="fs-trigger-chip">
+        <i class="fs-trigger-dot" aria-hidden="true" />
+        {{ tr.categories[category] || category }}
+      </span>
+    </div>
+
     <LinkResultList :links="result.links || []" class="mb-4" />
 
     <div
       v-if="result.recommendations && result.recommendations.length"
-      class="pa-4 rounded-lg mb-5"
-      style="background-color: #dbeafe; color: #1e3a8a"
+      class="fs-rec-box pa-4 mb-5"
     >
-      <h3 class="text-subtitle-1 font-weight-bold mb-2">
-        <v-icon icon="mdi-lightbulb-on-outline" class="mr-1" aria-hidden="true" />
-        Ne yapmalıyım?
-      </h3>
-      <ul class="pl-5 mb-0 text-body-1">
-        <li v-for="(rec, idx) in result.recommendations" :key="idx" class="mb-1">
-          {{ rec }}
+      <h3 class="fs-mono-label mb-3">Ne yapmalıyım?</h3>
+      <ul class="fs-rec-list mb-0">
+        <li v-for="(rec, idx) in result.recommendations" :key="idx">
+          <v-icon
+            icon="mdi-check"
+            size="18"
+            style="color: var(--navy)"
+            class="mt-1 flex-shrink-0"
+            aria-hidden="true"
+          />
+          <span>{{ rec }}</span>
         </li>
       </ul>
     </div>
@@ -139,10 +168,11 @@ async function sendWrongFeedback() {
       :show-retry="false"
     />
 
-    <div class="d-flex flex-wrap align-center ga-3">
+    <div class="d-flex flex-wrap align-center ga-3 pt-2" style="border-top: 1px solid var(--rule)">
       <v-btn
         color="error"
         variant="flat"
+        rounded="sm"
         prepend-icon="mdi-alert-circle-outline"
         @click="emit('report')"
       >
@@ -153,15 +183,18 @@ async function sendWrongFeedback() {
         <v-btn
           color="success"
           variant="outlined"
+          rounded="sm"
           prepend-icon="mdi-thumb-up-outline"
           :loading="feedbackLoading"
           @click="sendCorrectFeedback"
         >
           {{ tr.buttons.correctResult }}
         </v-btn>
+
         <v-btn
           color="secondary"
           variant="outlined"
+          rounded="sm"
           prepend-icon="mdi-thumb-down-outline"
           :disabled="feedbackLoading"
           @click="openWrongDialog"
@@ -175,6 +208,7 @@ async function sendWrongFeedback() {
         color="success"
         prepend-icon="mdi-check"
         variant="tonal"
+        rounded="sm"
         class="font-weight-bold px-4"
         style="min-height: 48px"
       >
@@ -187,6 +221,7 @@ async function sendWrongFeedback() {
         v-if="showNewButton"
         color="primary"
         variant="outlined"
+        rounded="sm"
         prepend-icon="mdi-plus"
         @click="emit('new-analysis')"
       >
@@ -195,9 +230,9 @@ async function sendWrongFeedback() {
     </div>
 
     <v-dialog v-model="feedbackDialogOpen" max-width="520">
-      <v-card class="pa-3">
-        <v-card-title class="text-h6 font-weight-bold">Sonucu Düzelt</v-card-title>
-        <v-card-text>
+      <v-card class="fs-dialog-card">
+        <v-card-title class="fs-dialog-title px-5 py-4">Sonucu Düzelt</v-card-title>
+        <v-card-text class="px-5 py-4">
           <ErrorBox
             v-if="feedbackError"
             :message="feedbackError.message"
@@ -229,13 +264,19 @@ async function sendWrongFeedback() {
             />
           </div>
         </v-card-text>
-        <v-card-actions class="d-flex justify-end ga-2 pa-4">
-          <v-btn variant="outlined" :disabled="feedbackLoading" @click="feedbackDialogOpen = false">
+        <v-card-actions class="fs-dialog-actions d-flex justify-end ga-2 px-5 py-4">
+          <v-btn
+            variant="outlined"
+            rounded="sm"
+            :disabled="feedbackLoading"
+            @click="feedbackDialogOpen = false"
+          >
             {{ tr.buttons.cancel }}
           </v-btn>
           <v-btn
             color="primary"
             variant="flat"
+            rounded="sm"
             :loading="feedbackLoading"
             @click="sendWrongFeedback"
           >
@@ -246,3 +287,97 @@ async function sendWrongFeedback() {
     </v-dialog>
   </v-card>
 </template>
+
+<style scoped>
+.fs-result-card {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--ring);
+  border-radius: var(--r-xl);
+}
+
+.fs-result-title {
+  font-family: var(--f-display);
+  font-size: var(--fs-9);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.fs-family-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--r-lg);
+  background: var(--navy-soft);
+  border: 1px solid color-mix(in srgb, var(--navy) 32%, transparent);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--fs-3);
+}
+
+.fs-trigger-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--r-md);
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+  font-weight: 500;
+}
+
+.fs-trigger-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--amber-700);
+  flex: none;
+}
+
+.fs-rec-box {
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+
+.fs-rec-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fs-rec-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--ink-2);
+  font-size: var(--fs-4);
+  line-height: 1.5;
+}
+
+.fs-dialog-card {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--ring-2), var(--e3);
+  border-radius: var(--r-2xl);
+}
+
+.fs-dialog-title {
+  font-family: var(--f-display);
+  font-size: var(--fs-8);
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.fs-dialog-actions {
+  border-top: 1px solid var(--rule);
+}
+</style>

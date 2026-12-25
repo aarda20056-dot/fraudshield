@@ -50,28 +50,38 @@ async function copyText(key, value) {
 </script>
 
 <template>
-  <v-expansion-panels variant="accordion" class="mt-4">
-    <v-expansion-panel>
-      <v-expansion-panel-title class="font-weight-bold">
+  <v-expansion-panels variant="accordion" class="mt-4 fs-tech-panels">
+    <v-expansion-panel elevation="0" class="fs-tech-panel">
+      <v-expansion-panel-title class="font-weight-semibold fs-tech-title">
         <v-icon icon="mdi-code-tags" class="mr-2" aria-hidden="true" />
         Teknik ayrıntı
       </v-expansion-panel-title>
 
-      <v-expansion-panel-text>
+      <v-expansion-panel-text class="pt-3">
         <template v-if="mode === 'analysis' && analysis">
-          <div class="d-flex flex-wrap ga-4 mb-4 text-body-2" style="font-size: 0.89rem">
+          <div class="d-flex flex-wrap ga-4 mb-4 text-body-2">
             <div>
-              <strong>Analiz Kimliği:</strong> <code>{{ analysis.id }}</code>
+              <span class="fs-mono-label d-block">Analiz Kimliği</span>
+              <code class="font-mono">{{ analysis.id }}</code>
             </div>
             <div>
-              <strong>Model Sürümü:</strong> <code>{{ analysis.modelVersion || '—' }}</code>
+              <span class="fs-mono-label d-block">Model Sürümü</span>
+              <code class="font-mono">{{ analysis.modelVersion || '—' }}</code>
             </div>
-            <div><strong>Zaman:</strong> {{ formatDate(analysis.createdAt) }}</div>
-            <div><strong>Toplam Süre:</strong> {{ totalDurationMs }} ms</div>
+            <div>
+              <span class="fs-mono-label d-block">Zaman</span>
+              <span class="font-mono">{{ formatDate(analysis.createdAt) }}</span>
+            </div>
+            <div>
+              <span class="fs-mono-label d-block">Toplam Süre</span>
+              <span class="font-mono" style="font-variant-numeric: tabular-nums">
+                {{ totalDurationMs }} ms
+              </span>
+            </div>
           </div>
 
-          <h4 class="text-subtitle-2 font-weight-bold mb-2">İşlem Adımları (steps)</h4>
-          <v-table density="compact" class="mb-4 border rounded">
+          <h4 class="fs-mono-label mb-2">İşlem Adımları (steps)</h4>
+          <v-table density="compact" class="mb-4">
             <thead>
               <tr>
                 <th scope="col">Adım</th>
@@ -83,20 +93,23 @@ async function copyText(key, value) {
               <tr v-for="step in analysis.steps || []" :key="step.name">
                 <td>{{ stepLabel(step.name) }}</td>
                 <td>
-                  <code>{{ step.name }}</code>
+                  <code class="font-mono">{{ step.name }}</code>
                 </td>
-                <td class="text-right">{{ step.durationMs }} ms</td>
+                <td class="text-right font-mono" style="font-variant-numeric: tabular-nums">
+                  {{ step.durationMs }} ms
+                </td>
               </tr>
             </tbody>
           </v-table>
 
           <div v-if="analysis.links && analysis.links.length">
-            <h4 class="text-subtitle-2 font-weight-bold mb-2">Bağlantı Kaynakları</h4>
-            <ul class="pl-5 text-body-2" style="font-size: 0.89rem">
+            <h4 class="fs-mono-label mb-2">Bağlantı Kaynakları</h4>
+            <ul class="pl-5 text-body-2">
               <li v-for="(lnk, i) in analysis.links" :key="i" class="mb-1">
-                <code>{{ lnk.url }}</code> → <strong>{{ linkSourceLabel(lnk.source) }}</strong>
+                <code class="font-mono">{{ lnk.url }}</code> →
+                <strong>{{ linkSourceLabel(lnk.source) }}</strong>
                 <span v-if="lnk.source">
-                  (<code>{{ lnk.source }}</code
+                  (<code class="font-mono">{{ lnk.source }}</code
                   >)</span
                 >
               </li>
@@ -105,22 +118,24 @@ async function copyText(key, value) {
         </template>
 
         <template v-else-if="mode === 'complaint' && complaint">
-          <div class="d-flex flex-wrap ga-4 mb-4 text-body-2" style="font-size: 0.89rem">
+          <div class="d-flex flex-wrap ga-4 mb-4 text-body-2">
             <div>
-              <strong>İhbar Numarası (complaintNo):</strong>
-              <code>{{ complaint.complaintNo || '—' }}</code>
+              <span class="fs-mono-label d-block">İhbar Numarası</span>
+              <code class="font-mono">{{ complaint.complaintNo || '—' }}</code>
             </div>
             <div>
-              <strong>Kategori:</strong> <code>{{ complaint.category }}</code>
+              <span class="fs-mono-label d-block">Kategori</span>
+              <code class="font-mono">{{ complaint.category }}</code>
             </div>
-            <div><strong>Oluşturulma:</strong> {{ formatDate(complaint.createdAt) }}</div>
+            <div>
+              <span class="fs-mono-label d-block">Oluşturulma</span>
+              <span class="font-mono">{{ formatDate(complaint.createdAt) }}</span>
+            </div>
           </div>
 
           <div v-if="complaint.statusHistory?.length" class="mb-4">
-            <h4 class="text-subtitle-2 font-weight-bold mb-2">
-              Durum Geçmişi Zaman Damgaları (statusHistory)
-            </h4>
-            <v-table density="compact" class="border rounded">
+            <h4 class="fs-mono-label mb-2">Durum Geçmişi Zaman Damgaları</h4>
+            <v-table density="compact">
               <thead>
                 <tr>
                   <th scope="col">Durum</th>
@@ -135,11 +150,13 @@ async function copyText(key, value) {
                   :key="`${entry.status}-${entry.at}-${idx}`"
                 >
                   <td>
-                    <code>{{ tr.complaintStatuses[entry.status] || entry.status }}</code>
+                    <code class="font-mono">
+                      {{ tr.complaintStatuses[entry.status] || entry.status }}
+                    </code>
                   </td>
-                  <td>{{ formatDate(entry.at) }}</td>
+                  <td class="font-mono">{{ formatDate(entry.at) }}</td>
                   <td>
-                    <code>{{ entry.at }}</code>
+                    <code class="font-mono">{{ entry.at }}</code>
                   </td>
                   <td>{{ entry.note || '—' }}</td>
                 </tr>
@@ -148,44 +165,71 @@ async function copyText(key, value) {
           </div>
 
           <div class="mb-4">
-            <div class="d-flex align-center justify-space-between mb-1">
-              <h4 class="text-subtitle-2 font-weight-bold">Ham SOAP İstek Zarfı (request)</h4>
+            <div class="d-flex align-center justify-space-between mb-2">
+              <h4 class="fs-mono-label mb-0">Ham SOAP İstek Zarfı (request)</h4>
               <v-btn
                 v-if="complaint.rawSoapEnvelope?.request"
                 size="small"
                 variant="outlined"
+                rounded="sm"
                 prepend-icon="mdi-content-copy"
                 @click="copyText('req', complaint.rawSoapEnvelope.request)"
               >
                 {{ copiedKey === 'req' ? 'Kopyalandı' : tr.buttons.copy }}
               </v-btn>
             </div>
-            <pre
-              class="pa-3 rounded border bg-background overflow-x-auto"
-              style="font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere"
-              >{{ complaint.rawSoapEnvelope?.request || 'İstek zarfı yok' }}</pre>
+            <pre class="fs-code-block pa-3">{{
+              complaint.rawSoapEnvelope?.request || 'İstek zarfı yok'
+            }}</pre>
           </div>
 
           <div>
-            <div class="d-flex align-center justify-space-between mb-1">
-              <h4 class="text-subtitle-2 font-weight-bold">Ham SOAP Yanıt Zarfı (response)</h4>
+            <div class="d-flex align-center justify-space-between mb-2">
+              <h4 class="fs-mono-label mb-0">Ham SOAP Yanıt Zarfı (response)</h4>
               <v-btn
                 v-if="complaint.rawSoapEnvelope?.response"
                 size="small"
                 variant="outlined"
+                rounded="sm"
                 prepend-icon="mdi-content-copy"
                 @click="copyText('res', complaint.rawSoapEnvelope.response)"
               >
                 {{ copiedKey === 'res' ? 'Kopyalandı' : tr.buttons.copy }}
               </v-btn>
             </div>
-            <pre
-              class="pa-3 rounded border bg-background overflow-x-auto"
-              style="font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere"
-              >{{ complaint.rawSoapEnvelope?.response || 'Kurumdan yanıt alınamadı' }}</pre>
+            <pre class="fs-code-block pa-3">{{
+              complaint.rawSoapEnvelope?.response || 'Kurumdan yanıt alınamadı'
+            }}</pre>
           </div>
         </template>
       </v-expansion-panel-text>
     </v-expansion-panel>
   </v-expansion-panels>
 </template>
+
+<style scoped>
+.fs-tech-panel {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--ring) !important;
+  border-radius: var(--r-xl) !important;
+}
+
+.fs-tech-title {
+  color: var(--ink);
+  font-family: var(--f-display);
+}
+
+.fs-code-block {
+  font-family: var(--f-mono);
+  font-size: var(--fs-2);
+  line-height: 1.55;
+  background: var(--tint);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+</style>

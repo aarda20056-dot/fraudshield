@@ -28,6 +28,34 @@ pre,
   font-family: var(--f-mono);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fs-mono-label {
+  font-family: var(--f-mono);
+  font-size: var(--fs-1);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.fs-topbar {
+  background-color: var(--bg) !important;
+  color: var(--ink) !important;
+  border-bottom: 1px solid var(--rule) !important;
+  box-shadow: none !important;
+}
+
 .v-card {
   box-shadow: var(--ring);
   border-radius: var(--r-xl);
@@ -40,6 +68,36 @@ pre,
 
 .v-app-bar {
   border-bottom: 1px solid var(--rule);
+}
+
+.v-table,
+.v-data-table {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  border-radius: var(--r-xl);
+  box-shadow: var(--ring);
+}
+
+.v-table thead th,
+.v-data-table thead th {
+  background-color: var(--tint) !important;
+  color: var(--ink-3) !important;
+  font-family: var(--f-mono) !important;
+  font-size: var(--fs-1) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid var(--rule-2) !important;
+}
+
+.v-table tbody td,
+.v-data-table tbody td {
+  border-bottom: 1px solid var(--rule) !important;
+}
+
+.v-table tbody tr:hover td,
+.v-data-table tbody tr:hover td {
+  background-color: var(--navy-soft);
 }
 
 :focus-visible {

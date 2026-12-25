@@ -9,9 +9,9 @@ describe('RiskIndicator', () => {
 
   it('renders low, medium, and high risk levels with Turkish labels, sentences, colors, and icons', () => {
     const expectedStyles = {
-      low: { color: 'success', bg: 'rgb(220, 252, 231)', icon: 'mdi-shield-check' },
-      medium: { color: 'warning', bg: 'rgb(254, 249, 195)', icon: 'mdi-alert' },
-      high: { color: 'error', bg: 'rgb(254, 226, 226)', icon: 'mdi-shield-alert' },
+      low: { color: 'success', icon: 'mdi-shield-check' },
+      medium: { color: 'warning', icon: 'mdi-alert' },
+      high: { color: 'error', icon: 'mdi-shield-alert' },
     }
 
     for (const [level, expected] of Object.entries(expectedStyles)) {
@@ -24,7 +24,8 @@ describe('RiskIndicator', () => {
 
       const output = wrapper.find('output')
       expect(output.exists()).toBe(true)
-      expect(output.element.style.backgroundColor).toBe(expected.bg)
+      expect(output.classes()).toContain(`fs-risk--${level}`)
+      expect(output.attributes('data-risk-level')).toBe(level)
 
       const progress = wrapper.findComponent({ name: 'VProgressLinear' })
       expect(progress.props('color')).toBe(expected.color)
