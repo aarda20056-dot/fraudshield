@@ -116,4 +116,4 @@ Her satırdan sonra servis yeniden başlatılır ve `GET /health` denetlenir.
 
 | Açılan issue | Öncelik | Sahibi | Durum |
 |---|---|---|---|
-| Bildirimler ekranı: davet bildirimindeki uzun bağlantı satır kırmıyor; metin kartın dışına taşıyor, "İncele" ve "Okundu işaretle" düğmeleri 1280 px'te hiç görünmüyor, 1920 px'te kırpılıyor ([görüntü](evidence/e2e/05-ekran/d2-bildirim-merkezi.png)). "Tümünü okundu say" çalışıyor | minor | Kişi 5 | issue numarası bekliyor |
+| [#239](https://github.com/aarda20056-dot/fraudshield/issues/239) Bildirimler ekranı: davet bildirimindeki uzun bağlantı satır kırmıyor; metin kartın dışına taşıyor, "İncele" ve "Okundu işaretle" düğmeleri 1280 px'te hiç görünmüyor, 1920 px'te kırpılıyor ([görüntü](evidence/e2e/05-ekran/d2-bildirim-merkezi.png)). "Tümünü okundu say" çalışıyor | minor | Kişi 5 | açık |
