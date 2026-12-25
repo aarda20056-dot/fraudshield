@@ -43,6 +43,15 @@ h3,
   min-height: 48px;
 }
 
+.v-pagination {
+  max-width: 100%;
+}
+
+.v-pagination__list {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

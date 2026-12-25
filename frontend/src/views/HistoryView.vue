@@ -311,7 +311,8 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         <v-pagination
           :model-value="currentPage"
           :length="totalPages"
-          :total-visible="5"
+          :total-visible="mdAndUp ? 5 : 3"
+          :density="mdAndUp ? 'default' : 'compact'"
           @update:model-value="changePage"
         />
       </div>
