@@ -142,4 +142,16 @@ Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin ken
 - Gateway tarafı gRPC kanıtı: gerçek modelle `/health` ve gateway ↔ ml-service log eşleşmesi; gerçek modelle `steps[]` dosyası (S3, S6; K2-10, #215).
 - SOA raporunda gerçek kip ve canlı hata kanıtları, canlı kip ekranı ve tarayıcı ağ kaydı (S4, S6; K2-12, #217).
 
-Gizli bilgi taraması 2026-12-18'de bir kez yapıldı (depo public yapılmadan önce): çalışma ağacında, 547 commit'lik git geçmişinde, PR, issue ve yorumlarda API anahtarı, gerçek parola ya da gerçek kişisel veri bulunmadı. Teslimden önce yeniden yapılacak.
+Gizli bilgi taraması 2026-12-18'de depo public yapılmadan önce, 2026-12-26'da ikinci kez yapıldı (`main` b04010c). İkinci tarama gitleaks 8.30.1, ek desenler ve yerel `.env` değerlerinin birebir aranmasıyla yürütüldü:
+
+| Taranan | Sonuç |
+|---|---|
+| `main` çalışma ağacı | gitleaks 17 eşleşme; hepsi sözleşme örneği, test sabiti ya da silinmiş yerel test yığınının belirteci |
+| Bütün dalların git geçmişi (719 commit, 1.939 metin dosyası sürümü) | gitleaks 27 eşleşme; aynı türden örnek değerler |
+| 88 issue ve 143 PR'ın metinleri, yorumları ve incelemeleri | 0 eşleşme |
+| Google (Safe Browsing), GitHub, AWS, Slack ve LLM anahtarı, özel anahtar desenleri | 0 |
+| Taramanın yapıldığı makinedeki `.env` parolaları ve `JWT_SECRET` | geçmişte ve GitHub metinlerinde yok; `.env` hiç commit'lenmemiş |
+| Geçerli T.C. kimlik no, IBAN | 0; telefonlar örnek ya da seed'in ürettiği numara, dosyalardaki e-postalar örnek alan adlarında (commit yazar adresleri git gereği herkese açık) |
+| `main`'deki 25 görüntü (gözle) | parola ya da anahtar yok; `mongo/01-setup/04-compass-connected.png` arka plandaki pencereyi de gösteriyor, kırpılması önerilir (Kişi 4) |
+
+Kapsam dışı: diğer üyelerin `.env` değerleri (herkes kendi makinesinde arar), issue düzenleme geçmişi, Actions günlükleri. `v1.0` etiketinden hemen önce, o güne dek eklenenler için yeniden yapılacak.
