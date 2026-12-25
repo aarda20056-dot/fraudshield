@@ -48,7 +48,7 @@ Her koşuda (`--reference-only` dahil) oluşur ya da güncellenir. Giriş bilgil
 | `roles` | [`docs/api-conventions.md`](../../docs/api-conventions.md) §4 tablosu koşu anında okunur: `user` 21, `admin` 26 izin. Ayrıştırma `gateway/test/helpers.js` ile aynıdır; test `seed-dev-roles.mongosh.js` listesiyle de karşılaştırır. |
 | `settings` | `risk.mediumThreshold` = 40, `risk.highThreshold` = 70 (#104'ün okuduğu anahtarlar). Var olan değer ezilmez; `--reset` ile 40/70'e döner. |
 | `scam_categories` | 3 seviye, 27 düğüm. Kalıp dosyasındaki altı `categorySlug` ve `other` yapraktır (`ancestors[]` + `parentId`). |
-| `scam_patterns` | [`services/ml-service/patterns/scam_patterns.json`](../../services/ml-service/patterns/scam_patterns.json), alanlar değiştirilmeden (`replaceOne`). Belge sayısı = dosyadaki kayıt sayısı (24). |
+| `scam_patterns` | [`services/ml-service/patterns/scam_patterns.json`](../../services/ml-service/patterns/scam_patterns.json), alanlar değiştirilmeden (`replaceOne`). Belge sayısı = dosyadaki kayıt sayısı (sabit değil; dosya büyüdükçe artar, `isActive: false` kayıtlar dahil). |
 | `notification_templates` | Kişi 3'ün `services/notification/templates/notification-templates.json` dosyası (#117). Tek kaynak bu dosyadır; seed ayrı kopya tutmaz. |
 | `education_contents` | `data/education-contents.json`, 10 içerik. |
 | `blacklisted_domains` | 15 alan adı, eTLD+1 (`.example` / `.test`), `source: 'seed'`, `expiresAt` ve `urlHash` yok: TTL seed kayıtlarını silmez (#105). |

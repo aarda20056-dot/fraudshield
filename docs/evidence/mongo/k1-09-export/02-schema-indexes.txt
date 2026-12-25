@@ -1,0 +1,31 @@
+# K1-09: Kişi 4'ün şema ve indeksleri, aktarım alanlarıyla karşılaştırma (2026-12-18T16:24Z)
+# Okuma admin kullanıcısıyla: ml_service rolünde listIndexes ve listCollections yetkisi yok (en az yetki, K4-11); aktarımın kendisi ml_service ile (01-export-crud.txt).
+
+$ mongosh -u admin fraudshield --quiet --eval 'db.training_samples.getIndexes().forEach(i => print(JSON.stringify({name:i.name,key:i.key,unique:!!i.unique})))'
+{"name":"_id_","key":{"_id":1},"unique":false}
+{"name":"textHash_1","key":{"textHash":1},"unique":true}
+{"name":"label_1_split_1","key":{"label":1,"split":1},"unique":false}
+(çıkış kodu 0)
+
+$ mongosh -u admin fraudshield --quiet --eval 'db.model_versions.getIndexes().forEach(i => print(JSON.stringify({name:i.name,key:i.key,unique:!!i.unique,partial:i.partialFilterExpression||null})))'
+{"name":"_id_","key":{"_id":1},"unique":false,"partial":null}
+{"name":"isActive_1_single_active","key":{"isActive":1},"unique":true,"partial":{"isActive":true}}
+{"name":"version_1","key":{"version":1},"unique":true,"partial":null}
+(çıkış kodu 0)
+
+$ mongosh -u admin fraudshield --quiet --eval 'db.getCollectionInfos({name:{$in:["training_samples","model_versions"]}}).forEach(c => print(JSON.stringify({name:c.name, required:c.options.validator.$jsonSchema.required, fields:Object.keys(c.options.validator.$jsonSchema.properties)})))'
+{"name":"model_versions","required":["version","algorithm","datasetVersion","metrics","isActive","trainedAt"],"fields":["version","algorithm","hyperparams","datasetVersion","datasetHash","classCounts","metrics","isActive","trainedAt"]}
+{"name":"training_samples","required":["text","label","source","split","datasetVersion","textHash"],"fields":["sampleId","text","label","source","sourceUrl","templateId","split","datasetVersion","textHash","createdAt"]}
+(çıkış kodu 0)
+
+## Karşılaştırma
+
+| Beklenen (kart) | Veritabanında | Aktarım |
+|---|---|---|
+| `textHash` benzersiz | `textHash_1`, unique | upsert anahtarı `textHash` |
+| `label` + `split` bileşik | `label_1_split_1` | `--verify` ve `$group` bu alanlarla |
+| `version` benzersiz | `version_1`, unique | upsert anahtarı `version` |
+| `isActive: true` için kısmi benzersiz | `isActive_1_single_active`, unique, partial `{isActive: true}` | `--activate` önce eskiyi pasif yapar |
+| Zorunlu alanlar | doğrulayıcının `required` listesi | aktarılan her belgede var (doğrulayıcı reddetmedi: 5.019 belge, 1 model) |
+
+Fark yok; Kişi 4'e bildirilecek eksik bulunmadı. Aktarımın doğrulayıcıda tanımlı olmayan ek alanları (`model_versions.sklearnVersion`, `metrics.split`, `metrics.fraudRecall`, `metrics.val`, `perClass[].support`) şemanın `additionalProperties` kullanmama kuralıyla uyumlu (`db/init/01-collections.js` başı).

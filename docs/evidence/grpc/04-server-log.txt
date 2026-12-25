@@ -1,0 +1,32 @@
+# K1-08: ml-service sunucu logu, MODEL_BACKEND=real (2026-12-18T16:12Z). Mesaj metni ve gönderen loga yazılmaz; message_id 03-classify-15-demo.txt ile aynı.
+
+$ docker compose logs --no-log-prefix ml-service | grep -E '"start"|k108-demo'  (açılış satırı ve 15 demo isteği)
+{"event": "start", "port": 50051, "model_backend": "real", "model_version": "v1.0", "warmup_ms": 9.6, "patterns": 70, "pattern_source": "mongodb:scam_patterns"}
+{"event": "classify", "message_id": "k108-demo-01", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 0, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 4.7}
+{"event": "classify", "message_id": "k108-demo-02", "channel": "whatsapp", "status": "OK", "label": "normal", "risk_score": 3, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 3.1}
+{"event": "classify", "message_id": "k108-demo-03", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 1, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.5}
+{"event": "classify", "message_id": "k108-demo-04", "channel": "email", "status": "OK", "label": "normal", "risk_score": 4, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.4}
+{"event": "classify", "message_id": "k108-demo-05", "channel": "sms", "status": "OK", "label": "advertisement", "risk_score": 0, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.0}
+{"event": "classify", "message_id": "k108-demo-06", "channel": "sms", "status": "OK", "label": "advertisement", "risk_score": 1, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.2}
+{"event": "classify", "message_id": "k108-demo-07", "channel": "email", "status": "OK", "label": "advertisement", "risk_score": 1, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.3}
+{"event": "classify", "message_id": "k108-demo-08", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 4, "truncated": false, "duration_ms": 2.6}
+{"event": "classify", "message_id": "k108-demo-09", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 2, "truncated": false, "duration_ms": 2.5}
+{"event": "classify", "message_id": "k108-demo-10", "channel": "whatsapp", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 2, "truncated": false, "duration_ms": 4.3}
+{"event": "classify", "message_id": "k108-demo-11", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 3, "truncated": false, "duration_ms": 2.3}
+{"event": "classify", "message_id": "k108-demo-12", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 4, "truncated": false, "duration_ms": 2.2}
+{"event": "classify", "message_id": "k108-demo-13", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 2, "truncated": false, "duration_ms": 4.1}
+{"event": "classify", "message_id": "k108-demo-14", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 2, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.9}
+{"event": "classify", "message_id": "k108-demo-15", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 48, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.5}
+
+$ grpcurl -plaintext ml-service:50051 list
+fraudshield.v1.ClassifierService
+grpc.health.v1.Health
+grpc.reflection.v1alpha.ServerReflection
+
+$ grpcurl -plaintext ml-service:50051 grpc.health.v1.Health/Check
+{
+  "status": "SERVING"
+}
+
+$ docker compose ps ml-service
+fraudshield-ml-service-1 Up 59 seconds (healthy)

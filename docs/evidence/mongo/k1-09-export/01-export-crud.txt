@@ -1,0 +1,239 @@
+# K1-09: training_samples ve model_versions CRUD kanıtı (2026-12-18T16:22Z)
+# Yazan ve okuyan: ml_service kullanıcısı (fs_ml_service rolü). Mesaj metni çıktıya alınmaz (projeksiyon text:0).
+# Güncelleme ve silme adımları sentetik bir örnekte (syn-000001) yapılır, sonunda örnek eski haline döner.
+
+## 1. Ekle (create): ilk aktarım 5.019 belge ekledi; aşağıdaki ikinci koşu kopya üretmez (upserted 0). Tek belgenin yeniden eklenmesi adım 4'te
+
+$ python -m training.export_to_mongo --samples data/processed/dataset_v1.csv
+{"datasetVersion": "dataset_v1", "rows": 5019, "upserted": 0, "modified": 0, "removed": 0}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'db.training_samples.countDocuments({datasetVersion:"dataset_v1"})'
+5019
+(çıkış kodu 0)
+
+## 2. Oku (read): sınıf × bölme ve tek belge
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.training_samples.aggregate([{$group:{_id:{label:"$label",split:"$split"},n:{$sum:1}}},{$sort:{"_id.label":1,"_id.split":1}}]).toArray())'
+[
+  {
+    _id: {
+      label: 'advertisement',
+      split: 'test'
+    },
+    n: 371
+  },
+  {
+    _id: {
+      label: 'advertisement',
+      split: 'train'
+    },
+    n: 1733
+  },
+  {
+    _id: {
+      label: 'advertisement',
+      split: 'val'
+    },
+    n: 374
+  },
+  {
+    _id: {
+      label: 'fraud',
+      split: 'test'
+    },
+    n: 24
+  },
+  {
+    _id: {
+      label: 'fraud',
+      split: 'train'
+    },
+    n: 207
+  },
+  {
+    _id: {
+      label: 'fraud',
+      split: 'val'
+    },
+    n: 24
+  },
+  {
+    _id: {
+      label: 'normal',
+      split: 'test'
+    },
+    n: 345
+  },
+  {
+    _id: {
+      label: 'normal',
+      split: 'train'
+    },
+    n: 1599
+  },
+  {
+    _id: {
+      label: 'normal',
+      split: 'val'
+    },
+    n: 342
+  }
+]
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.training_samples.findOne({sampleId:"syn-000001"},{_id:0,text:0}))'
+{
+  textHash: '6138677c32faa37c7183fd03ed0f83a34f151d5650eb72c98a0ea7474f657cc6',
+  createdAt: ISODate('2026-12-18T16:21:31.095Z'),
+  datasetVersion: 'dataset_v1',
+  label: 'fraud',
+  sampleId: 'syn-000001',
+  source: 'synthetic',
+  sourceUrl: null,
+  split: 'train',
+  templateId: 'kargo-01'
+}
+(çıkış kodu 0)
+
+## 3. Güncelle (update): --fix-label, sonra geri
+
+$ python -m training.export_to_mongo --fix-label syn-000001 advertisement
+{"sampleId": "syn-000001", "label": "advertisement", "modified": 1}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.training_samples.findOne({sampleId:"syn-000001"},{_id:0,sampleId:1,label:1}))'
+{
+  label: 'advertisement',
+  sampleId: 'syn-000001'
+}
+(çıkış kodu 0)
+
+$ python -m training.export_to_mongo --fix-label syn-000001 fraud
+{"sampleId": "syn-000001", "label": "fraud", "modified": 1}
+(çıkış kodu 0)
+
+## 4. Sil (delete): --delete, sonra aktarımla geri ekleme
+
+$ python -m training.export_to_mongo --delete syn-000001
+{"sampleId": "syn-000001", "deleted": 1}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'db.training_samples.countDocuments({datasetVersion:"dataset_v1"})'
+5018
+(çıkış kodu 0)
+
+$ python -m training.export_to_mongo --samples data/processed/dataset_v1.csv
+{"datasetVersion": "dataset_v1", "rows": 5019, "upserted": 1, "modified": 0, "removed": 0}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.training_samples.findOne({sampleId:"syn-000001"},{_id:0,sampleId:1,label:1,split:1,source:1}))'
+{
+  label: 'fraud',
+  sampleId: 'syn-000001',
+  source: 'synthetic',
+  split: 'train'
+}
+(çıkış kodu 0)
+
+## 5. model_versions: kayıt, etkinleştirme ve okuma
+
+$ python -m training.export_to_mongo --model models/v1.0/metadata.json
+{"version": "v1.0", "upserted": 0, "modified": 0}
+(çıkış kodu 0)
+
+$ python -m training.export_to_mongo --activate v1.0
+{"active": "v1.0", "deactivated": []}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.model_versions.find({},{_id:0}).toArray())'
+[
+  {
+    version: 'v1.0',
+    algorithm: 'TF-IDF (word + char_wb) + LogisticRegression',
+    classCounts: {
+      normal: 1599,
+      advertisement: 1733,
+      fraud: 207
+    },
+    datasetHash: 'ef1e1aa45e4a09dbfc647da44c32b98ddbf3703185f911a31f4000d7a9cde652',
+    datasetVersion: 'dataset_v1',
+    hyperparams: {
+      C: 10,
+      word_ngram: [
+        1,
+        2
+      ],
+      char_ngram: [
+        3,
+        5
+      ],
+      classWeight: 'balanced',
+      maxIter: 1000,
+      seed: 42
+    },
+    isActive: true,
+    metrics: {
+      split: 'test',
+      macroF1: 0.9048,
+      fraudRecall: 0.7083,
+      perClass: [
+        {
+          label: 'normal',
+          precision: 0.9885,
+          recall: 0.9942,
+          f1: 0.9913,
+          support: 345
+        },
+        {
+          label: 'advertisement',
+          precision: 0.9838,
+          recall: 0.9838,
+          f1: 0.9838,
+          support: 371
+        },
+        {
+          label: 'fraud',
+          precision: 0.7727,
+          recall: 0.7083,
+          f1: 0.7391,
+          support: 24
+        }
+      ],
+      confusionMatrix: [
+        [
+          343,
+          0,
+          2
+        ],
+        [
+          3,
+          365,
+          3
+        ],
+        [
+          1,
+          6,
+          17
+        ]
+      ],
+      val: {
+        macroF1: 0.9346,
+        fraudRecall: 0.7917
+      }
+    },
+    sklearnVersion: '1.9.1',
+    trainedAt: ISODate('2026-12-18T15:49:17.000Z')
+  }
+]
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'db.model_versions.countDocuments({isActive:true})'
+1
+(çıkış kodu 0)
+
+## 6. Doğrulama: CSV satırı = belge, sınıf × kaynak $group ile
+
+$ python -m training.export_to_mongo --verify data/processed/dataset_v1.csv
+{"datasetVersion": "dataset_v1", "csvRows": 5019, "documents": 5019, "classBySource": {"advertisement/collected": 18, "advertisement/turkish_sms": 2460, "fraud/collected": 107, "fraud/synthetic": 98, "fraud/turkish_sms": 50, "normal/collected": 69, "normal/turkish_sms": 2217}, "match": true}
+(çıkış kodu 0)

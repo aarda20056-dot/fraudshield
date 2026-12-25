@@ -20,6 +20,7 @@ export const useAnalysisStore = defineStore('analysis', () => {
   async function analyze({ text, sender, channel }) {
     const gen = guard.capture()
     loading.value = true
+    result.value = null
     error.value = null
     feedbackSubmitted.value = false
     feedbackError.value = null

@@ -325,7 +325,7 @@ watch(() => route.query, syncFromRoute, { immediate: true })
           :model-value="currentPage"
           :length="totalPages"
           :total-visible="mdAndUp ? 5 : 3"
-          density="comfortable"
+          :density="mdAndUp ? 'default' : 'compact'"
           @update:model-value="changePage"
         />
       </div>

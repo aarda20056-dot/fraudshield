@@ -56,6 +56,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (see .env.example)}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
       REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
+      # 429 RATE_LIMITED: login attempts per address and e-mail in 15 minutes,
+      # analyses per user in a minute; 0 turns a limit off.
+      LOGIN_RATE_LIMIT: ${LOGIN_RATE_LIMIT:-10}
+      ANALYZE_RATE_LIMIT: ${ANALYZE_RATE_LIMIT:-30}
       # No depends_on for link-check: when it is down the analysis goes on with
       # verdict "unknown" (docs/api-conventions.md §6).
       LINK_CHECK_URL: http://link-check:3001
@@ -82,7 +86,17 @@ services:
     environment:
       GRPC_PORT: "50051"
       MODEL_BACKEND: ${MODEL_BACKEND:-stub}
+      # real: model models/<MODEL_VERSION>/ altından (git dışı, salt okunur birim), kalıplar
+      # scam_patterns koleksiyonundan bir kez yüklenir; yüklenemezse süreç 1 ile çıkar ve
+      # restart ile yeniden dener (K1-08). gateway'deki MODEL_BACKEND ile aynı değişken.
+      MODEL_DIR: /models
+      MODEL_VERSION: ${MODEL_VERSION:-v1.0}
       MONGO_URI: ${MONGO_URI_ML_SERVICE:?set MONGO_URI_ML_SERVICE in .env (see .env.example)}
+    volumes:
+      - ./services/ml-service/models:/models:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
     healthcheck:
       # grpc.health.v1 sorgusu (app/healthcheck.py): SERVING değilse çıkış kodu 1.
       test: ["CMD", "python", "-m", "app.healthcheck"]

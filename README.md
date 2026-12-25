@@ -54,7 +54,7 @@ docker compose ps                    # ikisi de "healthy" olmalı
 - Uygulama servisleri `docker compose up -d --build --wait <servisler>` ile kalkar; ör. `docker compose up -d --build --wait mongo mailpit gateway link-check`. Her uygulama servisinin sağlık denetimi vardır, `--wait` hepsi "healthy" olana kadar bekler.
 - **Geliştirme kipi** (gateway ve link-check): `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch gateway link-check`. Kaydedilen kaynak dosya konteynere kopyalanır ve süreç `node --watch` ile yeniden başlar; Windows'ta da çalışır. Ayrıntı dosyanın başında.
 - Ana makineye yalnız 5173, 8080, 50051, 8001, 27017 (`MONGO_PORT`) ve 8025 açılır (hepsi `127.0.0.1`). 3001 (link-check), 3002 (notification) ve 1025 (SMTP) iç ağda kalır.
-- Kipler `.env` içindeki `MODEL_BACKEND` (`real` | `stub`), `SAFE_BROWSING_MODE` (`live` | `mock`) ve `VITE_USE_MOCKS` (`true` | `false`) ile seçilir. Demo ve kanıtlar `real`, `live`, `false` ile alınır.
+- Kipler `.env` içindeki `MODEL_BACKEND` (`real` | `stub`), `SAFE_BROWSING_MODE` (`live` | `mock`) ve `VITE_USE_MOCKS` (`true` | `false`) ile seçilir. Demo ve kanıtlar için `docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait` komutu bu üç kipi `real`, `live` ve `false` olarak sabitler. Önce `.env` içinde `SAFE_BROWSING_API_KEY` değerini ve `services/ml-service/models/<MODEL_VERSION>/` altında model dosyalarını hazırlayın.
 
 **Servis sahipleri için (Dockerfile ve sağlık denetimi):**
 

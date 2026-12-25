@@ -38,6 +38,9 @@ function connectMongo(config) {
     appName: 'fraudshield-gateway',
     serverSelectionTimeoutMS: 2_000,
     connectTimeoutMS: 2_000,
+    // The dashboard loads four stats endpoints alongside notifications and health.
+    // Keep connections ready for that burst instead of opening them on its path.
+    minPoolSize: 6,
     waitQueueTimeoutMS: 2_000,
     socketTimeoutMS: 10_000,
   });
@@ -93,6 +96,7 @@ function main() {
           { eventType: 'HIGH_RISK_DETECTED', userId, payload },
           { requestId: req.id },
         );
+        req.log.info({ recipientCount, path: '/internal/notifications' }, 'risk notification completed');
         return recipientCount > 0;
       } catch {
         req.log.warn('risk notification unavailable');

@@ -165,3 +165,11 @@ def test_main_warns_for_csv_outside_data_dir_but_still_checks(tmp_path, capsys, 
     captured = capsys.readouterr()
     assert "UYARI" in captured.err and "commit" in captured.err
     assert "Sonuç: hata yok" in captured.out
+
+
+def test_sample_id_accepts_collected_fraud_prefix():
+    """K1-05: dışarıdan toplanan fraud örneklerinin numarası 'fr-' ile başlar."""
+    for sample_id in ("tsc-000731", "fr-000001", "neg-000001", "syn-000001"):
+        assert not check_labels.row_errors(check_labels.Row(2, sample_id, "metin", "fraud"), {})
+    for sample_id in ("fr-0001", "xx-000001", "tsc-fr-000001"):
+        assert check_labels.row_errors(check_labels.Row(2, sample_id, "metin", "fraud"), {})

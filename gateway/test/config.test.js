@@ -14,6 +14,16 @@ test('defaults apply when only the required variables are set', () => {
   assert.equal(config.corsOrigin, 'http://localhost:5173');
   assert.equal(config.logLevel, 'info');
   assert.match(config.openapiPath, /contracts[\\/]openapi[\\/]gateway\.yaml$/);
+  assert.equal(config.loginRateLimit, 10);
+  assert.equal(config.analyzeRateLimit, 30);
+});
+
+test('the rate limits can be changed or turned off with 0, but not set below 0', () => {
+  const config = loadConfig({ JWT_SECRET: SECRET, LOGIN_RATE_LIMIT: '5', ANALYZE_RATE_LIMIT: '0' });
+  assert.equal(config.loginRateLimit, 5);
+  assert.equal(config.analyzeRateLimit, 0);
+  assert.throws(() => loadConfig({ JWT_SECRET: SECRET, LOGIN_RATE_LIMIT: '-1' }), /LOGIN_RATE_LIMIT/);
+  assert.throws(() => loadConfig({ JWT_SECRET: SECRET, ANALYZE_RATE_LIMIT: 'many' }), /ANALYZE_RATE_LIMIT/);
 });
 
 test('values are read from the environment map and the result is frozen', () => {

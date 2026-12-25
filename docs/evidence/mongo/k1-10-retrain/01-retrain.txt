@@ -1,0 +1,189 @@
+# K1-10: onaylı geri bildirimle yeniden eğitim (2026-12-18T16:35Z)
+# Yerel yığın: mongo + ml-service (MODEL_BACKEND=real, v1.0) + gateway (yerel node). Veritabanı: npm run seed -- --reset --reference-only (temiz user_feedback).
+# Deneme mesajları bu kanıt için yazıldı; veri setine ve git'e girmez. Metinler aşağıda yazılmaz, yalnız sıra numarası.
+
+## 1. Geri bildirim: kullanıcı (demo.korunan) 15 mesajı analiz ettirip düzeltme önerir
+
+m01  model=advertisement öneri=normal        → POST /messages/:id/feedback 201
+m02  model=fraud         öneri=normal        → POST /messages/:id/feedback 201
+m03  model=fraud         öneri=normal        → POST /messages/:id/feedback 201
+m04  model=advertisement öneri=normal        → POST /messages/:id/feedback 201
+m05  model=fraud         öneri=normal        → POST /messages/:id/feedback 201
+m06  model=fraud         öneri=normal        → POST /messages/:id/feedback 201
+m07  model=advertisement öneri=normal        → POST /messages/:id/feedback 201
+m08  model=advertisement öneri=fraud         → POST /messages/:id/feedback 201
+m09  model=advertisement öneri=fraud         → POST /messages/:id/feedback 201
+m10  model=normal        öneri=advertisement → POST /messages/:id/feedback 201
+m11  model=fraud         öneri=advertisement → POST /messages/:id/feedback 201
+m12  model=advertisement öneri=normal        → POST /messages/:id/feedback 201
+m13  model=normal        öneri=fraud         → POST /messages/:id/feedback 201
+m14  model=normal        öneri=fraud         → POST /messages/:id/feedback 201
+m15  model=normal        öneri=advertisement → POST /messages/:id/feedback 201
+
+## 2. Admin (demo.admin) onay ucu: PATCH /admin/feedback/:id — 10 approved, 2 rejected, 3 pending kalır
+
+6b2560e2729bf09b0f0444f9  PATCH approved → 200
+6b2560e2729bf09b0f044503  PATCH approved → 200
+6b2560e3729bf09b0f04450c  PATCH approved → 200
+6b2560e3729bf09b0f044515  PATCH approved → 200
+6b2560e3729bf09b0f04451e  PATCH approved → 200
+6b2560e3729bf09b0f044527  PATCH approved → 200
+6b2560e3729bf09b0f044530  PATCH approved → 200
+6b2560e3729bf09b0f044539  PATCH approved → 200
+6b2560e3729bf09b0f044543  PATCH approved → 200
+6b2560e3729bf09b0f04454d  PATCH approved → 200
+6b2560e3729bf09b0f044557  PATCH rejected → 200
+6b2560e3729bf09b0f044560  PATCH rejected → 200
+6b2560e3729bf09b0f044569  (dokunulmadı, pending)
+6b2560e3729bf09b0f044572  (dokunulmadı, pending)
+6b2560e3729bf09b0f04457b  (dokunulmadı, pending)
+
+## 3. ml_service yetkileri: user_feedback okunur, messages ve users reddedilir
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.user_feedback.findOne({}, {_id:0, status:1, isCorrect:1, suggestedLabel:1}))'
+{
+  status: 'approved',
+  isCorrect: false,
+  suggestedLabel: 'normal'
+}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'db.messages.findOne({}, {_id:1})'
+MongoServerError: not authorized on fraudshield to execute command { find: "messages", filter: {}, projection: { _id: 1 }, limit: 1, lsid: { id: UUID("c2a56916-3b18-4499-9147-1d92dc4c81fe") }, $db: "fraudshield" }
+(çıkış kodu 1)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'db.users.insertOne({deneme:1})'
+MongoServerError: not authorized on fraudshield to execute command { insert: "users", documents: [ { deneme: 1, _id: ObjectId('6b2560e98b88bc8ecb441b33') } ], ordered: true, lsid: { id: UUID("147f8a12-28a4-4918-b443-6683742d8390") }, $db: "fraudshield" }
+(çıkış kodu 1)
+
+## 4. Başlangıç sayıları
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'const f=db.user_feedback.aggregate([{$group:{_id:{status:"$status",used:{$ifNull:["$usedInModelVersion","(yok)"]}},n:{$sum:1}}},{$sort:{"_id.status":1}}]).toArray().map(d=>d._id.status+"/"+d._id.used+": "+d.n).join(", "); print("user_feedback: "+f); print("training_samples source=feedback: "+db.training_samples.countDocuments({source:"feedback"})+", toplam: "+db.training_samples.countDocuments({})); print("model_versions: "+db.model_versions.find({},{_id:0,version:1,isActive:1,parentVersion:1,feedbackCount:1}).sort({version:1}).toArray().map(d=>JSON.stringify(d)).join(" "))'
+user_feedback: approved/(yok): 10, pending/(yok): 3, rejected/(yok): 2
+training_samples source=feedback: 0, toplam: 5019
+model_versions: {"version":"v1.0","isActive":true}
+(çıkış kodu 0)
+
+## 5. --dry-run: eğitir ve karşılaştırır, hiçbir şey yazmaz
+
+$ python -m training.retrain --dry-run
+{
+ "parentVersion": "v1.0",
+ "feedbackRead": 10,
+ "accepted": 10,
+ "conflicts": [],
+ "alreadyInSamples": [],
+ "emptyText": [],
+ "dryRun": true,
+ "version": "v1.1",
+ "trainSize": 3549,
+ "testSize": 740,
+ "promoted": false,
+ "blockedBy": [
+  "macroF1 0.9048 → 0.8847 (en çok 0.01 düşebilir)",
+  "fraudRecall 0.7083 → 0.6250 (en çok 0.01 düşebilir)"
+ ],
+ "result": "dry-run: veritabanına ve models/ altına yazılmadı"
+}
+| Ölçüt (test bölmesi) | v1.0 | v1.1 | Fark |
+|---|---|---|---|
+| macroF1 | 0.9048 | 0.8847 | -0.0201 |
+| fraudRecall | 0.7083 | 0.6250 | -0.0833 |
+| normal F1 | 0.9913 | 0.9885 | -0.0028 |
+| advertisement F1 | 0.9838 | 0.9838 | +0.0000 |
+| fraud F1 | 0.7391 | 0.6818 | -0.0573 |
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'const f=db.user_feedback.aggregate([{$group:{_id:{status:"$status",used:{$ifNull:["$usedInModelVersion","(yok)"]}},n:{$sum:1}}},{$sort:{"_id.status":1}}]).toArray().map(d=>d._id.status+"/"+d._id.used+": "+d.n).join(", "); print("user_feedback: "+f); print("training_samples source=feedback: "+db.training_samples.countDocuments({source:"feedback"})+", toplam: "+db.training_samples.countDocuments({})); print("model_versions: "+db.model_versions.find({},{_id:0,version:1,isActive:1,parentVersion:1,feedbackCount:1}).sort({version:1}).toArray().map(d=>JSON.stringify(d)).join(" "))'
+user_feedback: approved/(yok): 10, pending/(yok): 3, rejected/(yok): 2
+training_samples source=feedback: 0, toplam: 5019
+model_versions: {"version":"v1.0","isActive":true}
+(çıkış kodu 0)
+
+## 6. Gerçek koşu
+
+$ python -m training.retrain 
+{
+ "parentVersion": "v1.0",
+ "feedbackRead": 10,
+ "accepted": 10,
+ "conflicts": [],
+ "alreadyInSamples": [],
+ "emptyText": [],
+ "dryRun": false,
+ "version": "v1.1",
+ "trainSize": 3549,
+ "testSize": 740,
+ "promoted": false,
+ "blockedBy": [
+  "macroF1 0.9048 → 0.8847 (en çok 0.01 düşebilir)",
+  "fraudRecall 0.7083 → 0.6250 (en çok 0.01 düşebilir)"
+ ],
+ "result": "v1.1 kaydedildi, terfi etmedi (aktif sürüm değişmedi)",
+ "samplesWritten": 10
+}
+| Ölçüt (test bölmesi) | v1.0 | v1.1 | Fark |
+|---|---|---|---|
+| macroF1 | 0.9048 | 0.8847 | -0.0201 |
+| fraudRecall | 0.7083 | 0.6250 | -0.0833 |
+| normal F1 | 0.9913 | 0.9885 | -0.0028 |
+| advertisement F1 | 0.9838 | 0.9838 | +0.0000 |
+| fraud F1 | 0.7391 | 0.6818 | -0.0573 |
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'const f=db.user_feedback.aggregate([{$group:{_id:{status:"$status",used:{$ifNull:["$usedInModelVersion","(yok)"]}},n:{$sum:1}}},{$sort:{"_id.status":1}}]).toArray().map(d=>d._id.status+"/"+d._id.used+": "+d.n).join(", "); print("user_feedback: "+f); print("training_samples source=feedback: "+db.training_samples.countDocuments({source:"feedback"})+", toplam: "+db.training_samples.countDocuments({})); print("model_versions: "+db.model_versions.find({},{_id:0,version:1,isActive:1,parentVersion:1,feedbackCount:1}).sort({version:1}).toArray().map(d=>JSON.stringify(d)).join(" "))'
+user_feedback: approved/v1.1: 10, pending/(yok): 3, rejected/(yok): 2
+training_samples source=feedback: 10, toplam: 5029
+model_versions: {"version":"v1.0","isActive":true} {"version":"v1.1","parentVersion":"v1.0","feedbackCount":10,"isActive":false}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.training_samples.findOne({source:"feedback"}, {_id:0, text:0}))'
+{
+  textHash: '4fca0e86d33c30e0fc726776ecc3c10a939ce20ae0603642e4c32948a2871cd7',
+  createdAt: ISODate('2026-12-18T16:36:07.106Z'),
+  datasetVersion: 'feedback_v1.1',
+  feedbackId: ObjectId('6b2560e2729bf09b0f0444f9'),
+  label: 'normal',
+  sampleId: 'fb-6b2560e2729bf09b0f0444f9',
+  source: 'feedback',
+  sourceUrl: null,
+  split: 'train',
+  templateId: null
+}
+(çıkış kodu 0)
+
+## 7. İkinci koşu: yeni geri bildirim yok, kopya oluşmaz
+
+$ python -m training.retrain 
+{
+ "parentVersion": "v1.0",
+ "feedbackRead": 0,
+ "accepted": 0,
+ "conflicts": [],
+ "alreadyInSamples": [],
+ "emptyText": [],
+ "dryRun": false,
+ "result": "yeni geri bildirim yok, eğitim yapılmadı"
+}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'const f=db.user_feedback.aggregate([{$group:{_id:{status:"$status",used:{$ifNull:["$usedInModelVersion","(yok)"]}},n:{$sum:1}}},{$sort:{"_id.status":1}}]).toArray().map(d=>d._id.status+"/"+d._id.used+": "+d.n).join(", "); print("user_feedback: "+f); print("training_samples source=feedback: "+db.training_samples.countDocuments({source:"feedback"})+", toplam: "+db.training_samples.countDocuments({})); print("model_versions: "+db.model_versions.find({},{_id:0,version:1,isActive:1,parentVersion:1,feedbackCount:1}).sort({version:1}).toArray().map(d=>JSON.stringify(d)).join(" "))'
+user_feedback: approved/v1.1: 10, pending/(yok): 3, rejected/(yok): 2
+training_samples source=feedback: 10, toplam: 5029
+model_versions: {"version":"v1.0","isActive":true} {"version":"v1.1","parentVersion":"v1.0","feedbackCount":10,"isActive":false}
+(çıkış kodu 0)
+
+## Sonuç
+
+| Teslim ölçütü | Sonuç |
+|---|---|
+| 10 approved + 3 pending + 2 rejected ile tam 10 `source: feedback` belge | 10 (pending ve rejected'tan 0) |
+| Yeni `model_versions` kaydı | v1.1 (parentVersion v1.0, feedbackCount 10) |
+| Eski/yeni metrik tablosu ve terfi kuralı | tablo çıktıda; v1.1 terfi etmedi, v1.0 aktif kaldı |
+| `--dry-run` sayıları değiştirmez | 4. ve 5. adımdaki sayılar aynı |
+| 10 kayıtta `usedInModelVersion: v1.1`, diğer 5'te alan yok | approved/v1.1: 10, pending ve rejected: (yok) |
+| İkinci koşuda yeni `source: feedback` belge | 0 |
+
+Neden terfi etmedi: 10 düzeltmenin 7'si gerçek banka bildirimi biçiminde ve "normal" öneriyor. Bunlar eğitime girince test bölmesindeki 24 dolandırıcılık mesajından 2'si daha "normal"e kaydı (fraud recall 0,7083 → 0,6250). Eğitim sırasının etkisi yok: dataset_v1'in eğitim bölmesi CSV sırasıyla ve textHash sırasıyla eğitildiğinde iki model de 0,9048 / 0,7083 veriyor. Kural, onaylı ama az sayıdaki geri bildirimin bile modeli kötüleştirebileceği durumda aktif sürümü korudu.
+
+Deneme sonrası yerel veritabanı `npm run seed -- --reset` ile tam seed'e döndürüldü; `training_samples` (5.029) ve `model_versions` (v1.0 aktif, v1.1 pasif) seed'e dokunulmadığı için olduğu gibi kaldı.
