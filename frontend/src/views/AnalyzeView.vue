@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useAnalysisStore } from '@/stores/analysis.js'
 import PageHeader from '@/components/PageHeader.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
@@ -22,6 +22,14 @@ const channelOptions = [
   { title: tr.channels.whatsapp, value: 'whatsapp' },
   { title: tr.channels.email, value: 'email' },
 ]
+
+const analysisAnnouncement = computed(() => {
+  const res = analysisStore.result
+  if (!res) return ''
+  const riskLabel = tr.riskLevels[res.riskLevel]?.label || res.riskLevel
+  const typeLabel = tr.labels[res.label] || res.label
+  return `Analiz sonucu: ${riskLabel}, risk puanı ${res.riskScore} / 100. Mesaj türü: ${typeLabel}.`
+})
 
 async function pasteFromClipboard() {
   clipboardHint.value = ''
@@ -166,6 +174,16 @@ function handleReport() {
       :request-id="analysisStore.error.requestId || ''"
       @retry="submitAnalysis"
     />
+
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      class="d-sr-only"
+      data-testid="analysis-status-announcement"
+    >
+      {{ analysisAnnouncement }}
+    </div>
 
     <template v-if="analysisStore.result">
       <ResultCard

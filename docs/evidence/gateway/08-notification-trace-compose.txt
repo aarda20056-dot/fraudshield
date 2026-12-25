@@ -1,0 +1,25 @@
+K2-08 (#20) — İzole Compose teslim koşusu
+Taban: main 112c74ce + bu PR. MODEL_BACKEND=real, SAFE_BROWSING_MODE=live, demo seed.
+Demo aile daveti Mailpit üzerinden kabul edildi.
+
+source=safe_browsing, HTTP 200, message_id=6b27b5b526736ed827ee696d, requestId=8cdf2b87-eb48-42fb-a3bc-79223a3776e7
+modelVersion=v1.0, label=fraud, riskScore=100, riskLevel=high, familyNotified=True
+steps (ms): classify=17, link_check=351, reported_number=2, persist=20, notify=21
+Gateway logu: requestId=8cdf2b87-eb48-42fb-a3bc-79223a3776e7, path=/internal/notifications, recipientCount=1, msg="risk notification completed"
+messages ve analysis_results belgeleri message_id, denetim kaydı resource.id ve requestId ile doğrulandı.
+
+source=blacklist, HTTP 200, message_id=6b27b5b626736ed827ee6971, requestId=41c09e0f-c34a-43f3-905b-8aa55756ab02
+modelVersion=v1.0, label=fraud, riskScore=100, riskLevel=high, familyNotified=True
+steps (ms): classify=6, link_check=6, reported_number=2, persist=7, notify=11
+Gateway logu: requestId=41c09e0f-c34a-43f3-905b-8aa55756ab02, path=/internal/notifications, recipientCount=1, msg="risk notification completed"
+messages ve analysis_results belgeleri message_id, denetim kaydı resource.id ve requestId ile doğrulandı.
+
+MongoDB sayaçları (ilk analizden önce → iki analizden sonra → ML kapalı istekten sonra)
+messages: 50000 → 50002 → 50002
+analysis_results: 50000 → 50002 → 50002
+risk_events: 50000 → 50002 → 50002
+audit_logs: 2820 → 2822 → 2822
+daily_stats.totals.count toplamı: 50000 → 50002 → 50002
+503 ML_UNAVAILABLE, requestId=5e89bbe1-5449-49b5-9ee4-7fd771148610
+
+Gateway lint geçti. Gateway testleri: 497 geçti, 10 atlandı, 0 başarısız.
