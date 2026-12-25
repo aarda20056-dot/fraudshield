@@ -28,6 +28,7 @@ Taban REST yolu `/api/v1` (ör. `http://localhost:8080/api/v1`) olup kökteki `G
 | 16 | Admin Sistem Ayarları | `/admin/settings` | `AdminSettingsView.vue` | `admin` | `GET /admin/settings`, `PUT /admin/settings` |
 | 17 | Yetkisiz Erişim (403) | `/403` | `ForbiddenView.vue` | `user`, `admin` | — |
 | 18 | Sayfa Bulunamadı (404) | `/:pathMatch(.*)*` | `NotFoundView.vue` | Herkes | — |
+| 19 | Tanıtım Sayfası (`[K3-13]`) | `/` | `LandingView.vue` | Anonim (giriş yapmışsa `/analyze`) | — (uç çağırmaz; "Deneyin" modülü `components/landing/landingSamples.js` içindeki örnek veriyi gösterir) |
 
 ### Kökteki / Altyapı Uçları (35 REST ucu dışında)
 
@@ -90,6 +91,7 @@ Uygulama rolleri yalnızca JWT `role` alanındaki **`user`** ve **`admin`** değ
 
 | Ekran / Rota | Anonim | `user` | `admin` | Menü Öğesi (`AppLayout`) |
 |---|---|---|---|---|
+| `/` (tanıtım) | Görür | `/analyze`'a yönlenir | `/analyze`'a yönlenir | — (uygulama kabuğu olmadan, tam genişlikte çizilir) |
 | `/login`, `/register` | Görür | `/analyze`'a yönlenir | `/analyze`'a yönlenir | Giriş yokken üst çubuk |
 | `/analyze` | `/login` | Görür | Görür | **Mesaj Kontrol** (ana menü + mobil alt gezinme) |
 | `/history`, `/history/:id` | `/login` | Görür | Görür | **Geçmiş** (ana menü + mobil alt gezinme) |
@@ -127,6 +129,8 @@ Tasarım sistemi **Trust & Authority / Minimalism & Swiss Style** yaklaşımıyl
 - **Risk gösterimi:** `riskLevel` (`low`, `medium`, `high`) **asla ön yüzde hesaplanmaz**; her zaman gateway yanıtından okunur. Renk tek başına bilgi taşımaz; her seviyede **renk + ikon + sade Türkçe cümle** birlikte yer alır.
 - **Güvenlik (XSS & Oltalama):** Yapıştırılan mesaj metni asla `v-html` ile basılmaz; tespit edilen şüpheli bağlantılar asla tıklanabilir `<a>` yapılmaz (düz metin gösterilir).
 - **Klavye & Hareket:** Tüm etkileşimli öğelerde net odak halkası (`3 px solid #1E3A5F`, `outline-offset: 2 px`); `prefers-reduced-motion: reduce` desteklenir.
+
+> **Tanıtım sayfası istisnası (`[K3-13]`):** `/` rotasındaki tanıtım sayfası panelin tasarım dilini kullanmaz; kendi görsel dili vardır (koyu zemin, isteğe bağlı açık tema, `Geist` + `Geist Mono`, `16 px` taban, kaydırmaya bağlı hareketler). Bütün stilleri `.lp` köküne kapsamlıdır (`frontend/src/assets/landing/`) ve sayfadan çıkınca kök sınıflar (`html.fs-landing`) kaldırılır; panel ekranlarının puntosu, renkleri ve bu bölümdeki kurallar değişmez. Sayfa `prefers-reduced-motion: reduce` tercihine uyar ve Vuetify bileşeni kullanmaz.
 
 ### Tipografi Ölçeği (`Lexend` + `Source Sans 3`)
 

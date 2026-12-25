@@ -1,0 +1,623 @@
+/* hero: tam ekran; ortada karanlık çekirdek, iki yanda akan ışık. Kaydırınca çekirdeğe dalınır */
+.lp {
+  --nav-h: 4rem;
+}
+:where(.lp) .hero {
+  --dp: 0;
+  padding: 0 0 clamp(3rem, 6vw, 5rem);
+  margin-top: calc(var(--nav-h) * -1);
+  overflow-x: clip;
+}
+:where(.lp) .dive {
+  position: relative;
+  height: calc(100svh + 170vh);
+}
+:where(.lp) .dive-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 30% at 0 50%, rgba(194, 234, 224, 0.22), transparent 70%),
+    radial-gradient(60% 30% at 100% 50%, rgba(194, 234, 224, 0.22), transparent 70%), var(--bg);
+}
+:where(.lp) #hole {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: lp-heroFade 1.8s var(--ease) both;
+}
+:where(.lp) .grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(9, 8, 2, 0.55) 0.6px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: calc(0.38 - var(--dp));
+}
+:where(.lp) .anno {
+  position: absolute;
+  color: var(--ink-3);
+  line-height: 1.5;
+  pointer-events: none;
+  opacity: calc(1 - var(--dp) * 5);
+  animation: lp-heroFade 1.4s var(--ease) 0.7s both;
+}
+:where(.lp) .a-tl,
+:where(.lp) .a-tr {
+  top: calc(var(--nav-h) + 1.5rem);
+}
+:where(.lp) .a-bl,
+:where(.lp) .a-br {
+  bottom: 1.6rem;
+}
+:where(.lp) .a-tl,
+:where(.lp) .a-bl {
+  left: clamp(1rem, 3vw, 2.5rem);
+}
+:where(.lp) .a-tr,
+:where(.lp) .a-br {
+  right: clamp(1rem, 3vw, 2.5rem);
+  text-align: right;
+}
+@media (max-width: 980px) {
+  :where(.lp) .anno {
+    display: none;
+  }
+}
+:where(.lp) .hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: min(40rem, 100% - 2rem);
+  padding-top: calc(var(--nav-h) * 0.6);
+  transform-origin: 50% 40%;
+}
+:where(.lp) .hero.diving .hero-copy {
+  opacity: calc(1 - var(--dp) * 3.4);
+  filter: blur(calc(var(--dp) * 26px));
+  transform: perspective(620px) translateY(calc(var(--dp) * 4rem)) rotateX(calc(var(--dp) * -30deg))
+    scale(calc(1 - var(--dp) * 0.5));
+  will-change: transform, opacity, filter;
+}
+:where(.lp) .hero.dived .hero-copy {
+  visibility: hidden;
+}
+:where(.lp) .hero-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font: 500 1.6rem var(--f-display);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  animation: lp-heroFade 1.4s var(--ease) 0.2s both;
+}
+:where(.lp) .hero-mark svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+}
+:where(.lp) .hero .eyebrow {
+  margin-top: 0.8rem;
+  animation: lp-heroFade 1.4s var(--ease) 0.45s both;
+}
+:where(.lp) .hero h1 {
+  font-size: clamp(2.25rem, 4.4vw, 3.25rem);
+  line-height: 1.02;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin: 1.6rem 0 1.1rem;
+}
+:where(.lp) .hero h1 .hl {
+  background: none;
+  padding: 0;
+  margin: 0;
+  color: var(--navy);
+}
+:where(.lp) .hero h1 .hl::after {
+  display: inline-block;
+}
+:where(.lp) .hero .lead {
+  font-size: var(--fs-7);
+  max-width: 30rem;
+  color: var(--ink-3);
+  animation: lp-heroIn 0.9s var(--ease) 0.6s both;
+}
+:where(.lp) .hero-cta {
+  justify-content: center;
+  margin: 1.7rem 0 0;
+}
+:where(.lp) .hero .hero-cta {
+  animation: lp-heroIn 0.9s var(--ease) 0.7s both;
+}
+:where(.lp) .hero .btn-ghost {
+  background: rgba(21, 20, 15, 0.78);
+  backdrop-filter: blur(6px);
+}
+:where(.lp) .channels {
+  display: inline-grid;
+  grid-template-columns: auto 6.2rem;
+  align-items: center;
+  gap: 0 0.8rem;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--r-md);
+  background: #12110d;
+  box-shadow: var(--ring);
+  color: var(--ink);
+  text-align: left;
+  animation: lp-heroIn 0.9s var(--ease) 0.8s both;
+}
+:where(.lp) .channels em {
+  grid-area: 1/1;
+  font-style: normal;
+  color: var(--ink-3);
+}
+:where(.lp) .channels span {
+  grid-area: 1/2;
+  opacity: 0;
+  animation: lp-tick 7.5s var(--ease) infinite;
+}
+:where(.lp) .channels span:nth-of-type(2) {
+  animation-delay: 2.5s;
+}
+:where(.lp) .channels span:nth-of-type(3) {
+  animation-delay: 5s;
+}
+:where(.lp) .channels span::before {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 0;
+  background: var(--navy);
+}
+@keyframes lp-tick {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.16em);
+  }
+  7%,
+  30% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+  37%,
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: none;
+  }
+}
+@keyframes lp-heroIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes lp-heroFade {
+  0% {
+    opacity: 0;
+  }
+}
+@keyframes lp-charIn {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.16em);
+  }
+}
+/* başlıklar kelime kelime, bulanıklıktan netleşerek gelir */
+:where(.lp) .cw {
+  display: inline-block;
+}
+/* başlıkta dönen kelime: yuva genişliği geçerli kelimeye göre kayar, kelimeler bulanıklaşarak yer değiştirir */
+:where(.lp) .rot {
+  position: relative;
+  white-space: nowrap;
+  transition: width 0.55s var(--ease);
+}
+:where(.lp) .rot::before {
+  content: '\200b';
+}
+:where(.lp) .rw {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+:where(.lp) .rw.on0 {
+  opacity: 1;
+}
+:where(.lp) .rw.on {
+  opacity: 1;
+  animation: lp-rwIn 0.65s var(--ease) both;
+}
+:where(.lp) .rw.bye {
+  animation: lp-rwOut 0.45s ease both;
+}
+@keyframes lp-rwIn {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.16em);
+  }
+}
+@keyframes lp-rwOut {
+  0% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+.lp .hero h1.sp .cw,
+.lp .hero h1.sp .hl::after {
+  animation: lp-charIn 1s var(--ease) both;
+  animation-delay: calc(0.3s + var(--i, 4) * 80ms);
+}
+.lp .sp.rv {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.lp .sp.rv:not(.in) .cw {
+  opacity: 0;
+}
+.lp .sp.rv.in .cw {
+  animation: lp-charIn 0.9s var(--ease) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+/* genel beliriş ve dokunuş geçişleri */
+.lp .rv {
+  transform: translateY(24px);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--d, 0) * 70ms);
+}
+.lp .cell.rv {
+  transform: translateY(24px);
+}
+.lp .rv.in,
+.lp .cell.rv.in {
+  transform: none;
+}
+:where(.lp) .btn {
+  transition:
+    background-color 0.12s var(--ease-ui),
+    color 0.12s var(--ease-ui),
+    box-shadow 0.12s var(--ease-ui),
+    transform 0.12s var(--ease-ui);
+}
+:where(.lp) .btn-main:active,
+:where(.lp) .btn-ghost:active {
+  transform: scale(0.98);
+}
+:where(.lp) .btn > svg.arw {
+  transition: transform 0.2s var(--ease);
+}
+:where(.lp) .nav-links a,
+:where(.lp) .nav-in,
+:where(.lp) .foot nav a,
+:where(.lp) .faq summary {
+  transition: color 0.12s var(--ease-ui);
+}
+:where(.lp) .tour-s li {
+  transition: opacity 0.32s cubic-bezier(0, 0, 0.2, 1);
+}
+/* üst çubuk: hero üstünde saydam, dalış bitince buzlu */
+:where(.lp) .nav-pill {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+  transition:
+    background-color 0.26s var(--ease-ui),
+    border-color 0.26s var(--ease-ui);
+}
+:where(.lp) .nav.solid .nav-pill {
+  background: rgba(9, 8, 2, 0.72);
+  backdrop-filter: blur(16px);
+  border-bottom-color: var(--rule);
+}
+:where(.lp) .nav-pill::after {
+  opacity: 0;
+  transition: opacity 0.26s var(--ease-ui);
+}
+:where(.lp) .nav.solid .nav-pill::after {
+  opacity: 1;
+}
+@media (min-width: 901px) {
+  .lp .nav .brand {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.26s var(--ease-ui),
+      visibility 0s 0.26s;
+  }
+  .lp .nav.brandon .brand {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+@media (max-width: 900px) {
+  :where(.lp) .nav .nav-pill {
+    background: rgba(9, 8, 2, 0.72);
+    backdrop-filter: blur(16px);
+  }
+  :where(.lp) .hero-mark {
+    display: none;
+  }
+  :where(.lp) .hero .eyebrow {
+    margin-top: 0;
+  }
+  :where(.lp) .dive {
+    height: calc(100svh + 130vh);
+  }
+}
+/* telefon, dalışın sonunda karanlığın içinden yükselir */
+:where(.lp) .hero-stage {
+  position: relative;
+  z-index: 2;
+  margin-top: -80vh;
+  display: grid;
+  justify-items: center;
+}
+:where(.lp) .stage {
+  width: min(34rem, 100%);
+  text-align: left;
+  opacity: clamp(0, calc(var(--so, 1) * 2.2), 1);
+}
+@media (max-width: 900px) {
+  :where(.lp) .hero-stage {
+    margin-top: -62vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.lp) .dive {
+    height: auto;
+  }
+  :where(.lp) .dive-pin {
+    position: relative;
+  }
+  :where(.lp) .hero-stage {
+    margin-top: 2rem;
+  }
+  :where(.lp) .anno {
+    opacity: 1;
+  }
+  :where(.lp) .grain {
+    opacity: 0.38;
+  }
+}
+:where(.lp) .rings path {
+  stroke: rgba(194, 234, 224, 0.2);
+}
+:where(.lp) .rings path:nth-child(2) {
+  stroke: rgba(194, 234, 224, 0.13);
+}
+:where(.lp) .rings path:nth-child(3) {
+  stroke: rgba(194, 234, 224, 0.08);
+}
+/* telefon maketi açık kalır: içinde açık tema renkleri geçerli */
+:where(.lp) .ph {
+  --red-700: #b42318;
+  --red-900: #7a1a12;
+  --red-soft: #fdecea;
+  --red-line: #f3b4ae;
+  --mark: #ffe45c;
+  --mark-ink: #3b2f00;
+  --navy-up: #2c5088;
+}
+:where(.lp) .phone {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 60px 120px -40px rgba(194, 234, 224, 0.28),
+    0 40px 80px -30px rgba(0, 0, 0, 0.9);
+}
+:where(.lp) .sw i,
+:where(.lp) .ph-st i,
+:where(.lp) .ph-in {
+  border-radius: 99px;
+}
+:where(.lp) .float {
+  background: rgba(21, 20, 15, 0.9);
+  backdrop-filter: blur(8px);
+}
+/* telefon girişi: dalışın sonunda alttan yatık gelir, doğrulur, ekranı açılır (--so). Yerine oturunca (.live) mesaj taranır, ifadeler sırayla işaretlenir, sonuç ve yan kartlar ardı ardına gelir. Fare sahnenin üstündeyken telefon ve kartlar derinlikli eğilir (--px/--py) */
+:where(.lp) .phone {
+  transform: perspective(1500px) translateY(calc((1 - var(--so, 1)) * 7rem + var(--hp, 0) * -26px))
+    scale(calc(0.8 + var(--so, 1) * 0.2))
+    rotateX(calc((1 - var(--so, 1)) * 42deg + 6deg - var(--hp, 0) * 5deg - var(--py, 0) * 4deg))
+    rotateY(calc(-13deg + var(--hp, 0) * 11deg + var(--px, 0) * 7deg))
+    rotateZ(calc(1.5deg - var(--hp, 0) * 1.5deg - (1 - var(--so, 1)) * 5deg));
+}
+:where(.lp) .phone::after {
+  content: '';
+  position: absolute;
+  inset: 0.6rem;
+  border-radius: 2.45rem;
+  background: #05070b;
+  opacity: clamp(0, calc(2.6 - var(--so, 1) * 3), 1);
+  pointer-events: none;
+}
+:where(.lp) .ph::before {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  z-index: 4;
+  background: linear-gradient(
+    105deg,
+    transparent 44%,
+    rgba(255, 255, 255, 0.6) 50%,
+    transparent 56%
+  );
+  transform: translateX(-70%);
+  opacity: 0;
+  pointer-events: none;
+}
+:where(.lp) .stage.live .ph::before {
+  animation: lp-glint 1.3s var(--ease) 0.1s both;
+}
+@keyframes lp-glint {
+  0% {
+    transform: translateX(-70%);
+    opacity: 1;
+  }
+  99% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(70%);
+    opacity: 0;
+  }
+}
+.lp .stage:not(.live) .scan,
+.lp .stage:not(.live) .bub mark,
+.lp .stage:not(.live) .ph-ver {
+  animation: none;
+}
+.lp .stage:not(.live) .ph-ver {
+  opacity: 0;
+}
+:where(.lp) .stage.live .scan {
+  animation-delay: 0.35s;
+}
+:where(.lp) .stage.live .bub mark {
+  animation-delay: 1.7s;
+}
+:where(.lp) .stage.live .bub mark.l {
+  animation-delay: 1.4s;
+}
+:where(.lp) .stage.live .bub mark:last-of-type {
+  animation-delay: 1.95s;
+}
+:where(.lp) .stage.live .ph-ver {
+  animation-delay: 2.45s;
+}
+/* yan kartlar kaydırmaya bağlı: sahne ekranda yükseldikçe (--hp) üstteki, ortadaki, alttaki sırayla kendi yanından kayarak gelir; yukarı çıkınca aynı sırayla geri gider. --q her kartın 0–1 ilerlemesi, tekerlek sıçramalarında yumuşak aksın diye kayıtlı özellik */
+@property --q {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+:where(.lp) .stage .float {
+  opacity: calc(var(--q) * var(--so, 1));
+  scale: calc(0.9 + var(--q) * 0.1);
+  filter: blur(calc((1 - var(--q)) * 7px));
+  transition: --q 0.55s var(--ease);
+}
+:where(.lp) .stage .f1 {
+  --q: clamp(0, calc((var(--hp, 1) - 0.6) * 9), 1);
+  translate: calc(var(--px, 0) * -14px - (1 - var(--q)) * 36px)
+    calc(var(--hp, 0) * -46px + var(--py, 0) * -8px);
+}
+:where(.lp) .stage .f2 {
+  --q: clamp(0, calc((var(--hp, 1) - 0.73) * 9), 1);
+  translate: calc(var(--px, 0) * -22px + (1 - var(--q)) * 36px)
+    calc(var(--hp, 0) * -110px + var(--py, 0) * -12px);
+}
+:where(.lp) .stage .f3 {
+  --q: clamp(0, calc((var(--hp, 1) - 0.86) * 9), 1);
+  translate: calc(var(--px, 0) * -10px - (1 - var(--q)) * 36px)
+    calc(var(--hp, 0) * -74px + var(--py, 0) * -6px);
+}
+:where(.lp) .stage .rings {
+  translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 10px);
+}
+/* kalkan çizimi (JS kurar, .shv): marka kalkanının katmanlı teknik çizimi. İç içe hatlar telefon gelirken çizilir, iki hatta birer ışık döner, arada çentikli halka, içte kare noktalı ızgara, köşelerde kare düğümler. Renk vurgu rengidir, iki temada da kendiliğinden uyar. JS yoksa eski üç hat kalır */
+:where(.lp) .shv {
+  color: var(--navy);
+  overflow: visible;
+  -webkit-mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 76%, transparent 100%);
+}
+:where(.lp) .rings.shv {
+  width: 47rem;
+  opacity: 1;
+}
+:where(.lp) .stage .rings.shv {
+  -webkit-mask-image:
+    radial-gradient(closest-side, #000 76%, transparent 100%),
+    linear-gradient(#000 66%, transparent 84%);
+  mask-image:
+    radial-gradient(closest-side, #000 76%, transparent 100%),
+    linear-gradient(#000 66%, transparent 84%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+:where(.lp) .shv use {
+  fill: none;
+  stroke: currentColor;
+}
+:where(.lp) .shv .f {
+  fill: currentColor;
+  fill-opacity: 0.03;
+  stroke: none;
+}
+:where(.lp) .shv .r {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: calc(clamp(0, 1 - var(--so, 1) * 1.5 + var(--k, 0) * 0.2, 1) * 1000px);
+  stroke-opacity: calc(0.55 - var(--k, 0) * 0.17);
+}
+:where(.lp) .shv .t {
+  stroke-dasharray: 1.2 6.2;
+  stroke-opacity: 0.4;
+  opacity: var(--so, 1);
+  animation: lp-shTick 70s linear infinite;
+}
+:where(.lp) .shv .o {
+  stroke-dasharray: 70 930;
+  stroke-linecap: round;
+  opacity: var(--so, 1);
+  animation: lp-shOrb 11s linear infinite;
+}
+:where(.lp) .shv .o2 {
+  stroke-dasharray: 40 960;
+  stroke-opacity: 0.75;
+  animation-duration: 17s;
+  animation-direction: reverse;
+}
+:where(.lp) .shv .g {
+  opacity: calc(var(--so, 1) * 0.34);
+}
+:where(.lp) .shv .n {
+  fill: currentColor;
+  opacity: var(--so, 1);
+}
+:where(.lp) .shv .x {
+  stroke: currentColor;
+  stroke-opacity: 0.1;
+  stroke-width: 1;
+}
+@keyframes lp-shOrb {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+@keyframes lp-shTick {
+  to {
+    stroke-dashoffset: -74;
+  }
+}
+:where(.lp) .cta .sh.shv {
+  width: 32.3rem;
+  margin-left: -16.15rem;
+  bottom: -6.75rem;
+  opacity: 0.6;
+}
+@media (max-width: 980px) {
+  :where(.lp) .rings.shv {
+    width: 39rem;
+  }
+}

@@ -1,0 +1,186 @@
+/* ═════════════════════ AÇIK TEMA ═════════════════════
+   html.light: koyu temanın aynı tasarımı, renkleri açığa çevrilmiş hâli. Yerleşim, yazı, köşeler, hareketler ve dalış aynıdır; yalnızca kök belirteçler ve koyu katmandaki sabit renkler değişir.
+   Zemin sıcak kâğıt beyazı, yazı siyah, nane vurgu koyu naneye döner. Hero ışığı aynı tuvaldir, renkleri süzgeçle ters çevrilir. Alt bilgi (KALKAN ve gece sahnesi) iki temada da koyudur.
+   Üst çubuktaki ve prototip çubuğundaki düğme temayı değiştirir, seçim cihazda saklanır. */
+:where(.lp) .thm {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: var(--r-md);
+  color: var(--ink);
+  box-shadow: var(--ring);
+  transition:
+    background-color var(--t-fast),
+    box-shadow var(--t-fast);
+}
+:where(.lp) .thm:hover {
+  background: var(--navy-soft);
+  box-shadow: var(--ring-3);
+}
+:where(.lp) .thm .moon {
+  display: none;
+}
+html.fs-landing-light .thm .sun {
+  display: none;
+}
+html.fs-landing-light .thm .moon {
+  display: block;
+}
+@media (max-width: 520px) {
+  :where(.lp) .nav .thm {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+html.fs-landing-light .lp {
+  color-scheme: light;
+  --bg: #f8f7f1;
+  --tint: #f1f0e9;
+  --tint-2: #e5e4dc;
+  --rule: rgba(9, 8, 2, 0.11);
+  --rule-2: rgba(9, 8, 2, 0.22);
+  --ink: #12110c;
+  --ink-2: #3a3934;
+  --ink-3: #62615b;
+  --ink-4: #75746e;
+  --navy: #0e6b5a;
+  --navy-up: #0a5648;
+  --navy-down: #084237;
+  --navy-soft: rgba(14, 107, 90, 0.08);
+  --night: #f8f7f1;
+  --night-2: #f1f0e9;
+  --night-fg: #12110c;
+  --night-mut: #62615b;
+  --mark: #ffe45c;
+  --mark-ink: #3b2f00;
+  --red-700: #b42318;
+  --red-900: #7a1a12;
+  --red-soft: #fdecea;
+  --red-line: #f3b4ae;
+  --amber-700: #8a5a00;
+  --amber-soft: #fff5d1;
+  --amber-line: #ead28a;
+  --green-700: #0c7a4b;
+  --green-soft: #e2f4ea;
+  --surface: #fff;
+  --on-dark: #12110c;
+  --on-accent: #fff;
+  --ring-3: inset 0 0 0 1px rgba(9, 8, 2, 0.36);
+  --e3: 0 24px 48px -24px rgba(9, 8, 2, 0.28);
+}
+html.fs-landing-light .lp {
+  --surface: #fff;
+}
+html.fs-landing-light .btn-ghost,
+html.fs-landing-light .cta .btn-ghost {
+  background: rgba(9, 8, 2, 0.04);
+}
+html.fs-landing-light .btn-ghost:hover,
+html.fs-landing-light .cta .btn-ghost:hover {
+  background: rgba(9, 8, 2, 0.07);
+}
+html.fs-landing-light .btn-ghost:active {
+  background: rgba(9, 8, 2, 0.1);
+}
+html.fs-landing-light .bar {
+  background: #e9e8e0;
+}
+html.fs-landing-light .nav-pill,
+html.fs-landing-light .nav.solid .nav-pill {
+  background: rgba(248, 247, 241, 0.78);
+}
+/* hero: aynı ışık tuvali, renkleri ters çevrilmiş (siyah zemin kâğıt beyazına, nane çizgiler koyu naneye döner) */
+html.fs-landing-light #hole {
+  filter: invert(1) hue-rotate(180deg);
+}
+html.fs-landing-light .dive-pin {
+  background: var(--bg);
+}
+html.fs-landing-light .grain {
+  background-image: radial-gradient(rgba(248, 247, 241, 0.6) 0.6px, transparent 1px);
+}
+html.fs-landing-light .hero .btn-ghost {
+  background: rgba(255, 255, 255, 0.8);
+}
+html.fs-landing-light .channels {
+  background: #fff;
+}
+html.fs-landing-light .rings path {
+  stroke: rgba(14, 107, 90, 0.24);
+}
+html.fs-landing-light .rings path:nth-child(2) {
+  stroke: rgba(14, 107, 90, 0.15);
+}
+html.fs-landing-light .rings path:nth-child(3) {
+  stroke: rgba(14, 107, 90, 0.09);
+}
+html.fs-landing-light .phone {
+  box-shadow:
+    0 0 0 1px rgba(9, 8, 2, 0.14),
+    0 34px 60px -36px rgba(9, 8, 2, 0.3),
+    0 14px 30px -18px rgba(9, 8, 2, 0.16);
+}
+html.fs-landing-light .float {
+  background: rgba(255, 255, 255, 0.92);
+}
+html.fs-landing-light .try-r {
+  background: #fbfaf6;
+}
+html.fs-landing-light .cell:hover {
+  background: #fbfaf6;
+  border-color: rgba(9, 8, 2, 0.26);
+}
+html.fs-landing-light .ava:not(.g) {
+  background: #e3e2da;
+}
+html.fs-landing-light .rs-fam {
+  border-color: rgba(14, 107, 90, 0.28);
+}
+html.fs-landing-light .steps4 div.c::after {
+  animation-name: lp-blink3;
+}
+@keyframes lp-blink3 {
+  50% {
+    box-shadow:
+      0 0 0 4px var(--tint),
+      0 0 0 9px rgba(14, 107, 90, 0.2);
+  }
+}
+html.fs-landing-light .tv {
+  background: #fff;
+  box-shadow:
+    var(--ring),
+    0 40px 80px -40px rgba(9, 8, 2, 0.3);
+}
+html.fs-landing-light .cta {
+  color: var(--ink);
+}
+html.fs-landing-light .cta .sh {
+  stroke: rgba(14, 107, 90, 0.45);
+}
+/* alt bilgi iki temada da koyu: gece sahnesi ve KALKAN aynı kalır */
+html.fs-landing-light .foot {
+  color-scheme: dark;
+  --bg: #090802;
+  --tint: #0f0e09;
+  --tint-2: #1d1c17;
+  --rule: rgba(245, 245, 245, 0.1);
+  --rule-2: rgba(245, 245, 245, 0.2);
+  --ink: #f5f5f5;
+  --ink-2: #cfcfcb;
+  --ink-3: #9a9a96;
+  --ink-4: #7d7d79;
+  --navy: #c2eae0;
+  --navy-up: #dcf5ee;
+  --navy-down: #9fd2c5;
+  --navy-soft: rgba(194, 234, 224, 0.09);
+  --surface: #15140f;
+  --on-dark: #f5f5f5;
+  --on-accent: #090802;
+  --lg-s: var(--navy);
+  background: #090802;
+  color: var(--ink-3);
+}
+/* giriş ve panel */
