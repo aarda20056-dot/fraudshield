@@ -1,0 +1,210 @@
+/* ───────── Ortak: sonuç kartı ───────── */
+.lp {
+  --high: var(--red-700);
+  --high-bg: var(--red-soft);
+  --med: var(--amber-700);
+  --med-bg: var(--amber-soft);
+  --low: var(--green-700);
+  --low-bg: var(--green-soft);
+  --surface-2: var(--tint);
+  --line: var(--rule);
+  --fg: var(--ink);
+  --mut: var(--ink-3);
+  --hl-bg: var(--mark);
+  --hl-fg: var(--mark-ink);
+  --accent: var(--navy);
+}
+:where(.lp) .rs-high {
+  --lv: var(--high);
+  --lv-bg: var(--high-bg);
+}
+:where(.lp) .rs-medium {
+  --lv: var(--med);
+  --lv-bg: var(--med-bg);
+}
+:where(.lp) .rs-low {
+  --lv: var(--low);
+  --lv-bg: var(--low-bg);
+}
+:where(.lp) .rs {
+  color: var(--fg);
+}
+:where(.lp) .rs-top {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--r-xl);
+  background: var(--lv-bg);
+  border: 1px solid color-mix(in srgb, var(--lv) 20%, transparent);
+}
+:where(.lp) .rs-ring {
+  position: relative;
+  width: 5.4rem;
+  height: 5.4rem;
+  flex: none;
+}
+:where(.lp) .rs-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+:where(.lp) .rs-ring circle {
+  fill: none;
+  stroke-width: 9;
+}
+:where(.lp) .rs-ring .tr {
+  stroke: color-mix(in srgb, var(--lv) 18%, transparent);
+}
+:where(.lp) .rs-ring .vl {
+  stroke: var(--lv);
+  stroke-linecap: round;
+  stroke-dasharray: 264;
+  stroke-dashoffset: 264;
+  transition: stroke-dashoffset 1.1s var(--ease);
+}
+:where(.lp) .rs-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 var(--fs-10)/1 var(--f-display);
+  color: var(--lv);
+}
+:where(.lp) .rs-ring b small {
+  display: block;
+  font: 500 var(--fs-1) var(--f-mono);
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+  margin-top: 0.15rem;
+}
+:where(.lp) .rs-lv {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: 700 var(--fs-2) var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lv);
+}
+:where(.lp) .rs-top h3 {
+  font: 700 var(--fs-9)/1.2 var(--f-display);
+  letter-spacing: -0.02em;
+  margin: 0.2rem 0 0.15rem;
+}
+:where(.lp) .rs-top p {
+  color: var(--ink-2);
+  font-size: var(--fs-4);
+}
+:where(.lp) .rs-row {
+  margin-top: 0.9rem;
+}
+:where(.lp) .rs-lbl {
+  display: block;
+  color: var(--mut);
+  margin-bottom: 0.4rem;
+}
+:where(.lp) .rs-msg {
+  padding: 0.9rem 1rem;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: var(--fs-5);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+:where(.lp) .rs-msg mark {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0.05em 0.3em;
+  border-radius: var(--r-xs);
+  font-weight: 700;
+}
+:where(.lp) .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+:where(.lp) .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+:where(.lp) .chip i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--med);
+}
+:where(.lp) .rs-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+:where(.lp) .rs-link code {
+  font: 500 var(--fs-2) var(--f-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+:where(.lp) .vd {
+  font: 700 var(--fs-1) var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+}
+:where(.lp) .vd-malicious {
+  background: var(--high-bg);
+  color: var(--high);
+}
+:where(.lp) .vd-clean {
+  background: var(--low-bg);
+  color: var(--low);
+}
+:where(.lp) .vd-unknown {
+  background: var(--surface);
+  color: var(--mut);
+  border: 1px solid var(--line);
+}
+:where(.lp) .rs-fam {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.75rem 0.95rem;
+  border-radius: var(--r-lg);
+  background: var(--navy-soft);
+  border: 1px solid #cbd7e8;
+  font-weight: 600;
+}
+:where(.lp) .rs-fam svg {
+  color: var(--accent);
+}
+:where(.lp) .rs-todo {
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+:where(.lp) .rs-todo li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+:where(.lp) .rs-todo svg {
+  color: var(--low);
+  margin-top: 0.2rem;
+}

@@ -2,86 +2,209 @@
 import { computed } from 'vue'
 import tr from '@/locales/tr.js'
 
+const RING_LENGTH = 264
+
 const props = defineProps({
   riskLevel: { type: String, required: true },
   riskScore: { type: Number, required: true },
   compact: { type: Boolean, default: false },
 })
 
-const LEVEL_STYLES = {
-  low: {
-    color: 'success',
-    bg: '#DCFCE7',
-    text: '#14532D',
-    border: '#15803D',
-    badgeBg: '#15803D',
-    badgeText: '#FFFFFF',
-  },
-  medium: {
-    color: 'warning',
-    bg: '#FEF9C3',
-    text: '#713F12',
-    border: '#CA8A04',
-    badgeBg: '#FACC15',
-    badgeText: '#1E293B',
-  },
-  high: {
-    color: 'error',
-    bg: '#FEE2E2',
-    text: '#7F1D1D',
-    border: '#B91C1C',
-    badgeBg: '#B91C1C',
-    badgeText: '#FFFFFF',
-  },
+const LEVEL_COLORS = {
+  low: 'success',
+  medium: 'warning',
+  high: 'error',
 }
 
 const info = computed(() => tr.riskLevels[props.riskLevel] || tr.riskLevels.medium)
-const styleCfg = computed(() => LEVEL_STYLES[props.riskLevel] || LEVEL_STYLES.medium)
+const progressColor = computed(() => LEVEL_COLORS[props.riskLevel] || 'warning')
+const normalizedLevel = computed(() =>
+  ['low', 'medium', 'high'].includes(props.riskLevel) ? props.riskLevel : 'medium'
+)
+const clampedScore = computed(() => Math.min(100, Math.max(0, Number(props.riskScore) || 0)))
+const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.value) / 100)
 </script>
 
 <template>
   <span
     v-if="compact"
-    class="d-inline-flex align-center ga-1 px-3 py-1 rounded-pill font-weight-bold"
-    :style="{
-      backgroundColor: styleCfg.badgeBg,
-      color: styleCfg.badgeText,
-      fontSize: '0.89rem',
-    }"
+    class="fs-risk-pill"
+    :class="`fs-risk--${normalizedLevel}`"
+    :data-risk-level="normalizedLevel"
   >
-    <v-icon :icon="info.icon" size="18" aria-hidden="true" />
-    <span>{{ info.label }} ({{ riskScore }})</span>
+    <v-icon :icon="info.icon" size="16" aria-hidden="true" />
+    <span>{{ info.label }}</span>
+    <span class="font-mono">({{ riskScore }})</span>
   </span>
 
   <output
     v-else
-    class="d-block pa-4 rounded-lg"
-    :style="{
-      backgroundColor: styleCfg.bg,
-      color: styleCfg.text,
-      border: `2px solid ${styleCfg.border}`,
-    }"
+    class="fs-risk-banner"
+    :class="`fs-risk--${normalizedLevel}`"
+    :data-risk-level="normalizedLevel"
   >
-    <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
-      <div class="d-flex align-center ga-3">
-        <span
-          class="d-inline-flex align-center ga-2 px-3 py-1 rounded-lg font-weight-bold"
-          :style="{ backgroundColor: styleCfg.badgeBg, color: styleCfg.badgeText }"
-        >
-          <v-icon :icon="info.icon" size="22" aria-hidden="true" />
-          <span>{{ info.label }}</span>
-        </span>
-        <span class="text-h6 font-weight-bold">{{ info.sentence }}</span>
+    <div class="d-flex flex-wrap align-center ga-4">
+      <div class="fs-risk-ring" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle class="fs-risk-ring-track" cx="50" cy="50" r="42" />
+          <circle
+            class="fs-risk-ring-val"
+            cx="50"
+            cy="50"
+            r="42"
+            :style="{ strokeDashoffset: ringOffset }"
+          />
+        </svg>
+        <div class="fs-risk-ring-label">
+          <span class="fs-risk-score-num">{{ riskScore }}</span>
+          <small>/ 100</small>
+        </div>
       </div>
-      <div class="text-h6 font-weight-bold">Risk Puanı: {{ riskScore }} / 100</div>
-    </div>
 
-    <v-progress-linear
-      :model-value="riskScore"
-      :color="styleCfg.color"
-      height="12"
-      rounded
-      :aria-label="`Risk puanı 100 üzerinden ${riskScore}`"
-    />
+      <div class="flex-grow-1" style="min-width: 220px">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
+          <span class="fs-risk-badge">
+            <v-icon :icon="info.icon" size="18" aria-hidden="true" />
+            <span>{{ info.label }}</span>
+          </span>
+          <span class="fs-risk-score-text font-mono">Risk Puanı: {{ riskScore }} / 100</span>
+        </div>
+
+        <slot name="title" />
+
+        <p class="fs-risk-sentence mb-3">{{ info.sentence }}</p>
+
+        <v-progress-linear
+          :model-value="clampedScore"
+          :color="progressColor"
+          height="6"
+          rounded="sm"
+          :aria-label="`Risk puanı 100 üzerinden ${riskScore}`"
+        />
+      </div>
+    </div>
   </output>
 </template>
+
+<style scoped>
+.fs-risk--high {
+  --lv: var(--red-700);
+  --lv-bg: var(--red-soft);
+  --lv-line: var(--red-line);
+}
+
+.fs-risk--medium {
+  --lv: var(--amber-700);
+  --lv-bg: var(--amber-soft);
+  --lv-line: var(--amber-line);
+}
+
+.fs-risk--low {
+  --lv: var(--green-700);
+  --lv-bg: var(--green-soft);
+  --lv-line: color-mix(in srgb, var(--green-700) 32%, transparent);
+}
+
+.fs-risk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--r-md);
+  background: var(--lv-bg);
+  color: var(--lv);
+  border: 1px solid var(--lv-line);
+  font-size: var(--fs-2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fs-risk-banner {
+  display: block;
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--r-xl);
+  background: var(--lv-bg);
+  border: 1px solid var(--lv-line);
+  color: var(--ink);
+}
+
+.fs-risk-ring {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  flex: none;
+}
+
+.fs-risk-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.fs-risk-ring circle {
+  fill: none;
+  stroke-width: 9;
+}
+
+.fs-risk-ring-track {
+  stroke: color-mix(in srgb, var(--lv) 18%, transparent);
+}
+
+.fs-risk-ring-val {
+  stroke: var(--lv);
+  stroke-linecap: round;
+  stroke-dasharray: 264;
+  transition: stroke-dashoffset var(--t-slow) var(--ease);
+}
+
+.fs-risk-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: var(--lv);
+}
+
+.fs-risk-score-num {
+  font-family: var(--f-display);
+  font-size: var(--fs-10);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-risk-ring-label small {
+  font-family: var(--f-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.fs-risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--f-mono);
+  font-size: var(--fs-2);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lv);
+}
+
+.fs-risk-score-text {
+  font-size: var(--fs-2);
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-risk-sentence {
+  color: var(--ink-2);
+  font-size: var(--fs-4);
+  line-height: 1.45;
+}
+</style>

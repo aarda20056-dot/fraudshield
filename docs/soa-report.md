@@ -1,19 +1,19 @@
 # Dolandırıcılık Kalkanı: SOA raporu
 
-**Ders:** YZM 3219, Servis Odaklı Mimari. **Durum:** taslak (K2-12). Gerçek modelin sonuçları ve ön yüz görüntüleri henüz eklenmedi; eksikler [§11](#11-eksikler)'de.
+**Ders:** YZM 3219, Servis Odaklı Mimari. **Durum:** taslak (K2-12). Gerçek model ve canlı Gateway kanıtları eklendi. Kalan teslim işleri [§11](#11-eksikler) bölümünde.
 
 | Bölüm | Yazan | Durum |
 |---|---|---|
 | 1. Giriş | Kişi 2 | Yazıldı |
 | 2. 6 katmanlı SOA tasarımı | Kişi 2 | Yazıldı; slayt karşılaştırması bekliyor |
-| 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | Kişi 1'in bölümü bekleniyor (K1-12) |
+| 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | K1-08 ölçümleri, grpcurl ve Gateway/ML logları eklendi |
 | 4. SOAP ile iletişim | Kişi 3 | Yazıldı |
 | 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı; canlı ekran görüntüleri ve ağ kaydı bekleniyor (ORT-05) |
 | 6. Hazır API | Kişi 2 | Yazıldı |
 | 7. Mimariye uygun API | Kişi 2 | Yazıldı |
-| 8. Protokol karşılaştırması | Kişi 3 | Özet ve ölçüm kaynağı eklendi; gerçek model ölçümü bekliyor |
+| 8. Protokol karşılaştırması | Kişi 3 | Protokol ölçümü ve ayrı gerçek model ölçümü eklendi |
 | 9. Hata davranışı ve izlenebilirlik | Kişi 2 | Yazıldı |
-| 10. Kanıtlar | Herkes | Gerçek model kanıtı bekliyor |
+| 10. Kanıtlar | Herkes | Gerçek model ve canlı Gateway kanıtları eklendi |
 
 İç teslim tarihleri, ORT-05'te kod dondurma günü belirlenince buraya yazılır.
 
@@ -76,7 +76,9 @@ Gateway, mesajı Python ile yazılmış ml-service'e gRPC ile sınıflandırtır
 
 **Gateway istemcisi** ([`classifierClient.js`](../gateway/src/clients/classifierClient.js)) her çağrıya 2 saniye süre tanır ve iki arızayı birbirinden ayırır. Bağlantı hiç kurulamadıysa servis kapalıdır (503 `ML_UNAVAILABLE`). Bağlantı var ama yanıt gelmiyorsa servis yavaştır (504 `ML_TIMEOUT`). İki durumda da veritabanına kayıt yazılmaz.
 
-> **Eklenecek (Kişi 1, K1-12):** veri seti ve etiketleme, model ve ölçümleri, risk puanının hesabı, gerçek modelle alınmış grpcurl çıktısı ve iki tarafın eşleşen logları.
+Model `v1.0`, `dataset_v1` ile eğitildi. Ayrı test bölmesinde macro-F1 0,9048 ve dolandırıcılık sınıfının duyarlılığı 0,7083 oldu (24 örneğin 17'si). Bu sonuç 0,85 hedefinin altında kaldı. Kaçan yedi dolandırıcılık örneğinin altısı reklam, biri normal olarak sınıflandırıldı. [Hata analizi](../services/ml-service/reports/error-analysis.md), reklam diline benzeyen dolandırıcılık örneklerini öne çıkarıyor. Kalıp eşleşmeleri ve zararlı bağlantı tespiti uygun vakalarda nihai risk puanını yükseltebilir. Veri ve etiketleme için [etiketleme özeti](../services/ml-service/reports/labeling-summary.md), sınıf bazında ölçümler için [model metrikleri](../services/ml-service/reports/metrics-v1.json) ve risk puanı için [risk eşikleri](../services/ml-service/reports/risk-thresholds.md) kullanıldı.
+
+15 sentetik mesajın gerçek model [grpcurl çıktısı](evidence/grpc/03-classify-15-demo.txt) ve [ML logları](evidence/grpc/04-server-log.txt) depoda. Gateway üzerinden gönderilen ayrı bir analizin `message_id`, `requestId`, model sürümü ve süre alanları [eşleşen Gateway/ML kaydında](https://github.com/aarda20056-dot/fraudshield/blob/7f0472a6f2a226e68c63ec18c374b20152fb80b1/docs/evidence/grpc/05-gateway-real-model.txt) yer alıyor.
 
 Alanların tam listesi: [`grpc-contract.md`](grpc-contract.md).
 
@@ -146,7 +148,7 @@ Ayrıntılar: [`report/soa-k3.md`](report/soa-k3.md) §2 ve §3. `GET /notificat
 
 Vue 3, Vuetify, Pinia ve Vue Router ile geliştirilen ön yüz, İşletme alanı katmanında kullanıcı, aile üyesi ve yönetici ekranlarını sunar. HTTP çağrıları Axios kullanan servis modüllerinden yalnız gateway'e gider. Mesaj analizi, ihbar ve bildirim kuralları gateway ve ilgili servislerde uygulanır. Başarısız bir ihbarı yeniden gönderen ekran aynı `messageId` ile `POST /complaints` çağrısını tekrarlar. Ekranlar ve uç eşlemeleri [Kişi 5’in rapor girdisinde](https://github.com/aarda20056-dot/fraudshield/blob/7183c9d28415bf2d1385686b8ef844d6df63b547/docs/report/soa-k5.md) ve [`frontend/screens.md`](frontend/screens.md) §1’de yer alır.
 
-> **Canlı demo kanıtı (ORT-05):** `real` ve `live` kiplerinde, `VITE_USE_MOCKS=false` ile çalışan ön yüzün ekran görüntülerini ve gateway çağrısını gösteren ağ sekmesi kaydını ekle.
+**Canlı ön yüz kanıtı.** Ana dal 70d39e9 ile yapılan izole Edge koşusunda gerçek Gateway, gerçek ML ve canlı Safe Browsing göstergeleri doğrulandı. Tarayıcı ağ kaydında Gateway istekleri 200 döndü ve service worker yanıtı görülmedi. [Canlı kip görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png) · [Gateway ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) · [Analizin teknik ayrıntısı](evidence/frontend/real-gateway/S6-analiz-teknik-ayrinti.png)
 
 ## 6. Hazır API: Google Safe Browsing
 
@@ -203,7 +205,7 @@ Kişi 3'ün [ayrıntılı karşılaştırması](protocol-comparison.md), REST, S
 
 Boyutlar aynı örnek ihbarın yalnız gövdeleri üzerinden hesaplanmıştır; HTTP başlıkları ve ağ çerçeveleri dahil değildir. gRPC boyutu gerçek `ClassifyMessage` çağrısı değil, karşılaştırma için aynı ihbar alanlarıyla oluşturulmuş örnek bir Protobuf şemasıdır. Bu nedenle sayılar tek başına uçtan uca performans karşılaştırması değildir. Yöntem ve ham dosyalar [karşılaştırmanın §3'ündedir](protocol-comparison.md#3-ileti-boyutu-ölçümü).
 
-Gecikmeler tek makinede, aynı Docker ağında, 5 ısınma ve 100 ardışık çağrıyla ölçülmüştür. REST analizinin ortalaması 17,76 ms (p95 22,55 ms); gRPC sınıflandırmanın `stub` ortalaması 1,86 ms (p95 2,50 ms) olarak kaydedilmiştir. Çağrılar farklı işler yapar; bu değerler protokollerin eşdeğer iş yükünde hız sıralaması değildir. İki ölçüm de gerçek model performansını göstermez; `MODEL_BACKEND=real` ölçümleri K1-08 sonrasına açıktır. Ayrıntılar ve diğer sonuçlar [§4'tedir](protocol-comparison.md#4-gecikme-ölçümü).
+Gecikmeler tek makinede, aynı Docker ağında, 5 ısınma ve 100 ardışık çağrıyla ölçülmüştür. REST analizinin ortalaması 17,76 ms (p95 22,55 ms); gRPC sınıflandırmanın `stub` ortalaması 1,86 ms (p95 2,50 ms) olarak kaydedilmiştir. Çağrılar farklı işler yapar; bu değerler protokollerin eşdeğer iş yükünde hız sıralaması değildir. K1-08, gerçek `v1.0` modeliyle ayrı bir koşuda 200 sıralı gRPC çağrısı için p50 2,4 ms ve p95 3,8 ms ölçtü. 20 paralel çağrıda hata görülmedi. [Gerçek model ölçüm kaydı](../services/ml-service/reports/demo-messages-v1.md#gecikme-docker-testsbenchpy) Ayrıntılar ve diğer sonuçlar [§4'tedir](protocol-comparison.md#4-gecikme-ölçümü).
 
 Çalışan yığında servis durdurma ve dondurma kanıtları [§9.1](#91-bir-servis-çökünce-ne-olur) ve [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md) içinde gösterilir. K3-11 karşılaştırmasının §5.2'si, kendi ölçüm gününde alınmamış bu canlı çıktıları bekliyor olarak tanımlar; sonraki K2-10 kanıtı bu durumu tamamlar.
 
@@ -211,7 +213,7 @@ Gecikmeler tek makinede, aynı Docker ağında, 5 ısınma ve 100 ardışık ça
 
 ### 9.1 Bir servis çökünce ne olur?
 
-Çalışan Compose yığınında servis durdurma, yanıt zaman aşımı, başarısız ihbarın yeniden gönderilmesi ve alınmış ihbarın tekrarı denendi ([hata eşleme kanıtı](evidence/gateway/10-error-mapping/error-mapping.md)). `ComplaintFault` için HTTP 502 eşlemesi, `failed` kaydı ve aynı referansla başarılı yeniden deneme, taklit SOAP istemcisi kullanan gateway testiyle doğrulandı ([PR #186](https://github.com/aarda20056-dot/fraudshield/pull/186)).
+Gerçek v1.0 ve canlı Safe Browsing ile sekiz senaryo tekrar denendi. Durdurma, zaman aşımı, yeniden gönderme ve tekrar ihbar sonuçları [canlı hata eşleme tablosunda](evidence/gateway/10-error-mapping/error-mapping-real.md) yer alıyor. `ComplaintFault` için HTTP 502 eşlemesi, `failed` kaydı ve aynı referansla başarılı yeniden deneme, taklit SOAP istemcisi kullanan gateway testiyle doğrulandı ([PR #186](https://github.com/aarda20056-dot/fraudshield/pull/186)).
 
 | Durum | Kullanıcıya dönen | Kayıt |
 |---|---|---|
@@ -240,17 +242,17 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | İster | Kanıt | Durum |
 |---|---|---|
 | 6 katmanlı SOA tasarımı | [`soa-layers.md`](soa-layers.md), §2'deki diyagramlar | Var; slayt karşılaştırması bekliyor |
-| gRPC ile iletişim | [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt): iki tarafın aynı `message_id` ile logu | `stub` ile var; gerçek model bekliyor |
+| gRPC ile iletişim | [grpcurl](evidence/grpc/03-classify-15-demo.txt), [ML logları](evidence/grpc/04-server-log.txt), [Gateway/ML eşleşmesi](https://github.com/aarda20056-dot/fraudshield/blob/7f0472a6f2a226e68c63ec18c374b20152fb80b1/docs/evidence/grpc/05-gateway-real-model.txt) | Gerçek `v1.0` ile doğrulandı |
 | SOAP ile iletişim | [`evidence/soap/`](evidence/soap/README.md), §4'teki Compose akış kaydı ve Teknik ayrıntı paneli | WSDL, SoapUI, Fault ve çalışan SOAP akışı doğrulandı |
 | Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md) | Gateway var; ön yüz görüntüsü bekliyor |
 | En az bir hazır API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) | Var |
-| Mimariye uygun API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt): yanıttaki `steps[]` | Var (`stub` modelle) |
+| Mimariye uygun API | [ORT-04 canlı ön yüz ve analiz kaydı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062): `steps[]`, `familyNotified`, MongoDB kaydı ve bağımlılık kesintisi | Gerçek `v1.0` ve canlı Safe Browsing ile doğrulandı |
 
 ## 11. Eksikler
 
 | Eksik | Kimden | Bağlı olduğu iş |
 |---|---|---|
-| Model bölümü, ölçümler ve gerçek modelle gRPC kanıtı | Kişi 1 | K1-08, K1-12 |
+| Nihai model bölümünün çapraz okuması | Kişi 1 | K1-12, ORT-06 |
 | Ön yüzün canlı kip ekran görüntüleri ve ağ sekmesi kaydı | Kişi 5 | K5-12, ORT-05 |
 | Ders slaytındaki katman tanımlarıyla karşılaştırma | Kişi 2 | K2-11 |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
@@ -259,4 +261,11 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 
 1. Demo öncesinde `GET /health` çıktısında `status: ok`, `modes.modelBackend: real`, `modes.safeBrowsingMode: live` ve beş servisin de `up` olduğunu doğrula. Ön yüzü `VITE_USE_MOCKS=false` ile derle. Tarayıcıda sahte kip uyarısının görünmediğini ve ağ sekmesinde isteklerin gateway'in `/api/v1` uçlarına gittiğini kaydet.
 2. M-SAFE için [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) dosyasındaki Google test adresli SMS'i, kanıttaki örnek gönderenle analiz et. İlk istekte bu URL için geçerli bir kara liste veya önbellek kaydı bulunmadığında `riskLevel: high`, `links[].verdict: malicious` ve `links[].source: safe_browsing` beklenir. Kayıt geçerliyken tekrarda `source: blacklist` beklenir. Teknik ayrıntıda `classify`, `link_check`, `reported_number`, `persist` ve `notify` adımlarını göster. Mesajın etiketi ve tetikleyicileri model çıktısına bağlıdır.
-3. Normal, reklam ve dolandırıcılık örneklerinin beklenen alanlarını Kişi 1'in K1-12 gerçek model doğrulamasından sonra ekle.
+3. [K1-08 mesaj setindeki](../services/ml-service/reports/demo-messages-v1.md) aşağıdaki örnekleri belirtilen gönderenleriyle kullan. Seviyeler 40/70 eşiklerine dayanır. `k108-demo-09` metnindeki adres tıklanamaz biçimde yazıldığı için link-check çağrısı yoktur. `notify` yüksek riskte çalışır. [Beş mesajın Gateway çıktısı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875136857)
+
+| Mesaj | Beklenen etiket | riskLevel | links[].source | steps[].name |
+|---|---|---|---|---|
+| `k108-demo-01` | `normal` | `low` | `links=[]` | `classify`, `reported_number`, `persist` |
+| `k108-demo-05` | `advertisement` | `low` | `links=[]` | `classify`, `reported_number`, `persist` |
+| `k108-demo-09` | `fraud` | `high` | `links=[]` | `classify`, `reported_number`, `persist`, `notify` |
+| `M-SAFE` | `fraud` (v1.0 koşusu) | `high` | İlk çağrı `safe_browsing`, tekrar `blacklist` | `classify`, `link_check`, `reported_number`, `persist`, `notify` |

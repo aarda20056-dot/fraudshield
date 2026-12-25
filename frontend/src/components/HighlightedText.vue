@@ -119,23 +119,13 @@ function categoryLabel(slug) {
 </script>
 
 <template>
-  <div class="pa-4 rounded-lg border bg-background">
-    <div class="text-body-2 font-weight-bold text-secondary mb-2">
-      İncelenen Mesaj Metni (Şüpheli ifadeler vurgulanmıştır)
-    </div>
-    <p class="text-body-1 mb-0" style="white-space: pre-wrap; overflow-wrap: anywhere">
+  <div class="fs-highlight-box pa-4">
+    <div class="fs-mono-label mb-2">İşaretli metin · Şüpheli ifadeler vurgulanmıştır</div>
+    <p class="fs-highlight-text mb-0">
       <template v-for="(seg, idx) in segments" :key="idx">
-        <mark
-          v-if="seg.highlighted"
-          class="px-1 rounded font-weight-bold"
-          style="background-color: #fef08a; color: #713f12"
-        >
+        <mark v-if="seg.highlighted" class="fs-mark">
           {{ seg.text }}
-          <span
-            v-if="seg.categories.length"
-            class="ml-1 font-weight-medium"
-            style="font-size: 0.82rem; color: #9a3412"
-          >
+          <span v-if="seg.categories.length" class="fs-mark-cat">
             ({{ seg.categories.map(categoryLabel).join(', ') }})
           </span>
         </mark>
@@ -144,3 +134,35 @@ function categoryLabel(slug) {
     </p>
   </div>
 </template>
+
+<style scoped>
+.fs-highlight-box {
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+
+.fs-highlight-text {
+  color: var(--ink);
+  font-size: var(--fs-5);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fs-mark {
+  background: var(--mark);
+  color: var(--mark-ink);
+  padding: 0.08em 0.32em;
+  border-radius: var(--r-xs);
+  font-weight: 600;
+}
+
+.fs-mark-cat {
+  margin-left: 0.2rem;
+  font-family: var(--f-mono);
+  font-size: 0.78em;
+  font-weight: 500;
+  opacity: 0.9;
+}
+</style>

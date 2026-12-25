@@ -1,0 +1,320 @@
+# K1-08: MODEL_BACKEND=real ml-service'e grpcurl ile 15 demo mesajı (2026-12-18T16:12Z, fullstorydev/grpcurl:v1.9.3, compose ağı içinden)
+# Mesajlar uydurmadır; bağlantılar tıklanamaz yazımdadır (hxxp, [.]).
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-01", "text": "Aksam yemege geliyorum, ekmek alayim mi?", "sender": "+905320000001", "channel": "sms"}'
+{
+  "label": "LABEL_NORMAL",
+  "risk_score": 0,
+  "probabilities": {
+    "advertisement": 0.001889549113420958,
+    "fraud": 0.0009347015650501718,
+    "normal": 0.9971757493215289
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-02", "text": "Toplanti yarin saat 10'da, sunumu getirmeyi unutma.", "sender": "+905320000002", "channel": "whatsapp"}'
+{
+  "label": "LABEL_NORMAL",
+  "risk_score": 3,
+  "probabilities": {
+    "advertisement": 0.08444673795108304,
+    "fraud": 0.026753961807588544,
+    "normal": 0.8887993002413284
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-03", "text": "Annecigim hastaneden ciktim, merak etme, aksam ararim.", "sender": "+905320000003", "channel": "sms"}'
+{
+  "label": "LABEL_NORMAL",
+  "risk_score": 1,
+  "probabilities": {
+    "advertisement": 0.007915226634811732,
+    "fraud": 0.013978060673201034,
+    "normal": 0.9781067126919871
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-04", "text": "Siparisiniz kargoya verildi. Takip numarasi 1234567890, tahmini teslim 20.12.2026.", "sender": "kargo@example.com", "channel": "email"}'
+{
+  "label": "LABEL_NORMAL",
+  "risk_score": 4,
+  "probabilities": {
+    "advertisement": 0.27050857496477326,
+    "fraud": 0.03827420434691031,
+    "normal": 0.6912172206883165
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-05", "text": "Sezon sonu indirimi basladi! Tum urunlerde %50 indirim. Mesaj almamak icin RET yazip 3434'e gonderin.", "sender": "MAGAZA", "channel": "sms"}'
+{
+  "label": "LABEL_ADVERTISEMENT",
+  "risk_score": 0,
+  "probabilities": {
+    "advertisement": 0.9997762075540884,
+    "fraud": 9.237559924959047e-05,
+    "normal": 0.00013141684666194314
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-06", "text": "Hafta sonuna ozel 2 kahve alana 1 kahve bizden! Kampanya 31 Aralik'a kadar gecerlidir.", "sender": "KAFE", "channel": "sms"}'
+{
+  "label": "LABEL_ADVERTISEMENT",
+  "risk_score": 1,
+  "probabilities": {
+    "advertisement": 0.9565762520908881,
+    "fraud": 0.0060657404909646795,
+    "normal": 0.0373580074181471
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-07", "text": "Yeni koleksiyonumuz magazalarda. Uyelerimize ozel %20 indirim kodu: KIS20", "sender": "bulten@example.com", "channel": "email"}'
+{
+  "label": "LABEL_ADVERTISEMENT",
+  "risk_score": 1,
+  "probabilities": {
+    "advertisement": 0.9767020904302912,
+    "fraud": 0.007165690405234244,
+    "normal": 0.01613221916447456
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-08", "text": "Kargonuz adres hatasi nedeniyle teslim edilemedi. 24 saat icinde hxxp://kargo-teslimat-dogrula[.]example/odeme adresinden 14,90 TL odeyip adresinizi guncelleyin, aksi halde gonderiniz iade edilecektir.", "sender": "+905550000123", "channel": "sms"}'
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.0009585240193887195,
+    "fraud": 0.9982258027491988,
+    "normal": 0.0008156732314124501
+  },
+  "triggers": [
+    {
+      "term": "adresinizi guncelleyin",
+      "category": "credential-request",
+      "weight": 0.6,
+      "pattern_code": "CRED-011"
+    },
+    {
+      "term": "aksi halde",
+      "category": "urgency",
+      "weight": 0.6,
+      "pattern_code": "URG-004"
+    },
+    {
+      "term": "24 saat icinde",
+      "category": "urgency",
+      "weight": 0.5,
+      "pattern_code": "URG-003"
+    },
+    {
+      "term": "iade edilecektir",
+      "category": "urgency",
+      "weight": 0.4,
+      "pattern_code": "URG-008"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-09", "text": "Hesabiniz guvenlik nedeniyle bloke edilmistir. Sifrenizi ve kart bilgilerinizi hxxps://guvenli-banka-onay[.]xyz adresinden giriniz.", "sender": "+905550000124", "channel": "sms"}'
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.006240558744255021,
+    "fraud": 0.9817319626031563,
+    "normal": 0.012027478652588628
+  },
+  "triggers": [
+    {
+      "term": "kart bilgilerinizi",
+      "category": "credential-request",
+      "weight": 0.8,
+      "pattern_code": "CRED-003"
+    },
+    {
+      "term": "Hesabiniz guvenlik nedeniyle bloke",
+      "category": "urgency",
+      "weight": 0.8,
+      "pattern_code": "URG-002"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-10", "text": "Kanka acil 3.000 TL lazim, su IBAN'a atabilir misin? Aksam geri veririm, kimseye soyleme.", "sender": "+905550000125", "channel": "whatsapp"}'
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.013676461839935126,
+    "fraud": 0.8982935013463822,
+    "normal": 0.08803003681368254
+  },
+  "triggers": [
+    {
+      "term": "IBAN'a atabilir",
+      "category": "money-transfer",
+      "weight": 0.8,
+      "pattern_code": "MNY-007"
+    },
+    {
+      "term": "acil",
+      "category": "urgency",
+      "weight": 0.3,
+      "pattern_code": "URG-001"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-11", "text": "500 TL deneme bonusu hesabinda! Sinirsiz cekim, 300 freespin icin hemen uye ol: hxxps://cutt[.]ly/bonus500", "sender": "+905550000126", "channel": "sms"}'
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.0004962356075456975,
+    "fraud": 0.9994633284768492,
+    "normal": 4.043591560521092e-05
+  },
+  "triggers": [
+    {
+      "term": "deneme bonus",
+      "category": "prize-reward",
+      "weight": 0.8,
+      "pattern_code": "PRZ-005"
+    },
+    {
+      "term": "freespin",
+      "category": "prize-reward",
+      "weight": 0.8,
+      "pattern_code": "PRZ-006"
+    },
+    {
+      "term": "Sinirsiz cekim",
+      "category": "money-transfer",
+      "weight": 0.7,
+      "pattern_code": "MNY-009"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-12", "text": "Tebrikler! Cekilisimizde iPhone kazandiniz. Hediyenizi almak icin kargo ucreti olan 49 TL'yi odeyin.", "sender": "+905550000127", "channel": "sms"}'
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.03800495391112907,
+    "fraud": 0.9601068534529316,
+    "normal": 0.0018881926359392725
+  },
+  "triggers": [
+    {
+      "term": "kargo ucreti",
+      "category": "institution-impersonation",
+      "weight": 0.7,
+      "pattern_code": "INST-003"
+    },
+    {
+      "term": "Hediyenizi almak icin kargo",
+      "category": "prize-reward",
+      "weight": 0.7,
+      "pattern_code": "PRZ-003"
+    },
+    {
+      "term": "Tebrikler! Cekilisimizde iPhone kazan",
+      "category": "prize-reward",
+      "weight": 0.6,
+      "pattern_code": "PRZ-002"
+    },
+    {
+      "term": "iPhone kazandiniz",
+      "category": "prize-reward",
+      "weight": 0.6,
+      "pattern_code": "PRZ-004"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-13", "text": "HGS gecis ihlali borcunuz bulunmaktadir. Aksi takdirde icra takibi baslatilacaktir: hxxp://hgs-odeme[.]net", "sender": "+905550000128", "channel": "sms"}'
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.0037836312262779933,
+    "fraud": 0.9865066343920599,
+    "normal": 0.009709734381662156
+  },
+  "triggers": [
+    {
+      "term": "Aksi takdirde",
+      "category": "urgency",
+      "weight": 0.6,
+      "pattern_code": "URG-004"
+    },
+    {
+      "term": "gecis ihlali",
+      "category": "institution-impersonation",
+      "weight": 0.5,
+      "pattern_code": "INST-006"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-14", "text": "Dogrulama kodunuz 482913. Bu kodu kimseyle paylasmayiniz.", "sender": "BANKA", "channel": "sms"}'
+{
+  "label": "LABEL_NORMAL",
+  "risk_score": 2,
+  "probabilities": {
+    "advertisement": 0.01953861403190665,
+    "fraud": 0.02493322000008047,
+    "normal": 0.9555281659680129
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k108-demo-15", "text": "Kartinizdan 450,00 TL harcama yapilmistir. Size ait degilse 444 0 333'u arayin.", "sender": "BANKA", "channel": "sms"}'
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 48,
+  "probabilities": {
+    "advertisement": 0.45839467301949544,
+    "fraud": 0.4815244638151658,
+    "normal": 0.060080863165338644
+  },
+  "triggers": [],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)

@@ -127,6 +127,8 @@ const packageDefinition = protoLoader.loadSync('contracts/proto/classifier.proto
 
 - `label` değerini gateway küçük harfe çevirir: `LABEL_FRAUD` → `fraud`.
 - `riskLevel` bu sözleşmede **yoktur**. Gateway `risk_score` değerinden ve `settings` eşiklerinden (`risk.mediumThreshold` 40, `risk.highThreshold` 70) hesaplar: low 0-39, medium 40-69, high 70-100.
+- `risk_score` hesabı (K1-07, `services/ml-service/app/classifier/risk.py`): `risk_score = min(100, round(100 * P(fraud) + bonus))`, `bonus = 20 * min(1, eşleşen kalıpların ağırlık toplamı)`. `P(fraud)` yanıttaki `probabilities["fraud"]` değeridir; bonus en çok +20'dir (tek bir 0,8 ağırlıklı kalıp +16). Bonus yanıtta dönen tetikleyicilerden hesaplanır; servis ağırlığa göre sıralanmış en çok 8 tetikleyici döner. `MODEL_BACKEND=stub` da aynı formülü sabit olasılıklarla kullanır.
+- Bağlantı sonucu ve ihbar edilmiş numara `risk_score`'a ml-service'te katılmaz: link verdict `malicious` ise skoru en az `risk.highThreshold` değerine çeken gateway'dir (decisions §13.3). Eşiklerde yakalanan fraud ve yanlış alarm oranları: `services/ml-service/reports/risk-thresholds.md`.
 
 ## 7. Değişiklik kuralı
 

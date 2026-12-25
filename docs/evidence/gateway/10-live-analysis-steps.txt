@@ -1,0 +1,84 @@
+# K2-10 (#22) - gerçek kipte analiz adımları
+
+Ana dal 112c74ce, izole Compose, MODEL_BACKEND=real ve SAFE_BROWSING_MODE=live.
+Çıktı gateway/scripts/integration-evidence.mjs koşusundan alındı. Aşağıda yalnız teşhis alanları yer alır.
+
+POST /api/v1/messages/analyze -> HTTP 200
+X-Request-Id: 7c1e7712-85bb-4a02-a29a-4542a8257eb5
+{
+  "id": "6b27ba614d0249ec39afbb7e",
+  "label": "fraud",
+  "modelVersion": "v1.0",
+  "riskScore": 100,
+  "riskLevel": "high",
+  "familyNotified": true,
+  "links": [
+    {
+      "verdict": "malicious",
+      "source": "safe_browsing"
+    }
+  ],
+  "steps": [
+    {
+      "name": "classify",
+      "durationMs": 26
+    },
+    {
+      "name": "link_check",
+      "durationMs": 369
+    },
+    {
+      "name": "reported_number",
+      "durationMs": 3
+    },
+    {
+      "name": "persist",
+      "durationMs": 21
+    },
+    {
+      "name": "notify",
+      "durationMs": 27
+    }
+  ]
+}
+
+POST /api/v1/messages/analyze -> HTTP 200
+X-Request-Id: 7948c856-cb9a-4a6b-8739-f190b6cf1b45
+{
+  "id": "6b27ba624d0249ec39afbb82",
+  "label": "fraud",
+  "modelVersion": "v1.0",
+  "riskScore": 100,
+  "riskLevel": "high",
+  "familyNotified": true,
+  "links": [
+    {
+      "verdict": "malicious",
+      "source": "blacklist"
+    }
+  ],
+  "steps": [
+    {
+      "name": "classify",
+      "durationMs": 7
+    },
+    {
+      "name": "link_check",
+      "durationMs": 8
+    },
+    {
+      "name": "reported_number",
+      "durationMs": 2
+    },
+    {
+      "name": "persist",
+      "durationMs": 7
+    },
+    {
+      "name": "notify",
+      "durationMs": 15
+    }
+  ]
+}
+
+ORT-04 canlı tarayıcı doğrulaması: https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062

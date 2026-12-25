@@ -1,0 +1,176 @@
+/* ═════════════════════ KOYU TEMA KATMANI ═════════════════════
+   Koyu zemin, nane vurgu, ince başlıklar, ince çizgili kartlar.
+   Kök belirteçler yukarıda değişti; burada yalnızca bileşen farkları var. */
+.lp ::selection {
+  background: var(--navy);
+  color: var(--on-accent);
+}
+.lp :focus-visible {
+  outline-color: var(--navy);
+}
+.lp h1,
+.lp h2,
+.lp h3 {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+:where(.lp) .mono {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.lp section {
+  scroll-margin-top: 4.5rem;
+}
+/* vurgu rengi üstündeki metin koyu olur */
+:where(.lp) .btn-main,
+:where(.lp) .mani:not(.sx).in mark.ok,
+:where(.lp) .mani mark.ok.hot,
+:where(.lp) .pipe li.done i,
+:where(.lp) .ava.g {
+  color: var(--on-accent);
+}
+/* düğmeler */
+:where(.lp) .btn {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: var(--r-md);
+  font: 500 var(--fs-4) var(--f-display);
+  letter-spacing: 0;
+}
+:where(.lp) .btn > svg.arw {
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+:where(.lp) .btn:has(> svg.arw) {
+  padding-right: 1.1rem;
+}
+:where(.lp) .btn-main {
+  background: var(--navy);
+  box-shadow: none;
+}
+:where(.lp) .btn-main:hover {
+  filter: none;
+  background: var(--navy-up);
+  transform: none;
+  box-shadow: none;
+}
+:where(.lp) .btn-main:active {
+  transform: none;
+  filter: none;
+  background: var(--navy-down);
+  box-shadow: none;
+}
+:where(.lp) .btn-ghost {
+  background: rgba(245, 245, 245, 0.06);
+  color: var(--ink);
+  box-shadow: var(--ring);
+}
+:where(.lp) .btn-ghost:hover {
+  background: rgba(245, 245, 245, 0.1);
+  transform: none;
+  box-shadow: var(--ring-3);
+}
+:where(.lp) .btn-ghost:active {
+  background: rgba(245, 245, 245, 0.14);
+  transform: none;
+}
+:where(.lp) .btn-ghost > svg.arw {
+  background: none;
+}
+:where(.lp) .nav-cta .btn {
+  min-height: 2.75rem;
+  border-radius: var(--r-md);
+  font-size: var(--fs-3);
+}
+:where(.lp) .nav-cta .btn > svg.arw {
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+}
+:where(.lp) .nav-cta .btn:has(> svg.arw) {
+  padding-right: 1rem;
+}
+/* duyuru şeridi ve üst çubuk */
+:where(.lp) .bar {
+  position: relative;
+  z-index: 51;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  background: #1c1b16;
+  color: var(--ink);
+  font-size: var(--fs-2);
+  text-align: center;
+}
+:where(.lp) .bar svg {
+  width: 1em;
+  height: 1em;
+  transition: transform var(--t-fast) var(--ease);
+}
+:where(.lp) .bar:hover svg {
+  transform: translateX(3px);
+}
+:where(.lp) .nav {
+  position: sticky;
+  inset: auto;
+  top: 0;
+}
+:where(.lp) .nav-pill {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.6rem clamp(1rem, 3vw, 2.5rem);
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: rgba(9, 8, 2, 0.72);
+  backdrop-filter: blur(16px);
+  box-shadow: none;
+}
+:where(.lp) .nav-pill::after {
+  left: 0;
+  right: 0;
+  height: 1px;
+  border-radius: 0;
+}
+:where(.lp) .nav-links {
+  order: 1;
+  margin: 0;
+  gap: 1.5rem;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: var(--fs-3);
+}
+:where(.lp) .nav .brand {
+  order: 2;
+  font-weight: 500;
+}
+:where(.lp) .nav-cta {
+  order: 3;
+  justify-content: flex-end;
+}
+:where(.lp) .nav-in {
+  font-weight: 400;
+  font-size: var(--fs-3);
+  color: var(--ink);
+}
+:where(.lp) .nav-links a:hover,
+:where(.lp) .nav-in:hover {
+  color: var(--navy);
+}
+@media (max-width: 900px) {
+  :where(.lp) .nav-pill {
+    grid-template-columns: auto 1fr;
+  }
+  :where(.lp) .nav .brand {
+    order: 1;
+  }
+}

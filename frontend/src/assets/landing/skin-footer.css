@@ -1,0 +1,243 @@
+/* alt bilgi: sütunlar, noktalı dev yazı, sahne */
+:where(.lp) .foot {
+  padding: 4.5rem 0 0;
+  color: var(--ink-3);
+}
+:where(.lp) .foot-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2.5rem;
+}
+:where(.lp) .foot nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2rem;
+  align-content: start;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+:where(.lp) .foot nav a:hover {
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  :where(.lp) .foot-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* KALKAN: camdan şişirilmiş harfler (JS içinde SVG olarak kurulur). Nane renkli harfler; üstünde gezince imlecin olduğu yerden sarıya döner. JS yoksa düz, sönen yazı kalır */
+:where(.lp) .word {
+  font-size: clamp(4rem, 21.5vw, 19rem);
+  font-weight: 600;
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  -webkit-text-stroke: 0;
+  margin: 3.5rem auto -0.17em;
+  background: linear-gradient(180deg, #f2fbf8 8%, #c2eae0 42%, rgba(194, 234, 224, 0.2) 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transform: translateY(calc((1 - var(--wp, 1)) * 8%));
+}
+:where(.lp) .word::before,
+:where(.lp) .word::after {
+  content: none;
+}
+:where(.lp) .word.glass {
+  width: 100%;
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+  background: none;
+  margin: 2rem auto -1.4rem;
+  /* kaydırmayla kayarken cam süzgeci her karede yeniden hesaplanmasın: yazı kendi katmanında durur */
+  will-change: transform;
+}
+:where(.lp) .word.glass svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+:where(.lp) .word.glass text {
+  font-family: var(--f-display);
+  font-weight: 800;
+}
+:where(.lp) .word.glass .kd {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+:where(.lp) .word.glass:hover .kd,
+:where(.lp) .word.glass.lit .kd {
+  opacity: 1;
+}
+.lp .word.glass svg {
+  opacity: 0;
+}
+.lp .word.glass.in svg {
+  opacity: 1;
+  animation: lp-glassIn 1.3s var(--ease) both;
+}
+@keyframes lp-glassIn {
+  0% {
+    opacity: 0;
+    filter: blur(18px);
+    transform: translateY(14%) scale(0.96);
+  }
+}
+:where(.lp) .scene {
+  position: relative;
+  margin-top: -1rem;
+  height: calc(clamp(26rem, 62vw, 50rem) + 4.5rem);
+  overflow: hidden;
+  background: linear-gradient(#07120f, #07120f) bottom/100% 4.6rem no-repeat;
+}
+:where(.lp) .scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 4.5rem);
+  display: block;
+  -webkit-mask-image: linear-gradient(transparent 2%, rgba(0, 0, 0, 0.35) 14%, #000 30%);
+  mask-image: linear-gradient(transparent 2%, rgba(0, 0, 0, 0.35) 14%, #000 30%);
+  transform-origin: 50% 100%;
+}
+.lp .scene svg {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 1.8s var(--ease),
+    transform 2.6s var(--ease);
+}
+.lp .scene.in svg {
+  opacity: 1;
+  transform: none;
+}
+.lp .scene-cap {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease) 0.8s;
+}
+.lp .scene.in .scene-cap {
+  opacity: 1;
+}
+:where(.lp) .scene-cap {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  bottom: 1.6rem;
+  color: rgba(245, 245, 245, 0.78);
+}
+/* sayfa sonu: sahne ekranı tam doldurur, üst çubuk yukarı çekilip kapanır */
+@media (min-width: 901px) {
+  :where(.lp) .scene {
+    height: calc(100svh + 1rem);
+    min-height: 30rem;
+  }
+}
+:where(.lp) .nav {
+  transition:
+    transform 0.55s var(--ease),
+    opacity 0.4s ease,
+    visibility 0s;
+}
+:where(.lp) .nav.away {
+  transform: translateY(-110%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.55s var(--ease),
+    opacity 0.4s ease,
+    visibility 0s 0.55s;
+}
+/* prototip çubuğu da sahnede aşağı kayıp kapanır; yalnız tanıtım ekranında geçerli, diğer ekranlarda hep görünür */
+@media (max-width: 900px) {
+  :where(.lp) .scene-cap {
+    left: 0;
+    right: 0;
+    bottom: 5rem;
+    text-align: center;
+    transition: bottom 0.55s var(--ease);
+  }
+}
+@media (max-width: 700px) {
+  :where(.lp) .scene {
+    margin-top: 0;
+  }
+  :where(.lp) .word {
+    margin-top: 2.5rem;
+  }
+}
+@media (max-width: 600px) {
+  :where(.lp) .hero .eyebrow::before {
+    display: none;
+  }
+  :where(.lp) .hero .eyebrow {
+    text-align: center;
+  }
+}
+:where(.lp) .sc-star {
+  animation: lp-twinkle 4s ease-in-out var(--de, 0s) infinite;
+}
+@keyframes lp-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+:where(.lp) .sc-petal {
+  animation: lp-fall var(--du, 12s) linear var(--de, 0s) infinite;
+}
+@keyframes lp-fall {
+  0% {
+    transform: translate(0, -40px) rotate(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx, 60px), 1080px) rotate(var(--rot, 360deg));
+    opacity: 0.9;
+  }
+}
+:where(.lp) .sc-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.lp) .sc-eye {
+    animation: lp-blinkEye 5.5s infinite;
+  }
+}
+@keyframes lp-blinkEye {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.1);
+  }
+}
+:where(.lp) .sc-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lp-breathe 4.5s ease-in-out infinite;
+}
+@keyframes lp-breathe {
+  50% {
+    transform: scale(1.015, 0.985);
+  }
+}
+:where(.lp) .sc-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: lp-swing 3.2s ease-in-out infinite;
+}
+:where(.lp) .sc-leg.b {
+  animation-delay: -1.6s;
+}
+@keyframes lp-swing {
+  50% {
+    transform: rotate(8deg);
+  }
+}
+:where(.lp) .sc-bubble {
+  animation: lp-bob 5s ease-in-out infinite;
+}

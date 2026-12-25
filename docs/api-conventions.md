@@ -110,7 +110,7 @@ Bütün hatalar aynı gövdeyle döner:
 | `FAMILY_INVITE_ALREADY_ACCEPTED` | 409 | `POST /family-invites/{token}/accept`: token daha önce kullanılmış | `null` |
 | `FAMILY_OWNER_CANNOT_LEAVE` | 409 | `DELETE /family-groups/{id}/members/{userId}`: kurucu kendini çıkarmaya çalıştı | `null` |
 | `FEEDBACK_ALREADY_REVIEWED` | 409 | Geri bildirim için admin karar verdi (`POST /messages/{id}/feedback`, `PATCH /admin/feedback/{id}`) | `{feedbackId, status}` |
-| `RATE_LIMITED` | 429 | Opsiyonel hız sınırı aşıldı (yalnız `/auth/login` ve `/messages/analyze`) | `{retryAfterSeconds}` |
+| `RATE_LIMITED` | 429 | Hız sınırı aşıldı (yalnız `/auth/login` ve `/messages/analyze`, §5.1) | `{retryAfterSeconds}` |
 | `INTERNAL_ERROR` | 500 | Beklenmeyen hata | `null` |
 | `ML_BAD_RESPONSE` | 502 | ml-service `INTERNAL` ya da geçersiz yanıt (`LABEL_UNSPECIFIED`) döndürdü | `{grpcStatus}` |
 | `COMPLAINT_SERVICE_UNAVAILABLE` | 502 | complaint-soap'a ulaşılamadı | `{complaintId}` |
@@ -122,6 +122,20 @@ Bütün hatalar aynı gövdeyle döner:
 | `COMPLAINT_SERVICE_TIMEOUT` | 504 | SOAP çağrısı zaman aşımına uğradı | `{complaintId}` |
 
 stats, education ve admin modülleri yeni bir kod gerektirirse kodu bu tabloya ve sözleşmeye aynı PR'da ekler. `test:contracts`, sözleşme örneklerinde geçen her kodun bu tabloda aynı HTTP durumuyla bulunduğunu denetler.
+
+### 5.1 Hız sınırı
+
+Yalnız iki uçta, gateway belleğinde sabit pencereyle sayılır (`gateway/src/middleware/rateLimit.js`). Sınır aşılınca 429 `RATE_LIMITED` döner; `Retry-After` başlığı ve `details.retryAfterSeconds` pencerenin bitmesine kalan saniyedir.
+
+| Uç | Sayılan birim | Varsayılan | Ortam değişkeni |
+|---|---|---|---|
+| `POST /auth/login` | İstemci adresi ve e-posta birlikte (büyük/küçük harf farkı yok) | 15 dakikada 10 deneme | `LOGIN_RATE_LIMIT` |
+| `POST /messages/analyze` | Giriş yapmış kullanıcı | Dakikada 30 analiz | `ANALYZE_RATE_LIMIT` |
+
+- Değişken `0` ise o sınır kapalıdır.
+- Girişte doğru ve yanlış denemelerin hepsi sayılır; şeması geçersiz istek (400) sayılmaz. Sayaç e-postayla birlikte tutulduğu için aynı ağdaki başka bir kullanıcının girişi etkilenmez.
+- Analizde sayaç kimlik doğrulama ve izin denetiminden sonra çalışır: tokensız istek yine 401 alır. Sınıra takılan istek analize ulaşmaz, kayıt yazılmaz.
+- Sayaçlar tek gateway sürecinin belleğindedir; yeniden başlatma sayaçları sıfırlar. Birden çok gateway kopyası çalıştırılırsa ortak bir sayaç gerekir.
 
 ## 6. Alt servis hataları ve HTTP karşılıkları
 

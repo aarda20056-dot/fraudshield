@@ -77,12 +77,13 @@ function goToComplaints() {
         <div class="font-weight-bold mb-1">İhbarınız kuruma iletildi!</div>
         <div>
           İhbar Numarası:
-          <strong class="text-h6">{{ createdComplaint.complaintNo }}</strong>
+          <strong class="font-mono text-h6">{{ createdComplaint.complaintNo }}</strong>
         </div>
       </v-alert>
       <v-btn
         color="primary"
         variant="outlined"
+        rounded="sm"
         :to="`/complaints/${createdComplaint.id}`"
         @click="close"
       >
@@ -99,7 +100,7 @@ function goToComplaints() {
       />
 
       <div v-if="submitError?.code === 'COMPLAINT_ALREADY_EXISTS'" class="mb-3">
-        <v-btn color="primary" variant="outlined" to="/complaints" @click="close">
+        <v-btn color="primary" variant="outlined" rounded="sm" to="/complaints" @click="close">
           İhbarlarım sayfasına git
         </v-btn>
       </div>
@@ -109,13 +110,13 @@ function goToComplaints() {
       </v-alert>
 
       <div class="mb-3">
-        <div class="text-body-2 text-secondary">İhbar Edilecek Gönderen:</div>
-        <div class="font-weight-bold">{{ sender || '—' }}</div>
+        <div class="fs-mono-label mb-1">İhbar Edilecek Gönderen</div>
+        <div class="font-weight-bold font-mono" style="color: var(--ink)">{{ sender || '—' }}</div>
       </div>
 
-      <div class="mb-4 pa-3 rounded border bg-background">
-        <div class="text-body-2 text-secondary mb-1">Mesaj Özeti:</div>
-        <div class="text-body-1">{{ messagePreview }}</div>
+      <div class="mb-4 pa-3 fs-preview-box">
+        <div class="fs-mono-label mb-1">Mesaj Özeti</div>
+        <div class="text-body-1" style="color: var(--ink)">{{ messagePreview }}</div>
       </div>
 
       <v-checkbox
@@ -127,3 +128,11 @@ function goToComplaints() {
     </template>
   </ConfirmDialog>
 </template>
+
+<style scoped>
+.fs-preview-box {
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+</style>

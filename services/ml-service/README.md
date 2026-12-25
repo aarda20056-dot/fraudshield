@@ -8,8 +8,8 @@ Python gRPC servisi, port 50051. Sözleşme: [`contracts/proto/classifier.proto`
 |---|---|
 | `app/` | gRPC sunucusu (`server.py`) ve sınıflandırıcılar (`classifier/`) |
 | `training/` | Etiketleme (bölüştürme, ekran, kappa), eğitim ve MongoDB aktarım betikleri |
-| `scripts/` | Yardımcı betikler (`gen_proto.sh`) |
-| `patterns/` | `scam_patterns.json` kalıp listesi |
+| `scripts/` | Yardımcı betikler (`gen_proto.sh`, `export_patterns.py`) |
+| `patterns/` | Kalıp kataloğu (`catalog.json`, düzenlenen dosya) ve seed'e giden `scam_patterns.json` |
 | `notebooks/` | Keşif defterleri |
 | `tests/` | pytest testleri |
 | `reports/` | Metrikler ve grafikler |
@@ -19,6 +19,32 @@ Python gRPC servisi, port 50051. Sözleşme: [`contracts/proto/classifier.proto`
 ## Veri seti
 
 TurkishSMSCollection, lisansı belirtilmediği için depoya konmaz. Kaynak, atıf, indirme komutu ve gerçek satır sayıları: [`data/README.md`](data/README.md). Keşif defteri: [`notebooks/01-exploration.ipynb`](notebooks/01-exploration.ipynb). Etiketleme kuralları: [`docs/labeling-guide.md`](../../docs/labeling-guide.md).
+
+### MongoDB'ye aktarım (K1-09)
+
+`training_samples` ve `model_versions` koleksiyonlarının tek yazanı bu betiktir (seed yalnız şema ve indeksleri kurar). Bağlantı `MONGO_URI` ortam değişkeninden, `ml_service` kullanıcısıyla; yollar `data/` ve `models/` ile sınırlı.
+
+```bash
+python -m training.export_to_mongo --samples data/processed/dataset_v1.csv   # textHash ile upsert, CSV'de olmayan eski örnekler silinir
+python -m training.export_to_mongo --model models/v1.0/metadata.json         # metrikler reports/metrics-v1.json'dan (test bölmesi)
+python -m training.export_to_mongo --activate v1.0                           # önce eski aktif sürüm pasif
+python -m training.export_to_mongo --verify data/processed/dataset_v1.csv    # CSV satırı = belge, sınıf × kaynak aynı
+python -m training.export_to_mongo --fix-label <sampleId> <label>
+python -m training.export_to_mongo --delete <sampleId>
+```
+
+Yerel deneme (2026-12-18): 5.019 örnek, ikinci koşuda 0 yeni belge; `v1.0` aktif. Kişi 3'ün etiket kontrolünden sonra aynı komut 3 belgeyi güncelledi, 1 belgeyi sildi (5.018). Kanıt: [`docs/evidence/mongo/k1-09-export/`](../../docs/evidence/mongo/k1-09-export/).
+
+### Geri bildirimle yeniden eğitim (K1-10)
+
+`user_feedback` kayıtlarından yalnız admin onaylı olanlar (`status: approved`, `isCorrect: false`, `suggestedLabel` dolu, `usedInModelVersion` boş) eğitime girer; onayı gateway'deki `PATCH /admin/feedback/:id` verir. Metin kaydın `messageText` kopyasından okunur (`ml_service`, `messages` koleksiyonunu okuyamaz). Aynı metne çelişkili etiket gelenler ve `training_samples`'ta zaten olan metinler eğitime alınmaz, çıktıda ayrı listelenir.
+
+```bash
+python -m training.retrain --dry-run   # eğitir, test bölmesinde eski/yeni tablosunu basar, hiçbir şey yazmaz
+python -m training.retrain             # training_samples (source: feedback, split: train), usedInModelVersion, models/v1.N/, model_versions
+```
+
+Terfi kuralı: yeni sürümün test bölmesindeki macro-F1 ve fraud recall değeri aktif sürümden en çok 0,01 düşük olabilir; değilse kayıt pasif kalır. Eski sürüm kaydı silinmez. Servis yeni sürümü kendiliğinden yüklemez: `MODEL_VERSION` değiştirilip ml-service yeniden başlatılır. Yerel deneme (10 onaylı, 2 reddedilen, 3 bekleyen): [`docs/evidence/mongo/k1-10-retrain/`](../../docs/evidence/mongo/k1-10-retrain/).
 
 ## Etiketleme (K1-04)
 
@@ -174,8 +200,30 @@ Boş ya da yalnızca boşluk olan metin: `Code: InvalidArgument, Message: text b
 
 - Etkin kalıplardan her biri metnin normalize edilmiş halinde aranır (küçük harf, Türkçe karakterler sadeleşmiş: `şifrenizi` → `sifrenizi`). Bulunan her kalıp bir tetikleyici olur; `term` orijinal metinden kesilir.
 - Ağırlığı 0,8 ve üstü bir kalıp ya da ağırlıkları toplamı 1,0 ve üstü → `fraud`. Değilse ticari tanıtım işareti (indirim, kampanya, `%`, "RET yaz", Mersis ...) varsa `advertisement`, yoksa `normal`.
-- Olasılıklar etiket başına sabittir. `risk_score = min(100, round(100 × P(fraud)) + bonus)`, bonus en çok 20 (kalıp ağırlıkları toplamından). Kesin formül K1-07'de yazılır.
+- Olasılıklar etiket başına sabittir. `risk_score` gerçek modelle aynı formülle hesaplanır (aşağıda).
 - TurkishSMSCollection üzerinde (yerel deneme): 2.215 Normal mesajın hiçbiri `fraud` olarak işaretlenmedi; 2.536 Spam mesajından 18'i `fraud` (çoğu yasa dışı bahis, `docs/labeling-guide.md` S1).
+
+### Gerçek model (K1-08)
+
+`MODEL_BACKEND=real` iken servis açılırken bir kez:
+
+1. `MODEL_DIR/<MODEL_VERSION>/model.joblib` yüklenir (compose'ta `services/ml-service/models` salt okunur olarak `/models`'a bağlanır). Sürüm adı `v<sayı>.<sayı>` olmalı; `metadata.json`'daki sürüm ve scikit-learn sürümü serviste kurulu olanla aynı olmalı.
+2. `scam_patterns` koleksiyonundan `isActive: true` kalıplar okunur (`MONGO_URI`, `ml_service` kullanıcısı, veritabanı `fraudshield`). Sıfır kalıp ya da bağlantı hatası açılışı durdurur.
+3. Bir ısınma tahmini yapılır; sunucu ancak ondan sonra dinler ve health `SERVING` döner.
+
+Biri yüklenemezse süreç `{"event": "start_failed", ...}` logu yazıp çıkış kodu 1 ile kapanır; stub kipine düşmez, compose `restart` ile yeniden dener. Başarılı açılış logu: `{"event": "start", "model_backend": "real", "model_version": "v1.0", "patterns": 70, "pattern_source": "mongodb:scam_patterns", "warmup_ms": ...}`.
+
+Model dosyası git'e girmez (eğitim verisi de girmez). Demo makinesine `models/v1.0/` klasörü (`model.joblib` + `metadata.json`) ekip içi paylaşımla kopyalanır.
+
+- Kalıp dosyası ile koleksiyonun aynı olduğunu denetlemek: `MONGO_URI=... python scripts/check_patterns.py` (fark varsa 1 ile çıkar; seed yenilenmeli).
+- Gecikme: `PYTHONPATH=gen:. python tests/bench.py --address 127.0.0.1:50051` (200 sıralı istek p50/p95, 20 paralel istek). Docker'daki servise (2026-12-18, model v1.0, 70 kalıp): p50 2,4 ms, p95 3,8 ms, en uzun 7,4 ms; 20 paralel istekte 0 hata. 15 demo mesajının sonuçları: [`reports/demo-messages-v1.md`](reports/demo-messages-v1.md); grpcurl çıktısı ve sunucu logu: [`docs/evidence/grpc/`](../../docs/evidence/grpc/).
+
+### Kalıplar ve risk_score (K1-07)
+
+- Kalıplar `patterns/catalog.json` dosyasında düzenlenir: her kayıtta seed'e giden altı alan ve yalnızca katalogda kalan `examples`, `counterExamples`, `note`. `python scripts/export_patterns.py` kataloğu doğrular ve `patterns/scam_patterns.json` dosyasını yazar; `--check` dosyanın güncel olduğunu denetler (testlerde de var).
+- Doğrulama: code benzersiz ve öneki kategoriyle uyumlu; yayımlanmış code silinmez, kategorisi, türü ve kalıbı değişmez (kaldırmak için `isActive: false`); regex JavaScript'te de geçerli (Kişi 4'ün seed'i `db/seed/lib/patterns.js` aynı kalıpları derler); her kalıp örneklerinde eşleşir, karşı örneklerinde eşleşmez; kategori başına 8-15 etkin kalıp.
+- `risk_score = min(100, round(100 × P(fraud) + bonus))`, `bonus = 20 × min(1, tetikleyici ağırlıkları toplamı)`. En çok 8 tetikleyici döner, ağırlığa göre sıralı. `riskLevel` gateway'dedir ([`docs/grpc-contract.md`](../../docs/grpc-contract.md)).
+- Eşik raporu: `python -m training.risk_report` → [`reports/risk-thresholds.md`](reports/risk-thresholds.md).
 
 ### Testler
 

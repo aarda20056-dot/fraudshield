@@ -1,0 +1,14 @@
+# K1-08: scam_patterns boşken MODEL_BACKEND=real ml-service açılmaz (2026-12-18T16:08Z, dal k1/K1-08-real-model f489493)
+
+$ MODEL_BACKEND=real docker compose up -d --no-deps ml-service
+$ docker compose logs --no-log-prefix ml-service | tail -3
+{"event": "start_failed", "model_backend": "real", "error": "scam_patterns koleksiyonunda etkin kalıp yok (seed çalıştı mı?)"}
+{"event": "start_failed", "model_backend": "real", "error": "scam_patterns koleksiyonunda etkin kalıp yok (seed çalıştı mı?)"}
+{"event": "start_failed", "model_backend": "real", "error": "scam_patterns koleksiyonunda etkin kalıp yok (seed çalıştı mı?)"}
+
+$ docker compose ps ml-service
+fraudshield-ml-service-1 Up Less than a second (health: starting)
+
+$ grpcurl -plaintext ml-service:50051 grpc.health.v1.Health/Check
+Failed to dial target host "ml-service:50051": connection error: desc = "transport: error while dialing: dial tcp 172.18.0.3:50051: connect: connection refused"
+(çıkış kodu 1)

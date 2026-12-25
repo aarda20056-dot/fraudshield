@@ -5,7 +5,7 @@
 <!-- Ağ erişimi yok: sayfa hiçbir yere istek atamaz, mesajlar bilgisayardan çıkmaz.
      Yalnızca bu dosyadaki betik ve stil blokları çalışır (hash'leri; LF ve CRLF hâli). Biri değişirse
      tests/test_labeling_tool_csp.py yeni hash'leri yazar. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-diZyRLB6A2km2dAm3V80EeOl53ykTmVDxQYM06hWjJo=' 'sha256-XL+HjkTWMnYr6h6eLiPaO2SGCb41KCkQcF/8JeNlhyc='; style-src 'sha256-6LlG8W6VSuu+8CRZM+zXQXUaB81ULg3uNMI12TeXOyw=' 'sha256-DxrTsEpoal4LkhLrVZ0NFCeg2ZggHgIf9d1my0KQtrE='; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IYTMfCMoeetlmWr72ISztq/6AXn2n11kKYfPUYniVZM=' 'sha256-JzyI/yzrhzpu0CrKgwb2KoAHdkiseUM3+w4J4RTWqiU='; style-src 'sha256-6LlG8W6VSuu+8CRZM+zXQXUaB81ULg3uNMI12TeXOyw=' 'sha256-DxrTsEpoal4LkhLrVZ0NFCeg2ZggHgIf9d1my0KQtrE='; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiketleme ekranı (K1-04)</title>
 <style>
@@ -187,8 +187,8 @@ function load(name, text) {
     return notice(`Başlık ${JSON.stringify(header)}, beklenen ${JSON.stringify(COLUMNS)}.${hint}`, 'err');
   }
   if (!table.length) return notice('Dosyada başlıktan başka satır yok.', 'err');
-  const bad = table.findIndex((r) => r.length !== 3 || !/^tsc-\d{6}$/.test(r[0].trim()));
-  if (bad !== -1) return notice(`Satır ${bad + 2}: 3 sütun ve tsc-000000 biçiminde sample_id olmalı.`, 'err');
+  const bad = table.findIndex((r) => r.length !== 3 || !/^(tsc|fr|neg|syn)-\d{6}$/.test(r[0].trim()));
+  if (bad !== -1) return notice(`Satır ${bad + 2}: 3 sütun ve tsc-000000 biçiminde (tsc, fr, neg ya da syn) sample_id olmalı.`, 'err');
   const invalid = table.find((r) => r[2].trim() && !LABELS.includes(r[2].trim()));
   if (invalid) return notice(`${invalid[0]}: label "${invalid[2]}" geçersiz (yalnızca ${LABELS.join(', ')} ya da boş).`, 'err');
 

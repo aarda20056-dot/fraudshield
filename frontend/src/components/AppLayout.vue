@@ -11,6 +11,8 @@ import { useNotificationsStore } from '@/stores/notifications.js'
 import { useSettingsStore } from '@/stores/settings.js'
 import { useAdminStore } from '@/stores/admin.js'
 import { useStatsStore } from '@/stores/stats.js'
+import BrandMark from './BrandMark.vue'
+import ThemeToggle from './ThemeToggle.vue'
 import ModeIndicator from './ModeIndicator.vue'
 import NotificationBell from './NotificationBell.vue'
 import tr from '@/locales/tr.js'
@@ -53,6 +55,10 @@ const mobilePrimaryItems = computed(() => [
   { title: 'İhbar', icon: 'mdi-file-alert-outline', to: '/complaints' },
 ])
 
+function toggleLargeText() {
+  settingsStore.setLargeText(!settingsStore.largeText)
+}
+
 async function handleLogout() {
   loggingOut.value = true
   try {
@@ -74,39 +80,59 @@ async function handleLogout() {
 
 <template>
   <v-app>
-    <v-app-bar color="primary" elevation="1">
+    <v-app-bar color="background" elevation="0" class="fs-topbar px-1 px-sm-3">
       <v-app-bar-nav-icon
         v-if="!mdAndUp"
         aria-label="Menüyü aç"
-        class="tap-target"
+        class="tap-target fs-topbar-icon-btn"
         @click="drawerOpen = !drawerOpen"
       />
-      <v-app-bar-title class="font-weight-bold">
-        {{ tr.appName }}
-      </v-app-bar-title>
+      <BrandMark to="/analyze" class="mr-1 mr-sm-2" />
+
+      <v-spacer />
 
       <slot name="topbar" />
 
-      <ModeIndicator class="mr-2" />
+      <div class="d-flex align-center ga-1 ga-sm-2 flex-nowrap">
+        <ModeIndicator />
 
-      <NotificationBell v-if="authStore.isAuthenticated" class="mr-1" />
+        <NotificationBell v-if="authStore.isAuthenticated" />
 
-      <div v-if="authStore.isAuthenticated" class="d-flex align-center ga-2 mr-2">
-        <span v-if="mdAndUp" class="text-body-2 font-weight-medium">
-          {{ authStore.user?.fullName }}
-        </span>
-        <v-btn
-          variant="outlined"
-          color="white"
-          :icon="!mdAndUp"
-          :aria-label="tr.nav.logout"
-          class="tap-target"
-          :loading="loggingOut"
-          @click="handleLogout"
+        <button
+          type="button"
+          class="fs-font-btn d-none d-sm-inline-grid tap-target"
+          :class="{ 'fs-font-btn--active': settingsStore.largeText }"
+          :aria-pressed="settingsStore.largeText"
+          aria-label="Daha büyük yazı"
+          title="Daha büyük yazı"
+          data-testid="large-text-toggle"
+          @click="toggleLargeText"
         >
-          <v-icon icon="mdi-logout" :start="mdAndUp" aria-hidden="true" />
-          <span v-if="mdAndUp">{{ tr.nav.logout }}</span>
-        </v-btn>
+          <v-icon icon="mdi-format-size" size="20" aria-hidden="true" />
+        </button>
+
+        <ThemeToggle />
+
+        <template v-if="authStore.isAuthenticated">
+          <span
+            v-if="mdAndUp"
+            class="text-body-2 font-weight-medium ml-1 mr-1"
+            style="color: var(--ink-2)"
+          >
+            {{ authStore.user?.fullName }}
+          </span>
+          <v-btn
+            variant="outlined"
+            :icon="!mdAndUp"
+            :aria-label="tr.nav.logout"
+            class="tap-target fs-logout-btn"
+            :loading="loggingOut"
+            @click="handleLogout"
+          >
+            <v-icon icon="mdi-logout" :start="mdAndUp" aria-hidden="true" />
+            <span v-if="mdAndUp">{{ tr.nav.logout }}</span>
+          </v-btn>
+        </template>
       </div>
     </v-app-bar>
 
@@ -115,9 +141,11 @@ async function handleLogout() {
       :permanent="mdAndUp"
       :temporary="!mdAndUp"
       width="260"
+      class="fs-drawer"
       @update:model-value="drawerOpen = $event"
     >
-      <v-list nav density="comfortable" class="py-3">
+      <v-list nav density="comfortable" class="py-3 px-2 bg-transparent">
+        <div class="fs-nav-label px-3 pt-1 pb-2">Menü</div>
         <v-list-item
           v-for="item in userNavItems"
           :key="item.to"
@@ -125,16 +153,14 @@ async function handleLogout() {
           :prepend-icon="item.icon"
           :title="item.title"
           min-height="48"
-          rounded="lg"
-          class="mb-1"
+          rounded="sm"
+          class="mb-1 fs-nav-item"
           @click="!mdAndUp && (drawerOpen = false)"
         />
 
         <template v-if="authStore.isAdmin">
-          <v-divider class="my-3" />
-          <v-list-subheader class="text-body-2 font-weight-bold text-primary">
-            Yönetici
-          </v-list-subheader>
+          <v-divider class="my-3" style="border-color: var(--rule)" />
+          <div class="fs-nav-label px-3 pb-2" data-testid="admin-nav-heading">Yönetici</div>
           <v-list-item
             v-for="item in adminNavItems"
             :key="item.to"
@@ -142,11 +168,24 @@ async function handleLogout() {
             :prepend-icon="item.icon"
             :title="item.title"
             min-height="48"
-            rounded="lg"
-            class="mb-1"
+            rounded="sm"
+            class="mb-1 fs-nav-item"
             @click="!mdAndUp && (drawerOpen = false)"
           />
         </template>
+
+        <div class="d-sm-none mt-3 pt-3" style="border-top: 1px solid var(--rule)">
+          <div class="fs-nav-label px-3 pb-2">Görünüm</div>
+          <v-list-item
+            prepend-icon="mdi-format-size"
+            :title="settingsStore.largeText ? 'Daha büyük yazı: Açık' : 'Daha büyük yazı: Kapalı'"
+            min-height="48"
+            rounded="sm"
+            class="fs-nav-item"
+            :active="settingsStore.largeText"
+            @click="toggleLargeText"
+          />
+        </div>
       </v-list>
     </v-navigation-drawer>
 
@@ -156,14 +195,19 @@ async function handleLogout() {
       </v-container>
     </v-main>
 
-    <v-bottom-navigation v-if="!mdAndUp && authStore.isAuthenticated" grow height="64">
+    <v-bottom-navigation
+      v-if="!mdAndUp && authStore.isAuthenticated"
+      grow
+      height="64"
+      class="fs-bottom-nav"
+    >
       <v-btn
         v-for="item in mobilePrimaryItems"
         :key="item.to"
         :to="item.to"
         min-height="48"
         min-width="0"
-        class="px-1"
+        class="px-1 fs-bottom-btn"
         style="font-size: 0.72rem"
       >
         <v-icon :icon="item.icon" />
@@ -172,7 +216,7 @@ async function handleLogout() {
       <v-btn
         min-height="48"
         min-width="0"
-        class="px-1"
+        class="px-1 fs-bottom-btn"
         style="font-size: 0.72rem"
         @click="drawerOpen = true"
       >
@@ -182,3 +226,92 @@ async function handleLogout() {
     </v-bottom-navigation>
   </v-app>
 </template>
+
+<style scoped>
+.fs-topbar-icon-btn {
+  color: var(--ink) !important;
+}
+
+.fs-font-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink);
+  box-shadow: var(--ring);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease-ui),
+    box-shadow var(--t-fast) var(--ease-ui),
+    color var(--t-fast) var(--ease-ui);
+}
+
+.fs-font-btn:hover,
+.fs-font-btn--active {
+  background: var(--navy-soft);
+  color: var(--navy);
+  box-shadow: inset 0 0 0 1px var(--navy);
+}
+
+.fs-logout-btn {
+  color: var(--ink) !important;
+  border-color: var(--rule-2) !important;
+}
+
+.fs-logout-btn:hover {
+  background: var(--navy-soft) !important;
+  border-color: var(--navy) !important;
+}
+
+.fs-drawer {
+  background-color: var(--tint) !important;
+  border-right: 1px solid var(--rule) !important;
+}
+
+.fs-nav-label {
+  font-family: var(--f-mono);
+  font-size: var(--fs-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.fs-nav-item {
+  color: var(--ink-2);
+}
+
+.fs-nav-item:hover {
+  color: var(--ink);
+  background-color: var(--navy-soft);
+}
+
+:deep(.fs-nav-item.v-list-item--active) {
+  background-color: var(--navy-soft) !important;
+  color: var(--navy) !important;
+  box-shadow: inset 3px 0 0 0 var(--navy);
+}
+
+:deep(.fs-nav-item.v-list-item--active .v-icon) {
+  color: var(--navy) !important;
+}
+
+.fs-bottom-nav {
+  background-color: var(--bg) !important;
+  border-top: 1px solid var(--rule) !important;
+  box-shadow: none !important;
+}
+
+.fs-bottom-btn {
+  color: var(--ink-3) !important;
+}
+
+:deep(.fs-bottom-btn.v-btn--active) {
+  color: var(--navy) !important;
+}
+</style>

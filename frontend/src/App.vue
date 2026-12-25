@@ -1,9 +1,21 @@
 <script setup>
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.js'
 import AppLayout from '@/components/AppLayout.vue'
-import tr from '@/locales/tr.js'
+import BrandMark from '@/components/BrandMark.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const authStore = useAuthStore()
+const route = useRoute()
+const router = useRouter()
+
+// Tanıtım sayfası gibi "bare" rotalar uygulama kabuğu olmadan çizilir. İlk gezinme çözülene kadar
+// route boştur; o arada adres çubuğundaki yola bakılır ki misafir çubuğu bir an görünüp kaybolmasın.
+const isBare = computed(() => {
+  if (route.matched.length) return Boolean(route.meta.bare)
+  return Boolean(router.resolve(window.location.pathname).meta.bare)
+})
 </script>
 
 <template>
@@ -11,9 +23,13 @@ const authStore = useAuthStore()
     <RouterView />
   </AppLayout>
 
+  <RouterView v-else-if="isBare" />
+
   <v-app v-else>
-    <v-app-bar color="primary" elevation="1">
-      <v-app-bar-title class="font-weight-bold">{{ tr.appName }}</v-app-bar-title>
+    <v-app-bar color="background" elevation="0" class="fs-topbar px-2 px-sm-4">
+      <BrandMark to="/" :compact-mobile="false" />
+      <v-spacer />
+      <ThemeToggle />
     </v-app-bar>
     <v-main>
       <v-container class="py-8 px-4" style="max-width: 1120px">
