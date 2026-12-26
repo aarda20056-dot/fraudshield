@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Bar } from 'vue-chartjs'
-import './chartSetup.js'
+import { buildBarChartOptions, getChartTheme } from './chartSetup.js'
+import { useAppTheme } from '@/composables/useAppTheme.js'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import tr from '@/locales/tr.js'
@@ -18,42 +19,37 @@ const showTable = ref(false)
 
 const items = computed(() => props.data?.items || [])
 
+const { isLight } = useAppTheme()
+const chartTheme = computed(() => getChartTheme(isLight.value))
+
 const chartData = computed(() => ({
   labels: items.value.map((item) => item.domain),
   datasets: [
     {
       label: 'Tespit Sayısı',
-      backgroundColor: '#D55E00',
+      backgroundColor: chartTheme.value.palette[1],
+      borderRadius: 3,
       data: items.value.map((item) => item.count),
     },
   ],
 }))
 
-const chartOptions = {
-  indexAxis: 'y',
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { position: 'bottom' },
-  },
-  scales: {
-    x: {
-      beginAtZero: true,
-      title: { display: true, text: 'Görülme Sayısı' },
-    },
-    y: {
-      title: { display: true, text: 'Zararlı Alan Adı (Tıklanamaz)' },
-    },
-  },
-}
+const chartOptions = computed(() =>
+  buildBarChartOptions(chartTheme.value, {
+    indexAxis: 'y',
+    xTitle: 'Görülme Sayısı',
+    yTitle: 'Zararlı Alan Adı (Tıklanamaz)',
+  })
+)
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-5" data-testid="chart-malicious-domains">
+  <v-card class="fs-surface-card pa-5" data-testid="chart-malicious-domains">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <h2 class="text-h6 font-weight-bold mb-0">En Sık Zararlı Alan Adları</h2>
-        <div class="text-body-2 text-secondary">
+        <div class="fs-mono-label mb-1">Alan Adları · GET /stats/malicious-domains</div>
+        <h2 class="fs-section-heading mb-0">En Sık Zararlı Alan Adları</h2>
+        <div class="text-body-2 fs-muted">
           Güvenlik nedeniyle alan adları tıklanamaz düz metin olarak gösterilir
         </div>
       </div>
@@ -114,7 +110,7 @@ const chartOptions = {
       </figure>
     </template>
 
-    <div class="text-caption text-secondary mt-3">
+    <div class="font-mono text-caption fs-muted mt-3">
       Kaynak: <code>messages.links[]</code> → <code>maliciousDomainsPipeline</code> →
       <code>GET /stats/malicious-domains</code>
     </div>

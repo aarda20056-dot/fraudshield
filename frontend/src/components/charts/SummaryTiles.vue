@@ -40,11 +40,14 @@ const summaryRows = computed(() => {
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-5" data-testid="chart-summary-tiles">
+  <v-card class="fs-surface-card pa-5" data-testid="chart-summary-tiles">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <h2 class="text-h6 font-weight-bold mb-0">Genel Özet Kutucukları</h2>
-        <div class="text-body-2 text-secondary">Son {{ data?.weeks ?? '—' }} haftalık dağılım</div>
+        <div class="fs-mono-label mb-1">Özet · GET /stats/summary</div>
+        <h2 class="fs-section-heading mb-0">Genel Özet Kutucukları</h2>
+        <div class="font-mono text-body-2 fs-muted">
+          Son {{ data?.weeks ?? '—' }} haftalık dağılım
+        </div>
       </div>
       <v-switch
         v-model="showTable"
@@ -91,67 +94,81 @@ const summaryRows = computed(() => {
       <div v-else>
         <v-row class="mb-2" aria-label="Özet istatistik kutucukları">
           <v-col cols="12" sm="4">
-            <v-card variant="tonal" color="primary" class="pa-4 h-100">
-              <div class="text-body-2 font-weight-medium">Toplam Mesaj</div>
-              <div class="text-h4 font-weight-bold mt-1">{{ data.total }}</div>
-            </v-card>
+            <div class="fs-tint-box pa-4 h-100" style="border-left: 3px solid var(--navy)">
+              <div class="fs-mono-label">Toplam Mesaj</div>
+              <div
+                class="font-mono text-h4 font-weight-bold mt-1"
+                style="color: var(--ink); font-variant-numeric: tabular-nums"
+              >
+                {{ data.total }}
+              </div>
+            </div>
           </v-col>
           <v-col cols="12" sm="4">
-            <v-card variant="tonal" color="error" class="pa-4 h-100">
-              <div class="text-body-2 font-weight-medium">Dolandırıcılık Oranı</div>
-              <div class="text-h4 font-weight-bold mt-1">{{ fraudPercentText }}</div>
-            </v-card>
+            <div class="fs-tint-box pa-4 h-100" style="border-left: 3px solid var(--red-700)">
+              <div class="fs-mono-label">Dolandırıcılık Oranı</div>
+              <div
+                class="font-mono text-h4 font-weight-bold mt-1"
+                style="color: var(--red-700); font-variant-numeric: tabular-nums"
+              >
+                {{ fraudPercentText }}
+              </div>
+            </div>
           </v-col>
           <v-col cols="12" sm="4">
-            <v-card variant="tonal" color="secondary" class="pa-4 h-100">
-              <div class="text-body-2 font-weight-medium">Etkin Model</div>
-              <div class="text-h4 font-weight-bold mt-1">{{ data.activeModelVersion || '—' }}</div>
-            </v-card>
+            <div class="fs-tint-box pa-4 h-100" style="border-left: 3px solid var(--rule-2)">
+              <div class="fs-mono-label">Etkin Model</div>
+              <div class="font-mono text-h4 font-weight-bold mt-1" style="color: var(--ink)">
+                {{ data.activeModelVersion || '—' }}
+              </div>
+            </div>
           </v-col>
         </v-row>
 
         <v-row>
           <v-col cols="12" md="6">
-            <v-card variant="outlined" class="pa-3">
-              <div class="text-subtitle-2 font-weight-bold mb-2">Etiket Dağılımı</div>
+            <div class="fs-tint-box pa-3">
+              <div class="fs-mono-label mb-2">Etiket Dağılımı</div>
               <div class="d-flex flex-wrap justify-space-between ga-2 text-body-1">
                 <span
-                  >{{ tr.labels.normal }}: <strong>{{ data.byLabel?.normal ?? 0 }}</strong></span
+                  >{{ tr.labels.normal }}:
+                  <strong class="font-mono">{{ data.byLabel?.normal ?? 0 }}</strong></span
                 >
                 <span
                   >{{ tr.labels.advertisement }}:
-                  <strong>{{ data.byLabel?.advertisement ?? 0 }}</strong></span
+                  <strong class="font-mono">{{ data.byLabel?.advertisement ?? 0 }}</strong></span
                 >
                 <span
-                  >{{ tr.labels.fraud }}: <strong>{{ data.byLabel?.fraud ?? 0 }}</strong></span
+                  >{{ tr.labels.fraud }}:
+                  <strong class="font-mono">{{ data.byLabel?.fraud ?? 0 }}</strong></span
                 >
               </div>
-            </v-card>
+            </div>
           </v-col>
           <v-col cols="12" md="6">
-            <v-card variant="outlined" class="pa-3">
-              <div class="text-subtitle-2 font-weight-bold mb-2">Risk Bandı Dağılımı</div>
+            <div class="fs-tint-box pa-3">
+              <div class="fs-mono-label mb-2">Risk Bandı Dağılımı</div>
               <div class="d-flex flex-wrap justify-space-between ga-2 text-body-1">
                 <span
                   >{{ tr.riskLevels.low.label }}:
-                  <strong>{{ data.byRiskLevel?.low ?? 0 }}</strong></span
+                  <strong class="font-mono">{{ data.byRiskLevel?.low ?? 0 }}</strong></span
                 >
                 <span
                   >{{ tr.riskLevels.medium.label }}:
-                  <strong>{{ data.byRiskLevel?.medium ?? 0 }}</strong></span
+                  <strong class="font-mono">{{ data.byRiskLevel?.medium ?? 0 }}</strong></span
                 >
                 <span
                   >{{ tr.riskLevels.high.label }}:
-                  <strong>{{ data.byRiskLevel?.high ?? 0 }}</strong></span
+                  <strong class="font-mono">{{ data.byRiskLevel?.high ?? 0 }}</strong></span
                 >
               </div>
-            </v-card>
+            </div>
           </v-col>
         </v-row>
       </div>
     </template>
 
-    <div class="text-caption text-secondary mt-3">
+    <div class="font-mono text-caption fs-muted mt-3">
       Kaynak: <code>daily_stats</code> → <code>summaryPipeline</code> →
       <code>GET /stats/summary</code>
     </div>

@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Bar } from 'vue-chartjs'
-import './chartSetup.js'
+import { buildBarChartOptions, getChartTheme } from './chartSetup.js'
+import { useAppTheme } from '@/composables/useAppTheme.js'
 import EmptyState from '@/components/EmptyState.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import tr from '@/locales/tr.js'
@@ -23,42 +24,37 @@ function formatDate(iso) {
   return new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short' }).format(new Date(iso))
 }
 
+const { isLight } = useAppTheme()
+const chartTheme = computed(() => getChartTheme(isLight.value))
+
 const chartData = computed(() => ({
   labels: items.value.map((item) => item.maskedNumber),
   datasets: [
     {
       label: 'İhbar Sayısı (Dönem)',
-      backgroundColor: '#0072B2',
+      backgroundColor: chartTheme.value.palette[0],
+      borderRadius: 3,
       data: items.value.map((item) => item.total),
     },
   ],
 }))
 
-const chartOptions = {
-  indexAxis: 'y',
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: {
-    legend: { position: 'bottom' },
-  },
-  scales: {
-    x: {
-      beginAtZero: true,
-      title: { display: true, text: 'İhbar Sayısı' },
-    },
-    y: {
-      title: { display: true, text: 'Maskelenmiş Numara / Gönderen' },
-    },
-  },
-}
+const chartOptions = computed(() =>
+  buildBarChartOptions(chartTheme.value, {
+    indexAxis: 'y',
+    xTitle: 'İhbar Sayısı',
+    yTitle: 'Maskelenmiş Numara / Gönderen',
+  })
+)
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-5" data-testid="chart-top-numbers">
+  <v-card class="fs-surface-card pa-5" data-testid="chart-top-numbers">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <h2 class="text-h6 font-weight-bold mb-0">En Çok İhbar Edilen Numaralar</h2>
-        <div class="text-body-2 text-secondary">
+        <div class="fs-mono-label mb-1">Gönderenler · GET /stats/top-reported-numbers</div>
+        <h2 class="fs-section-heading mb-0">En Çok İhbar Edilen Numaralar</h2>
+        <div class="text-body-2 fs-muted">
           Maskelenmiş gönderen kayıtları (değiştirilmeden gösterilir)
         </div>
       </div>
@@ -119,7 +115,7 @@ const chartOptions = {
       </figure>
     </template>
 
-    <div class="text-caption text-secondary mt-3">
+    <div class="font-mono text-caption fs-muted mt-3">
       Kaynak: <code>complaints</code> + <code>reported_numbers</code> →
       <code>topReportedNumbersPipeline</code> → <code>GET /stats/top-reported-numbers</code>
     </div>

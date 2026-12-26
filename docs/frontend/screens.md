@@ -118,52 +118,28 @@ Uygulama rolleri yalnızca JWT `role` alanındaki **`user`** ve **`admin`** değ
 
 ## 4. Tasarım Dili, Yaşlı Dostu Kurallar, Renk Paleti ve Tipografi
 
-Tasarım sistemi **Trust & Authority / Minimalism & Swiss Style** yaklaşımıyla yaşlı kullanıcıların rahat okuması ve hatasız işlem yapması için kurulmuştur:
+Tanıtım sayfası (`K3-13`) ve Vuetify uygulama paneli **tek bir ortak tasarım sistemini** paylaşır (`K5-13`, `K5-14`, `K5-15`). Ayrıntılı belirteç listesi ve WCAG AA kontrast tablosu [`design-language.md`](design-language.md) belgesindedir.
 
-- **Taban punto:** `18 px` (`html { font-size: 18px; }`). Ayarlardaki **"Daha büyük yazı"** anahtarı açıldığında `21 px` (`html.large-text`) olur.
-- **En küçük metin:** `16 px` (`0.89rem` — yalnızca `TechnicalDetailPanel` içindeki `requestId` ve meta etiketleri gibi yardımcı satırlar; gövde metni daima ≥ `18 px`).
-- **Satır yüksekliği:** `1.55`–`1.6`.
-- **Dokunma hedefleri:** Düğmeler, seçiciler ve gezinme öğeleri **en az `48 × 48 px`** yüksekliğinde/genişliğinde; yan yana dokunma hedefleri arasında en az **`8 px`** boşluk.
-- **Her ekranda tek ana eylem:** Örneğin `/analyze` ekranında yalnızca bir dolu birincil düğme (**"Kontrol Et"**) bulunur; ikincil işlemler (`Panodan yapıştır`, `Yeni mesaj kontrol et`) çerçeveli (`outlined`) veya metin düğmesidir.
-- **Formlar:** Her girdi kutusunun üstünde kalıcı görünür `<label>` ve hata mesajı bulunur (yalnız placeholder ile etiket yapılmaz). Şifre alanlarında **"Şifreyi göster"** düğmesi vardır.
-- **Risk gösterimi:** `riskLevel` (`low`, `medium`, `high`) **asla ön yüzde hesaplanmaz**; her zaman gateway yanıtından okunur. Renk tek başına bilgi taşımaz; her seviyede **renk + ikon + sade Türkçe cümle** birlikte yer alır.
-- **Güvenlik (XSS & Oltalama):** Yapıştırılan mesaj metni asla `v-html` ile basılmaz; tespit edilen şüpheli bağlantılar asla tıklanabilir `<a>` yapılmaz (düz metin gösterilir).
-- **Klavye & Hareket:** Tüm etkileşimli öğelerde net odak halkası (`3 px solid #1E3A5F`, `outline-offset: 2 px`); `prefers-reduced-motion: reduce` desteklenir.
+- **Tek kaynak belirteçler:** `frontend/src/assets/tokens/` (`tokens.css`, `theme-light.css`, `index.css`, `palette.js`).
+- **Temalar ve kalıcılık:** Varsayılan **koyu tema** (`fraudshieldDark`), isteğe bağlı **açık tema** (`fraudshieldLight`). Seçim tek `localStorage` anahtarıyla (`fs_theme`) tanıtım sayfası ve panel arasında paylaşılır.
+- **Taban punto:** Panelde `18 px` (`html { font-size: 18px; }`), **"Daha büyük yazı"** anahtarı açıldığında `21 px` (`html.large-text`); tanıtım sayfasında `16 px` (`html.fs-landing`).
+- **Tipografi:** `Source Sans 3` ve `Lexend` kaldırılmıştır. Gövde ve başlıklar **`Geist`**, kod/SOAP zarfları/sayılar/etiketler **`Geist Mono`**.
+- **Köşeler ve kenarlıklar:** Gölgeli kart (`elevation`) yerine keskin köşe yarıçapları (`2–10 px`, `--r-xs`–`--r-2xl`) ve `--ring` iç kenarlıkları (`elevation: 0`).
+- **Dokunma hedefleri:** Düğmeler, seçiciler ve gezinme öğeleri **en az `48 × 48 px`** (üst çubuk ikonları `44–48 px` `.tap-target`); yan yana dokunma hedefleri arasında en az `8 px` boşluk.
+- **Formlar:** Her girdi kutusunun üstünde kalıcı görünür `<label>` ve hata mesajı bulunur. Şifre alanlarında **"Şifreyi göster"** düğmesi vardır.
+- **Risk gösterimi:** `riskLevel` (`low`, `medium`, `high`) **asla ön yüzde hesaplanmaz**; her zaman gateway yanıtından okunur. Her seviyede **renk + ikon + sade Türkçe cümle** birlikte yer alır (`fs-risk--low|medium|high`).
+- **Güvenlik (XSS & Oltalama):** Yapıştırılan mesaj metni asla `v-html` ile basılmaz; tespit edilen şüpheli bağlantılar asla tıklanabilir `<a>` yapılmaz (`Geist Mono` düz metin).
+- **Klavye & Hareket:** Tüm etkileşimli öğelerde nane vurgulu odak halkası (`3 px solid var(--navy)`, `outline-offset: 2 px`); `prefers-reduced-motion: reduce` desteklenir.
 
-> **Tanıtım sayfası istisnası (`[K3-13]`):** `/` rotasındaki tanıtım sayfası panelin tasarım dilini kullanmaz; kendi görsel dili vardır (koyu zemin, isteğe bağlı açık tema, `Geist` + `Geist Mono`, `16 px` taban, kaydırmaya bağlı hareketler). Bütün stilleri `.lp` köküne kapsamlıdır (`frontend/src/assets/landing/`) ve sayfadan çıkınca kök sınıflar (`html.fs-landing`) kaldırılır; panel ekranlarının puntosu, renkleri ve bu bölümdeki kurallar değişmez. Sayfa `prefers-reduced-motion: reduce` tercihine uyar ve Vuetify bileşeni kullanmaz.
+### Özet WCAG 2.1 Kontrast Tablosu (tümü ≥ 4,5:1)
 
-### Tipografi Ölçeği (`Lexend` + `Source Sans 3`)
-
-| Rol | Yazı Tipi | Boyut (`18 px` taban) | Ağırlık | Satır Yüksekliği |
+| Kullanım | Koyu tema (`fraudshieldDark`) | Koyu oran | Açık tema (`fraudshieldLight`) | Açık oran |
 |---|---|---|---|---|
-| Sayfa Başlığı (`h1`) | `Lexend` | `28 px` (`1.56rem`) | `700` | `1.25` |
-| Bölüm Başlığı (`h2`) | `Lexend` | `22 px` (`1.22rem`) | `600` | `1.35` |
-| Kart Başlığı (`h3`) | `Lexend` | `20 px` (`1.11rem`) | `600` | `1.4` |
-| Gövde Metni (`body`) | `Source Sans 3` | `18 px` (`1rem`) | `400` | `1.6` |
-| Düğme Metni | `Source Sans 3` | `18 px` (`1rem`) | `600` | `1.2` |
-| Yardımcı / Meta (`min`) | `Source Sans 3` | `16 px` (`0.89rem`) | `400` | `1.45` |
-
-### Renk Paleti, Vuetify Teması ve WCAG 2.1 Kontrast Tablosu
-
-Aşağıdaki tüm ön plan / arka plan çiftleri WCAG 2.1 formülüyle doğrulanmıştır (**hedef ≥ 4,5:1**):
-
-| Kullanım | Ön Plan (Metin) | Arka Plan | Kontrast Oranı | Durum |
-|---|---|---|---|---|
-| Ana Gövde Metni / Sayfa Zemini | `#0F172A` | `#F8FAFC` | **17,06 : 1** | Geçti (AAA) |
-| Ana Gövde Metni / Kart Zemini | `#0F172A` | `#FFFFFF` | **17,85 : 1** | Geçti (AAA) |
-| İkincil Metin / Kart Zemini | `#334155` | `#FFFFFF` | **10,35 : 1** | Geçti (AAA) |
-| İkincil Metin / Sayfa Zemini | `#334155` | `#F8FAFC` | **9,90 : 1** | Geçti (AAA) |
-| Birincil Düğme (`primary`) | `#FFFFFF` | `#1E3A5F` | **11,50 : 1** | Geçti (AAA) |
-| Birincil Düğme Hover | `#FFFFFF` | `#152943` | **14,68 : 1** | Geçti (AAA) |
-| İkincil Düğme (`secondary`) | `#FFFFFF` | `#334155` | **10,35 : 1** | Geçti (AAA) |
-| **Düşük Risk (`low`)** — Rozet / İkon | `#FFFFFF` | `#15803D` | **5,02 : 1** | Geçti (AA) |
-| **Düşük Risk (`low`)** — Yumuşak Kutu | `#14532D` | `#DCFCE7` | **8,30 : 1** | Geçti (AAA) |
-| **Orta Risk (`medium`)** — Rozet (koyu yazı) | `#1E293B` | `#FACC15` | **9,55 : 1** | Geçti (AAA) |
-| **Orta Risk (`medium`)** — Yumuşak Kutu | `#713F12` | `#FEF9C3` | **8,07 : 1** | Geçti (AAA) |
-| **Yüksek Risk (`high`)** — Rozet / İkon | `#FFFFFF` | `#B91C1C` | **6,47 : 1** | Geçti (AA+) |
-| **Yüksek Risk (`high`)** — Yumuşak Kutu | `#7F1D1D` | `#FEE2E2` | **8,20 : 1** | Geçti (AAA) |
-| Bilgi / Bağlantı Vurgusu | `#FFFFFF` | `#1D4ED8` | **6,70 : 1** | Geçti (AA+) |
-| Bilgi Yumuşak Kutu | `#1E3A8A` | `#DBEAFE` | **8,49 : 1** | Geçti (AAA) |
+| Ana Metin / Zemin & Yüzey | `#f5f5f5` / `#090802` · `#15140f` | **18,39 / 16,91 : 1** | `#12110c` / `#f8f7f1` · `#ffffff` | **17,61 / 18,90 : 1** |
+| Nane Vurgu (`primary` / `--navy`) | `#c2eae0` (üstü `#090802`) | **14,17 – 15,41 : 1** | `#0e6b5a` (üstü `#ffffff`) | **5,98 – 6,42 : 1** |
+| **Düşük Risk (`low`)** | `#2ce890` (üstü `#090802`) | **11,46 – 12,46 : 1** | `#0c7a4b` (üstü `#ffffff`) | **5,02 – 5,38 : 1** |
+| **Orta Risk (`medium`)** | `#e8cb2c` (üstü `#090802`) | **11,42 – 12,42 : 1** | `#8a5a00` (üstü `#ffffff`) | **5,52 – 5,93 : 1** |
+| **Yüksek Risk (`high`)** | `#ff6a52` (üstü `#090802`) | **6,53 – 7,10 : 1** | `#b42318` (üstü `#ffffff`) | **6,13 – 6,57 : 1** |
 
 ---
 
@@ -171,17 +147,19 @@ Aşağıdaki tüm ön plan / arka plan çiftleri WCAG 2.1 formülüyle doğrulan
 
 | # | Bileşen Adı (İngilizce) | Görev ve Erişilebilirlik Kuralları | Kullanıldığı Ekranlar |
 |---|---|---|---|
-| 1 | `RiskIndicator` | `riskLevel` (`low`/`medium`/`high`) değerini gateway'den okuyup renk + MDI ikonu + düz Türkçe cümle + `riskScore` çubuğu basar; eşik hesaplamaz; `role="status"` ile duyurur. | `/analyze`, `/history`, `/history/:id`, `/family` |
-| 2 | `ResultCard` | `AnalysisResult` özetini gösterir: Türkçe `label`, `RiskIndicator`, `HighlightedText`, `LinkResultList`, `recommendations[]` ("Ne yapmalıyım?"), `familyNotified` bandı, "Bu tür dolandırıcılığı öğren" bağlantısı, geri bildirim ve "İhbar et" düğmeleri. | `/analyze`, `/history/:id` |
-| 3 | `HighlightedText` | `triggers[].term` ifadelerini metinde `toLocaleLowerCase('tr-TR')` ile bulur, çakışmaları birleştirir, `<mark>` ile vurgular ve yanında `category` Türkçe adını gösterir. **`v-html` kullanmaz.** | `/analyze`, `/history/:id` |
-| 4 | `LinkResultList` | `links[]` içindeki URL'leri **tıklanamaz düz metin** olarak basar; yanında `verdict` (`clean`/`malicious`/`unknown`) rozeti gösterir. Link yoksa gizlenir. | `/analyze`, `/history/:id` |
-| 5 | `TechnicalDetailPanel` | Varsayılan kapalı `v-expansion-panel`: analizde `steps[]` (`classify`, `link_check`, `reported_number`, `persist`, `notify`), `modelVersion`, `links[].source`; ihbarda `complaintNo` ve `rawSoapEnvelope.{request, response}` düz `<pre>` + "Kopyala" düğmesi gösterir. | `/analyze`, `/history/:id`, `/complaints/:id` |
-| 6 | `EmptyState` | Veri yokken ikon, sade başlık, kısa açıklama ve tek eylem düğmesi sunar. | `/history`, `/complaints`, `/family`, `/notifications`, `/settings`, `/admin/feedback` |
-| 7 | `ErrorBox` | `errorMessages.js` eşlemesinden gelen Türkçe kullanıcı hatasını, küçük puntoyla `requestId` bilgisini ve **"Tekrar dene"** düğmesini gösterir. | Tüm API çağıran görünümler |
-| 8 | `ConfirmDialog` | İhbar onayı, üye çıkarma, geri bildirim kararı ve `shareMessageText` açılışı için erişilebilir onay penceresi (`Esc` ile kapanır, odak içeride kalır). | `/analyze`, `/history/:id`, `/family`, `/settings`, `/admin/feedback` |
-| 9 | `NotificationBell` | Üst çubukta `readAt === null` kayıtlarından sayılan okunmamış rozeti gösterir (`aria-label` ile sayıyı okur); 30 sn polling `notifications` store'undan beslenir. | `AppLayout` (tüm girişli ekranlar) |
-| 10 | `ModeIndicator` | Üst çubukta kökteki `GET /health` yanıtından `modes.modelBackend`, `modes.safeBrowsingMode` ve `import.meta.env.VITE_USE_MOCKS` bilgisini gösterir; sahte kipte sarı uyarı bandı verir. | `AppLayout` (tüm ekranlar) |
-| 11 | `PageHeader` | Büyük `Lexend` sayfa başlığı, tek satırlık sade açıklama, isteğe bağlı geri dönüş düğmesi (≥ `48 px`) ve sağ eylem yuvası sunar. | Tüm sayfalar |
+| 1 | `BrandMark` | Tanıtım sayfasındaki kalkan logosu ve `"Dolandırıcılık Kalkanı"` kelime işareti (varsayılan `/analyze`). | `App.vue`, `AppLayout.vue` |
+| 2 | `ThemeToggle` | Tanıtım sayfasıyla aynı güneş/ay ikonu ve `useAppTheme()` / `fs_theme` kalıcılığı. | `App.vue`, `AppLayout.vue` |
+| 3 | `RiskIndicator` | `riskLevel` (`low`/`medium`/`high`) değerini gateway'den okuyup dairesel puan halkası, mono rozet, MDI ikonu, Türkçe cümle ve erişilebilir `VProgressLinear` çubuğu basar; token sınıfları (`fs-risk--*`) kullanır. | `/analyze`, `/history`, `/history/:id`, `/family` |
+| 4 | `ResultCard` | `AnalysisResult` özetini gösterir: `#title` yuvası, `RiskIndicator`, `HighlightedText`, kategori etiketleri, `LinkResultList`, token tabanlı `NE YAPMALIYIM?` kutusu, `familyNotified` şeridi, tek özet `aria-live="polite"` bölgesi ve aksiyonlar. | `/analyze`, `/history/:id` |
+| 5 | `HighlightedText` | `triggers[].term` ifadelerini metinde `toLocaleLowerCase('tr-TR')` ile bulur, `--mark` / `--mark-ink` (`fs-mark`) ile vurgular ve kategori adını gösterir. **`v-html` kullanmaz.** | `/analyze`, `/history/:id` |
+| 6 | `LinkResultList` | `links[]` içindeki URL'leri **tıklanamaz `Geist Mono` düz metin** olarak basar; yanında `verdict` + `source` rozeti gösterir. | `/analyze`, `/history/:id` |
+| 7 | `TechnicalDetailPanel` | Varsayılan kapalı `v-expansion-panel`: analizde `steps[]`, `modelVersion`, `links[].source`; ihbarda `complaintNo` ve `rawSoapEnvelope.{request, response}` `Geist Mono` `<pre>` + "Kopyala" düğmesi gösterir. | `/analyze`, `/history/:id`, `/complaints/:id` |
+| 8 | `EmptyState` | Veri yokken `--surface`/`--ring` kart, ikon, başlık, kısa açıklama ve tek eylem düğmesi sunar. | `/history`, `/complaints`, `/family`, `/notifications`, `/settings`, `/admin/feedback` |
+| 9 | `ErrorBox` | Token tabanlı (`--red-soft`/`--red-line`/`--red-700`) hata kutusu, `Geist Mono` `İstek Kimliği:` ve **"Tekrar dene"** düğmesi. | Tüm API çağıran görünümler |
+| 10 | `ConfirmDialog` | İhbar onayı, üye çıkarma, geri bildirim kararı ve `shareMessageText` açılışı için `--r-2xl` onay penceresi (`Esc` ile kapanır). | `/analyze`, `/history/:id`, `/family`, `/settings`, `/admin/feedback` |
+| 11 | `NotificationBell` | Üst çubukta `readAt === null` kayıtlarından sayılan okunmamış rozeti gösterir (`aria-label` ile sayıyı okur); 30 sn polling. | `AppLayout` (tüm girişli ekranlar) |
+| 12 | `ModeIndicator` | Üst çubukta kökteki `GET /health` yanıtından kip ve servis sağlığını gösterir; sahte kipte iki temada da okunur sarı uyarı verir. | `AppLayout` (tüm ekranlar) |
+| 13 | `PageHeader` | İnce alt çizgili `Geist` sayfa başlığı, alt açıklama, isteğe bağlı geri dönüş düğmesi ve sağ eylem yuvası. | Tüm sayfalar |
 
 ---
 

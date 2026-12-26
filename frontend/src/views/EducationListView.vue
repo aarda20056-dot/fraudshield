@@ -38,6 +38,7 @@ onMounted(() => {
         :key="cat.value || 'all'"
         :color="selectedCategory === cat.value ? 'primary' : 'default'"
         :variant="selectedCategory === cat.value ? 'flat' : 'outlined'"
+        rounded="sm"
         class="font-weight-medium"
         style="min-height: 40px"
         @click="selectCategory(cat.value)"
@@ -65,20 +66,24 @@ onMounted(() => {
     <v-row v-else>
       <v-col v-for="item in educationStore.items" :key="item.slug" cols="12" md="6">
         <v-card
-          variant="outlined"
-          class="pa-5 h-100 d-flex flex-column justify-space-between"
+          class="fs-feature-card pa-5 h-100 d-flex flex-column justify-space-between"
           data-testid="education-card"
         >
           <div>
-            <div class="d-flex flex-wrap align-center ga-2 mb-3">
-              <v-chip color="primary" variant="tonal" size="small" class="font-weight-bold">
-                {{ tr.categories[item.categorySlug] || item.categorySlug }}
-              </v-chip>
+            <div class="fs-eyebrow mb-3">
+              {{ tr.categories[item.categorySlug] || item.categorySlug }}
             </div>
-            <h2 class="text-h6 font-weight-bold mb-2">{{ item.title }}</h2>
-            <p class="text-body-1 text-secondary mb-4">{{ item.summary }}</p>
+            <h2 class="fs-section-heading mb-2">{{ item.title }}</h2>
+            <p class="text-body-1 fs-muted mb-4">{{ item.summary }}</p>
             <div v-if="item.tags?.length" class="d-flex flex-wrap ga-1 mb-4">
-              <v-chip v-for="tag in item.tags" :key="tag" size="x-small" variant="outlined">
+              <v-chip
+                v-for="tag in item.tags"
+                :key="tag"
+                size="x-small"
+                rounded="sm"
+                variant="tonal"
+                class="font-mono"
+              >
                 #{{ tag }}
               </v-chip>
             </div>
@@ -88,7 +93,8 @@ onMounted(() => {
             <v-btn
               :to="`/education/${item.slug}`"
               color="primary"
-              variant="flat"
+              variant="outlined"
+              rounded="sm"
               class="tap-target"
               append-icon="mdi-arrow-right"
             >

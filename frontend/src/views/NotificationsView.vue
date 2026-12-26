@@ -138,35 +138,50 @@ onMounted(() => {
       <v-card
         v-for="item in notificationsStore.items"
         :key="item.id"
-        :variant="item.readAt === null ? 'tonal' : 'outlined'"
-        :color="item.readAt === null ? 'primary' : undefined"
-        class="pa-4"
+        class="fs-surface-card pa-4"
+        :style="
+          item.readAt === null
+            ? 'background-color: var(--navy-soft) !important; box-shadow: inset 3px 0 0 0 var(--navy), var(--ring) !important;'
+            : ''
+        "
       >
         <div class="d-flex flex-column flex-md-row align-start justify-space-between ga-3">
           <div class="d-flex align-start ga-3 flex-grow-1 notification-main">
-            <v-avatar :color="eventColor(item.eventType)" variant="tonal" size="44" class="mt-1">
+            <v-avatar
+              :color="eventColor(item.eventType)"
+              variant="tonal"
+              rounded="sm"
+              size="44"
+              class="mt-1"
+            >
               <v-icon :icon="eventIcon(item.eventType)" aria-hidden="true" />
             </v-avatar>
             <div class="flex-grow-1 notification-copy">
               <div class="d-flex flex-wrap align-center ga-2 mb-1">
-                <span class="text-body-2 font-weight-medium text-secondary">
+                <span class="fs-mono-label">
                   {{ tr.eventTypes[item.eventType] || item.eventType }}
                 </span>
                 <v-chip
                   v-if="item.readAt === null"
                   color="error"
-                  variant="flat"
+                  variant="tonal"
+                  rounded="sm"
                   size="x-small"
-                  class="font-weight-bold"
+                  class="font-weight-bold font-mono"
                 >
                   Yeni
                 </v-chip>
-                <span class="text-body-2 text-secondary"> • {{ formatDate(item.createdAt) }} </span>
+                <span class="font-mono text-body-2 fs-muted">
+                  • {{ formatDate(item.createdAt) }}
+                </span>
               </div>
-              <h2 class="text-subtitle-1 font-weight-bold text-on-surface mb-1 notification-title">
+              <h2
+                class="text-subtitle-1 font-weight-bold mb-1 notification-title"
+                style="color: var(--ink)"
+              >
                 {{ item.title }}
               </h2>
-              <p class="text-body-1 text-on-surface mb-0 notification-body">
+              <p class="text-body-1 mb-0 notification-body" style="color: var(--ink-2)">
                 {{ item.body }}
               </p>
             </div>
@@ -179,6 +194,7 @@ onMounted(() => {
               :to="targetRoute(item)"
               variant="outlined"
               color="primary"
+              rounded="sm"
               class="tap-target"
               append-icon="mdi-arrow-right"
             >
@@ -188,6 +204,7 @@ onMounted(() => {
               v-if="item.readAt === null"
               variant="flat"
               color="primary"
+              rounded="sm"
               class="tap-target"
               prepend-icon="mdi-check"
               :loading="notificationsStore.markingId === item.id"

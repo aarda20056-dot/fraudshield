@@ -51,95 +51,120 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-6 pa-md-8 mx-auto" style="max-width: 520px">
-    <h1 class="text-h5 font-weight-bold mb-2">{{ tr.nav.login }}</h1>
-    <p class="text-body-1 text-secondary mb-6">
-      Mesajlarınızı kontrol etmek için hesabınıza giriş yapın.
-    </p>
+  <div class="mx-auto py-4 py-md-8" style="max-width: 500px">
+    <RouterLink to="/" class="fs-back-link mb-4">
+      <v-icon icon="mdi-arrow-left" size="18" aria-hidden="true" />
+      <span>Tanıtım sayfasına dön</span>
+    </RouterLink>
 
-    <ErrorBox
-      v-if="errorState"
-      :message="errorState.message"
-      :request-id="errorState.requestId"
-      :show-retry="false"
-    />
+    <v-card class="fs-surface-card pa-6 pa-md-8">
+      <div class="fs-eyebrow mb-2">Giriş · Dolandırıcılık Kalkanı</div>
+      <h1 class="fs-section-heading mb-2" style="font-size: 1.6rem">{{ tr.nav.login }}</h1>
+      <p class="text-body-1 fs-muted mb-6">
+        Mesajlarınızı kontrol etmek için hesabınıza giriş yapın.
+      </p>
 
-    <v-form @submit.prevent="handleSubmit">
-      <div class="mb-4">
-        <label for="login-email" class="d-block font-weight-bold mb-2">E-posta adresi</label>
-        <v-text-field
-          id="login-email"
-          v-model="email"
-          type="email"
-          autocomplete="email"
-          placeholder="ornek@eposta.com"
-          hide-details="auto"
-          required
-        />
-      </div>
+      <ErrorBox
+        v-if="errorState"
+        :message="errorState.message"
+        :request-id="errorState.requestId"
+        :show-retry="false"
+      />
 
-      <div class="mb-6">
-        <label for="login-password" class="d-block font-weight-bold mb-2">Şifre</label>
-        <v-text-field
-          id="login-password"
-          v-model="password"
-          :type="showPassword ? 'text' : 'password'"
-          autocomplete="current-password"
-          hide-details="auto"
-          required
+      <v-form @submit.prevent="handleSubmit">
+        <div class="mb-4">
+          <label for="login-email" class="d-block font-weight-bold mb-2">E-posta adresi</label>
+          <v-text-field
+            id="login-email"
+            v-model="email"
+            type="email"
+            autocomplete="email"
+            placeholder="ornek@eposta.com"
+            hide-details="auto"
+            required
+          />
+        </div>
+
+        <div class="mb-6">
+          <label for="login-password" class="d-block font-weight-bold mb-2">Şifre</label>
+          <v-text-field
+            id="login-password"
+            v-model="password"
+            :type="showPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            hide-details="auto"
+            required
+          >
+            <template #append-inner>
+              <v-btn
+                variant="text"
+                size="small"
+                rounded="sm"
+                :aria-label="showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword"
+                @click="showPassword = !showPassword"
+              >
+                {{ showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword }}
+              </v-btn>
+            </template>
+          </v-text-field>
+        </div>
+
+        <v-btn
+          type="submit"
+          color="primary"
+          block
+          size="large"
+          rounded="sm"
+          :loading="loading"
+          :disabled="loading"
         >
-          <template #append-inner>
-            <v-btn
-              variant="text"
-              size="small"
-              :aria-label="showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword"
-              @click="showPassword = !showPassword"
-            >
-              {{ showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword }}
-            </v-btn>
-          </template>
-        </v-text-field>
+          {{ tr.nav.login }}
+        </v-btn>
+      </v-form>
+
+      <div class="mt-6 text-center text-body-1 fs-muted">
+        Hesabınız yok mu?
+        <router-link
+          :to="{ path: '/register', query: route.query }"
+          class="font-weight-bold text-primary"
+        >
+          {{ tr.nav.register }}
+        </router-link>
       </div>
 
-      <v-btn
-        type="submit"
-        color="primary"
-        block
-        size="large"
-        :loading="loading"
-        :disabled="loading"
-      >
-        {{ tr.nav.login }}
-      </v-btn>
-    </v-form>
-
-    <div class="mt-6 text-center text-body-1">
-      Hesabınız yok mu?
-      <router-link
-        :to="{ path: '/register', query: route.query }"
-        class="font-weight-bold text-primary"
-      >
-        {{ tr.nav.register }}
-      </router-link>
-    </div>
-
-    <v-alert v-if="isMockMode" type="info" variant="tonal" class="mt-6">
-      <div class="font-weight-bold mb-1">Sahte API Demo Hesapları (VITE_USE_MOCKS=true)</div>
-      <div class="text-body-2 mb-2">
-        Hesap seçtikten sonra en az 6 karakterli herhangi bir test şifresi girebilirsiniz (hatalı
-        şifre testi için: <code>yanlis</code>).
+      <div v-if="isMockMode" class="fs-tint-box pa-4 mt-6">
+        <div class="fs-mono-label mb-1">Sahte API Demo Hesapları (VITE_USE_MOCKS=true)</div>
+        <div class="text-body-2 fs-muted mb-3">
+          Hesap seçtikten sonra en az 6 karakterli herhangi bir test şifresi girebilirsiniz (hatalı
+          şifre testi için: <code class="font-mono">yanlis</code>).
+        </div>
+        <div class="d-flex flex-wrap ga-2">
+          <v-btn
+            size="small"
+            variant="outlined"
+            rounded="sm"
+            @click="fillDemo('ayse.demo@example.com')"
+          >
+            Kullanıcı (Ayşe)
+          </v-btn>
+          <v-btn
+            size="small"
+            variant="outlined"
+            rounded="sm"
+            @click="fillDemo('mehmet.demo@example.com')"
+          >
+            Koruyucu (Mehmet)
+          </v-btn>
+          <v-btn
+            size="small"
+            variant="outlined"
+            rounded="sm"
+            @click="fillDemo('admin.demo@example.com')"
+          >
+            Yönetici (Admin)
+          </v-btn>
+        </div>
       </div>
-      <div class="d-flex flex-wrap ga-2">
-        <v-btn size="small" variant="outlined" @click="fillDemo('ayse.demo@example.com')">
-          Kullanıcı (Ayşe)
-        </v-btn>
-        <v-btn size="small" variant="outlined" @click="fillDemo('mehmet.demo@example.com')">
-          Koruyucu (Mehmet)
-        </v-btn>
-        <v-btn size="small" variant="outlined" @click="fillDemo('admin.demo@example.com')">
-          Yönetici (Admin)
-        </v-btn>
-      </div>
-    </v-alert>
-  </v-card>
+    </v-card>
+  </div>
 </template>

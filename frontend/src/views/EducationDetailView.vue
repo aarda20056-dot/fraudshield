@@ -76,31 +76,35 @@ onMounted(() => {
       @retry="loadArticle"
     />
 
-    <v-card v-else-if="educationStore.current" variant="outlined" class="pa-6">
-      <div class="d-flex flex-wrap align-center ga-2 mb-4">
-        <v-chip color="primary" variant="tonal" class="font-weight-bold">
+    <v-card v-else-if="educationStore.current" class="fs-surface-card pa-6">
+      <div class="d-flex flex-wrap align-center ga-3 mb-4">
+        <span class="fs-eyebrow">
           {{
             tr.categories[educationStore.current.categorySlug] ||
             educationStore.current.categorySlug
           }}
-        </v-chip>
-        <span class="text-body-2 text-secondary">
-          Yayın: {{ formatDate(educationStore.current.publishedAt) }}
+        </span>
+        <span class="font-mono text-body-2 fs-muted">
+          • Yayın: {{ formatDate(educationStore.current.publishedAt) }}
         </span>
       </div>
 
-      <p class="text-h6 font-weight-medium mb-5">
+      <p class="text-h6 font-weight-medium mb-5" style="color: var(--ink)">
         {{ educationStore.current.summary }}
       </p>
 
-      <v-divider class="mb-5" />
+      <v-divider class="mb-5" style="border-color: var(--rule)" />
 
       <div class="d-flex flex-column ga-4">
         <div v-for="(block, idx) in bodyBlocks" :key="idx">
-          <h2 v-if="block.heading" class="text-h6 font-weight-bold mb-2">
+          <h2 v-if="block.heading" class="fs-section-heading mb-2">
             {{ block.heading }}
           </h2>
-          <p v-if="block.text" class="text-body-1 mb-0" style="white-space: pre-line">
+          <p
+            v-if="block.text"
+            class="text-body-1 mb-0"
+            style="white-space: pre-line; color: var(--ink-2)"
+          >
             {{ block.text }}
           </p>
         </div>
@@ -111,7 +115,9 @@ onMounted(() => {
           v-for="tag in educationStore.current.tags"
           :key="tag"
           size="small"
-          variant="outlined"
+          rounded="sm"
+          variant="tonal"
+          class="font-mono"
         >
           #{{ tag }}
         </v-chip>

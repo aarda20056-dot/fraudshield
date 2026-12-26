@@ -62,14 +62,14 @@ async function handleAccept() {
       back-label="Mesaj Kontrolüne Dön"
     />
 
-    <v-card variant="outlined" class="pa-6" style="max-width: 680px">
+    <v-card class="fs-surface-card pa-6" style="max-width: 680px">
       <div class="d-flex align-center ga-3 mb-4">
-        <v-avatar color="primary" variant="tonal" size="48">
-          <v-icon icon="mdi-account-heart-outline" />
-        </v-avatar>
+        <div class="fs-tint-box d-inline-grid pa-3" aria-hidden="true">
+          <v-icon icon="mdi-account-heart-outline" style="color: var(--navy)" />
+        </div>
         <div>
-          <h2 class="text-h6 font-weight-bold mb-0">Koruyucu Katılım Onayı</h2>
-          <div class="text-body-2 text-secondary">Rol: {{ tr.memberRoles.guardian }}</div>
+          <div class="fs-mono-label mb-1">Rol: {{ tr.memberRoles.guardian }}</div>
+          <h2 class="fs-section-heading mb-0">Koruyucu Katılım Onayı</h2>
         </div>
       </div>
 
@@ -79,9 +79,15 @@ async function handleAccept() {
         uyarısı paylaşılır.
       </p>
 
-      <v-alert type="info" variant="tonal" border="start" class="mb-4">
-        {{ tr.disclaimers.guardianInviteNote }}
-      </v-alert>
+      <div
+        class="fs-tint-box pa-3 mb-4 d-flex align-start ga-3"
+        style="border-left: 3px solid var(--navy)"
+      >
+        <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
+        <span class="text-body-2" style="color: var(--ink-2)">
+          {{ tr.disclaimers.guardianInviteNote }}
+        </span>
+      </div>
 
       <v-alert v-if="!token" type="warning" variant="tonal" class="mb-4">
         Davet bağlantısı eksik veya geçersiz.
