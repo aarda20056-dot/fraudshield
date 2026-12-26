@@ -1,0 +1,66 @@
+# K3-12 son koşu: ekran adımları, gerçek kipler · main @ 21275f9 · 2026-12-26 · betik: docs/evidence/e2e/05-ekran-adimlari.mjs
+
+## Ön yüz kip denetimi (/analyze, Chrome)
+gösterge: [ 'Canlı kip' ]
+service worker yanıtı: 0
+POST localhost:8080/api/v1/auth/login 200
+GET localhost:8080/health 200
+GET localhost:8080/api/v1/notifications 200
+GET localhost:8080/api/v1/users/me 200
+
+modes: {"modelBackend":"real","safeBrowsingMode":"live"}
+tarayıcı: chrome 159.0.8154.113
+
+## A5 kabul edilmiş davet bağlantısı
+ilk açılış: 200
+ikinci açılış: 409 FAMILY_INVITE_ALREADY_ACCEPTED
+ekrandaki ileti: Bu davet bağlantısı daha önce kullanılmış.
+ekran ayakta: Ailem paneline geçildi; yakalanmamış JS hatası 0
+
+## D2 bildirim zili ve merkezi
+K analizi: {"status":200,"label":"fraud","riskLevel":"high","familyNotified":true}
+G zil rozeti: 1 → 2; sayfa yenilenmeden 28.8 sn sonra
+G listesindeki kayıt: Yüksek Riskli Mesaj Tespit Edildi | Yeni | • 26.12.2026 21:32 | Korunan Deneme şüpheli bir mesaj aldı | Risk puanı 100 üzerinden 100. Kendisini arayın ve mesajdaki bağlantılara tıklamamasını söyleyin. | İncele | Okundu işaretle
+
+## D6 okundu işareti
+rozet: 2 → 1
+sayfa yenilenince rozet: 1
+ekran ayakta: bildirim merkezi; yakalanmamış JS hatası 0
+
+## E8 ihbar durumu bildirimi
+ihbar: 201 CMP-2026-6JBU8TVJ
+advance-status: CMP-2026-6JBU8TVJ: RECEIVED → IN_REVIEW (2026-12-26T18:33:12Z)
+
+## F1 ml-service kapalı (E8 eşitlemesi beklenirken)
+yanıt: 503 ML_UNAVAILABLE
+ekrandaki ileti: Şu an mesajınızı inceleyemiyoruz. Lütfen biraz sonra tekrar deneyin.
+messages kayıt sayısı: 50026 → 50026
+yazılan metin: formda duruyor
+ekran ayakta: Mesaj Kontrol; yakalanmamış JS hatası 0
+servis açılınca "Tekrar dene": 200
+
+## F4 link-check kapalı
+yanıt: {"status":200,"links":[{"verdict":"unknown","source":null}]}
+ekran ayakta: sonuç kartı çizildi; yakalanmamış JS hatası 0
+
+## E8 (devam) K bildirim merkezi
+K zil rozeti: 0 → 1; ilerletmeden en geç 14 sn sonra
+K listesindeki kayıt: İhbar Durumu Güncellendi | Yeni | • 26.12.2026 21:33 | İhbarınızın durumu değişti | CMP-2026-6JBU8TVJ numaralı ihbarınız incelemeye alındı. | İncele | Okundu işaretle
+G listesinde aynı olay: 0
+
+## F2 complaint-soap kapalı
+yanıt: 502 COMPLAINT_SERVICE_UNAVAILABLE
+ekrandaki ileti: Kuruma şu an ulaşılamadı; ihbarınız Gönderilemedi olarak kaydedildi, İhbarlarım'dan yeniden gönderebilirsiniz.
+complaints kaydı: {"status":"failed","statusHistory":["pending","failed"]}
+analiz sonucu: ekranda duruyor
+complaint-soap kapalıyken yeni analiz: 200
+ekran ayakta: Mesaj Kontrol; yakalanmamış JS hatası 0
+
+## F3 tekrar gönder
+gateway: yeniden başlatılmadı
+Tekrar gönder: 200
+complaints kaydı: {"status":"received","complaintNo":"CMP-2026-P8368XO3","statusHistory":["pending","failed","pending","received"],"ayniKayit":true}
+institution_complaints: {"kayit":1,"complaintNo":"CMP-2026-P8368XO3","status":"RECEIVED"}
+ekran ayakta: ihbar detayı; yakalanmamış JS hatası 0
+
+SONUÇ: A5, D2, D6, E8, F1, F2, F3 ve F4 ekranda geçti
