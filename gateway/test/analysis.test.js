@@ -44,7 +44,7 @@ after(() => {
   server.forceShutdown();
 });
 
-async function run({ text = url, sender, high = 70, reported = false, recipients = 1, linksDown, database, statsFail, recordStats } = {}) {
+async function run({ text = url, sender, high = 70, reported = false, recipients = 1, linksDown, verdict = 'malicious', database, statsFail, recordStats } = {}) {
   const writes = [];
   const requests = [];
   const stats = [];
@@ -62,7 +62,7 @@ async function run({ text = url, sender, high = 70, reported = false, recipients
     fetch: async (_, init) => {
       requests.push(init);
       if (linksDown) throw new Error('offline');
-      const results = JSON.parse(init.body).urls.map((url) => ({ url, verdict: 'malicious', source: 'blacklist' }));
+      const results = JSON.parse(init.body).urls.map((url) => ({ url, verdict, source: 'blacklist' }));
       return Response.json({ results });
     },
   });
@@ -144,6 +144,32 @@ test('malicious link applies the configured high threshold', async () => {
   const { body } = await run({ high: 83 });
   assert.equal(body.riskScore, 83);
   assert.equal(body.riskLevel, 'high');
+});
+
+test('address rules raise the risk of an address that no list knows', async () => {
+  const cases = [
+    ['Buraya bak: https://guidebook.mostbet.com/tr/', 70, 'high', /Bahis/],
+    ['Buraya bak: hxxp://ziraatbank-giris[.]example', 70, 'high', /Ziraat Bankası/],
+    ['Buraya bak: hxxp://a[.]example', 40, 'medium', /bozuk yazılmış/],
+    ['Buraya bak: https://bit.ly/3abcXYZ', 40, 'medium', /Kısaltılmış/],
+  ];
+  for (const [text, riskScore, riskLevel, warning] of cases) {
+    const { body, writes } = await run({ text, verdict: 'clean' });
+    assert.equal(body.riskScore, riskScore, text);
+    assert.equal(body.riskLevel, riskLevel, text);
+    assert.equal(body.links[0].verdict, 'clean');
+    assert.match(body.links[0].warning, warning);
+    assert.deepEqual(writes[0].links, body.links);
+  }
+});
+
+test('address rules still work when the link service is down, and never add a field to a plain address', async () => {
+  const down = await run({ text: 'https://mostbet.example', linksDown: true });
+  assert.equal(down.body.riskLevel, 'high');
+  assert.equal(down.body.links[0].verdict, 'unknown');
+  const plain = await run({ text: 'https://www.turkiye.gov.tr', verdict: 'clean' });
+  assert.deepEqual(plain.body.links, [{ url: 'https://www.turkiye.gov.tr', verdict: 'clean', source: 'blacklist' }]);
+  assert.equal(plain.body.riskScore, 12);
 });
 
 for (const recipients of [null, 0]) {

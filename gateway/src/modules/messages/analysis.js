@@ -3,6 +3,7 @@ import { ObjectId } from 'mongodb';
 import { computeRiskLevel } from '../../lib/classifierCatalog.js';
 import { writeAuditLog } from '../../lib/audit.js';
 import { serviceUnavailable } from '../../lib/errors.js';
+import { inspectUrl, undisguise } from './linkRules.js';
 
 // Endings accepted when the address has no scheme, no "www." and no path ("ptt-kargo.xyz").
 // Other two-letter endings are skipped there: in "geldim.Ne zaman" or "bitti.Ve" the space is only forgotten.
@@ -23,10 +24,19 @@ function isAddress({ schema, raw }) {
   return BARE_TLDS.includes(raw.replace(/:\d+$/, '').split('.').pop().toLowerCase());
 }
 
+function findUrls(text) {
+  return [...new Set((linkify.match(text) ?? []).filter(isAddress).map(({ url }) => url.replace(TURKISH_SUFFIX, '')))];
+}
+
 /** First 10 distinct http(s) addresses in the text; an address written without a scheme gets "http://". */
 export function extractUrls(text) {
-  const urls = (linkify.match(text) ?? []).filter(isAddress).map(({ url }) => url.replace(TURKISH_SUFFIX, ''));
-  return [...new Set(urls)].slice(0, 10);
+  return findUrls(undisguise(text)).slice(0, 10);
+}
+
+/** What the address rules say about each URL, in the same order; null when nothing is wrong. */
+export function inspectUrls(text, urls) {
+  const plain = new Set(findUrls(text));
+  return urls.map((url) => inspectUrl(url, { disguised: !plain.has(url) }));
 }
 
 export function categoryFor(triggers) {
@@ -35,9 +45,11 @@ export function categoryFor(triggers) {
   return strongest?.category ?? 'other';
 }
 
-export function combineRisk(prediction, links, thresholds) {
+export function combineRisk(prediction, links, thresholds, findings = []) {
+  const has = (level) => findings.some((finding) => finding?.level === level);
   const malicious = links.some((link) => link.verdict === 'malicious');
-  const riskScore = malicious ? Math.max(prediction.riskScore, thresholds.high) : prediction.riskScore;
+  const floor = malicious || has('high') ? thresholds.high : has('medium') ? thresholds.medium : 0;
+  const riskScore = Math.max(prediction.riskScore, floor);
   return {
     label: prediction.label,
     modelVersion: prediction.modelVersion,
@@ -93,11 +105,13 @@ export function createAnalyzer({ classifier, catalog, linkCheck, notify, db, sto
       classifier.classifyMessage({ messageId: id, text, sender: sender ?? '', channel, requestId: req.id }));
     if (!db) throw serviceUnavailable();
     const urls = extractUrls(text);
-    const links = urls.length ? await step('link_check', () =>
-      linkCheck.check(urls, { requestId: req.id, log: req.log })) : [];
+    const findings = inspectUrls(text, urls);
+    const links = urls.length ? await step('link_check', async () =>
+      (await linkCheck.check(urls, { requestId: req.id, log: req.log })).map((link, index) =>
+        (findings[index] ? { ...link, warning: findings[index].warning } : link))) : [];
     const reported = sender && await step('reported_number', () =>
       db.collection('reported_numbers').findOne({ number: sender }, { projection: { _id: 1 } }));
-    const analysis = combineRisk(prediction, links, await catalog.thresholds());
+    const analysis = combineRisk(prediction, links, await catalog.thresholds(), findings);
     const { label, riskScore, riskLevel } = analysis;
     const { triggers, probabilities, matchedPatternIds } = prediction;
     const recommendations = recommendationsFor(analysis, reported);
