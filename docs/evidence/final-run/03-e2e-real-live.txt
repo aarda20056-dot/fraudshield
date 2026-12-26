@@ -1,0 +1,28 @@
+# K3-12 son koşu: uçtan uca takım, gerçek kipler · main @ 21275f9 · 2026-12-26
+# E2E_DESTRUCTIVE=1 npm run test:e2e · MODEL_BACKEND=real (v1.0), SAFE_BROWSING_MODE=live, VITE_USE_MOCKS=false, STATUS_STEP_SECONDS=60, tam seed, izole Compose
+Gateway bekleniyor: http://127.0.0.1:8080/health
+Gateway hazır: status=ok modes={"modelBackend":"real","safeBrowsingMode":"live"} services={"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}
+Mailpit: v1.34.1
+✔ a user can register, use a session and revoke it through Gateway (166.2089ms)
+✔ senaryo 1: normal mesaj düşük risk, aileye bildirim yok (500.5799ms)
+▶ senaryo 2: aile daveti ve yüksek riskli mesajda guardian uyarısı
+  ✔ grup kur → davet → Mailpit'ten token → kabul → guardian (414.6792ms)
+  ✔ kara listedeki alan adı → high, familyNotified, notify adımı (33.6884ms)
+  ✔ guardian'a e-posta (Mailpit) (519.6455ms)
+  ✔ guardian'da in_app HIGH_RISK_DETECTED kaydı (5.4315ms)
+✔ senaryo 2: aile daveti ve yüksek riskli mesajda guardian uyarısı (1169.1864ms)
+✔ senaryo 3: family-alerts metin paylaşımı ve grup dışı erişim (1021.0151ms)
+▶ senaryo 4: ihbar, tekrar 409, durum eşitleme ve bildirim
+  ✔ elle ilerletme → status ilerler, COMPLAINT_STATUS_CHANGED (59101.6927ms)
+✔ senaryo 4: ihbar, tekrar 409, durum eşitleme ve bildirim (59719.4791ms)
+✔ senaryo 5: e-posta kanalı kapalı guardian yalnız in_app alır (1682.747ms)
+✔ senaryo 6a: complaint-soap kapalı → 502 ve failed, açılınca yineleme received (7525.6112ms)
+✔ senaryo 6b: ml-service kapalı → 503 ML_UNAVAILABLE (9568.8962ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81934.343

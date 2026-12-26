@@ -1,0 +1,100 @@
+# K3-12 son koşu: birim ve modül testleri · main @ 21275f9 · 2026-12-26 · Windows 11, Node v24.16.0, Python 3.11
+# Takımlar aynı anda koştu. Node modül testleri ayrı bir test MongoDB'sine (mongo:7.0) bağlandı; ml-service'te gerçek model (v1.0) dosyası vardı.
+
+## gateway
+$ npm test --workspace gateway
+ℹ tests 599
+ℹ pass 599
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 59324.1849
+
+## services/link-check, ilk koşu (öteki takımlarla aynı anda): 1 test kaldı
+$ npm test --workspace services/link-check
+✖ the server listens and answers /health in mock mode (6498.9806ms)
+ℹ tests 25
+ℹ pass 24
+ℹ fail 1
+ℹ skipped 0
+ℹ duration_ms 20131.2843
+✖ the server listens and answers /health in mock mode (6498.9806ms)
+
+Neden: test, sunucunun açılması için en çok 50 × 100 ms bekler; makine yüklüyken 6,5 sn'de açılmadı. Kod hatası bulunmadı, takım tek başına iki kez daha koşuldu:
+
+## services/link-check, yeniden 1
+$ npm test --workspace services/link-check
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 8633.8137
+
+## services/link-check, yeniden 2
+$ npm test --workspace services/link-check
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 7988.4978
+
+## services/notification
+$ npm test --workspace services/notification
+ℹ tests 38
+ℹ pass 38
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 7476.1054
+
+## services/complaint-soap
+$ npm test --workspace services/complaint-soap
+ℹ tests 26
+ℹ pass 26
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 9007.6615
+
+## packages/db-models
+$ npm test --workspace packages/db-models
+ℹ tests 63
+ℹ pass 63
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 31335.2155
+
+## db/seed
+$ node --test "db/seed/test/**/*.test.js"
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 45894.2812
+
+## sözleşmeler
+$ npm run check:contracts
+validating contracts\openapi\gateway.yaml...
+contracts\openapi\gateway.yaml: validated in 510ms
+Woohoo! Your API description is valid. 🎉
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 381.5682
+
+## tests/e2e yardımcıları
+$ npm run test:e2e:unit
+ℹ tests 47
+ℹ pass 47
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 474.3731
+
+## frontend
+$ npm run test
+ Test Files  13 passed (13)
+      Tests  53 passed (53)
+
+## services/ml-service
+$ python -m pytest -q -rs
+261 passed, 3 xfailed in 62.68s (0:01:02)
+
+Lint (bütün çalışma alanları), frontend check:mocks ve build: çıkış kodu 0
