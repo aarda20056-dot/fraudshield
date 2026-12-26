@@ -89,3 +89,5 @@ Panel, tanıtım sayfasının görünümünü sürdürür (`K5-15`):
 - Ortak hareketler `assets/motion.css` içindedir. Hepsi `prefers-reduced-motion: no-preference` altındadır; hareket kapalıyken içerik aynı yerde ve görünür kalır.
 - Asıl hareket sonucun gelişidir: halka çizilir, puan sayar, şüpheli ifadeler sırayla işaretlenir, arka plan risk rengini alır. Sonuç bu hareket için bekletilmez.
 - Yalnız `transform`, `opacity`, `filter`, `clip-path` ve çizgi özellikleri canlandırılır; yerleşimi değiştiren özellik kullanılmaz.
+- Arka plan ışığı risk rengindedir: yüksek kırmızı, orta sarı, düşük yeşil. Mesaj Kontrol gerçek sonucu, giriş ve kayıt sayfası yandaki örneği izler. Renk tek başına anlam taşımaz; risk her zaman yazıyla da söylenir.
+- **Alçak ekran** (`max-height: 860px`, geniş yerleşim): Mesaj Kontrol, giriş ve kayıt sayfaları boşlukları daraltır; 1532×729 görünür alana üçü de kaydırmadan sığar.
