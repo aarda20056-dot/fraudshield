@@ -40,6 +40,6 @@ sequenceDiagram
     end
 ```
 
-Gateway ilk 10 benzersiz HTTP(S) bağlantısını denetler. Zararlı bağlantı varsa skor `max(model skoru, risk.highThreshold)` olur. Eşiklerin varsayılan değerleri 40 ve 70’tir. Bir numaranın daha önce ihbar edilmiş olması yalnızca önerilere uyarı ekler. Kategori, en yüksek ağırlıklı tetikleyicinin `category` alanından gelir. Tetikleyici yoksa `other` kullanılır.
+Gateway ilk 10 benzersiz HTTP(S) bağlantısını denetler. `http://` olmadan yazılan adresler (`ptt-kargo.xyz/ode`) de bulunur ve başına `http://` eklenir. Adresin sonundaki Türkçe ek (`odeme'den`) atılır. Zararlı bağlantı varsa skor `max(model skoru, risk.highThreshold)` olur. Eşiklerin varsayılan değerleri 40 ve 70’tir. Bir numaranın daha önce ihbar edilmiş olması yalnızca önerilere uyarı ekler. Kategori, en yüksek ağırlıklı tetikleyicinin `category` alanından gelir. Tetikleyici yoksa `other` kullanılır.
 
 Link servisine erişilemezse bağlantılar `unknown` ve `source: null` ile döner. Yüksek riskte bildirim servisine mesaj kimliği, etiket, skor ve seviye gönderilir. Yalnızca pozitif alıcı sayısı `familyNotified` değerini doğru yapar. Yanıtın `steps` dizisi yalnız çalıştırılan adımların sürelerini içerir.
