@@ -1,6 +1,6 @@
 # Entegrasyon günü senaryosu (ORT-04)
 
-> **Durum (2026-12-25): kısmen koşuldu.** Akış gerçek kiplerle (`MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`) gateway API'si üzerinden Kişi 2'nin makinesinde koşuldu (`main` 112c74c). Ekipçe tarayıcı provası yapılmadı; `integration-v1` etiketi onu bekliyor. Günü Kişi 3 yönetir.
+> **Durum (2026-12-26): kısmen koşuldu.** Akış gerçek kiplerle (`MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`) gateway API'si üzerinden Kişi 2'nin makinesinde koşuldu (`main` 112c74c). Ekrana bağlı adımlar 2026-12-26'da tarayıcıda, `stub` / `mock` kiplerle denendi (EKRAN). Gerçek kiplerle ekipçe tarayıcı provası yapılmadı; `integration-v1` etiketi onu bekliyor. Günü Kişi 3 yönetir.
 >
 > **Sonuç sütunu:** `☑` geçti, yanındaki kod kanıtı gösterir. `◐` bir parçası kanıtlı, kalanı yanında yazılı. `☐` henüz koşulmadı.
 >
@@ -13,6 +13,7 @@
 > | HATA | [`error-mapping-real.md`](evidence/gateway/10-error-mapping/error-mapping-real.md): gerçek kipte servis kesintileri |
 > | SOAP | [`17-gateway-complaint-flow.txt`](evidence/soap/17-gateway-complaint-flow.txt): ihbar akışı; model `stub` iken alındı, SOAP tarafı kipten bağımsızdır |
 > | YOKLAMA | [`04-senaryo-adimlari.txt`](evidence/e2e/04-senaryo-adimlari.txt): D1, D6, E5, E8, F6; `stub` model, adımlar kipten bağımsızdır (2026-12-25, `main` 47e88e8) |
+> | EKRAN | [`05-ekran-adimlari.txt`](evidence/e2e/05-ekran-adimlari.txt) ve [görüntüler](evidence/e2e/05-ekran/): A5, D2, D6, E8, F1–F4 iki ayrı oturumla Chrome'da; `stub` model, `mock` Safe Browsing (2026-12-26, `main` b04010c) |
 > | UI | [`S4-canli-kip.png`](evidence/frontend/real-gateway/S4-canli-kip.png), [ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md), [`S6-analiz-teknik-ayrinti.png`](evidence/frontend/real-gateway/S6-analiz-teknik-ayrinti.png) |
 
 Amaç kusursuzluk değil, kopuk halkaları Aşama 4'ten önce bulmaktır. Takılan her nokta anında sahibiyle birlikte issue olur (`blocker` / `major` / `minor`); engelleyiciler aynı gün kapanır.
@@ -49,7 +50,7 @@ Canlıda yazılmaz, yapıştırılır. Kişi 1 gerçek modelin bu üç metni bek
 | A2 | K: Ailem → grup kur (`POST /family-groups {name}`) | 201; K `members[]` içinde `protected` | mongosh: `family_groups` | ☑ E2E (API) |
 | A3 | K: G'nin e-postasını davet eder (`POST /family-groups/:id/invites {email}`) | 201; Mailpit'te davet e-postası, içinde `/family/invites/<token>` bağlantısı; `invites[].acceptedAt = null` | Mailpit görüntüsü | ☑ E2E (API, Mailpit) |
 | A4 | G: e-postadaki bağlantıyı açar, kabul eder (`POST /family-invites/:token/accept`) | 200; G `members[]` içinde `guardian`; `invites[].acceptedAt` dolu | mongosh: `family_groups` | ☑ E2E (API) |
-| A5 | G aynı bağlantıyı yeniden açar | 409 `FAMILY_INVITE_ALREADY_ACCEPTED`; ekran çökmez | – | ◐ E2E: 409 döndü; ekran denenmedi |
+| A5 | G aynı bağlantıyı yeniden açar | 409 `FAMILY_INVITE_ALREADY_ACCEPTED`; ekran çökmez | – | ☑ E2E, EKRAN |
 
 ## B. Analiz (gRPC)
 
@@ -74,11 +75,11 @@ Canlıda yazılmaz, yapıştırılır. Kişi 1 gerçek modelin bu üç metni bek
 | # | Adım | Beklenen sonuç | Kanıt | Sonuç |
 |---|---|---|---|---|
 | D1 | B3'ten sonra mongosh | G için `notifications` içinde `HIGH_RISK_DETECTED`: bir `in_app` (`sent`) ve bir `email` (`sent`) kaydı; `payload` mesaj metni taşımıyor | `docs/evidence/mongo/` | ☑ YOKLAMA |
-| D2 | G: bildirim zili ve bildirim merkezi | En geç 30 sn içinde okunmamış rozet; uyarı listede | Ekran görüntüsü | ◐ E2E: kayıt var; ekran denenmedi |
+| D2 | G: bildirim zili ve bildirim merkezi | En geç 30 sn içinde okunmamış rozet; uyarı listede | Ekran görüntüsü | ☑ EKRAN: rozet 29,3 sn'de |
 | D3 | Mailpit | G'ye Türkçe uyarı e-postası; mesaj metni ve link **yok** | Mailpit görüntüsü | ☑ E2E (Mailpit) |
 | D4 | G: Ailem → Yakınlarımın Uyarıları (`GET /family-alerts`) | M1 uyarısı risk özetiyle; `messageText = null` | – | ☑ E2E (API) |
 | D5 | K: Ayarlar → `shareMessageText` açar; G listeyi yeniler | Aynı uyarıda `messageText` dolu | – | ☑ E2E (API) |
-| D6 | G: bildirimi okundu işaretler | `readAt` dolu (mongosh), rozet azalır | – | ◐ YOKLAMA: `readAt` dolu; rozet denenmedi |
+| D6 | G: bildirimi okundu işaretler | `readAt` dolu (mongosh), rozet azalır | – | ☑ YOKLAMA, EKRAN: rozet 2 → 1 |
 
 ## E. İhbar ve durum değişimi (SOAP)
 
@@ -91,7 +92,7 @@ Canlıda yazılmaz, yapıştırılır. Kişi 1 gerçek modelin bu üç metni bek
 | E5 | mongosh | `complaints` (statusHistory: `pending`, `received`), `institution_complaints` (`RECEIVED`), `reported_numbers` (`reportCount` arttı) | `docs/evidence/mongo/` | ☑ YOKLAMA |
 | E6 | Kurum durumunu ilerlet: `node services/complaint-soap/scripts/advance-status.js <complaintNo>` (ya da `STATUS_STEP_SECONDS` süresini bekle) | `institution_complaints.status = IN_REVIEW` | Betik çıktısı | ☑ E2E, SOAP |
 | E7 | En çok 60 sn bekle (durum eşitleme işi) | `complaints.status = in_review`; `statusHistory[]` bir satır büyüdü | mongosh | ☑ E2E, SOAP |
-| E8 | K: bildirim merkezi ve Mailpit | `COMPLAINT_STATUS_CHANGED` bildirimi K'ya düştü (G'ye değil) | Ekran görüntüsü | ◐ E2E, YOKLAMA: `in_app` ve e-posta yalnız K'ya; ekran denenmedi |
+| E8 | K: bildirim merkezi ve Mailpit | `COMPLAINT_STATUS_CHANGED` bildirimi K'ya düştü (G'ye değil) | Ekran görüntüsü | ☑ E2E, YOKLAMA, EKRAN |
 
 ## F. Hata senaryoları
 
@@ -99,10 +100,10 @@ Her satırdan sonra servis yeniden başlatılır ve `GET /health` denetlenir.
 
 | # | Adım | Beklenen sonuç | Sonuç |
 |---|---|---|---|
-| F1 | `docker compose stop ml-service`; K bir mesaj analiz eder | 503 `ML_UNAVAILABLE`; `messages`'a kayıt düşmez; ön yüz anlaşılır hata gösterir | ◐ E2E, İZ: 503, kayıt yok; ekran denenmedi |
-| F2 | `docker compose stop complaint-soap`; K yeni bir fraud mesajını ihbar eder | 502 `COMPLAINT_SERVICE_UNAVAILABLE`; `complaints` kaydı `failed`; analiz ekranı etkilenmez | ◐ E2E, HATA: 502, `failed`; ekran denenmedi |
-| F3 | `docker compose start complaint-soap`; K "Tekrar gönder" der (gateway yeniden başlatılmaz) | Aynı ihbar `received` olur; `institution_complaints`'te tek kayıt | ◐ E2E, HATA: `received`; tek kayıt ayrıca sayılmadı |
-| F4 | `docker compose stop link-check`; K linkli bir mesaj analiz eder | Analiz sürer; `links[].verdict = unknown`, `source = null` | ☑ SB, HATA |
+| F1 | `docker compose stop ml-service`; K bir mesaj analiz eder | 503 `ML_UNAVAILABLE`; `messages`'a kayıt düşmez; ön yüz anlaşılır hata gösterir | ☑ E2E, İZ, EKRAN |
+| F2 | `docker compose stop complaint-soap`; K yeni bir fraud mesajını ihbar eder | 502 `COMPLAINT_SERVICE_UNAVAILABLE`; `complaints` kaydı `failed`; analiz ekranı etkilenmez | ☑ E2E, HATA, EKRAN |
+| F3 | `docker compose start complaint-soap`; K "Tekrar gönder" der (gateway yeniden başlatılmaz) | Aynı ihbar `received` olur; `institution_complaints`'te tek kayıt | ☑ E2E, HATA, EKRAN: tek kayıt sayıldı |
+| F4 | `docker compose stop link-check`; K linkli bir mesaj analiz eder | Analiz sürer; `links[].verdict = unknown`, `source = null` | ☑ SB, HATA, EKRAN |
 | F5 | `docker compose stop notification`; K yüksek riskli bir mesaj analiz eder | Analiz sürer; `familyNotified = false` | ☑ HATA |
 | F6 | `docker compose stop mailpit`; K yüksek riskli bir mesaj analiz eder, sonra `start mailpit` | `email` kaydı `queued` kalır ve `attempts` artar; Mailpit açılınca `sent` olur | ☑ YOKLAMA |
 
@@ -115,4 +116,4 @@ Her satırdan sonra servis yeniden başlatılır ve `GET /health` denetlenir.
 
 | Açılan issue | Öncelik | Sahibi | Durum |
 |---|---|---|---|
-| | | | |
+| [#239](https://github.com/aarda20056-dot/fraudshield/issues/239) Bildirimler ekranı: davet bildirimindeki uzun bağlantı satır kırmıyor; metin kartın dışına taşıyor, "İncele" ve "Okundu işaretle" düğmeleri 1280 px'te hiç görünmüyor, 1920 px'te kırpılıyor ([görüntü](evidence/e2e/05-ekran/d2-bildirim-merkezi.png)). "Tümünü okundu say" çalışıyor | minor | Kişi 5 | açık |
