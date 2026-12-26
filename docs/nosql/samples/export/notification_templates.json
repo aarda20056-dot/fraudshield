@@ -1,0 +1,54 @@
+[
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a52"
+    },
+    "eventType": "HIGH_RISK_DETECTED",
+    "channel": "email",
+    "body": "Merhaba {{recipientName}},\n\n{{protectedName}} az önce dolandırıcılık olabilecek bir mesaj aldı. Uygulamamız bu mesaja 100 üzerinden {{riskScore}} risk puanı verdi.\n\nYapmanız gereken: {{protectedName}} adlı yakınınızı arayın ve mesajdaki bağlantılara tıklamamasını söyleyin.\n\nAyrıntılar uygulamada: {{appUrl}}\n\nBu e-postada şüpheli mesajın kendisi ve içindeki bağlantı yoktur. Buradaki bağlantı yalnızca Dolandırıcılık Kalkanı uygulamasını açar.",
+    "subject": "Yakınınıza şüpheli bir mesaj geldi",
+    "updatedAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "variables": [
+      "recipientName",
+      "protectedName",
+      "riskScore",
+      "appUrl"
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a54"
+    },
+    "channel": "in_app",
+    "eventType": "HIGH_RISK_DETECTED",
+    "body": "Risk puanı 100 üzerinden {{riskScore}}. Kendisini arayın ve mesajdaki bağlantılara tıklamamasını söyleyin.",
+    "subject": "{{protectedName}} şüpheli bir mesaj aldı",
+    "updatedAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "variables": [
+      "protectedName",
+      "riskScore"
+    ]
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a56"
+    },
+    "channel": "email",
+    "eventType": "FAMILY_INVITE",
+    "body": "Merhaba,\n\n{{inviterName}} sizi Dolandırıcılık Kalkanı'ndaki \"{{groupName}}\" aile grubuna davet etti. Gruba katılırsanız {{inviterName}} şüpheli bir mesaj aldığında size haber veririz.\n\nDaveti kabul etmek için bu bağlantıyı açın: {{inviteUrl}}\n\nDavet {{expiresAt}} tarihine kadar geçerlidir. {{inviterName}} adlı kişiyi tanımıyorsanız bu e-postayı silebilirsiniz.",
+    "subject": "{{inviterName}} sizi aile grubuna davet etti",
+    "updatedAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "variables": [
+      "inviterName",
+      "groupName",
+      "inviteUrl",
+      "expiresAt"
+    ]
+  }
+]

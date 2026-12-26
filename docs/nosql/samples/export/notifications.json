@@ -1,0 +1,91 @@
+[
+  {
+    "_id": {
+      "$oid": "6a3a0c0dd100000000001b3c"
+    },
+    "userId": {
+      "$oid": "6a1fd6dea1000000000000b9"
+    },
+    "eventType": "COMPLAINT_STATUS_CHANGED",
+    "channel": "in_app",
+    "payload": {
+      "complaintId": "6a39faa2c100000000000559",
+      "complaintNo": "CMP-2026-NC210CKW",
+      "status": "in_review"
+    },
+    "title": "İhbarınızın durumu değişti",
+    "body": "CMP-2026-NC210CKW numaralı ihbarınız incelemeye alındı.",
+    "dedupeKey": "COMPLAINT_STATUS_CHANGED:6a39faa2c100000000000559:in_review:6a1fd6dea1000000000000b9:in_app",
+    "createdAt": {
+      "$date": "2026-06-23T04:31:09.307Z"
+    },
+    "status": "sent",
+    "attempts": 0,
+    "nextAttemptAt": null,
+    "lastError": null,
+    "readAt": {
+      "$date": "2026-10-19T18:09:22.266Z"
+    },
+    "sentAt": {
+      "$date": "2026-06-23T04:31:09.307Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a3a0c0dd100000000001b3d"
+    },
+    "userId": {
+      "$oid": "6a1fd6dea1000000000000b9"
+    },
+    "eventType": "COMPLAINT_STATUS_CHANGED",
+    "channel": "email",
+    "payload": {
+      "complaintId": "6a39faa2c100000000000559",
+      "complaintNo": "CMP-2026-NC210CKW",
+      "status": "in_review"
+    },
+    "title": "İhbarınızın durumu değişti: CMP-2026-NC210CKW",
+    "body": "Merhaba Çimen Adem,\n\nCMP-2026-NC210CKW numaralı ihbarınız incelemeye alındı.\n\nAyrıntılar uygulamada: http://localhost:5173\n\nİhbarınız için teşekkür ederiz.",
+    "dedupeKey": "COMPLAINT_STATUS_CHANGED:6a39faa2c100000000000559:in_review:6a1fd6dea1000000000000b9:email",
+    "createdAt": {
+      "$date": "2026-06-23T04:31:09.307Z"
+    },
+    "status": "sent",
+    "attempts": 1,
+    "nextAttemptAt": null,
+    "lastError": null,
+    "readAt": null,
+    "sentAt": {
+      "$date": "2026-06-23T04:31:11.307Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a3b3fc2d100000000001b3e"
+    },
+    "userId": {
+      "$oid": "6a1fd6dea1000000000000b9"
+    },
+    "eventType": "COMPLAINT_STATUS_CHANGED",
+    "channel": "in_app",
+    "payload": {
+      "complaintId": "6a39faa2c100000000000559",
+      "complaintNo": "CMP-2026-NC210CKW",
+      "status": "rejected"
+    },
+    "title": "İhbarınızın durumu değişti",
+    "body": "CMP-2026-NC210CKW numaralı ihbarınız reddedildi.",
+    "dedupeKey": "COMPLAINT_STATUS_CHANGED:6a39faa2c100000000000559:rejected:6a1fd6dea1000000000000b9:in_app",
+    "createdAt": {
+      "$date": "2026-06-24T02:24:02.149Z"
+    },
+    "status": "sent",
+    "attempts": 0,
+    "nextAttemptAt": null,
+    "lastError": null,
+    "readAt": null,
+    "sentAt": {
+      "$date": "2026-06-24T02:24:02.149Z"
+    }
+  }
+]

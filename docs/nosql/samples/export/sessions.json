@@ -1,0 +1,56 @@
+[
+  {
+    "_id": {
+      "$oid": "6b1c6b47a30000000000001f"
+    },
+    "userId": {
+      "$oid": "6a2fe1c3a100000000000059"
+    },
+    "deviceId": {
+      "$oid": "6a745f64a2000000000000ae"
+    },
+    "refreshTokenHash": "[gizli]",
+    "expiresAt": {
+      "$date": "2026-12-18T21:29:43.716Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-11T21:29:43.716Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b1c92cca30000000000000c"
+    },
+    "userId": {
+      "$oid": "6a36a1dba100000000000014"
+    },
+    "deviceId": {
+      "$oid": "6a841f48a20000000000002a"
+    },
+    "refreshTokenHash": "[gizli]",
+    "expiresAt": {
+      "$date": "2026-12-19T00:18:20.445Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-12T00:18:20.445Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6b1ca2fca300000000000032"
+    },
+    "userId": {
+      "$oid": "6a249970a10000000000008f"
+    },
+    "deviceId": {
+      "$oid": "6acffe06a200000000000111"
+    },
+    "refreshTokenHash": "[gizli]",
+    "expiresAt": {
+      "$date": "2026-12-19T01:27:24.537Z"
+    },
+    "createdAt": {
+      "$date": "2026-12-12T01:27:24.537Z"
+    }
+  }
+]

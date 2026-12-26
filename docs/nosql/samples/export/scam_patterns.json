@@ -1,0 +1,35 @@
+[
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a21"
+    },
+    "code": "URG-001",
+    "categorySlug": "urgency",
+    "type": "keyword",
+    "pattern": "acil",
+    "weight": 0.3,
+    "isActive": true
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a23"
+    },
+    "code": "URG-002",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "hesabiniz(\\s+\\w+){0,2}\\s+(bloke|askiya|kapatil|dondurul)",
+    "weight": 0.8,
+    "isActive": true
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a25"
+    },
+    "code": "URG-003",
+    "categorySlug": "urgency",
+    "type": "regex",
+    "pattern": "\\b(24|48)\\s+saat\\s+icinde\\b",
+    "weight": 0.5,
+    "isActive": true
+  }
+]

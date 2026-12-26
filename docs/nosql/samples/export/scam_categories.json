@@ -1,0 +1,32 @@
+[
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf6788699e9"
+    },
+    "slug": "phishing",
+    "ancestors": [],
+    "level": 1,
+    "name": "Oltalama",
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf6788699eb"
+    },
+    "slug": "impersonation",
+    "ancestors": [],
+    "level": 1,
+    "name": "Kimlik taklidi",
+    "parentId": null
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf6788699ed"
+    },
+    "slug": "financial-fraud",
+    "ancestors": [],
+    "level": 1,
+    "name": "Mali dolandırıcılık",
+    "parentId": null
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "_id": {
+      "$oid": "6a209c6ea200000000000014"
+    },
+    "userId": {
+      "$oid": "6a1ec6f5a100000000000008"
+    },
+    "deviceKey": "ua-sha256:c181af6b2d64d33c6a8b63d87d9557ffbc376b86766fc14c616cf864f3d9fd1d",
+    "userAgent": "Mozilla/5.0 (Linux; Android 12; SM-G998B) AppleWebKit/593.0 (KHTML, like Gecko) Chrome/78.2.4.1 Mobile Safari/549.55",
+    "lastSeenAt": {
+      "$date": "2026-08-22T17:11:24.055Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-03T21:28:14.679Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a2791eba200000000000154"
+    },
+    "userId": {
+      "$oid": "6a264e33a1000000000000ae"
+    },
+    "deviceKey": "14f32d11-5abe-4865-adbe-f48a20d898c2",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:128.0) Gecko/20100101 Firefox/87.0",
+    "lastSeenAt": {
+      "$date": "2026-11-13T09:00:07.993Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-09T04:09:15.621Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a27c9caa2000000000000d0"
+    },
+    "userId": {
+      "$oid": "6a225a58a10000000000006c"
+    },
+    "deviceKey": "ua-sha256:453b92d4e87a95c3e5e2a22b9fa6d2b94fde72b8eb3da270463dd598f30ed5c1",
+    "userAgent": "Mozilla/5.0 (compatible; MSIE 8.0; Windows NT 6.0; Trident/5.0)",
+    "lastSeenAt": {
+      "$date": "2026-08-24T11:28:06.275Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-09T08:07:38.761Z"
+    }
+  }
+]
