@@ -15,6 +15,7 @@ import { useAuthStore } from '@/stores/auth.js'
 import { useFamilyStore } from '@/stores/family.js'
 import { useNotificationsStore } from '@/stores/notifications.js'
 import FamilyInviteView from '@/views/FamilyInviteView.vue'
+import NotificationsView from '@/views/NotificationsView.vue'
 
 const server = setupServer(
   ...authHandlers,
@@ -343,5 +344,46 @@ describe('K5-07 FamilyInviteView error handling, MSW alert/notification flow, an
       expect(notificationsStore.unreadCount).toBe(beforeUnread + 1)
     })
     expect(localStorage.getItem('x-mock-scenario')).toBeNull()
+  })
+
+  it('renders wrapping classes and keeps action buttons for long FAMILY_INVITE links (#239)', async () => {
+    const authStore = useAuthStore()
+    authStore.user = mockState.users[0]
+    authStore.initialized = true
+    authStore.setTokens(makeMockAccessToken(mockState.users[0]), 'refresh-ayse')
+
+    const longToken = 'a'.repeat(64)
+    const invitePath = `/family/invites/${longToken}`
+    mockState.notifications.unshift({
+      id: '6650a0000000000000000999',
+      userId: mockState.users[0].id,
+      eventType: 'FAMILY_INVITE',
+      title: 'Korunan Deneme sizi aile grubuna davet etti',
+      body: `Aile grubuna katılmak için bağlantıyı açın: http://localhost:5173${invitePath}`,
+      payload: {
+        groupId: mockState.familyGroups[0].id,
+        email: mockState.users[0].email,
+        token: longToken,
+      },
+      readAt: null,
+      createdAt: new Date().toISOString(),
+    })
+
+    const wrapper = mount(NotificationsView, {
+      global: { plugins: [vuetify, router] },
+    })
+    mountedWrappers.push(wrapper)
+
+    await vi.waitFor(() => {
+      expect(wrapper.find('.notification-main').exists()).toBe(true)
+    })
+    expect(wrapper.find('.notification-copy').exists()).toBe(true)
+    expect(wrapper.find('.notification-body').exists()).toBe(true)
+    expect(wrapper.find('.notification-actions').exists()).toBe(true)
+    expect(wrapper.find('.notification-body').text()).toContain(invitePath)
+
+    const actionsText = wrapper.find('.notification-actions').text()
+    expect(actionsText).toContain('İncele')
+    expect(actionsText).toContain('Okundu işaretle')
   })
 })
