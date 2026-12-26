@@ -8,7 +8,7 @@
           ml-service · gRPC<br />link-check · REST<br />gateway · REST<br />notification
         </div>
         <div class="anno a-tr mono" aria-hidden="true">
-          Risk puanı 0–100<br />6 kalıp · 5 adım · 3 kanal
+          Risk puanı 0–100<br />6 kategori · 5 adım · 3 kanal
         </div>
         <div class="anno a-bl mono" aria-hidden="true">
           Normal · Reklam · Dolandırıcılık<br />SMS · WhatsApp · E-posta
@@ -121,7 +121,7 @@
           ><span>SMS, WhatsApp ve e-posta</span>
         </div>
         <div>
-          <b><span data-count="6">6</span><sub>kalıp</sub></b
+          <b><span data-count="6">6</span><sub>kategori</sub></b
           ><span>Aciliyet baskısından IBAN talebine</span>
         </div>
         <div>
