@@ -4,6 +4,8 @@ import { useDisplay } from 'vuetify'
 import { useHealthStore } from '@/stores/health.js'
 import tr from '@/locales/tr.js'
 
+defineProps({ compact: { type: Boolean, default: false } })
+
 const healthStore = useHealthStore()
 const { mdAndUp } = useDisplay()
 
@@ -84,16 +86,16 @@ onUnmounted(() => {
     <template #activator="{ props }">
       <v-btn
         v-bind="props"
-        variant="flat"
-        :color="indicatorMeta.color"
+        variant="text"
         size="small"
         rounded="sm"
-        class="tap-target px-2 px-md-3 font-weight-bold fs-mode-btn"
+        class="tap-target fs-mode-btn"
+        :class="`fs-mode--${indicatorMeta.color}`"
         :aria-label="`Sistem kipi: ${indicatorMeta.text}`"
         data-testid="mode-indicator"
       >
-        <v-icon :icon="indicatorMeta.icon" :start="mdAndUp" aria-hidden="true" />
-        <span v-if="mdAndUp">{{ indicatorMeta.text }}</span>
+        <v-icon :icon="indicatorMeta.icon" :start="mdAndUp && !compact" aria-hidden="true" />
+        <span v-if="mdAndUp && !compact">{{ indicatorMeta.text }}</span>
       </v-btn>
     </template>
 
@@ -171,7 +173,7 @@ onUnmounted(() => {
               variant="tonal"
               rounded="sm"
               :color="serviceStatusColor(healthStore.services[svc.key])"
-              class="font-weight-bold font-mono"
+              class="font-weight-medium"
             >
               {{ serviceStatusLabel(healthStore.services[svc.key]) }}
             </v-chip>
@@ -186,7 +188,30 @@ onUnmounted(() => {
 .fs-mode-btn {
   min-width: 44px;
   min-height: 44px;
-  letter-spacing: 0.01em;
+  padding-inline: 0.75rem;
+  letter-spacing: 0;
+  font-size: var(--fs-3);
+  font-weight: 500;
+  color: var(--ink) !important;
+  box-shadow: var(--ring);
+}
+
+.fs-mode-btn :deep(.v-icon) {
+  color: var(--mode, var(--ink-3));
+}
+
+.fs-mode--success {
+  --mode: var(--green-700);
+}
+
+.fs-mode--warning {
+  --mode: var(--amber-700);
+  box-shadow: inset 0 0 0 1px var(--amber-line);
+}
+
+.fs-mode--error {
+  --mode: var(--red-700);
+  box-shadow: inset 0 0 0 1px var(--red-line);
 }
 
 .fs-mode-menu {

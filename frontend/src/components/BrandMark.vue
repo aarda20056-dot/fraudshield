@@ -4,6 +4,7 @@ import tr from '@/locales/tr.js'
 defineProps({
   to: { type: [String, Object], default: '/analyze' },
   compactMobile: { type: Boolean, default: true },
+  compact: { type: Boolean, default: false },
 })
 </script>
 
@@ -21,7 +22,7 @@ defineProps({
       <rect fill="#1E3A5F" x="15.4" y="14.7" width="9.2" height="1.7" rx=".85" />
       <rect fill="#1E3A5F" x="15.4" y="18.3" width="5.6" height="1.7" rx=".85" />
     </svg>
-    <span class="fs-brand-text" :class="{ 'd-none d-sm-inline': compactMobile }">
+    <span v-if="!compact" class="fs-brand-text" :class="{ 'd-none d-sm-inline': compactMobile }">
       {{ tr.appName }}
     </span>
   </RouterLink>
@@ -48,7 +49,7 @@ defineProps({
 
 .fs-brand-text {
   font-family: var(--f-display);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 1rem;
   letter-spacing: -0.02em;
   line-height: 1.2;

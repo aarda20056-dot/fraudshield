@@ -1,6 +1,8 @@
 <script setup>
 defineProps({
   title: { type: String, required: true },
+  /** Başlığın soluk devamı; tanıtım sayfasındaki iki tonlu başlıklar gibi. */
+  tail: { type: String, default: '' },
   subtitle: { type: String, default: '' },
   backTo: { type: [String, Object], default: null },
   backLabel: { type: String, default: 'Geri dön' },
@@ -8,7 +10,7 @@ defineProps({
 </script>
 
 <template>
-  <header class="fs-page-header d-flex flex-wrap align-end justify-space-between ga-3 mb-6">
+  <header class="fs-page-header">
     <div>
       <v-btn
         v-if="backTo"
@@ -16,16 +18,19 @@ defineProps({
         variant="text"
         rounded="sm"
         prepend-icon="mdi-arrow-left"
-        class="mb-2 px-2 fs-back-btn"
+        class="mb-3 ml-n2 px-2 fs-back-btn"
       >
         {{ backLabel }}
       </v-btn>
-      <h1 class="fs-page-title">{{ title }}</h1>
-      <p v-if="subtitle" class="fs-page-subtitle mt-1 mb-0">
-        {{ subtitle }}
-      </p>
+      <h1 class="fs-page-title">
+        {{ title
+        }}<template v-if="tail"
+          >, <em>{{ tail }}</em></template
+        >
+      </h1>
+      <p v-if="subtitle" class="fs-page-subtitle">{{ subtitle }}</p>
     </div>
-    <div v-if="$slots.actions" class="d-flex align-center ga-2">
+    <div v-if="$slots.actions" class="d-flex flex-wrap align-center ga-2">
       <slot name="actions" />
     </div>
   </header>
@@ -33,24 +38,35 @@ defineProps({
 
 <style scoped>
 .fs-page-header {
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
 }
 
 .fs-page-title {
-  font-family: var(--f-display);
-  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
+  font-size: 2.3rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.fs-page-title em {
+  font-style: normal;
+  color: var(--ink-4);
 }
 
 .fs-page-subtitle {
+  margin: 0.75rem 0 0;
   color: var(--ink-3);
-  font-size: var(--fs-4);
-  line-height: 1.5;
-  max-width: 68ch;
+  font-size: var(--fs-5);
+  line-height: 1.55;
+  max-width: 62ch;
 }
 
 .fs-back-btn {
@@ -60,5 +76,15 @@ defineProps({
 .fs-back-btn:hover {
   color: var(--navy) !important;
   background: var(--navy-soft) !important;
+}
+
+@media (max-width: 600px) {
+  .fs-page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .fs-page-title {
+    font-size: 1.85rem;
+  }
 }
 </style>

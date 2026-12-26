@@ -11,7 +11,7 @@ defineEmits(['action'])
 </script>
 
 <template>
-  <v-card class="pa-8 text-center fs-empty-state">
+  <v-card class="pa-8 pa-md-12 text-center fs-empty-state">
     <div class="fs-empty-icon mx-auto mb-4" aria-hidden="true">
       <v-icon :icon="icon" size="32" />
     </div>
@@ -32,10 +32,10 @@ defineEmits(['action'])
 
 <style scoped>
 .fs-empty-state {
-  background: var(--surface);
+  background: var(--tint);
   color: var(--ink);
   box-shadow: var(--ring);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-2xl);
 }
 
 .fs-empty-icon {
@@ -44,15 +44,14 @@ defineEmits(['action'])
   width: 60px;
   height: 60px;
   border-radius: var(--r-lg);
-  background: var(--tint);
-  color: var(--ink-2);
-  box-shadow: var(--ring);
+  background: var(--navy-soft);
+  color: var(--navy);
 }
 
 .fs-empty-title {
   font-family: var(--f-display);
-  font-size: var(--fs-8);
-  font-weight: 600;
+  font-size: var(--fs-10);
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--ink);
 }

@@ -34,10 +34,10 @@ onUnmounted(() => {
       :model-value="unreadCount > 0"
       :content="unreadCount > 99 ? '99+' : unreadCount"
       color="error"
-      offset-x="2"
-      offset-y="2"
+      offset-x="-3"
+      offset-y="-3"
     >
-      <v-icon icon="mdi-bell-outline" />
+      <v-icon icon="mdi-bell-outline" size="22" />
     </v-badge>
   </v-btn>
 </template>
@@ -49,6 +49,8 @@ onUnmounted(() => {
   min-width: 44px;
   min-height: 44px;
   color: var(--ink) !important;
+  overflow: visible;
+  contain: none;
   border-radius: var(--r-md);
   box-shadow: var(--ring);
 }

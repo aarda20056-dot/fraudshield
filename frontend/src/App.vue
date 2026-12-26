@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.js'
 import AppLayout from '@/components/AppLayout.vue'
 import BrandMark from '@/components/BrandMark.vue'
+import PanelBackdrop from '@/components/PanelBackdrop.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const authStore = useAuthStore()
@@ -26,12 +27,13 @@ const isBare = computed(() => {
   <RouterView v-else-if="isBare" />
 
   <v-app v-else>
-    <v-app-bar color="background" elevation="0" class="fs-topbar px-2 px-sm-4">
+    <v-app-bar color="transparent" elevation="0" height="68" class="fs-topbar px-2 px-sm-4">
       <BrandMark to="/" :compact-mobile="false" />
       <v-spacer />
       <ThemeToggle />
     </v-app-bar>
-    <v-main>
+    <v-main style="position: relative; isolation: isolate">
+      <PanelBackdrop />
       <v-container class="py-8 px-4" style="max-width: 1120px">
         <RouterView />
       </v-container>
