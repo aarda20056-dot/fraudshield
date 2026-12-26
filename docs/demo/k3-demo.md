@@ -1,6 +1,6 @@
 # Demo girdisi: Kişi 3 adımları, kontrol listesi ve soru notları (K3-12)
 
-Kart: K3-12 (#36). Yazan Kişi 3. Demo senaryosunun ve kontrol listesinin sahibi ORT-07'dir (Kişi 5; `docs/demo-script.md`, `docs/demo-checklist.md`). Bu dosya o iki belgeye girdi verir: Kişi 3 halkasının adımları, demo öncesi denetimleri ve hoca sorularına kısa yanıtlar.
+Kart: K3-12 (#36). Yazan Kişi 3. Demo senaryosunun ve kontrol listesinin sahibi ORT-07'dir (Kişi 5; `docs/demo-script.md`, `docs/demo-checklist.md`). Bu dosya o iki belgeye girdi verir: Kişi 3 halkasının adımları, demo öncesi denetimleri ve hoca sorularına kısa yanıtlar. §5, SOA sunumundaki S2 ve S3 slaytlarının konuşma notlarıdır (ORT-06, #66).
 
 Kurallar ([`decisions.md`](../decisions.md) §11, §13.6; #36):
 
@@ -229,3 +229,35 @@ Kabul tek atomik güncellemedir: süzgeç token'ın açık olmasını ve kullan�
 | Mailpit, kurum sistemi (`institution_complaints`) | 6. Operasyonel bileşenler |
 
 Kaynak: [`soa-layers.md`](../soa-layers.md) §1-§2, [`decisions.md`](../decisions.md) §13.1.
+
+## 5. Slayt konuşma notları (S2, S3)
+
+SOA sunumunun iki slaydı için, birer dakika. Slayt numaraları Kişi 1'in sunum akışındandır (#66). Ölçü: dakikada 120-130 kelime. Metin okunmaz, anlatılır; süre provada ölçülür.
+
+### S2 · SOAP: kurum ihbar servisi (simülasyon)
+
+**Tek mesaj:** Kurum simülasyon, protokol gerçek.
+**Ekranda:** `CreateComplaint` zarfı, WSDL'den iki operasyon, bir `ComplaintFault` örneği ([`soap-examples.md`](../soap-examples.md) §1-§3).
+
+> Kullanıcı şüpheli mesajı tek düğmeyle ihbar edebiliyor. İhbarın gittiği kurum bir simülasyon, onu biz yazdık; ama iletişim gerçek SOAP. Önce sözleşmeyi, yani WSDL dosyasını yazdık. Servis bu dosyayı yayımlıyor, gateway de istemcisini aynı dosyadan üretiyor.
+>
+> Serviste iki işlem var: ihbar oluşturma ve durum sorgulama. Ekrandaki zarfta bir alanı göstermek istiyorum: `clientReferenceNo`. Bu, ihbar edilen mesajın kimliği. Kurumdan yanıt gelmezse ihbar aynı kimlikle yeniden gönderiliyor; kurum ikinci kayıt açmıyor, ilk ihbar numarasını döndürüyor.
+>
+> Hatalar da sözleşmenin parçası. Eksik alan gönderirsek düz bir hata metni değil, kodu belli bir `ComplaintFault` geliyor. Durum değişikliğini ise gateway dakikada bir soruyor ve kullanıcıya bildirim gönderiyor. Bu servis, altı katmanın üçüncüsünde, iş hizmeti katmanında.
+
+**Geçiş cümlesi:** "Böylece aynı projede üç protokol kullanmış olduk; şimdi bunları yan yana koyalım."
+
+### S3 · REST, SOAP ve gRPC karşılaştırması
+
+**Tek mesaj:** Protokolü hız değil, karşı taraf belirledi.
+**Ekranda:** [`protocol-comparison.md`](../protocol-comparison.md) §9'daki tek slaytlık tablo.
+
+> Üç protokolü de aynı projede, gerçek bir ihtiyaç için kullandık. Tarayıcı REST konuşuyor, çünkü doğal dili HTTP ve JSON. Python'daki model servisine gRPC ile gidiyoruz: iki dil arasında tip güvenli, küçük iletiler. Kuruma ise SOAP ile, çünkü kurumlar arasında resmî bir sözleşme gerekiyor.
+>
+> Farkı ölçtük. Aynı ihbar isteği JSON'da 300, SOAP zarfında 669, Protobuf'ta 220 bayt. Protobuf değeri yalnız bu karşılaştırma için üretildi.
+>
+> Süreleri de yüzer çağrıyla, gerçek modelle ölçtük: gRPC sınıflandırma ortalama 3, SOAP durum sorgusu 2,4, bütün analiz 15 milisaniye. Bu bir hız yarışı değil, çünkü uçlar farklı iş yapıyor: analiz beş adımı birden yürütüyor. Ölçüm tek makinede yapıldı. Sonuç: SOAP'ın zarfı büyük, ama ihbar seyrek bir işlem; sözleşmenin kazancı bu yüke değiyor.
+
+**Süre daralırsa:** S2'de üçüncü, S3'te üçüncü paragraf atlanır; tablo ekranda kalır.
+
+**Sayıların kaynağı:** bayt değerleri `protocol-comparison.md` §3, süreler §4.1. Sorulursa kesin değerler: `ClassifyMessage` 2,98 ms, `GetComplaintStatus` 2,41 ms, `POST /messages/analyze` 15,18 ms.
