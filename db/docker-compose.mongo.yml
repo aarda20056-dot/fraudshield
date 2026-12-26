@@ -33,7 +33,9 @@ services:
       # 01-collections.js enum'ları buradan okur (tek kaynak, K4-04).
       - ../packages/db-models/enums.js:/packages/db-models/enums.js:ro
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1}).ok"]
+      # On an empty volume the image runs the init scripts on a temporary server that listens on 127.0.0.1 only.
+      # Asking through the container's own address keeps "healthy" for the real server, so --wait and depends_on hold.
+      test: ["CMD-SHELL", "mongosh --quiet --host \"$$(hostname)\" --eval 'db.runCommand({ping:1}).ok'"]
       interval: 10s
       timeout: 5s
       retries: 10
