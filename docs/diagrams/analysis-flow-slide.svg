@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1600" height="900" fill="#ffffff"/>
+  <text x="60" y="74" font-size="40" font-weight="700" fill="#0f172a">Bir analizin yolculuğu: POST /api/v1/messages/analyze</text>
+
+  <g fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5">
+    <rect x="60" y="350" width="230" height="150" rx="12"/>
+    <rect x="1130" y="130" width="410" height="110" rx="12"/>
+    <rect x="1130" y="270" width="410" height="110" rx="12"/>
+    <rect x="1130" y="410" width="410" height="110" rx="12"/>
+    <rect x="1130" y="550" width="410" height="110" rx="12"/>
+    <rect x="1130" y="690" width="410" height="110" rx="12"/>
+  </g>
+  <rect x="480" y="130" width="360" height="670" rx="12" fill="#e0ecff" stroke="#1d4ed8" stroke-width="3"/>
+
+  <g text-anchor="middle" fill="#0f172a">
+    <text x="175" y="415" font-size="30" font-weight="700">Vue ön yüzü</text>
+    <text x="175" y="455" font-size="24" fill="#475569">1. İşletme alanı</text>
+    <text x="660" y="420" font-size="34" font-weight="700">Gateway</text>
+    <text x="660" y="460" font-size="24" fill="#475569">2. İş prosesi</text>
+    <text x="660" y="520" font-size="23">Kimlik ve izin denetimi</text>
+    <text x="660" y="555" font-size="23">Risk puanı ve seviyesi</text>
+
+    <text x="1335" y="178" font-size="28" font-weight="700">ml-service</text>
+    <text x="1335" y="215" font-size="23" fill="#475569">3. İş hizmeti</text>
+    <text x="1335" y="318" font-size="28" font-weight="700">link-check → Safe Browsing</text>
+    <text x="1335" y="355" font-size="23" fill="#475569">4. Altyapı → 6. Operasyonel</text>
+    <text x="1335" y="458" font-size="28" font-weight="700">MongoDB: ihbarlı numara</text>
+    <text x="1335" y="495" font-size="23" fill="#475569">6. Operasyonel bileşenler</text>
+    <text x="1335" y="598" font-size="28" font-weight="700">MongoDB: kayıt</text>
+    <text x="1335" y="635" font-size="23" fill="#475569">6. Operasyonel bileşenler</text>
+    <text x="1335" y="738" font-size="28" font-weight="700">notification → yakın</text>
+    <text x="1335" y="775" font-size="23" fill="#475569">4. Altyapı hizmetleri</text>
+  </g>
+
+  <g stroke="#334155" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M290 405H474"/>
+    <path d="M480 450H296"/>
+    <path d="M840 185H1124"/>
+    <path d="M840 325H1124" stroke-dasharray="10 7"/>
+    <path d="M840 465H1124" stroke-dasharray="10 7"/>
+    <path d="M840 605H1124"/>
+    <path d="M840 745H1124" stroke-dasharray="10 7"/>
+  </g>
+
+  <g text-anchor="middle" font-size="23" fill="#0f172a">
+    <text x="384" y="391">REST</text>
+    <text x="384" y="482">sonuç, 200</text>
+    <text x="982" y="171"><tspan font-weight="700">1 classify</tspan> · gRPC</text>
+    <text x="982" y="311"><tspan font-weight="700">2 link_check</tspan> · REST</text>
+    <text x="982" y="451"><tspan font-weight="700">3 reported_number</tspan></text>
+    <text x="982" y="591"><tspan font-weight="700">4 persist</tspan></text>
+    <text x="982" y="731"><tspan font-weight="700">5 notify</tspan> · REST</text>
+    <text x="982" y="351" font-size="20" fill="#475569">bağlantı varsa</text>
+    <text x="982" y="491" font-size="20" fill="#475569">gönderen varsa</text>
+    <text x="982" y="771" font-size="20" fill="#475569">risk yüksekse</text>
+  </g>
+  <text x="60" y="860" font-size="23" fill="#475569">Kesik çizgi: yalnız gerektiğinde çalışan adım. Adım adları yanıttaki steps[] alanıyla aynıdır.</text>
+</svg>
