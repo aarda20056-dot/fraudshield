@@ -20,6 +20,12 @@
   --navy-soft: rgba(194, 234, 224, 0.09);
   /* sayfa kenarındaki nane ışık */
   --glow: rgba(194, 234, 224, 0.13);
+  /* kalkan karakteri */
+  --buddy-1: #eafaf5;
+  --buddy-2: #c2eae0;
+  --buddy-3: #86c4b5;
+  --buddy-4: #9fd2c5;
+  --buddy-5: #74b3a4;
   --night: #090802;
   --night-2: #0f0e09;
   --night-fg: #f5f5f5;

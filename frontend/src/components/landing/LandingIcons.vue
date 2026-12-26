@@ -1,17 +1,24 @@
 <template>
   <svg width="0" height="0" style="position: absolute" aria-hidden="true">
     <defs>
-      <symbol id="logo" viewBox="0 0 40 40">
+      <symbol id="logo" viewBox="0 0 160 182">
         <path
-          style="fill: var(--lg-s)"
-          d="M20 2.5c4.6 3.4 9.3 4.9 14.5 5.2V20c0 8.8-5.6 14.4-14.5 17.5C11.1 34.4 5.5 28.800 5.500 20V7.700C10.700 7.400 15.400 5.900 20 2.500Z"
+          style="fill: var(--buddy-2)"
+          d="M80 6C104 24 130 32 154 34V98C154 150 118 172 80 176C42 172 6 150 6 98V34C30 32 56 24 80 6Z"
         />
+        <g class="sc-eye" fill="#0b1a17">
+          <ellipse cx="54" cy="84" rx="11" ry="14" />
+          <ellipse cx="106" cy="84" rx="11" ry="14" />
+          <circle cx="58" cy="78.500" r="3.900" fill="#fff" />
+          <circle cx="110" cy="78.500" r="3.900" fill="#fff" />
+        </g>
         <path
-          fill="#FFE45C"
-          d="M12.500 14.500a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4.300l-4.200 3.600v-3.600h-.5a3 3 0 0 1-3-3z"
+          d="M64 108Q80 122 96 108"
+          stroke="#0b1a17"
+          stroke-width="5.500"
+          stroke-linecap="round"
+          fill="none"
         />
-        <rect fill="#1E3A5F" x="15.400" y="14.700" width="9.200" height="1.700" rx=".85" />
-        <rect fill="#1E3A5F" x="15.400" y="18.300" width="5.600" height="1.700" rx=".85" />
       </symbol>
       <symbol id="i-shield" viewBox="0 0 24 24">
         <path
