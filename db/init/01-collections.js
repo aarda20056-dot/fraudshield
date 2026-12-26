@@ -120,7 +120,7 @@ const SCHEMAS = {
     senderKind: en(SENDER_KIND), countryCode: str({ pattern: '^[A-Z]{2}$' }), senderDomain: STR, subject: STR,
     analysis: obj({ label: en(LABEL), riskScore: SCORE, riskLevel: en(RISK_LEVEL), modelVersion: STR },
       ['label', 'riskScore', 'riskLevel', 'modelVersion']),
-    links: arr(obj({ url: str({ minLength: 1 }), verdict: en(VERDICT), source: nullable(en(LINK_SOURCE)) }, ['url', 'verdict', 'source'])),
+    links: arr(obj({ url: str({ minLength: 1 }), verdict: en(VERDICT), source: nullable(en(LINK_SOURCE)), warning: str() }, ['url', 'verdict', 'source'])),
     createdAt: DATE,
   }, ['userId', 'channel', 'sender', 'text', 'createdAt']),
 
