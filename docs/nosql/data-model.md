@@ -216,7 +216,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
   - **`triggers[]` ve `steps[]` gömülü:** sınırlı dizilerdir ve kayıtla birlikte okunur.
   - **`matchedPatternIds[]` scam_patterns'a referans dizisi** (çoka çok): bir analiz birden çok kalıba uyar ve bir kalıp binlerce analizde geçer.
   - **`userId` bilerek kopyalanır:** "kullanıcının analizleri" sorgusu messages ile birleştirme yapmadan çalışır.
-- **Yazan:** gateway messages. **Okuyan:** detay ekranı (GET /messages/:id), stats (sağlama pipeline'ı, yalnız mongosh).
+- **Yazan:** gateway messages. **Okuyan:** detay ekranı (GET /messages/:id), complaints (ihbar kategorisi için `triggers`), stats (sağlama pipeline'ı, yalnız mongosh).
 
 ```json
 {
@@ -271,7 +271,7 @@ Her koleksiyon için şunlar verilir: amaç, ana alanlar, gömülü mü referans
 - **Amaç:** Dolandırıcılık kategorileri. Ağaç 3 seviyeli ve yaklaşık 25 düğümlüdür (seed). Tetikleyicisi olmayan analiz ve ihbarlar için ayrıca `other` kategorisi vardır.
 - **Ana alanlar:** `slug` (anahtar, benzersiz), `name`, `parentId` → scam_categories, `ancestors[]` (ataların slug'ları, kökten aşağı), `level`.
 - **Karar:** **Ağaç**, iki yapı birlikte tutulur. `parentId` ebeveyn referansıdır ve `$graphLookup` bunu kullanır. `ancestors[]` ata dizisidir ve alt ağacı tek bir indeksli sorguyla bulmayı sağlar: `{ancestors: 'phishing'}`. Ata dizisinde slug tutulur: okunabilir olur ve diğer koleksiyonlar da kategoriye slug ile bağlanır (`scam_patterns.categorySlug`, `education_contents.categorySlug`, `complaints.category`, `risk_events.meta.category`).
-- **Yazan:** seed. **Okuyan:** stats (`$lookup`, `$graphLookup`), education. ml-service bu koleksiyonu okumaz: kategoriyi yalnız `scam_patterns.categorySlug` alanından alır ve slug değerleri Kişi 1'in kalıp dosyasından gelir (K1-03). Slug'ın adını ve üst kategorisini stats ve education bulur. Tetikleyici yoksa `other` değerini ml-service değil gateway koyar.
+- **Yazan:** seed. **Okuyan:** stats (`$lookup`, `$graphLookup`). ml-service bu koleksiyonu okumaz: kategoriyi yalnız `scam_patterns.categorySlug` alanından alır ve slug değerleri Kişi 1'in kalıp dosyasından gelir (K1-03). Slug'ın adını ve üst kategorisini stats ve education bulur. Tetikleyici yoksa `other` değerini ml-service değil gateway koyar.
 
 ```json
 [
@@ -465,7 +465,7 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
   "status": "approved",
   "reviewedBy": { "$oid": "6650a0000000000000000003" },
   "reviewedAt": { "$date": "2026-12-09T11:00:00Z" },
-  "usedInModelVersion": "v1.1-20261210",
+  "usedInModelVersion": "v1.1",
   "createdAt": { "$date": "2026-12-08T14:05:00Z" },
   "updatedAt": { "$date": "2026-12-08T14:05:00Z" }
 }
@@ -481,16 +481,16 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 ```json
 {
   "_id": { "$oid": "6650a0000000000000000171" },
-  "sampleId": "tsc-000731",
-  "text": "Değerli müşterimiz, 500 TL hediye çekiniz tanımlanmıştır. Kullanmak için linke tıklayın.",
+  "sampleId": "syn-000001",
+  "text": "Kargo: Gonderiniz adres eksikligi nedeniyle teslim edilemedi. 24 saat icinde adresinizi guncelleyin: hxxps://bit.ly/xxxx",
   "label": "fraud",
-  "source": "turkish_sms",
+  "source": "synthetic",
   "sourceUrl": null,
-  "templateId": null,
+  "templateId": "kargo-01",
   "split": "train",
   "datasetVersion": "dataset_v1",
-  "textHash": "3b6c2a6a4435cb0d5016fd72a379452d66c9516c93b17abb646e5d38b20487ca",
-  "createdAt": { "$date": "2026-12-03T12:00:00Z" }
+  "textHash": "6138677c32faa37c7183fd03ed0f83a34f151d5650eb72c98a0ea7474f657cc6",
+  "createdAt": { "$date": "2026-12-18T16:21:31.095Z" }
 }
 ```
 
@@ -499,32 +499,36 @@ Ağacın üst seviyeleri (`phishing`, `bank-phishing`) bu belgede örnek olarak 
 - **Amaç:** Eğitilmiş model sürümleri. Aynı anda yalnız biri `isActive: true` olabilir (kısmi benzersiz indeks, K4-03).
 - **Ana alanlar (K1-09, K1-10):** `version` (benzersiz), `algorithm`, `hyperparams {}`, `datasetVersion`, `datasetHash`, `classCounts {}`, `metrics {macroF1, perClass[], confusionMatrix}`, `isActive`, `trainedAt`. Yeniden eğitilen sürümde ayrıca `parentVersion` ve `feedbackCount` bulunur.
 - **Karar:** **Yarı yapısal, gömülü metrikler.** Metrikler ve hiperparametreler sürümle birlikte okunur ve sürümden sürüme anahtarları değişebilir.
-- **Yazan:** ml-service (seed dokunmaz). **Okuyan:** gateway (modelVersion), stats (`/stats/summary.activeModelVersion`), admin özeti.
+- **Yazan:** ml-service (seed dokunmaz). **Okuyan:** gateway (modelVersion), stats (`/stats/summary.activeModelVersion`).
 
 ```json
 {
   "_id": { "$oid": "6650a0000000000000000181" },
   "version": "v1.0",
-  "algorithm": "tfidf+logreg",
-  "hyperparams": { "ngramRange": [1, 2], "maxFeatures": 50000, "C": 4.0, "classWeight": "balanced" },
+  "algorithm": "TF-IDF (word + char_wb) + LogisticRegression",
+  "hyperparams": { "C": 10.0, "word_ngram": [1, 2], "char_ngram": [3, 5], "classWeight": "balanced", "maxIter": 1000, "seed": 42 },
   "datasetVersion": "dataset_v1",
-  "datasetHash": "9c33cf7b12a171c79c737c76ef5f6bd2e7159dfa8739128b6f650b3131360e48",
-  "classCounts": { "normal": 1810, "advertisement": 640, "fraud": 1150 },
+  "datasetHash": "6162bc25c1146d69f8580e333804c0d8ba56563bd474d26ceaeed571703380b8",
+  "classCounts": { "normal": 1602, "advertisement": 1729, "fraud": 207 },
   "metrics": {
-    "macroF1": 0.91,
+    "split": "test",
+    "macroF1": 0.9048,
+    "fraudRecall": 0.7083,
     "perClass": [
-      { "label": "normal", "precision": 0.95, "recall": 0.96, "f1": 0.95 },
-      { "label": "advertisement", "precision": 0.86, "recall": 0.83, "f1": 0.84 },
-      { "label": "fraud", "precision": 0.93, "recall": 0.94, "f1": 0.93 }
+      { "label": "normal", "precision": 0.9885, "recall": 0.9942, "f1": 0.9913, "support": 345 },
+      { "label": "advertisement", "precision": 0.9838, "recall": 0.9838, "f1": 0.9838, "support": 371 },
+      { "label": "fraud", "precision": 0.7727, "recall": 0.7083, "f1": 0.7391, "support": 24 }
     ],
-    "confusionMatrix": [[261, 8, 3], [12, 80, 4], [4, 6, 162]]
+    "confusionMatrix": [[343, 0, 2], [3, 365, 3], [1, 6, 17]],
+    "val": { "macroF1": 0.9346, "fraudRecall": 0.7917 }
   },
+  "sklearnVersion": "1.9.1",
   "isActive": true,
-  "trainedAt": { "$date": "2026-12-04T16:30:00Z" }
+  "trainedAt": { "$date": "2026-12-18T16:45:38Z" }
 }
 ```
 
-Metrik değerleri örnektir. Gerçek değerleri Kişi 1'in eğitimi üretir.
+Metrikler 740 mesajlık test bölmesinden, `val` altındakiler doğrulama bölmesindendir. `classCounts` eğitim bölmesinin sınıf sayılarıdır.
 
 ### 2.20 daily_stats (bucket)
 
@@ -683,12 +687,12 @@ Kaynak §8 ve §13. **Y** = yazar (insert/update/delete), **O** = okur, **Y/O** 
 | users | Y/O | | | O | Y (preferences) | | | | | O | | | Y | |
 | roles | O | | | | | | | | | | | | Y | |
 | family_groups | | | | Y/O | | | | | | O | | | Y | |
-| devices | Y/O | | | | | | | | | | | | | |
-| sessions | Y/O | | | | | | | | | | | | | |
+| devices | Y/O | | | | | | | | | | | | Y | |
+| sessions | Y/O | | | | | | | | | | | | Y | |
 | messages | | Y/O | O | O | | O | | O | | | | | Y | |
-| analysis_results | | Y/O | | | | O | | | | | | | Y | |
-| link_checks | | | | | | | | | Y/O | | | | | |
-| scam_categories | | | | | | O | O | | | | | | Y | |
+| analysis_results | | Y/O | O | | | O | | | | | | | Y | |
+| link_checks | | | | | | | | | Y/O | | | | Y | |
+| scam_categories | | | | | | O | | | | | | | Y | |
 | scam_patterns | | O | | | | | | | | | | O | Y | |
 | reported_numbers | | O | Y/O | | | O | | | | | | | Y | |
 | blacklisted_domains | | | | | | O | | | Y/O | | | | Y | |
@@ -698,7 +702,7 @@ Kaynak §8 ve §13. **Y** = yazar (insert/update/delete), **O** = okur, **Y/O** 
 | notification_templates | | | | | | | | | | O | | | Y | |
 | user_feedback | | Y | | | | | | Y/O | | | | Y/O (usedInModelVersion) | Y | |
 | training_samples | | | | | | | | | | | | Y/O | | |
-| model_versions | | O | | | | O | | O | | | | Y/O | | |
+| model_versions | | O | | | | O | | | | | | Y/O | | |
 | daily_stats | | Y | | | | O | | | | | | | Y | |
 | risk_events | | Y | | | | O | | | | | | | Y | |
 | audit_logs | Y | Y | Y | | | | | Y | | | | | Y | O |

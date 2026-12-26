@@ -1,4 +1,4 @@
-# K4-06 ek pipeline'lar · NOW=2026-12-13T15:00:00.000Z
+# K4-06 ek pipeline'lar · NOW=2026-12-26T19:52:29.000Z
 
 ## 1) $graphLookup · scam_categories (5 kök)
 [
@@ -13,7 +13,7 @@
       "money-transfer",
       "prize-reward"
     ],
-    "patternCount": 8
+    "patternCount": 25
   },
   {
     "slug": "phishing",
@@ -26,7 +26,7 @@
       "fake-login-page",
       "suspicious-link"
     ],
-    "patternCount": 8
+    "patternCount": 22
   },
   {
     "slug": "impersonation",
@@ -38,7 +38,7 @@
       "fake-tax-debt",
       "institution-impersonation"
     ],
-    "patternCount": 4
+    "patternCount": 12
   },
   {
     "slug": "social-engineering",
@@ -49,7 +49,7 @@
       "relative-money-request",
       "urgency"
     ],
-    "patternCount": 4
+    "patternCount": 11
   },
   {
     "slug": "other",
@@ -60,46 +60,46 @@
     "patternCount": 0
   }
 ]
-yaprak toplamı 13 · alt ağaçlardaki kalıp toplamı 24 · etkin kalıp 24
+yaprak toplamı 13 · alt ağaçlardaki kalıp toplamı 70 · etkin kalıp 70
 
 ## 2) $setWindowFields · daily_stats, son 14 gün, pencere 7 gün
-2026-11-30  count= 283  fraud= 53  avg7= 295.3  fraudRate7=0.152  (7 gün)
-2026-12-01  count= 302  fraud= 35  avg7= 298.3  fraudRate7=0.146  (7 gün)
-2026-12-02  count= 283  fraud= 32  avg7= 294.3  fraudRate7=0.144  (7 gün)
-2026-12-03  count= 289  fraud= 48  avg7= 292.7  fraudRate7=0.151  (7 gün)
-2026-12-04  count= 274  fraud= 45  avg7= 287.9  fraudRate7=0.154  (7 gün)
-2026-12-05  count= 288  fraud= 36  avg7= 285.6  fraudRate7=0.147  (7 gün)
-2026-12-06  count= 330  fraud= 57  avg7= 292.7  fraudRate7=0.149  (7 gün)
-2026-12-07  count= 315  fraud= 47  avg7= 297.3  fraudRate7=0.144  (7 gün)
-2026-12-08  count= 352  fraud= 46  avg7= 304.4  fraudRate7=0.146  (7 gün)
-2026-12-09  count= 255  fraud= 43  avg7= 300.4  fraudRate7=0.153  (7 gün)
-2026-12-10  count= 279  fraud= 39  avg7=   299  fraudRate7=0.15  (7 gün)
-2026-12-11  count= 309  fraud= 41  avg7=   304  fraudRate7=0.145  (7 gün)
-2026-12-12  count= 266  fraud= 36  avg7= 300.9  fraudRate7=0.147  (7 gün)
-2026-12-13  count=  26  fraud=  4  avg7= 257.4  fraudRate7=0.142  (7 gün)
+2026-12-13  count= 320  fraud= 49  avg7= 292.7  fraudRate7=0.142  (7 gün)
+2026-12-14  count= 323  fraud= 45  avg7= 300.6  fraudRate7=0.142  (7 gün)
+2026-12-15  count= 291  fraud= 51  avg7=   300  fraudRate7=0.148  (7 gün)
+2026-12-16  count= 333  fraud= 57  avg7= 304.3  fraudRate7=0.151  (7 gün)
+2026-12-17  count= 285  fraud= 38  avg7= 304.6  fraudRate7=0.15  (7 gün)
+2026-12-18  count= 291  fraud= 39  avg7= 303.7  fraudRate7=0.147  (7 gün)
+2026-12-19  count= 302  fraud= 36  avg7= 306.4  fraudRate7=0.147  (7 gün)
+2026-12-20  count= 291  fraud= 44  avg7= 302.3  fraudRate7=0.147  (7 gün)
+2026-12-21  count= 310  fraud= 46  avg7= 300.4  fraudRate7=0.148  (7 gün)
+2026-12-22  count= 285  fraud= 49  avg7= 299.6  fraudRate7=0.147  (7 gün)
+2026-12-23  count= 277  fraud= 44  avg7= 291.6  fraudRate7=0.145  (7 gün)
+2026-12-24  count= 261  fraud= 40  avg7= 288.1  fraudRate7=0.148  (7 gün)
+2026-12-25  count= 282  fraud= 45  avg7= 286.9  fraudRate7=0.151  (7 gün)
+2026-12-26  count= 246  fraud= 37  avg7= 278.9  fraudRate7=0.156  (7 gün)
 
-## 3) $merge · analysis_results → fraudshield_k406.daily_stats_rebuilt (180 gün, 2865 ms)
+## 3) $merge · analysis_results → fraudshield_k406.daily_stats_rebuilt (180 gün, 4427 ms)
 [
   {
-    _id: '2026-12-13',
-    date: ISODate('2026-12-12T21:00:00.000Z'),
+    _id: '2026-12-26',
+    date: ISODate('2026-12-25T21:00:00.000Z'),
     totals: {
-      count: 26,
-      riskScoreSum: 677,
+      count: 246,
+      riskScoreSum: 5917,
       label: {
-        normal: 14,
-        advertisement: 8,
-        fraud: 4
+        normal: 145,
+        advertisement: 64,
+        fraud: 37
       },
       riskLevel: {
-        low: 22,
-        medium: 0,
-        high: 4
+        low: 208,
+        medium: 1,
+        high: 37
       },
       channel: {
-        sms: 20,
-        whatsapp: 4,
-        email: 2
+        sms: 177,
+        whatsapp: 48,
+        email: 21
       }
     }
   }

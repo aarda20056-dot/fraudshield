@@ -25,6 +25,9 @@ done
 [ -n "$BROWSER" ] || { echo "Edge/Chrome bulunamadı" >&2; exit 1; }
 
 gh api -X POST markdown -f mode=gfm -f context=aarda20056-dot/fraudshield -F "text=@$SRC" > "$WORK/body.html"
+# Göreli bağlantılar GitHub'a çevrilir; yoksa <base> yüzünden PDF'e bu bilgisayarın dosya yolu girer. Görseller (src) yerelden okunur.
+BLOB="https://github.com/aarda20056-dot/fraudshield/blob/main/docs"
+sed -i -E "s#href=\"\.\./#href=\"$BLOB/#g; s#href=\"([A-Za-z0-9_-]+\.md)#href=\"$BLOB/nosql/\1#g" "$WORK/body.html"
 
 DIR_URL="file:///$(cd "$ROOT/docs/nosql" && (pwd -W 2>/dev/null || pwd))/"
 cat > "$WORK/report.html" <<EOF

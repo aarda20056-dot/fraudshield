@@ -20,7 +20,7 @@
     "reviewedAt": {
       "$date": "2026-12-09T11:00:00Z"
     },
-    "usedInModelVersion": "v1.1-20261210",
+    "usedInModelVersion": "v1.1",
     "createdAt": {
       "$date": "2026-12-08T14:05:00Z"
     }

@@ -58,7 +58,7 @@ Seed'deki zararlı alan adlarının bir kısmı yalnız Safe Browsing kararıyla
 | Pipeline | Koleksiyon | Ne gösterir | Sonuç (`02`, `03`) |
 |---|---|---|---|
 | Sağlama `crossCheckPipeline` | analysis_results | `$facet` {`total`, `byLabel`, `byChannel` (`$lookup` messages), `byRiskLevel`: `$bucket` sınırları `[0, risk.mediumThreshold, risk.highThreshold, 101]`, eşikler settings'ten} | weeks = 1, 8, 26 için toplam, etiket, risk bandı ve kanal summary/daily_stats ile **birebir aynı** (12/12) |
-| `$graphLookup` `categoryTreePipeline` | scam_categories | Her kök kategorinin `parentId` zinciriyle tüm alt ağacı (`depthField`), yaprakları ve alt ağaçtaki etkin kalıp sayısı (`$lookup` scam_patterns) | 5 kök, 13 yaprak; alt ağaçlardaki kalıp toplamı 24 = etkin kalıp sayısı 24 |
+| `$graphLookup` `categoryTreePipeline` | scam_categories | Her kök kategorinin `parentId` zinciriyle tüm alt ağacı (`depthField`), yaprakları ve alt ağaçtaki etkin kalıp sayısı (`$lookup` scam_patterns) | 5 kök, 13 yaprak; alt ağaçlardaki kalıp toplamı 70 = etkin kalıp sayısı 70 |
 | `$setWindowFields` `movingAveragePipeline` | daily_stats | Günlük sayının ve dolandırıcılık oranının 7 günlük hareketli ortalaması (`window: {documents: [-6, 0]}`) | Son 14 günün tablosu |
 | `$merge` `rebuildDailyStatsPipeline` | analysis_results | daily_stats `totals`'ını ham kayıttan yeniden hesaplar ve `$merge` (`whenMatched: 'replace'`) ile yazar | 180 günün 180'i canlı daily_stats ile aynı; ikinci koşu aynı sonucu verir (idempotent) |
 

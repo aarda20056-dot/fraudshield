@@ -89,7 +89,7 @@ Bu tercihin bedelleri de vardır. Yabancı anahtar kısıtı yoktur, bu yüzden 
 
 ### 1.4 Yöntem
 
-- **Veri:** Ölçümler yapay (seed) veriyle yapıldı: 50.000 mesaj, 50.000 analiz sonucu, 50.000 zaman serisi olayı, 1.500 ihbar, 200 kullanıcı. Gerçek kişi verisi yoktur. Adlar üretilmiş, telefon numaraları ve alan adları kurgusaldır.
+- **Veri:** Ölçümler yapay (seed) veriyle yapıldı: 50.000 mesaj, 50.000 analiz sonucu, 50.000 zaman serisi olayı, 1.500 ihbar, 200 kullanıcı. Seed verisinde gerçek kişi verisi yoktur. Adlar üretilmiş, telefon numaraları ve alan adları kurgusaldır. Yalnız `training_samples` koleksiyonu gerçek mesajlar içerir; çoğu yayımlanmış bir Türkçe SMS koleksiyonundan alınmıştır [12].
 - **Zaman:** Seed, kayıtları yüklendiği günden geriye doğru 180 güne yayar. Farklı günlerde alınan kanıtlarda pencereye giren kayıt sayısı bu yüzden değişir. Örneğin 8 haftalık toplam 13 Aralık'ta 15.730, 15 Aralık'ta 14.530 mesajdır.
 - **Süreler:** Performans tablolarındaki süreler bir ısınma koşusundan sonraki üç ölçümün ortancasıdır. Süre donanıma bağlıdır. Bu yüzden asıl ölçüt olarak okunan belge sayısını aldık.
 
@@ -196,6 +196,7 @@ Beş koleksiyon diyagramda yoktur, çünkü başka bir koleksiyona kimlik alanı
 | `family_groups.members[]` | Belge dizisi | Üye, rolü, katılma zamanı |
 | `family_groups.invites[]` | Belge dizisi | E-posta, belirteç, son kullanma zamanı |
 | `complaints.statusHistory[]` | Belge dizisi | İhbarın geçtiği durumlar ve zamanları |
+| `model_versions.metrics.perClass[]` | Belge dizisi | Sınıf başına kesinlik, duyarlılık ve F1 |
 
 Başka gömülü yapılar da vardır: `analysis_results.triggers[]` ve `steps[]`, `daily_stats.totals` ve `hourly`.
 
@@ -302,13 +303,46 @@ Son satır NoSQL enjeksiyonuna karşı önlemi gösterir. Gövdede sözleşmede 
 
 Kanıt: [01-api-crud-trace.txt](../evidence/mongo/09-api-crud/01-api-crud-trace.txt)
 
+### 6.3 Geri bildirimden yeni modele
+
+Kullanıcının "bu sonuç yanlış" bildirimi, yönetici onaylarsa modelin eğitim verisine girer. Akış üç koleksiyondan geçer:
+
+| Adım | Koleksiyon | İşlem |
+|---|---|---|
+| 1. Kullanıcı düzeltme önerir | `user_feedback` | `upsert`; mesaj metni `$setOnInsert` ile kopyalanır, durum `pending` olur |
+| 2. Yönetici onaylar | `user_feedback` | Koşullu `findOneAndUpdate` (§6.1, son örnek) |
+| 3. Eğitim betiği kayıtları seçer | `user_feedback` | Onaylı, düzeltme içeren ve daha önce kullanılmamış kayıtlar okunur |
+| 4. Yeni sürüm kaydedilir | `model_versions` | `insertOne`; önceki sürüm (`parentVersion`), metrikler ve `isActive: false` ile |
+| 5. Örnekler eklenir | `training_samples` | `textHash` üzerinden `upsert`; kaynak `feedback`, bölme `train` |
+| 6. Kayıtlar işaretlenir | `user_feedback` | `usedInModelVersion` alanına yeni sürüm yazılır |
+
+```js
+// 3. adım: yalnız onaylı ve henüz kullanılmamış düzeltmeler. null, alanın hiç olmadığı belgeleri de bulur.
+db.user_feedback.find({
+  status: 'approved', isCorrect: false,
+  suggestedLabel: { $in: ['normal', 'advertisement', 'fraud'] },
+  usedInModelVersion: null });
+
+// 5. adım: textHash, normalize edilmiş metnin SHA-256 özetidir. Aynı metin ikinci kez eklenmez.
+db.training_samples.updateOne(
+  { textHash },
+  { $set: sample, $setOnInsert: { createdAt: now } },
+  { upsert: true });
+```
+
+Akış 15 geri bildirimle denendi: 10 onaylı, 2 reddedilmiş, 3 bekleyen. Yalnız onaylı 10 kayıt eğitim verisine girdi ve `v1.1` olarak işaretlendi. Betik ikinci kez çalıştırıldığında okunacak kayıt kalmadığı için hiçbir şey yazmadı.
+
+Yeni sürüm yalnız ölçüleri korursa etkinleşir: macro-F1 ve dolandırıcılık duyarlılığı en çok 0,01 düşebilir. Denemede `v1.1` bu koşulu sağlamadı (macro-F1 0,905 → 0,885; duyarlılık 0,708 → 0,625). Kaydı saklandı, `v1.0` aktif kaldı.
+
+Kanıt: [01-retrain.txt](../evidence/mongo/k1-10-retrain/01-retrain.txt), [01-export-crud.txt](../evidence/mongo/k1-09-export/01-export-crud.txt)
+
 ## 7. Veri tutarlılığı
 
 MongoDB yabancı anahtar denetimi yapmaz. Bu boşluğu dört yolla kapattık:
 
-1. **Benzersiz indeksler** tekrar kaydı engeller. Örneğin aynı mesaj iki kez ihbar edilemez: `complaints {userId, messageId}`.
+1. **Benzersiz indeksler** tekrar kaydı engeller. Örneğin aynı mesaj iki kez ihbar edilemez: `complaints {userId, messageId}`. Kısmi benzersiz indeks de aynı anda birden çok aktif model kaydını engeller: `model_versions {isActive: 1}`, yalnız `isActive: true` olan belgeler için. Pasif sürümler bu kurala girmediği için eski modellerin kayıtları silinmeden kalır ([02-schema-indexes.txt](../evidence/mongo/k1-09-export/02-schema-indexes.txt)).
 2. **Koşullu güncellemeler** eşzamanlı isteklerin birbirini ezmesini önler (§6.1, son örnek).
-3. **Süreli kayıtlar** sunucu tarafından silinir. `sessions.expiresAt` üzerindeki TTL indeksi denendi, süresi geçen oturum 46 saniyede silindi.
+3. **Süreli kayıtlar** sunucu tarafından silinir. `sessions.expiresAt` üzerindeki TTL indeksi denendi ve süresi geçen oturum silindi ([03-validator-test.txt](../evidence/mongo/03-collections/03-validator-test.txt)). TTL izleyicisi 60 saniyede bir çalışır, bu yüzden silme yaklaşık bir dakika gecikebilir.
 4. **Denetim betiği** veri yüklendikten sonra çalışır: 28 referans ve kopya denetimi, günlük sayaçların ham kayıtla karşılaştırılması ve risk bandı kontrolü. Sonuç: `0 yetim, 0 uyumsuzluk`.
 
 Kanıt: [02-seed-check.txt](../evidence/mongo/05-crud/02-seed-check.txt)
@@ -355,9 +389,10 @@ db.messages.aggregate([
 | Pipeline | Gösterdiği aşama | Sonuç |
 |---|---|---|
 | Sağlama | `$facet`, `$bucket` | Özet, ham kayıttan yeniden hesaplandı. 3 pencere ve 4 kırılımda 12/12 aynı |
-| Kategori ağacı | `$graphLookup` | 5 kök, 13 yaprak kategori, alt ağaçlarda toplam 24 kalıp |
+| Kategori ağacı | `$graphLookup` | 5 kök, 13 yaprak kategori, alt ağaçlarda toplam 70 etkin kalıp |
 | Hareketli ortalama | `$setWindowFields` | Günlük sayının 7 günlük ortalaması |
 | Yeniden hesaplama | `$merge` | `daily_stats` ham kayıttan üretildi. 180 günün 180'i aynı |
+| Eğitim verisi dağılımı | İki aşamalı `$group`, `$arrayToObject` | Sınıf ve kaynak başına örnek sayısı; 5.018 örnek ([pipeline](../evidence/mongo/k1-09-export/03-pipelines.md), [güncel sayım](../evidence/mongo/k1-09-export/04-reexport-after-review.txt)) |
 
 Sağlama önemlidir, çünkü `daily_stats` önceden hesaplanmış bir kopyadır. Ham kayıttan bulunan sonucun aynı çıkması, bu kopyanın doğru tutulduğunu gösterir.
 
@@ -513,7 +548,7 @@ Hiçbir servis yerleşik `readWrite` rolünü kullanmaz. Her servisin rolü kole
 | `link_check_rw` | `link_checks` ve `blacklisted_domains` | Mesajları okuyamaz |
 | `notification_rw` | `notifications` yazar; kullanıcı, grup ve şablonları okur | Şablon değiştiremez |
 | `complaint_soap_rw` | Yalnız `institution_complaints` | Kullanıcıları okuyamaz |
-| `ml_service` | Eğitim verisi ve model sürümleri; geri bildirimi okur ve işaretler | Mesajları okuyamaz |
+| `ml_service` | Eğitim verisi ve model sürümleri; geri bildirimi okur ve işaretler; `scam_patterns` koleksiyonunu okur | Mesajları okuyamaz |
 | `analyst_ro` | İstatistik koleksiyonlarını okur | `users` yerine maskeli `v_users_masked` görünümünü görür |
 | `admin` | Kurulum, veri yükleme, denetim kaydını okuma | (kök kullanıcı, servisler kullanmaz) |
 
@@ -562,11 +597,13 @@ Bu uçlara yalnız yönetici erişebilir. Oturumsuz istek 401, normal kullanıc�
 
 ## 13. Sınırlılıklar
 
-- **Veri yapaydır.** Performans sonuçları gerçek kullanım yükünü temsil etmez. Dağılımlar (örneğin yüzde 15 dolandırıcılık oranı) bizim seçimimizdir ve gerçek hayata ilişkin bulgu sayılmaz.
+- **Ölçüm verisi yapaydır.** Performans sonuçları gerçek kullanım yükünü temsil etmez. Dağılımlar (örneğin yüzde 15 dolandırıcılık oranı) bizim seçimimizdir ve gerçek hayata ilişkin bulgu sayılmaz.
 - **Tek düğüm kullanıldı.** Yüksek erişilebilirlik, çoğaltma ve parçalama (sharding) kapsam dışıdır. Sunucu durursa sistem veri yazamaz.
 - **Analiz kaydı dört koleksiyona ayrı ayrı yazılır.** Transaction olmadığı için istatistik yazımı başarısız olursa analiz yine kaydedilir, ama sayaçlar eksik kalır. `daily_stats`, ham kayıttan `$merge` pipeline'ıyla yeniden üretilebilir.
+- **Yeniden eğitim üç koleksiyona ayrı ayrı yazar.** Transaction olmadığı için geri bildirim kayıtları en son işaretlenir. Betik bundan önce durursa kayıtlar kullanılmamış görünür ve sonraki koşuda yeniden okunur. Örnekler o sırada eklenmişse kopya oluşmaz, ama kayıtların işareti eksik kalır; yarım kalan koşu elle incelenmelidir.
 - **Yazma izi sabit yanıtlı bir sınıflandırıcıyla alındı.** §1.2'deki kanıt, veritabanına yazılanları gösterir. Modelin doğruluğunu göstermez.
 - **Kurum ihbar servisi simülasyondur.** `institution_complaints` koleksiyonunu gerçek bir kurum değil, ekibin yazdığı SOAP servisi doldurur.
+- **Aile daveti belirteci açık saklanır.** Tek kullanımlık ve sürelidir, ama yenileme belirteci gibi özetlenmez. Gerçek kullanımda onun da yalnız özeti tutulmalıdır.
 
 ## 14. Sonuç
 
@@ -576,7 +613,7 @@ Proje ders isterlerinin onunu da çalışan bir uygulama içinde ele aldı ve he
 2. **Modelleme, sorgudan başlar.** En büyük hız kazancı, veriyi okunacağı biçimde saklamaktan geldi. Günlük kova, 50.000 belge yerine 52 belge okunmasını sağladı.
 3. **Ölçmeden karar verilmemeli.** Her analizde yapılan tam taramayı ve kullanıcı tanımlı fonksiyonun yavaşlığını ancak ölçünce gördük. Bir indeksin küçük veride süreyi iyileştirmediğini de böyle öğrendik.
 
-Gelecekte çoğaltma kümesine geçilmesi çok belgeli transaction'ı da mümkün kılar ve §13'teki ikinci ve üçüncü sınırlılığı giderir.
+Gelecekte çoğaltma kümesine geçilmesi çok belgeli transaction'ı da mümkün kılar ve §13'teki ikinci, üçüncü ve dördüncü sınırlılığı giderir.
 
 ## Kaynakça
 
@@ -591,6 +628,7 @@ Gelecekte çoğaltma kümesine geçilmesi çok belgeli transaction'ı da mümkü
 9. MongoDB, "Role-Based Access Control". https://www.mongodb.com/docs/manual/core/authorization/
 10. Microsoft, "CREATE FUNCTION (Transact-SQL)". https://learn.microsoft.com/en-us/sql/t-sql/statements/create-function-transact-sql
 11. YZM 3101 Veritabanı Yönetim Sistemleri ders slaytları, Hafta 3, 4, 11 ve 12.
+12. Karasoy, O., Ballı, S. (2022). "Spam SMS Detection for Turkish Language with Deep Text Analysis and Deep Learning Methods". *Arabian Journal for Science and Engineering*, 47(8), 9361–9377. https://doi.org/10.1007/s13369-021-06187-1
 
 Erişim tarihi: 16 Aralık 2026.
 
@@ -640,12 +678,12 @@ bash db/evidence/export-samples.sh    # koleksiyon başına 3 örnek belge (docs
 | users | Y/O | | | O | Y (preferences) | | | | | O | | | Y | |
 | roles | O | | | | | | | | | | | | Y | |
 | family_groups | | | | Y/O | | | | | | O | | | Y | |
-| devices | Y/O | | | | | | | | | | | | | |
-| sessions | Y/O | | | | | | | | | | | | | |
+| devices | Y/O | | | | | | | | | | | | Y | |
+| sessions | Y/O | | | | | | | | | | | | Y | |
 | messages | | Y/O | O | O | | O | | O | | | | | Y | |
-| analysis_results | | Y/O | | | | O | | | | | | | Y | |
-| link_checks | | | | | | | | | Y/O | | | | | |
-| scam_categories | | | | | | O | O | | | | | | Y | |
+| analysis_results | | Y/O | O | | | O | | | | | | | Y | |
+| link_checks | | | | | | | | | Y/O | | | | Y | |
+| scam_categories | | | | | | O | | | | | | | Y | |
 | scam_patterns | | O | | | | | | | | | | O | Y | |
 | reported_numbers | | O | Y/O | | | O | | | | | | | Y | |
 | blacklisted_domains | | | | | | O | | | Y/O | | | | Y | |
@@ -655,14 +693,14 @@ bash db/evidence/export-samples.sh    # koleksiyon başına 3 örnek belge (docs
 | notification_templates | | | | | | | | | | O | | | Y | |
 | user_feedback | | Y | | | | | | Y/O | | | | Y/O (usedInModelVersion) | Y | |
 | training_samples | | | | | | | | | | | | Y/O | | |
-| model_versions | | O | | | | O | | O | | | | Y/O | | |
+| model_versions | | O | | | | O | | | | | | Y/O | | |
 | daily_stats | | Y | | | | O | | | | | | | Y | |
 | risk_events | | Y | | | | O | | | | | | | Y | |
 | audit_logs | Y | Y | Y | | | | | Y | | | | | Y | O |
 | education_contents | | | | | | | O | | | | | | Y | |
 | settings | | O | | | | | | Y/O | | | | | Y | |
 
-Denetim: 24 satırın her birinde en az bir Y ve en az bir O vardır. `training_samples` ve `model_versions` satırlarında seed yazmaz, aktarım yalnız Kişi 1'dedir. `notifications` koleksiyonunu (readAt dahil) yalnız notification servisi yazar. Seed yalnız demo geçmişi için doldurur (K4-05). `audit_logs` koleksiyonunu gateway yazar, `admin` DB kullanıcısı okur. `complaint-soap` yalnız `institution_complaints` koleksiyonuna dokunur.
+Denetim: 24 satırın her birinde en az bir Y ve en az bir O vardır. `training_samples` ve `model_versions` satırlarında seed yazmaz, aktarımı ml-service betikleri yapar. `notifications` koleksiyonunu (readAt dahil) yalnız notification servisi yazar. Seed yalnız demo geçmişi için doldurur. `audit_logs` koleksiyonunu gateway yazar, `admin` DB kullanıcısı okur. `complaint-soap` yalnız `institution_complaints` koleksiyonuna dokunur.
 
 ## Ek D. Rol-ayrıcalık matrisi
 
