@@ -6,6 +6,7 @@
 | [08-analysis-audit-isolated.txt](08-analysis-audit-isolated.txt) | İzole MongoDB ile analiz ve audit yazım izi; alt servisler test aracıdır (K2-08) |
 | [10-error-mapping/error-mapping.md](10-error-mapping/error-mapping.md) | Alt servisler durdurulunca ve dondurulunca gateway'in verdiği yanıtlar (K2-10) |
 | [11-request-tracing/request-tracing.txt](11-request-tracing/request-tracing.txt) | Tek isteğin bütün servis loglarında izlenmesi ve loglarda gizli değer taraması (K2-10) |
+| [12-swagger-ui/swagger-ui.png](12-swagger-ui/swagger-ui.png) | Çalışan gateway'in Swagger UI sayfası, `/api/v1/docs` (`main` 21275f9, K2-12) |
 | [../safe-browsing/01-live-match.txt](../safe-browsing/01-live-match.txt) | Gerçek Google Safe Browsing eşleşmesi ve ikinci analizin kara listeden yanıtlanması (K2-10) |
 
 K2-10 dosyalarını [integration-evidence.mjs](../../../gateway/scripts/integration-evidence.mjs) üretir; çalıştırma adımları betiğin başındadır.
