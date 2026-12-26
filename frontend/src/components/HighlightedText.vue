@@ -113,15 +113,17 @@ const segments = computed(() => {
   return buildHighlightedSegments(source, mergeOverlappingRanges(ranges))
 })
 
+const hasMarks = computed(() => segments.value.some((segment) => segment.highlighted))
+
 function categoryLabel(slug) {
   return tr.categories[slug] || slug
 }
 </script>
 
 <template>
-  <div class="fs-highlight-box pa-4">
-    <div class="fs-mono-label mb-2">İşaretli metin · Şüpheli ifadeler vurgulanmıştır</div>
-    <p class="fs-highlight-text mb-0">
+  <div>
+    <h3 class="fs-part-title">{{ hasMarks ? 'Takıldığımız yerler' : 'Kontrol edilen mesaj' }}</h3>
+    <p class="fs-highlight-text fs-highlight-box mb-0">
       <template v-for="(seg, idx) in segments" :key="idx">
         <mark v-if="seg.highlighted" class="fs-mark">
           {{ seg.text }}
@@ -139,7 +141,8 @@ function categoryLabel(slug) {
 .fs-highlight-box {
   background: var(--tint);
   border: 1px solid var(--rule);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-2xl) var(--r-2xl) var(--r-2xl) var(--r-xs);
+  padding: 1rem 1.15rem;
 }
 
 .fs-highlight-text {
@@ -155,14 +158,14 @@ function categoryLabel(slug) {
   color: var(--mark-ink);
   padding: 0.08em 0.32em;
   border-radius: var(--r-xs);
-  font-weight: 600;
+  font-weight: 500;
+  box-decoration-break: clone;
 }
 
 .fs-mark-cat {
   margin-left: 0.2rem;
-  font-family: var(--f-mono);
   font-size: 0.78em;
-  font-weight: 500;
+  font-weight: 400;
   opacity: 0.9;
 }
 </style>

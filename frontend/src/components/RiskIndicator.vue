@@ -34,7 +34,7 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
   >
     <v-icon :icon="info.icon" size="16" aria-hidden="true" />
     <span>{{ info.label }}</span>
-    <span class="font-mono">({{ riskScore }})</span>
+    <span class="fs-num">({{ riskScore }})</span>
   </span>
 
   <output
@@ -43,9 +43,9 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
     :class="`fs-risk--${normalizedLevel}`"
     :data-risk-level="normalizedLevel"
   >
-    <div class="d-flex flex-wrap align-center ga-4">
-      <div class="fs-risk-ring" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
+    <div class="fs-risk-main">
+      <div class="fs-risk-ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle class="fs-risk-ring-track" cx="50" cy="50" r="42" />
           <circle
             class="fs-risk-ring-val"
@@ -57,32 +57,27 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
         </svg>
         <div class="fs-risk-ring-label">
           <span class="fs-risk-score-num">{{ riskScore }}</span>
-          <small>/ 100</small>
+          <small>{{ ' / 100' }}</small>
         </div>
       </div>
 
-      <div class="flex-grow-1" style="min-width: 220px">
-        <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
-          <span class="fs-risk-badge">
-            <v-icon :icon="info.icon" size="18" aria-hidden="true" />
-            <span>{{ info.label }}</span>
-          </span>
-          <span class="fs-risk-score-text font-mono">Risk Puanı: {{ riskScore }} / 100</span>
-        </div>
-
+      <div class="fs-risk-copy">
+        <span class="fs-risk-level">
+          <v-icon :icon="info.icon" size="26" aria-hidden="true" />
+          {{ info.label }}
+        </span>
+        <p class="fs-risk-sentence">{{ info.sentence }}</p>
         <slot name="title" />
-
-        <p class="fs-risk-sentence mb-3">{{ info.sentence }}</p>
-
-        <v-progress-linear
-          :model-value="clampedScore"
-          :color="progressColor"
-          height="6"
-          rounded="sm"
-          :aria-label="`Risk puanı 100 üzerinden ${riskScore}`"
-        />
       </div>
     </div>
+
+    <v-progress-linear
+      :model-value="clampedScore"
+      :color="progressColor"
+      height="3"
+      class="fs-risk-edge"
+      :aria-label="`Risk puanı 100 üzerinden ${riskScore}`"
+    />
   </output>
 </template>
 
@@ -115,24 +110,83 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
   color: var(--lv);
   border: 1px solid var(--lv-line);
   font-size: var(--fs-2);
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .fs-risk-banner {
+  position: relative;
   display: block;
-  padding: 1.15rem 1.25rem;
+  overflow: hidden;
   border-radius: var(--r-xl);
-  background: var(--lv-bg);
+  background:
+    radial-gradient(
+      70% 130% at 0 0,
+      color-mix(in srgb, var(--lv) 17%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(var(--lv-bg), var(--lv-bg)), var(--surface);
   border: 1px solid var(--lv-line);
   color: var(--ink);
 }
 
+.fs-risk-main {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  padding: clamp(1.1rem, 2.4vw, 1.6rem);
+}
+
+.fs-risk-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.fs-risk-level {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 400 2rem / 1.1 var(--f-display);
+  letter-spacing: -0.03em;
+  color: var(--lv);
+}
+
+.fs-risk-edge {
+  position: absolute !important;
+  inset: auto 0 0 !important;
+  top: auto !important;
+  transform: none !important;
+}
+
 .fs-risk-ring {
   position: relative;
-  width: 82px;
-  height: 82px;
+  width: 7rem;
+  height: 7rem;
   flex: none;
+}
+
+@media (max-width: 600px) {
+  .fs-risk-main {
+    align-items: flex-start;
+  }
+
+  .fs-risk-ring {
+    width: 4.6rem;
+    height: 4.6rem;
+  }
+
+  .fs-risk-score-num {
+    font-size: 1.4rem !important;
+  }
+
+  .fs-risk-level {
+    font-size: 1.4rem;
+    white-space: nowrap;
+  }
+
+  .fs-risk-level .v-icon {
+    display: none;
+  }
 }
 
 .fs-risk-ring svg {
@@ -143,7 +197,7 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
 
 .fs-risk-ring circle {
   fill: none;
-  stroke-width: 9;
+  stroke-width: 6;
 }
 
 .fs-risk-ring-track {
@@ -170,8 +224,9 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
 
 .fs-risk-score-num {
   font-family: var(--f-display);
-  font-size: var(--fs-10);
-  font-weight: 700;
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -183,28 +238,10 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
   margin-top: 2px;
 }
 
-.fs-risk-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--f-mono);
-  font-size: var(--fs-2);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--lv);
-}
-
-.fs-risk-score-text {
-  font-size: var(--fs-2);
-  font-weight: 600;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-}
-
 .fs-risk-sentence {
+  margin: 0.4rem 0 0;
   color: var(--ink-2);
-  font-size: var(--fs-4);
+  font-size: var(--fs-5);
   line-height: 1.45;
 }
 </style>
