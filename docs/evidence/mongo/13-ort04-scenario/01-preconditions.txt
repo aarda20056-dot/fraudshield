@@ -1,0 +1,88 @@
+# ORT-04: temiz klonda ön koşul kontrolü (Ö1-Ö6) · 2026-12-26T22:23:36Z
+# İzole Compose projesi: host portları 18080 (gateway), 15173 (ön yüz), 18025 (Mailpit), 18001 (SOAP), 27018 (mongo).
+# Kipler: MODEL_BACKEND=real (v1.0), SAFE_BROWSING_MODE=live, VITE_USE_MOCKS=false; docker-compose.demo.yml ile. .env klonun dışından verildi.
+# Boş volume. İmaj katmanları önceki derlemelerin önbelleğinden gelebilir; model dosyası git dışıdır, elle kopyalandı.
+$ git clone https://github.com/aarda20056-dot/fraudshield.git && git log --oneline -1
+21275f9 Merge pull request #236 from aarda20056-dot/k3/K3-13-hero-kategori
+
+## Ö1
+$ docker compose config --quiet
+çıkış kodu 0
+
+## Ö3 (README sırası: önce mongo ve mailpit, sonra seed, sonra servisler)
+$ docker compose up -d --wait mongo mailpit
+çıkış kodu 0
+$ node --env-file=<.env> db/seed/seed.js --reset     (npm run seed ile aynı betik)
+  daily_stats                 180 belge  0.0 sn
+  risk_events               50000 belge  1.0 sn
+
+koleksiyon                 belge
+analysis_results           50000
+audit_logs                 2814
+blacklisted_domains        15
+complaints                 1500
+daily_stats                180
+devices                    393
+education_contents         10
+family_groups              60
+institution_complaints     1433
+link_checks                439
+messages                   50000
+notification_templates     6
+notifications              7662
+reported_numbers           287
+risk_events                50000
+roles                      2
+scam_categories            27
+scam_patterns              71
+sessions                   65
+settings                   2
+user_feedback              1000
+users                      200
+training_samples           0 (seed öncesi 0, dokunulmadı)
+model_versions             0 (seed öncesi 0, dokunulmadı)
+
+bitti: 10.2 sn
+çıkış kodu 0
+$ node --env-file=<.env> db/seed/check.js     (npm run seed:check ile aynı betik)
+users                         200
+OK   boş seed koleksiyonu (22 koleksiyondan)                                0
+
+SONUÇ: 0 yetim, 0 uyumsuzluk
+çıkış kodu 0
+$ mongosh: demo.korunan ve demo.yakin hesapları ile üye oldukları aile grupları
+{"demoHesap":2,"aileGrubu":0}
+
+## Ö2
+$ docker compose up -d --build --wait
+çıkış kodu 0
+complaint-soap: Up 6 seconds (healthy)
+frontend: Up 6 seconds (healthy)
+gateway: Up 6 seconds (healthy)
+link-check: Up 6 seconds (healthy)
+mailpit: Up 47 seconds (healthy)
+ml-service: Up 6 seconds (healthy)
+mongo: Up 47 seconds (healthy)
+notification: Up 6 seconds (healthy)
+
+## Ö4
+$ curl -s http://localhost:18080/health
+{"status":"ok","modes":{"modelBackend":"real","safeBrowsingMode":"live"},"modelVersion":null,"services":{"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}}
+
+## Ö6
+$ curl -s "http://localhost:18001/complaint?wsdl" (işlem ve adres satırları)
+      <soap:address location="http://localhost:8001/complaint"/>
+    <wsdl:operation name="CreateComplaint">
+    <wsdl:operation name="GetComplaintStatus">
+HTTP 200
+$ curl -s http://localhost:18025/api/v1/info
+"Version":"v1.34.1"
+"Messages":0
+
+## Ö5 (Chrome, giriş yapılıp /analyze açıldı; ağ sekmesindeki istekler)
+kip göstergesi: Canlı kip
+  200 POST http://localhost:18080/api/v1/auth/login
+  200 GET http://localhost:18080/health
+  200 GET http://localhost:18080/api/v1/notifications
+  200 GET http://localhost:18080/api/v1/users/me
+gateway dışına giden API isteği: 0 · JS hatası: 0 · service worker: 0
