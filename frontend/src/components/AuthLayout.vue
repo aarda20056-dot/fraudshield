@@ -48,6 +48,43 @@ import AuthShowcase from '@/components/AuthShowcase.vue'
   }
 }
 
+/* alçak ekran (dizüstü): sayfa kaydırmadan sığsın */
+@media (min-width: 961px) and (max-height: 860px) {
+  .fs-auth-form {
+    padding-block: 0.75rem;
+  }
+
+  .fs-auth-form > .fs-back-link {
+    margin-bottom: 0.4rem !important;
+  }
+
+  .fs-auth-form :deep(h1) {
+    margin-bottom: 0.25rem !important;
+    font-size: 1.8rem !important;
+  }
+
+  .fs-auth-form :deep(label) {
+    margin-bottom: 0.1rem !important;
+  }
+
+  .fs-auth-form :deep(.v-input) {
+    --v-input-control-height: 44px;
+  }
+
+  .fs-auth-form > :deep(p) {
+    font-size: var(--fs-3);
+    line-height: 1.4;
+  }
+
+  .fs-auth-form :deep(.mb-6) {
+    margin-bottom: 0.7rem !important;
+  }
+
+  .fs-auth-form :deep(.mb-4) {
+    margin-bottom: 0.45rem !important;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .fs-auth {
     animation: fs-rise 0.8s var(--ease) backwards;

@@ -460,6 +460,13 @@ async function handleLogout() {
   padding: clamp(1.5rem, 3.4vw, 2.75rem) clamp(1rem, 2.6vw, 2rem) 4rem;
 }
 
+/* alçak ekran (dizüstü): sayfa kaydırmadan sığsın */
+@media (min-width: 961px) and (max-height: 860px) {
+  .fs-page {
+    padding-block: 1.25rem 1.5rem;
+  }
+}
+
 .fs-bottom-nav {
   background-color: var(--bg) !important;
   border-top: 1px solid var(--rule) !important;

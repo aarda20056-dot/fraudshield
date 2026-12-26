@@ -88,6 +88,21 @@ defineProps({
   }
 }
 
+/* alçak ekran (dizüstü): sayfa kaydırmadan sığsın */
+@media (min-width: 961px) and (max-height: 860px) {
+  .fs-page-header {
+    margin-bottom: 1.35rem;
+  }
+
+  .fs-page-title {
+    font-size: 2rem;
+  }
+
+  .fs-page-subtitle {
+    margin-top: 0.4rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .fs-page-title,
   .fs-page-title em,

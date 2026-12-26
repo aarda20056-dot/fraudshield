@@ -301,7 +301,7 @@ function handleReport() {
 
 .fs-ask p {
   margin: 0.9rem auto 0;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: var(--fs-5);
   line-height: 1.55;
   text-wrap: pretty;
@@ -656,6 +656,68 @@ function handleReport() {
     border-left: 0;
     border-top: 1px solid var(--rule);
     border-radius: 0 0 var(--r-2xl) var(--r-2xl);
+  }
+}
+
+/* alçak ekran (dizüstü): sayfa kaydırmadan sığsın */
+@media (min-width: 961px) and (max-height: 860px) {
+  .fs-ask {
+    margin-bottom: 1.1rem;
+  }
+
+  .fs-ask h1 {
+    font-size: 2.15rem;
+  }
+
+  .fs-ask p {
+    margin-top: 0.35rem;
+    font-size: var(--fs-4);
+  }
+
+  .fs-stage-in {
+    gap: 0.7rem;
+    padding: 1.15rem 1.5rem 1.25rem;
+  }
+
+  .fs-stage-out {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .fs-field-label {
+    margin-bottom: 0.4rem;
+  }
+
+  .fs-channel span {
+    min-height: 44px;
+  }
+
+  .fs-bubble :deep(textarea) {
+    height: clamp(4.75rem, 100dvh - 33rem, 10rem);
+  }
+
+  .fs-idle {
+    padding-block: 0;
+  }
+
+  .fs-idle p {
+    margin: 0.4rem 0 1rem;
+  }
+
+  .fs-welcome {
+    width: min(19rem, 88%, 36dvh);
+    margin-bottom: 1rem;
+  }
+
+  .fs-wait {
+    gap: 0.6rem;
+  }
+
+  .fs-wait .fs-buddy {
+    width: 6.5rem;
+  }
+
+  .fs-wait li {
+    min-height: 40px;
   }
 }
 
