@@ -151,4 +151,4 @@ try {
   await users.deleteMany({ _id: { $in: ids } });
   await client.close();
 }
-process.exit(failures ? 1 : 0);
+process.exitCode = failures ? 1 : 0;
