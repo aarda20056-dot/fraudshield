@@ -11,7 +11,7 @@
 | 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı. Ön yüzün oturum, güvenlik ve kip göstergesi bölümü Kişi 5'in girdisinden eklendi; canlı kip ekran görüntüsü ve ağ kaydı §5.4'te |
 | 6. Hazır API | Kişi 2 | Yazıldı |
 | 7. Mimariye uygun API | Kişi 2 | Yazıldı; gerçek kipte `steps[]` çıktısı eklendi |
-| 8. Protokol karşılaştırması | Kişi 3 | Protokol ölçümü ve ayrı gerçek model ölçümü eklendi |
+| 8. Protokol karşılaştırması | Kişi 3 | Yazıldı; üç protokolün gecikmesi gerçek modelle ölçüldü |
 | 9. Hata davranışı ve izlenebilirlik | Kişi 2 | Yazıldı |
 | 10. Kanıtlar | Herkes | Altı isterin gerçek çağrı kanıtı denetlendi (§10.1) |
 
@@ -259,7 +259,7 @@ Kişi 3'ün [ayrıntılı karşılaştırması](protocol-comparison.md), REST, S
 
 Boyutlar aynı örnek ihbarın yalnız gövdeleri üzerinden hesaplanmıştır; HTTP başlıkları ve ağ çerçeveleri dahil değildir. gRPC boyutu gerçek `ClassifyMessage` çağrısı değil, karşılaştırma için aynı ihbar alanlarıyla oluşturulmuş örnek bir Protobuf şemasıdır. Bu nedenle sayılar tek başına uçtan uca performans karşılaştırması değildir. Yöntem ve ham dosyalar [karşılaştırmanın §3'ündedir](protocol-comparison.md#3-ileti-boyutu-ölçümü).
 
-Gecikmeler tek makinede, aynı Docker ağında, 5 ısınma ve 100 ardışık çağrıyla ölçülmüştür. REST analizinin ortalaması 17,76 ms (p95 22,55 ms); gRPC sınıflandırmanın `stub` ortalaması 1,86 ms (p95 2,50 ms) olarak kaydedilmiştir. Çağrılar farklı işler yapar; bu değerler protokollerin eşdeğer iş yükünde hız sıralaması değildir. K1-08, gerçek `v1.0` modeliyle ayrı bir koşuda 200 sıralı gRPC çağrısı için p50 2,4 ms ve p95 3,8 ms ölçtü. 20 paralel çağrıda hata görülmedi. [Gerçek model ölçüm kaydı](../services/ml-service/reports/demo-messages-v1.md#gecikme-docker-testsbenchpy) Ayrıntılar ve diğer sonuçlar [§4'tedir](protocol-comparison.md#4-gecikme-ölçümü).
+Gecikmeler tek makinede, aynı Docker ağında, 5 ısınma ve 100 ardışık çağrıyla ölçülmüştür. Gerçek `v1.0` modeliyle (2026-12-26) REST analizinin ortalaması 15,18 ms (p95 20,73 ms), gRPC sınıflandırmanın 2,98 ms (p95 3,51 ms), SOAP `GetComplaintStatus` çağrısının 2,41 ms'dir (p95 3,21 ms). Ölçümde Safe Browsing `mock` kipindeydi; örnek bağlantı kara listede olduğu için dış API'ye gidilmedi. Çağrılar farklı işler yapar; bu değerler protokollerin eşdeğer iş yükünde hız sıralaması değildir. K1-08, aynı modelle ayrı bir koşuda 200 sıralı gRPC çağrısı için p50 2,4 ms ve p95 3,8 ms ölçtü. 20 paralel çağrıda hata görülmedi. [Gerçek model ölçüm kaydı](../services/ml-service/reports/demo-messages-v1.md#gecikme-docker-testsbenchpy) Ayrıntılar ve diğer sonuçlar [§4'tedir](protocol-comparison.md#4-gecikme-ölçümü).
 
 Çalışan yığında servis durdurma ve dondurma kanıtları [§9.1](#91-bir-servis-çökünce-ne-olur) ve [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md) içinde gösterilir. K3-11 karşılaştırmasının §5.2'si, kendi ölçüm gününde alınmamış bu canlı çıktıları bekliyor olarak tanımlar; sonraki K2-10 kanıtı bu durumu tamamlar.
 
@@ -320,7 +320,6 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | Eksik | Kimden | Bağlı olduğu iş |
 |---|---|---|
 | Nihai model bölümünün çapraz okuması | Kişi 1 | K1-12, ORT-06 |
-| Gerçek modelle REST analizi ve gRPC için 100'er çağrılık gecikme ölçümü (§8); model dosyası olan makine gerekir | Kişi 3 | K3-11 (#35) |
 | Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
 
 ### 11.1 ORT-07 demo girdisi

@@ -2,8 +2,7 @@
 
 > **Durum: taslak (Kişi 3).** SOA raporuna girecek bölüm; derleyen Kişi 2'dir ([`decisions.md`](decisions.md) §9). Katman adları hocanın kesin adlarıdır ([`decisions.md`](decisions.md) §13.1).
 >
-> Henüz kapanmayan iki nokta:
-> - `POST /api/v1/messages/analyze` (REST) gerçek orkestrasyonla ölçüldü ama model `stub` kipinde; `ClassifyMessage` (gRPC) ve analyze'ın `MODEL_BACKEND=real` kipindeki 100'er çağrılık ölçümü bekliyor. Gerçek model `main`'de (K1-08, #213), ama model dosyası git'e girmez; ölçüm, dosyanın bulunduğu makinede alınacak (§4.1).
+> Üç çağrının `MODEL_BACKEND=real` ölçümü 2026-12-26'da alındı (§4.1). Henüz kapanmayan nokta:
 > - Seçim gerekçeleri (§7) Kişi 1 ve Kişi 2 ile **gözden geçirilecek**; teknik doğruluk onayı PR'da verilir.
 
 Bu bölüm genel protokol bilgisini tekrar etmez. Her ölçüt projedeki bir dosyaya ya da uca dayanır; sayılar bu depodaki betiklerle alınmış gerçek ölçümlerdir. Betikler, ham örnekler ve sonuç dosyaları [`protocol-comparison/`](protocol-comparison/) klasöründedir (Ek A, Ek B).
@@ -67,46 +66,62 @@ Yorum:
 
 **Yöntem** ([`measure-latency.mjs`](protocol-comparison/measure-latency.mjs)): her hedefte 5 ısınma çağrısı, ardından **100 ardışık** çağrı (eşzamanlılık yok). Süre, istemcide `performance.now()` ile çağrının başından yanıtın tamamen okunmasına kadardır. p95 en yakın sıra yöntemiyle hesaplanır. Ham 100 değer her sonuç dosyasının `samplesMs` alanındadır.
 
+İki ölçüm günü var. Kartın istediği üç çağrı 2026-12-26'da gerçek modelle, tek oturumda alındı (§4.1). Protokollerin taban maliyetini gösteren ek ölçümler 2026-12-14'ten, stub kipindendir (§4.2). İki günün değerleri birbirinden çıkarılmaz: arada kod, veri hacmi ve işletim sistemi yapısı değişti.
+
 **Makine ve koşullar:**
 
-| | |
-|---|---|
-| Makine | Dizüstü, 13th Gen Intel Core i7-13700H (20 mantıksal çekirdek), 31,7 GiB bellek, Windows 11 Pro (10.0.26200) |
-| Çalışma ortamı | Docker Desktop (Engine 29.5.2), Compose yığını tek makinede; istemci host'ta Node.js 24.16.0, servislere `127.0.0.1` port yönlendirmesiyle ulaşır |
-| Kipler | `MODEL_BACKEND=stub` (gateway `/health`: `modelBackend: stub`), `SAFE_BROWSING_MODE` yığında tanımlı değil (`null`); complaint-soap `STATUS_STEP_SECONDS=5` |
-| Arka plan | Aynı makinede ilgisiz başka konteynerler de çalışıyordu (iki ayrı projenin API ve veritabanları) |
-| Tarih | 2026-12-14, 20:23 UTC civarı; her hedef bir kez koşuldu |
+| | 2026-12-26 (§4.1) | 2026-12-14 (§4.2) |
+|---|---|---|
+| Makine | Dizüstü, 13th Gen Intel Core i7-13700H (20 mantıksal çekirdek), 31,7 GiB bellek, Windows 11 Pro (10.0.26300) | Aynı makine, Windows 11 Pro (10.0.26200) |
+| Çalışma ortamı | Docker Desktop (Engine 29.5.2), Compose yığını tek makinede; istemci host'ta Node.js 24.16.0, servislere `127.0.0.1` port yönlendirmesiyle ulaşır | Aynı |
+| Kipler | `MODEL_BACKEND=real`, model `v1.0`, 70 kalıp; `SAFE_BROWSING_MODE=mock`; `STATUS_STEP_SECONDS=60` | `MODEL_BACKEND=stub`; `SAFE_BROWSING_MODE` yığında tanımlı değil (`null`); `STATUS_STEP_SECONDS=5` |
+| Kod ve veri | `main` f6e3308, tam seed (`npm run seed -- --reset`) | Kayıtta yok |
+| Hız sınırı | `ANALYZE_RATE_LIMIT=0`: varsayılan sınır (dakikada 30 analiz) 100 ardışık çağrıyı 429 ile keser | Sınır henüz yoktu |
+| Arka plan | Aynı makinede ilgisiz başka konteynerler de çalışıyordu (üç ayrı projenin API ve veritabanları) | Aynı durum, iki ayrı proje |
+| Tarih | 14:43 UTC civarı; ilk koşu esas alındı, ikinci koşu tekrar denetimi için | 20:23 UTC civarı (analyze 21:16); her hedef bir kez koşuldu |
 
-### 4.1 Kartın istediği üç çağrı
+### 4.1 Kartın istediği üç çağrı (`MODEL_BACKEND=real`, 2026-12-26)
 
-| Çağrı | Protokol | Kip | Ortalama | p95 | Durum |
-|---|---|---|---|---|---|
-| `GetComplaintStatus` (gateway'in SOAP istemcisiyle) | SOAP | gerçek HTTP + WSDL | **4,33 ms** | **5,21 ms** | Ölçüldü ([`latency-soap-status.json`](protocol-comparison/results/latency-soap-status.json)) |
-| `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=stub` | **17,76 ms** | **22,55 ms** | Ölçüldü, stub modelle ([`latency-rest-analyze-stub.json`](protocol-comparison/results/latency-rest-analyze-stub.json)). Gerçek orkestrasyon (K2-08, PR #110 main'de): her çağrı yeni `analysis_results` kaydı açar; adımlar `classify > reported_number > persist > notify` (örnek metinde bağlantı olmadığı için `link_check` yok). Ölçüm 2026-12-14 21:16 UTC, 100 ardışık çağrı, 5 ısınma. `real` ölçümü K1-08 sonrası |
-| `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=real` | – | – | **Ölçülecek.** Model dosyası (`models/v1.0/`) olan makine gerekir |
-| `ClassifyMessage` | gRPC | `MODEL_BACKEND=real` | – | – | **Bu yöntemle ölçülecek** (model dosyası olan makinede). Kişi 1'in ayrı ölçümü var: 200 sıralı çağrıda p50 2,4 ms, p95 3,8 ms ([`demo-messages-v1.md`](../services/ml-service/reports/demo-messages-v1.md)). Betik ve makine farklı olduğu için bu tablonun değerleriyle birebir kıyaslanmaz |
+| Çağrı | Protokol | Ne iş yapıyor | Ortalama | p50 | p95 | Sonuç dosyası |
+|---|---|---|---|---|---|---|
+| `POST /api/v1/messages/analyze` | REST | Orkestrasyon: `classify > link_check > reported_number > persist > notify`; her çağrı yeni `analysis_results` kaydı açar | **15,18 ms** | 14,31 ms | **20,73 ms** | [`latency-rest-analyze-real.json`](protocol-comparison/results/latency-rest-analyze-real.json) |
+| `ClassifyMessage` | gRPC | Gerçek model (TF-IDF + Logistic Regression) ve kalıp taraması | **2,98 ms** | 2,86 ms | **3,51 ms** | [`latency-grpc-classify-real.json`](protocol-comparison/results/latency-grpc-classify-real.json) |
+| `GetComplaintStatus` (gateway'in SOAP istemcisiyle) | SOAP | MongoDB'den bir ihbar kaydı okuma | **2,41 ms** | 2,31 ms | **3,21 ms** | [`soap-status.json`](protocol-comparison/results/2026-12-26/soap-status.json) |
 
-Model dosyası yerindeyken komutlar (sonuç `results/latency-<hedef>-real.json` dosyasına yazılır):
+300 çağrının hiçbiri hata vermedi. Ölçümden sonra atılan ayrı bir analiz çağrısının yanıtı `modelVersion: v1.0` idi; örnek mesajdaki bağlantı kara listeden (`source: blacklist`) `malicious` döndü. Kara listede bulunan bağlantı için Safe Browsing çağrılmaz, bu yüzden `mock` kipi bu ölçümü etkilemez. Kara listede olmayan bir bağlantının `live` kipteki ilk denetimi bu tabloda yoktur ve çok daha uzun sürer ([`soa-report.md`](soa-report.md) §6).
 
-```bash
-node docs/protocol-comparison/measure-latency.mjs rest-analyze
-node docs/protocol-comparison/measure-latency.mjs grpc-classify
-```
+**Denetim koşuları** (aynı gün, aynı yığın):
 
-### 4.2 Bugün alınabilen ek ölçümler
+| Çağrı | Koşu | Ortalama | p95 | Sonuç dosyası |
+|---|---|---|---|---|
+| `POST /messages/analyze` | `real`, ikinci koşu | 13,36 ms | 16,59 ms | [`rest-analyze-real-tekrar.json`](protocol-comparison/results/2026-12-26/rest-analyze-real-tekrar.json) |
+| `ClassifyMessage` | `real`, ikinci koşu | 3,70 ms | 4,23 ms | [`grpc-classify-real-tekrar.json`](protocol-comparison/results/2026-12-26/grpc-classify-real-tekrar.json) |
+| `GetComplaintStatus` | ikinci koşu | 2,42 ms | 2,92 ms | [`soap-status-tekrar.json`](protocol-comparison/results/2026-12-26/soap-status-tekrar.json) |
+| `POST /messages/analyze` | `stub` | 15,23 ms | 29,51 ms | [`rest-analyze-stub.json`](protocol-comparison/results/2026-12-26/rest-analyze-stub.json) |
+| `ClassifyMessage` | `stub` | 1,90 ms | 3,32 ms | [`grpc-classify-stub.json`](protocol-comparison/results/2026-12-26/grpc-classify-stub.json) |
 
-Aşağıdaki satırlar yukarıdaki boşlukları doldurmaz; protokollerin bu yığındaki taban maliyetini göstermek için alınmıştır.
+Yorum:
+- Gerçek model gRPC çağrısına ortalama ~1,1 ms ekler (1,90 → 2,98). Analiz ucunda bu fark görünmez: `real` koşuları 13,36 ve 15,18 ms, `stub` 15,23 ms; koşular arası oynama modelin payından büyüktür.
+- Analiz süresinin yaklaşık beşte biri sınıflandırmadır (gRPC çağrısı ~3 ms, analiz ~15 ms). Kalanı orkestrasyonun öteki adımları, HTTP ve kimlik doğrulamadır.
+- gRPC'nin ikinci koşusunda ortalamayı tek bir 35,95 ms'lik çağrı yükseltti (p50 2,96 ms). Bu yüzden ortalama ile p95 birlikte okunmalıdır.
+- Kişi 1'in ayrı ölçümü (200 sıralı çağrı, p50 2,4 ms, p95 3,8 ms, [`demo-messages-v1.md`](../services/ml-service/reports/demo-messages-v1.md)) aynı düzeydedir; betik farklı olduğu için birebir kıyaslanmaz.
+
+### 4.2 Ek ölçümler (stub kipi, 2026-12-14)
+
+Aşağıdaki satırlar protokollerin bu yığındaki taban maliyetini göstermek için alınmıştır; §4.1 ile kıyaslanmaz.
 
 | Çağrı | Protokol | Ne iş yapıyor | Ortalama | p95 | Sonuç dosyası |
 |---|---|---|---|---|---|
+| `GetComplaintStatus`, gateway'in SOAP istemcisiyle | SOAP | MongoDB'den bir ihbar kaydı okuma | 4,33 ms | 5,21 ms | [`latency-soap-status.json`](protocol-comparison/results/latency-soap-status.json) |
 | `GetComplaintStatus`, hazır zarf + `fetch` | SOAP | Aynı çağrı, WSDL istemcisi olmadan | 3,55 ms | 4,55 ms | [`latency-soap-raw.json`](protocol-comparison/results/latency-soap-raw.json) |
 | `GET /api/v1/users/me` | REST | JWT doğrulama, izin denetimi, MongoDB'den bir kullanıcı okuma | 3,62 ms | 4,74 ms | [`latency-rest-me.json`](protocol-comparison/results/latency-rest-me.json) |
 | `GET /health` | REST | MongoDB ping, ml-service gRPC sağlık yoklaması ve complaint-soap `/health` isteği (paralel) | 5,24 ms | 6,85 ms | [`latency-rest-health.json`](protocol-comparison/results/latency-rest-health.json) |
 | `ClassifyMessage`, **stub** | gRPC | Kural tabanlı sınıflandırıcı (`RuleBasedClassifier`), model yok | 1,86 ms | 2,50 ms | [`latency-grpc-classify-stub.json`](protocol-comparison/results/latency-grpc-classify-stub.json) |
+| `POST /api/v1/messages/analyze`, **stub** | REST | Orkestrasyon (K2-08, #110) | 17,76 ms | 22,55 ms | [`latency-rest-analyze-stub.json`](protocol-comparison/results/latency-rest-analyze-stub.json) |
 
 Yorum:
 - WSDL istemcisi (`soap` paketi) çağrı başına ortalama ~0,8 ms ekler (4,33 − 3,55): zarfı nesneden kurmak ve yanıt XML'ini nesneye çözmek. Geri kalan süre HTTP gidiş-dönüşü ve servisin MongoDB'den kaydı okumasıdır.
-- gRPC stub çağrısı ölçülenlerin en hızlısıdır, ama burada model hesaplaması neredeyse sıfırdır. Gerçek modelle süreyi TF-IDF + Logistic Regression tahmini belirleyecektir; stub değeri yalnız protokol ve süreç taban maliyeti için alt sınırdır.
+- gRPC stub çağrısı ölçülenlerin en hızlısıdır, ama burada model hesaplaması neredeyse sıfırdır; stub değeri yalnız protokol ve süreç taban maliyeti için alt sınırdır. Gerçek modelin eklediği süre §4.1'dedir.
 - Bütün değerler birkaç milisaniyedir ve tek makinede, aynı Docker ağında ölçülmüştür. Kullanıcının hissettiği süreyi protokol değil, arkadaki iş (model, Safe Browsing, veritabanı) belirler.
 
 ## 5. Hata modeli: aynı senaryo üç protokolde
@@ -229,10 +244,10 @@ Sonuç: Elle denemesi en kolay olan REST'tir. SOAP, SoapUI sayesinde arayüzden 
 
 ## 8. Sınırlamalar
 
-- **Kurum servisi benzetimdir.** complaint-soap gerçek bir kuruma bağlı değildir; aynı Docker ağında çalışır. Gerçek kurumda ağ gecikmesi, TLS, WS-Security gibi ek yükler olur; bunlar ölçülmedi. Durum ilerlemesi zamanlayıcıyla yapılır (bu yığında `STATUS_STEP_SECONDS=5`).
+- **Kurum servisi benzetimdir.** complaint-soap gerçek bir kuruma bağlı değildir; aynı Docker ağında çalışır. Gerçek kurumda ağ gecikmesi, TLS, WS-Security gibi ek yükler olur; bunlar ölçülmedi. Durum ilerlemesi zamanlayıcıyla yapılır (`STATUS_STEP_SECONDS`, §4).
 - **Uçlar farklı iş yapar; süreler birebir kıyaslanamaz.** `GetComplaintStatus` MongoDB'den bir kayıt okur, `ClassifyMessage` sınıflandırma yapar, `POST /messages/analyze` beş adımlık bir orkestrasyondur. Tablolar protokolleri değil, bu projedeki çağrıları karşılaştırır.
-- **Tek makine, küçük örneklem.** Her hedef 100 çağrıyla ve bir kez ölçüldü; istemci ve servisler aynı dizüstü bilgisayarda, Windows üzerinde Docker Desktop port yönlendirmesiyle konuştu. Makinede ilgisiz başka konteynerler de çalışıyordu. Milisaniye altı farklar gürültü düzeyindedir.
-- **Kipler demo kipleri değil.** Ölçümler `MODEL_BACKEND=stub` iken alındı; `SAFE_BROWSING_MODE` yığında tanımlı değildi. Kartın istediği `MODEL_BACKEND=real` değerleri §4.1'de boş bırakıldı.
+- **Tek makine, küçük örneklem.** Her koşu 100 çağrıdır; §4.1'in `real` ölçümü iki kez, ötekiler bir kez koşuldu; istemci ve servisler aynı dizüstü bilgisayarda, Windows üzerinde Docker Desktop port yönlendirmesiyle konuştu. Makinede ilgisiz başka konteynerler de çalışıyordu. Milisaniye altı farklar gürültü düzeyindedir.
+- **Kipler.** §4.1 `MODEL_BACKEND=real` ve `SAFE_BROWSING_MODE=mock` ile, hız sınırı kapalıyken alındı; örnek mesajın bağlantısı kara listede olduğu için dış API'ye gidilmedi. §4.2 `MODEL_BACKEND=stub` iken alındı.
 - **Boyut ölçümü yalnız gövdeyi kapsar.** HTTP/1.1 başlıkları (SOAP'ta `SOAPAction` dahil) ve HTTP/2 başlık sıkıştırması (HPACK) sayılmadı. Protobuf ölçümü projede kullanılmayan geçici bir `.proto` ile yapıldı; gerçek bir Protobuf sözleşmesi enum ve `Timestamp` kullanarak daha da küçük olurdu.
 - **Ulaşılamayan servis süreleri (§5.2) tek denemedir**; gecikme ölçümü olarak okunmamalıdır.
 
@@ -245,7 +260,7 @@ Sonuç: Elle denemesi en kolay olan REST'tir. SOAP, SoapUI sayesinde arayüzden 
 | Sözleşme | OpenAPI (`gateway.yaml`) | WSDL + XSD (`complaint.wsdl`) | `.proto` (`classifier.proto`) |
 | Biçim / taşıma | JSON / HTTP 1.1 | XML zarfı / HTTP 1.1 | Protobuf (ikili) / HTTP/2 |
 | Aynı ihbar, istek | 300 B | 669 B (×2,2) | 220 B (×0,7) |
-| Gecikme, ort. / p95 | analyze (stub model): 17,8 / 22,6 ms | GetComplaintStatus: 4,3 / 5,2 ms | ClassifyMessage: ölçülecek (`real`) |
+| Gecikme, ort. / p95 (gerçek model) | analyze: 15,2 / 20,7 ms | GetComplaintStatus: 2,4 / 3,2 ms | ClassifyMessage: 3,0 / 3,5 ms |
 | Geçersiz istek | 400 `VALIDATION_ERROR` | 500 Fault `INVALID_REQUEST` | `INVALID_ARGUMENT` |
 | Neden | Tarayıcı doğal konuşur | Kurumlar arası resmî sözleşme | Diller arası, hızlı, tip güvenli sıcak yol |
 
@@ -265,6 +280,7 @@ Sonuç: Elle denemesi en kolay olan REST'tir. SOAP, SoapUI sayesinde arayüzden 
 | `errors/rest-502-complaint-service-unavailable.json`, `errors/rest-503-ml-unavailable.json` | §5.2 yanıtlar, kayıt durumu ve servis açılınca yeniden deneme |
 | `results/size.json` | §3 boyutlar, makine bilgisi |
 | `results/latency-*.json` | §4 istatistikler, koşullar ve 100 ham süre |
+| `results/2026-12-26/*.json` | §4.1 SOAP ölçümü ve denetim koşuları (ikinci koşu, stub) |
 | `results/errors.json` | §5.1 özet |
 
 ## Ek B. Yeniden üretme
@@ -277,5 +293,7 @@ node docs/protocol-comparison/measure-latency.mjs soap-status   # ayrıca: soap-
 node docs/protocol-comparison/capture-errors.mjs
 node docs/protocol-comparison/capture-unavailable.mjs            # complaint-soap ve ml-service'i kısa süre durdurur, sonra açar
 ```
+
+Gerçek model için `services/ml-service/models/v1.0/` (`model.joblib`, `metadata.json`) yerinde, `.env` içinde `MODEL_BACKEND=real` olmalı ve seed yüklenmelidir. `rest-analyze` için gateway'i `ANALYZE_RATE_LIMIT=0` ile başlatın; varsayılan sınır 100 çağrıyı keser. Sonuç `results/latency-<hedef>-real.json` dosyasına yazılır.
 
 `GATEWAY_URL`, `COMPLAINT_SOAP_URL` ve `ML_SERVICE_ADDRESS` ortam değişkenleri varsayılan adresleri değiştirir. `capture-unavailable.mjs` yalnız yerel test yığınında koşar: konteyner durdurmadan önce `GATEWAY_URL`'in yerel adres (`localhost`, `127.0.0.1`, `::1`) olduğunu ve portunun durdurulacak projenin gateway konteynerinin yayımladığı portla aynı olduğunu denetler, tutmazsa hiçbir şeye dokunmadan çıkar. Proje adı `COMPOSE_PROJECT_NAME` (varsayılan `fraudshield`). `rest-me`, `rest-analyze`, `capture-errors.mjs` ve `capture-unavailable.mjs` her koşuda `@example.test` uzantılı geçici bir kullanıcı açar; e-posta ve parola rastgele üretilir, hiçbir dosyaya yazılmaz. `measure-size.mjs` ve `soap-*` hedefleri sabit `clientReferenceNo` kullanır, yeniden koşunca kurum tarafında yeni kayıt açılmaz.

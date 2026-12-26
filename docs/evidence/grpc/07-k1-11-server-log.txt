@@ -1,0 +1,6 @@
+# K1-11: ml-service sunucu logu (docker logs fraudshield-ml-service-1 --since 2026-12-19T12:09:42Z ve açılış satırı). Mesaj metni ve gönderen loga yazılmaz.
+
+{"event": "start", "port": 50051, "model_backend": "real", "model_version": "v1.0", "warmup_ms": 3.3, "patterns": 70, "pattern_source": "mongodb:scam_patterns"}
+{"event": "classify", "message_id": "k111-normal", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 0, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 1.9}
+{"event": "classify", "message_id": "k111-advertisement", "channel": "whatsapp", "status": "OK", "label": "advertisement", "risk_score": 0, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.1}
+{"event": "classify", "message_id": "k111-fraud", "channel": "email", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 4, "truncated": false, "duration_ms": 2.1}

@@ -4,11 +4,28 @@ import { computeRiskLevel } from '../../lib/classifierCatalog.js';
 import { writeAuditLog } from '../../lib/audit.js';
 import { serviceUnavailable } from '../../lib/errors.js';
 
-const linkify = new LinkifyIt().tlds(['tr', 'example', 'test'], true);
+// Endings accepted when the address has no scheme, no "www." and no path ("ptt-kargo.xyz").
+// Other two-letter endings are skipped there: in "geldim.Ne zaman" or "bitti.Ve" the space is only forgotten.
+const BARE_TLDS = [
+  'com', 'net', 'org', 'info', 'biz', 'gov', 'edu', 'tr', 'example', 'test',
+  'app', 'bet', 'buzz', 'click', 'club', 'gift', 'icu', 'life', 'link', 'live', 'online', 'shop', 'site', 'store',
+  'top', 'vip', 'win', 'xyz', 'cf', 'ga', 'gq', 'ml', 'tk',
+];
+const linkify = new LinkifyIt({ fuzzyLink: true }).tlds(BARE_TLDS, true);
 
+// "http://site.com/odeme'den": the suffix after the apostrophe is Turkish grammar, not part of the address.
+// A suffix always has a vowel, so "/McDonald's" stays whole.
+const TURKISH_SUFFIX = /['’](?=\p{L}*[aeıioöuü])\p{L}{1,6}$/iu;
+
+function isAddress({ schema, raw }) {
+  if (schema) return /^https?:$/i.test(schema);
+  if (/^www\./i.test(raw) || raw.includes('/')) return true;
+  return BARE_TLDS.includes(raw.replace(/:\d+$/, '').split('.').pop().toLowerCase());
+}
+
+/** First 10 distinct http(s) addresses in the text; an address written without a scheme gets "http://". */
 export function extractUrls(text) {
-  const matches = linkify.match(text) ?? [];
-  const urls = matches.filter(({ url }) => /^https?:\/\//i.test(url)).map(({ url }) => url);
+  const urls = (linkify.match(text) ?? []).filter(isAddress).map(({ url }) => url.replace(TURKISH_SUFFIX, ''));
   return [...new Set(urls)].slice(0, 10);
 }
 
