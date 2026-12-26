@@ -23,10 +23,12 @@ export const tr = {
     },
   },
   verdicts: {
-    clean: 'Güvenli',
+    // Not "Güvenli": the lists only know reported addresses, a new scam address is not on them yet.
+    clean: 'Bilinen tehdit yok',
     malicious: 'Tehlikeli',
     unknown: 'Bilinmiyor',
   },
+  linkCleanNote: '“Bilinen tehdit yok” yazması, adresin güvenli olduğunu göstermez.',
   linkSources: {
     blacklist: 'Kara Liste',
     cache: 'Önbellek',

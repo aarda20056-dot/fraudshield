@@ -6,13 +6,12 @@ defineProps({
 })
 
 function verdictColor(verdict) {
-  if (verdict === 'clean') return 'success'
   if (verdict === 'malicious') return 'error'
   return 'secondary'
 }
 
 function verdictIcon(verdict) {
-  if (verdict === 'clean') return 'mdi-check-circle-outline'
+  if (verdict === 'clean') return 'mdi-information-outline'
   if (verdict === 'malicious') return 'mdi-alert-octagon-outline'
   return 'mdi-help-circle-outline'
 }
@@ -54,10 +53,22 @@ function verdictIcon(verdict) {
         </div>
       </v-list-item>
     </v-list>
+    <p
+      v-if="links.some((link) => link.verdict === 'clean')"
+      class="fs-link-note mt-3 mb-0"
+      data-testid="link-clean-note"
+    >
+      {{ tr.linkCleanNote }}
+    </p>
   </div>
 </template>
 
 <style scoped>
+.fs-link-note {
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+}
+
 .fs-links-box {
   background: var(--tint);
   border: 1px solid var(--rule);
