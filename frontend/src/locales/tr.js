@@ -28,7 +28,8 @@ export const tr = {
     malicious: 'Tehlikeli',
     unknown: 'Bilinmiyor',
   },
-  linkCleanNote: '“Bilinen tehdit yok” yazması, adresin güvenli olduğunu göstermez.',
+  linkCleanNote:
+    '“Bilinen tehdit yok”: Google’ın tehlikeli siteler listesinde yok. Yine de adresi dikkatle kontrol edin.',
   linkSources: {
     blacklist: 'Kara Liste',
     cache: 'Önbellek',

@@ -120,6 +120,27 @@ describe('K5-14 panel kabuğu ve ortak bileşenler', () => {
     wrapper.unmount()
   })
 
+  it.each([
+    ['low', false],
+    ['medium', true],
+    ['high', true],
+  ])('ResultCard %s riskte dolandırıcılığı öğren düğmesi: %s', async (riskLevel, visible) => {
+    const router = makeTestRouter()
+    await router.push('/analyze')
+    await router.isReady()
+
+    const wrapper = mount(ResultCard, {
+      props: {
+        result: { id: 'res-2', label: 'fraud', riskLevel, riskScore: 10, triggers: [], links: [] },
+        messageText: 'https://www.turkiye.gov.tr/',
+        onSubmitFeedback: async () => ({ ok: true }),
+      },
+      global: { plugins: [vuetify, router, createPinia()] },
+    })
+
+    expect(wrapper.find('[data-testid="learn-scam-link"]').exists()).toBe(visible)
+  })
+
   it('ResultCard tek özet aria-live bölgesi, kategori etiketleri ve token tabanlı öneri kutusu çizer', async () => {
     const router = makeTestRouter()
     await router.push('/analyze')
