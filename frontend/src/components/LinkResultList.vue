@@ -78,11 +78,6 @@ function verdictIcon(verdict) {
 </template>
 
 <style scoped>
-.fs-link-warning {
-  color: var(--ink);
-  font-size: var(--fs-3);
-}
-
 .fs-link-note {
   color: var(--ink-2);
   font-size: var(--fs-2);
@@ -108,5 +103,10 @@ function verdictIcon(verdict) {
   color: var(--ink);
   word-break: break-all;
   user-select: text;
+}
+
+.fs-link-warning {
+  color: var(--ink);
+  font-size: var(--fs-3);
 }
 </style>
