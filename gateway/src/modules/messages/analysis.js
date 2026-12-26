@@ -24,8 +24,20 @@ function isAddress({ schema, raw }) {
   return BARE_TLDS.includes(raw.replace(/:\d+$/, '').split('.').pop().toLowerCase());
 }
 
+// "http://bank.example@scam.example": the browser opens scam.example, but linkify stops before the "@".
+const USER_PART = /^https?:\/\/[^\s/?#@]+@/i;
+
+function wholeUrl({ url, index }, text) {
+  const start = text.slice(index).match(USER_PART)?.[0];
+  if (!start) return url;
+  const rest = text.slice(index + start.length);
+  const target = linkify.matchAtStart('http://' + rest);
+  return target ? start + target.url.slice('http://'.length) : url;
+}
+
 function findUrls(text) {
-  return [...new Set((linkify.match(text) ?? []).filter(isAddress).map(({ url }) => url.replace(TURKISH_SUFFIX, '')))];
+  return [...new Set((linkify.match(text) ?? []).filter(isAddress)
+    .map((match) => wholeUrl(match, text).replace(TURKISH_SUFFIX, '')))];
 }
 
 /** First 10 distinct http(s) addresses in the text; an address written without a scheme gets "http://". */

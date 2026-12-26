@@ -150,6 +150,7 @@ test('address rules raise the risk of an address that no list knows', async () =
   const cases = [
     ['Buraya bak: https://guidebook.mostbet.com/tr/', 70, 'high', /Bahis/],
     ['Buraya bak: hxxp://ziraatbank-giris[.]example', 70, 'high', /Ziraat Bankası/],
+    ['Buraya bak: http://garantibbva.com.tr@giris-onay.example/', 70, 'high', /giris-onay\.example/],
     ['Buraya bak: hxxp://a[.]example', 40, 'medium', /bozuk yazılmış/],
     ['Buraya bak: https://bit.ly/3abcXYZ', 40, 'medium', /Kısaltılmış/],
   ];
@@ -213,6 +214,17 @@ test('drops a Turkish suffix after the apostrophe but keeps a real apostrophe', 
     "a.example/odeme'den, hemen": 'http://a.example/odeme',
     "http://a.example/McDonald's": "http://a.example/McDonald's",
     "http://a.example/o'reilly/kitap": "http://a.example/o'reilly/kitap",
+  };
+  for (const [text, expected] of Object.entries(cases)) assert.deepEqual(extractUrls(text), [expected], text);
+});
+
+test('keeps the real destination after an "@"', () => {
+  const cases = {
+    'Girin: http://garantibbva.com.tr@giris-onay.example/ hemen': 'http://garantibbva.com.tr@giris-onay.example/',
+    "http://www.a.example%2fgiris@b.example/x'e girin.": 'http://www.a.example%2fgiris@b.example/x',
+    'http://a.example:80@192.0.2.1/x': 'http://a.example:80@192.0.2.1/x',
+    'http://a.example/yol@b.example': 'http://a.example/yol@b.example',
+    'http://a.example @ali': 'http://a.example',
   };
   for (const [text, expected] of Object.entries(cases)) assert.deepEqual(extractUrls(text), [expected], text);
 });
