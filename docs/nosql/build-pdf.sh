@@ -20,9 +20,9 @@ for candidate in \
   "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
   "/c/Program Files/Google/Chrome/Application/chrome.exe" \
   "$(command -v google-chrome || true)" "$(command -v chromium || true)" "$(command -v msedge || true)"; do
-  if [ -n "$candidate" ] && [ -x "$candidate" ]; then BROWSER="$candidate"; break; fi
+  if [[ -n "$candidate" && -x "$candidate" ]]; then BROWSER="$candidate"; break; fi
 done
-[ -n "$BROWSER" ] || { echo "Edge/Chrome bulunamadı" >&2; exit 1; }
+[[ -n "$BROWSER" ]] || { echo "Edge/Chrome bulunamadı" >&2; exit 1; }
 
 gh api -X POST markdown -f mode=gfm -f context=aarda20056-dot/fraudshield -F "text=@$SRC" > "$WORK/body.html"
 # Göreli bağlantılar GitHub'a çevrilir; yoksa <base> yüzünden PDF'e bu bilgisayarın dosya yolu girer. Görseller (src) yerelden okunur.
@@ -75,5 +75,5 @@ WIN_HTML="$(cd "$WORK" && (pwd -W 2>/dev/null || pwd))/report.html"
 WIN_OUT="$OUT"; command -v cygpath >/dev/null && WIN_OUT="$(cygpath -w "$OUT")"
 "$BROWSER" --headless=new --disable-gpu --no-pdf-header-footer --allow-file-access-from-files \
   --virtual-time-budget=15000 --print-to-pdf="$WIN_OUT" "file:///$WIN_HTML" 2>/dev/null
-[ -s "$OUT" ] || { echo "PDF üretilemedi" >&2; exit 1; }
+[[ -s "$OUT" ]] || { echo "PDF üretilemedi" >&2; exit 1; }
 echo "PDF: $OUT"
