@@ -167,6 +167,38 @@ test('extracts ten distinct links and skips email addresses', () => {
   assert.deepEqual(extractUrls(['a@example.org', urls[0], ...urls].join(' ')), urls.slice(0, 10));
 });
 
+test('finds addresses written without a scheme', () => {
+  const cases = {
+    'Gonderiniz icin ptt-kargo.xyz/ode adresine girin': ['http://ptt-kargo.xyz/ode'],
+    'Hemen kargo-takip.com adresine girin.': ['http://kargo-takip.com'],
+    'www.turkiye.gov.tr': ['http://www.turkiye.gov.tr'],
+    'Belge: bit.ly/3abcXYZ': ['http://bit.ly/3abcXYZ'],
+    'KARGO-TAKIP.COM/ODEME': ['http://KARGO-TAKIP.COM/ODEME'],
+    'http://a.example/x ve b.example/y': ['http://a.example/x', 'http://b.example/y'],
+  };
+  for (const [text, expected] of Object.entries(cases)) assert.deepEqual(extractUrls(text), expected, text);
+});
+
+test('drops a Turkish suffix after the apostrophe but keeps a real apostrophe', () => {
+  const cases = {
+    "http://a.example/odeme'den girin": 'http://a.example/odeme',
+    'http://a.example/odeme’ye girin': 'http://a.example/odeme',
+    "http://a.example'a girin": 'http://a.example',
+    "a.example/odeme'den, hemen": 'http://a.example/odeme',
+    "http://a.example/McDonald's": "http://a.example/McDonald's",
+    "http://a.example/o'reilly/kitap": "http://a.example/o'reilly/kitap",
+  };
+  for (const [text, expected] of Object.entries(cases)) assert.deepEqual(extractUrls(text), [expected], text);
+});
+
+test('ordinary text is not taken for an address', () => {
+  for (const text of [
+    'Tamam.Geliyorum', 'Eve geldim.Ne zaman ararsin', 'Is bitti.Ve sonra konustuk', 'Toplanti 12.30 da',
+    '899,00 TL. Son odeme 31.12.2026', 'Tutar 1.250,00 TL', 'kisi@ornek.com adresine yazin', 'ftp://a.example/x',
+    'belge.pdf ektedir', 'IP 192.168.1.1',
+  ]) assert.deepEqual(extractUrls(text), [], text);
+});
+
 test('Mongo validators accept missing sender and completed steps', { skip: !TEST_MONGO_URI }, async () => {
   const database = await openTestDatabase();
   try {

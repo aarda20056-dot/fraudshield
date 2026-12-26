@@ -30,4 +30,19 @@ describe('LinkResultList', () => {
     expect(unknownCard.text()).toContain(tr.verdicts.unknown)
     expect(unknownCard.text()).not.toContain(tr.verdicts.clean)
   })
+
+  it('does not call an address safe only because it is not on a threat list', () => {
+    const mountWith = (verdict) =>
+      mount(LinkResultList, {
+        props: { links: [{ url: 'https://yeni-adres.example', verdict, source: 'safe_browsing' }] },
+        global: { plugins: [vuetify] },
+      })
+
+    const clean = mountWith('clean')
+    expect(clean.find('.v-chip').text()).toContain('Bilinen tehdit yok')
+    expect(clean.find('.v-chip').text()).not.toMatch(/güvenli/i)
+    expect(clean.find('.v-chip').classes()).not.toContain('text-success')
+    expect(clean.find('[data-testid="link-clean-note"]').text()).toBe(tr.linkCleanNote)
+    expect(mountWith('malicious').find('[data-testid="link-clean-note"]').exists()).toBe(false)
+  })
 })
