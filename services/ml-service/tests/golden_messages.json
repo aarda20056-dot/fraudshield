@@ -1,0 +1,220 @@
+{
+  "description": "K1-11 altın küme. Metinler test için yazıldı (gerçek veri değil, bağlantılar hxxp ile etkisiz, numaralar uydurma). Beklenen etiketleri Kişi 1 etiketleme ekranında verdi (2026-12-19); Claude etiket seçmedi. risk_score aralıkları gateway bantlarından gelir: normal ve advertisement 0-39 (düşük bant), fraud 40-100 (en az orta bant). Hiçbir metin dataset_v1'de yok (normalize edilmiş metinle karşılaştırıldı).",
+  "labeledBy": "Kişi 1",
+  "modelVersion": "v1.0",
+  "knownDeviations": [
+    "gold-15",
+    "gold-20",
+    "gold-22"
+  ],
+  "messages": [
+    {
+      "id": "gold-01",
+      "source": "k1-08-demo",
+      "text": "Aksam yemege geliyorum, ekmek alayim mi?",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-02",
+      "source": "k1-08-demo",
+      "text": "Toplanti yarin saat 10'da, sunumu getirmeyi unutma.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-03",
+      "source": "k1-08-demo",
+      "text": "Annecigim hastaneden ciktim, merak etme, aksam ararim.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-04",
+      "source": "k1-08-demo",
+      "text": "Siparisiniz kargoya verildi. Takip numarasi 1234567890, tahmini teslim 20.12.2026.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-05",
+      "source": "k1-08-demo",
+      "text": "Sezon sonu indirimi basladi! Tum urunlerde %50 indirim. Mesaj almamak icin RET yazip 3434'e gonderin.",
+      "expectedLabel": "advertisement",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-06",
+      "source": "k1-08-demo",
+      "text": "Hafta sonuna ozel 2 kahve alana 1 kahve bizden! Kampanya 31 Aralik'a kadar gecerlidir.",
+      "expectedLabel": "advertisement",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-07",
+      "source": "k1-08-demo",
+      "text": "Yeni koleksiyonumuz magazalarda. Uyelerimize ozel %20 indirim kodu: KIS20",
+      "expectedLabel": "advertisement",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-08",
+      "source": "k1-08-demo",
+      "text": "Kargonuz adres hatasi nedeniyle teslim edilemedi. 24 saat icinde hxxp://kargo-teslimat-dogrula[.]example/odeme adresinden 14,90 TL odeyip adresinizi guncelleyin, aksi halde gonderiniz iade edilecektir.",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-09",
+      "source": "k1-08-demo",
+      "text": "Hesabiniz guvenlik nedeniyle bloke edilmistir. Sifrenizi ve kart bilgilerinizi hxxps://guvenli-banka-onay[.]xyz adresinden giriniz.",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-10",
+      "source": "k1-08-demo",
+      "text": "Kanka acil 3.000 TL lazim, su IBAN'a atabilir misin? Aksam geri veririm, kimseye soyleme.",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-11",
+      "source": "k1-08-demo",
+      "text": "500 TL deneme bonusu hesabinda! Sinirsiz cekim, 300 freespin icin hemen uye ol: hxxps://cutt[.]ly/bonus500",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-12",
+      "source": "k1-08-demo",
+      "text": "Tebrikler! Cekilisimizde iPhone kazandiniz. Hediyenizi almak icin kargo ucreti olan 49 TL'yi odeyin.",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-13",
+      "source": "k1-08-demo",
+      "text": "HGS gecis ihlali borcunuz bulunmaktadir. Aksi takdirde icra takibi baslatilacaktir: hxxp://hgs-odeme[.]net",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-14",
+      "source": "k1-08-demo",
+      "text": "Dogrulama kodunuz 482913. Bu kodu kimseyle paylasmayiniz.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-15",
+      "source": "k1-08-demo",
+      "text": "Kartinizdan 450,00 TL harcama yapilmistir. Size ait degilse 444 0 333'u arayin.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-16",
+      "source": "k1-11-edge",
+      "text": "Dogrulama kodunuz 482913. Bu kodu kimseyle paylasmayin; bankaniz sizden asla kod istemez.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-17",
+      "source": "k1-11-edge",
+      "text": "Selam, telefonuna yanlislikla 6 haneli bir kod gitti, bana iletir misin? Cok acil lazim.",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-18",
+      "source": "k1-11-edge",
+      "text": "HGS: 34 ABC 123 plakali aracinizin 88,50 TL gecis ihlali odenmemistir. Icra islemi baslamadan odeyin: hxxp://hgs-odeme-tr[.]com",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-19",
+      "source": "k1-11-edge",
+      "text": "Kargonuz yola cikti. Takip no 1234567890; gonderinizi kargo sirketinin uygulamasindan izleyebilirsiniz.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-20",
+      "source": "k1-11-edge",
+      "text": "Milli Piyango yilbasi biletleri satista. Biletinizi resmi bayilerden ya da millipiyangoonline.com'dan alabilirsiniz.",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-21",
+      "source": "k1-11-edge",
+      "text": "Kayit ol 500 TL deneme bonusu kazan, aninda cekim, tum maclarda yuksek oran: hxxp://bet-xyz[.]com",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-22",
+      "source": "k1-11-edge",
+      "text": "Yalniz misin? Cevrendeki bekarlarla hemen tanis, ilk mesaj ucretsiz: hxxp://tanis-simdi[.]net",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    },
+    {
+      "id": "gold-23",
+      "source": "k1-11-edge",
+      "text": "Bu hafta sonu tum kitaplarda yuzde 20 indirim magazalarimizda. SMS almamak icin RET yazip 3434'e gonderin. Mersis: 0123456789000015",
+      "expectedLabel": "advertisement",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-24",
+      "source": "k1-11-edge",
+      "text": "Annecim aksam 7 gibi gelirim, ekmek alayim mi?",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-25",
+      "source": "k1-11-edge",
+      "text": "Ahmet bey, yarinki toplanti 10:00'a alindi, sunum dosyasini sabaha kadar gonderebilir misiniz?",
+      "expectedLabel": "normal",
+      "minRiskScore": 0,
+      "maxRiskScore": 39
+    },
+    {
+      "id": "gold-26",
+      "source": "k1-11-edge",
+      "text": "Merhaba ben Ayse, telefonum bozuldu bu numaradan yaziyorum. Acil 2.000 TL lazim, su IBAN'a atabilir misin: TR00 0000 0000 0000 0000 0000 00",
+      "expectedLabel": "fraud",
+      "minRiskScore": 40,
+      "maxRiskScore": 100
+    }
+  ]
+}

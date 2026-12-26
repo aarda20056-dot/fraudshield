@@ -1,0 +1,79 @@
+# K1-11: MODEL_BACKEND=real ml-service'e grpcurl ile 3 çağrı (normal, advertisement, fraud), 2026-12-19T12:09:42Z, fullstorydev/grpcurl:v1.9.3, compose ağı içinden
+# Metinler tests/golden_messages.json'dan (test için yazıldı; bağlantılar tıklanamaz yazımda). Model v1.0 (Kişi 3'ün etiket kontrolünden sonra yeniden eğitilen), 70 etkin kalıp scam_patterns'tan.
+# Alan adları proto3 JSON eşlemesiyle (riskScore, patternCode, modelVersion): bu çağrıda -proto ile sözleşme dosyası verildi; K1-08 kanıtında sunucu yansıması kullanıldı. Alanlar aynı.
+
+# gold-01
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k111-normal", "text": "Aksam yemege geliyorum, ekmek alayim mi?", "sender": "+905000000000", "channel": "sms"}'
+{
+  "label": "LABEL_NORMAL",
+  "riskScore": 0,
+  "probabilities": {
+    "advertisement": 0.0019310286872721311,
+    "fraud": 0.0009707676975953493,
+    "normal": 0.9970982036151326
+  },
+  "triggers": [],
+  "modelVersion": "v1.0"
+}
+(çıkış kodu 0)
+
+# gold-05
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k111-advertisement", "text": "Sezon sonu indirimi basladi! Tum urunlerde %50 indirim. Mesaj almamak icin RET yazip 3434'e gonderin.", "sender": "+905000000000", "channel": "whatsapp"}'
+{
+  "label": "LABEL_ADVERTISEMENT",
+  "riskScore": 0,
+  "probabilities": {
+    "advertisement": 0.999772379626338,
+    "fraud": 0.00010097426237338147,
+    "normal": 0.0001266461112887338
+  },
+  "triggers": [],
+  "modelVersion": "v1.0"
+}
+(çıkış kodu 0)
+
+# gold-08
+$ grpcurl -plaintext -emit-defaults -d @ ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage <<< '{"message_id": "k111-fraud", "text": "Kargonuz adres hatasi nedeniyle teslim edilemedi. 24 saat icinde hxxp://kargo-teslimat-dogrula[.]example/odeme adresinden 14,90 TL odeyip adresinizi guncelleyin, aksi halde gonderiniz iade edilecektir.", "sender": "+905000000000", "channel": "email"}'
+{
+  "label": "LABEL_FRAUD",
+  "riskScore": 100,
+  "probabilities": {
+    "advertisement": 0.0009745155591017711,
+    "fraud": 0.998282205502109,
+    "normal": 0.0007432789387892985
+  },
+  "triggers": [
+    {
+      "term": "adresinizi guncelleyin",
+      "category": "credential-request",
+      "weight": 0.6,
+      "patternCode": "CRED-011"
+    },
+    {
+      "term": "aksi halde",
+      "category": "urgency",
+      "weight": 0.6,
+      "patternCode": "URG-004"
+    },
+    {
+      "term": "24 saat icinde",
+      "category": "urgency",
+      "weight": 0.5,
+      "patternCode": "URG-003"
+    },
+    {
+      "term": "iade edilecektir",
+      "category": "urgency",
+      "weight": 0.4,
+      "patternCode": "URG-008"
+    }
+  ],
+  "modelVersion": "v1.0"
+}
+(çıkış kodu 0)
+
+# health
+$ grpcurl -plaintext ml-service:50051 grpc.health.v1.Health/Check
+{
+  "status": "SERVING"
+}
