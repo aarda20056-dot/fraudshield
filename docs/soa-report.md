@@ -1,21 +1,21 @@
-# Dolandırıcılık Kalkanı: SOA raporu
+# Dolandırıcılık Kalkanı: Servis Odaklı Mimari
 
-**Ders:** YZM 3219, Servis Odaklı Mimari. **Durum:** taslak (K2-12). Gerçek model ve canlı Gateway kanıtları eklendi. Kalan teslim işleri [§11](#11-eksikler) bölümünde.
+**SOA Proje Raporu**
 
-| Bölüm | Yazan | Durum |
-|---|---|---|
-| 1. Giriş | Kişi 2 | Yazıldı |
-| 2. 6 katmanlı SOA tasarımı | Kişi 2 (aktörler ve paneller: Kişi 5) | Yazıldı. Aktör, süreç ve bileşen ↔ katman tabloları `soa-layers.md`'den §2.1–§2.3'e taşındı; ders slaytıyla karşılaştırıldı |
-| 3. gRPC ile iletişim | Kişi 2 (istemci), Kişi 1 (servis ve model) | K1-08 ölçümleri, kalıp deposu, grpcurl ve Gateway/ML logları eklendi |
-| 4. SOAP ile iletişim | Kişi 3 | Yazıldı; WSDL, zarf, Fault ve SoapUI kanıtları dosya dosya bağlandı |
-| 5. Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway), Kişi 3 (bildirim, aile), Kişi 5 (ön yüz) | Yazıldı. Ön yüzün oturum, güvenlik ve kip göstergesi bölümü Kişi 5'in girdisinden eklendi; canlı kip ekran görüntüsü ve ağ kaydı §5.4'te |
-| 6. Hazır API | Kişi 2 | Yazıldı |
-| 7. Mimariye uygun API | Kişi 2 | Yazıldı; gerçek kipte `steps[]` çıktısı eklendi |
-| 8. Protokol karşılaştırması | Kişi 3 | Yazıldı; üç protokolün gecikmesi gerçek modelle ölçüldü |
-| 9. Hata davranışı ve izlenebilirlik | Kişi 2 | Yazıldı |
-| 10. Kanıtlar | Herkes | Altı isterin gerçek çağrı kanıtı denetlendi (§10.1) |
+| | |
+|---|---|
+| Ders | YZM 3219 Servis Odaklı Mimari |
+| Öğretim elemanı | Doç. Dr. Müge Özçevik |
+| Sunum tarihi | 28.12.2026 |
+| Kaynak kod | <https://github.com/aarda20056-dot/fraudshield> |
 
-İç teslim tarihleri, ORT-05'te kod dondurma günü belirlenince buraya yazılır.
+| Ekip üyesi | Öğrenci no | Sorumluluk | Raporda yazdığı bölümler |
+|---|---|---|---|
+| Hüseyin Kocagöz (Kişi 1) | 242802022 | Veri seti, makine öğrenmesi modeli, gRPC servisi | §3 (servis ve model) |
+| Hasan Recep Müslim (Kişi 2) | 2528002095 | API geçidi (gateway) çekirdeği, bağlantı denetimi servisi | §1, §2, §3 (istemci), §5.1, §5.2, §6, §7, §9 |
+| Ahmet Arda Öztürk (Kişi 3) | 242802057 | SOAP ihbar servisi, bildirim servisi, aile modülü | §4, §5.3, §8 |
+| Erdem Murat (Kişi 4) | 242804008 | MongoDB tasarımı, istatistik, eğitim ve yönetim modülleri | NoSQL raporu ([`nosql/report.md`](nosql/report.md)) |
+| Muhammet Mücahit Aydın (Kişi 5) | 242802055 | Vue.js ön yüzü | §2.1, §5.4 |
 
 ## 1. Giriş
 
@@ -114,11 +114,106 @@ Gateway, mesajı Python ile yazılmış ml-service'e gRPC ile sınıflandırtır
 
 **Gateway istemcisi** ([`classifierClient.js`](../gateway/src/clients/classifierClient.js)) her çağrıya 2 saniye süre tanır ve iki arızayı birbirinden ayırır. Bağlantı hiç kurulamadıysa servis kapalıdır (503 `ML_UNAVAILABLE`). Bağlantı var ama yanıt gelmiyorsa servis yavaştır (504 `ML_TIMEOUT`). İki durumda da veritabanına kayıt yazılmaz.
 
-Model `v1.0`, `dataset_v1` ile eğitildi. Ayrı test bölmesinde macro-F1 0,9048 ve dolandırıcılık sınıfının duyarlılığı 0,7083 oldu (24 örneğin 17'si). Bu sonuç 0,85 hedefinin altında kaldı. Kaçan yedi dolandırıcılık örneğinin altısı reklam, biri normal olarak sınıflandırıldı. [Hata analizi](../services/ml-service/reports/error-analysis.md), reklam diline benzeyen dolandırıcılık örneklerini öne çıkarıyor. Kalıp eşleşmeleri ve zararlı bağlantı tespiti uygun vakalarda nihai risk puanını yükseltebilir. Veri ve etiketleme için [etiketleme özeti](../services/ml-service/reports/labeling-summary.md), sınıf bazında ölçümler için [model metrikleri](../services/ml-service/reports/metrics-v1.json) ve risk puanı için [risk eşikleri](../services/ml-service/reports/risk-thresholds.md) kullanıldı.
-
-15 sentetik mesajın gerçek model [grpcurl çıktısı](evidence/grpc/03-classify-15-demo.txt) ve [ML logları](evidence/grpc/04-server-log.txt) depoda. Gateway üzerinden gönderilen ayrı bir analizin `message_id`, `requestId`, model sürümü ve süre alanları [eşleşen Gateway/ML kaydında](evidence/grpc/05-gateway-real-model.txt) yer alıyor.
-
 Alanların tam listesi: [`grpc-contract.md`](grpc-contract.md).
+
+### 3.1 ml-service hangi katmanda?
+
+| Katman | Karşılığı |
+|---|---|
+| İş hizmeti | `fraudshield.v1.ClassifierService` ve tek işlemi `ClassifyMessage` ([`classifier.proto`](../contracts/proto/classifier.proto)) |
+| Bileşen gerçekleme | Python ile yazılmış ml-service: ön işleme, TF-IDF + Logistic Regression modeli, kalıp eşleştirici, risk puanı ([`services/ml-service/app/`](../services/ml-service/app)) |
+| Operasyonel bileşenler | Model dosyası (`models/v1.0/model.joblib` ve `metadata.json`), ml-service konteyneri, MongoDB'deki `scam_patterns`, `training_samples` ve `model_versions` koleksiyonları |
+
+ml-service etiketi, risk puanını ve tetikleyicileri döner. Gateway bunları bağlantı denetiminin sonucuyla birleştirir ve risk seviyesini (`low`, `medium`, `high`) kendisi hesaplar (§7).
+
+### 3.2 Veri seti ve etiketleme
+
+- **Temel veri:** TurkishSMSCollection, 4.751 Türkçe SMS (2.215 normal, 2.536 spam) [[1]](#kaynak). Lisansı belirtilmediği için ham veri depoya konmadı, yalnızca atıfla kullanıldı ([`data/README.md`](../services/ml-service/data/README.md)).
+- **Üç sınıfa yeniden etiketleme:** Veri setinde yalnızca "spam" ve "normal" var; projede reklam ile dolandırıcılığı ayırmak gerekiyor. Kişi 1 ve Kişi 3, 2.526 spam mesajını elle `normal`, `advertisement` ya da `fraud` olarak etiketledi. Kurallar [`labeling-guide.md`](labeling-guide.md) belgesindedir.
+- **Gerçek dolandırıcılık örnekleri:** Yeniden etiketlemeden yalnızca 51 `fraud` çıktı ve bunların çoğu bahis mesajıydı. Haber ve şikâyet kaynaklarından 107 gerçek örnek daha elle toplandı; kişisel veriler maskelendi, bağlantılar etkisizleştirildi. 67 gerçek banka, kargo ve doğrulama kodu mesajı "zor negatif" olarak eklendi.
+- **Sentetik örnekler:** 98 sentetik `fraud` örneği yalnızca eğitim bölmesindedir; doğrulama ve test bölmelerinde yoktur.
+
+| Sınıf | TurkishSMS | Toplanan | Sentetik | Toplam |
+|---|---|---|---|---|
+| `normal` | 2.217 | 72 | 0 | 2.289 |
+| `advertisement` | 2.460 | 14 | 0 | 2.474 |
+| `fraud` | 50 | 107 | 98 | 255 |
+
+Bölme %70 / %15 / %15'tir, sınıfa ve kaynağa göre katmanlıdır ve yakın kopyalar aynı bölmededir. Doğrulama ve testte 24'er `fraud` örneği var. Dosyanın SHA-256 özeti [`dataset.md`](dataset.md) §9'dadır.
+
+Etiketleyiciler arası uyum iki kez, bağımsız ölçüldü:
+
+| Ölçü | Kalibrasyon (95 mesaj) | Yeniden ölçüm (50 mesaj) |
+|---|---|---|
+| Yüzde uyum | %81,1 | %92,0 |
+| Cohen kappa | 0,067 | −0,026 |
+| PABAK | 0,72 | 0,88 |
+| Gwet AC1 | 0,79 | 0,92 |
+
+Yüzde uyum yüksek olduğu hâlde kappa düşüktür, çünkü mesajların büyük çoğunluğu tek sınıftadır (reklam). Bu dengesizlikte kappa sıfıra yaklaşır (kappa paradoksu); PABAK ve AC1 bu etkiyi düzeltir ([`labeling-summary.md`](../services/ml-service/reports/labeling-summary.md)). Kappa hedefi (en az 0,70) tutmadı.
+
+### 3.3 Model ve başarımı
+
+- **Ön işleme:** Türkçe büyük-küçük harf (İ/ı), aksan katlama ve maskeler (`<URL>`, `<SHORT_URL>`, `<IBAN>`, `<PHONE>`, `<AMOUNT>`, `<CODE>`). Böylece model belirli bir numarayı ya da bağlantıyı değil, mesajın biçimini öğrenir.
+- **Model:** TF-IDF (kelime 1-2 gram, harf 3-5 gram) ve Logistic Regression (C = 10). Hiperparametreler 12 kombinasyonluk ızgarada doğrulama bölmesinin macro-F1'ine göre seçildi; test bölmesine yalnızca bir kez bakıldı.
+- **Neden bu model?** Küçük ve dengesiz bir veriyle hızlı eğitilir, tahmini milisaniyeler sürer ve hangi kelimelerin `fraud` kararını etkilediği okunabilir.
+
+Model `v1.0`'ın test bölmesindeki (740 mesaj) sonucu ([`metrics-v1.json`](../services/ml-service/reports/metrics-v1.json)):
+
+| Sınıf | Kesinlik | Duyarlılık | F1 | Mesaj |
+|---|---|---|---|---|
+| `normal` | 0,99 | 0,99 | 0,99 | 345 |
+| `advertisement` | 0,98 | 0,98 | 0,98 | 371 |
+| `fraud` | 0,77 | 0,71 | 0,74 | 24 |
+
+- **Hedefler:** macro-F1 0,905 ile hedefi (en az 0,85) tuttu. `fraud` duyarlılığı 0,71'de (24 örneğin 17'si) kaldı ve 0,85 hedefini tutmadı.
+- **Karşılaştırma:** Kural tabanlı ilk sürüm aynı testte macro-F1 0,63 ve `fraud` duyarlılığı 0,08 aldı.
+- **Kaçan örnekler:** Yedi örneğin altısı reklam, biri normal sayıldı. Toplanan gerçek dolandırıcılık mesajlarında duyarlılık 16'da 15, TurkishSMS'ten gelenlerde 8'de 2'dir. Kaçanlar çoğunlukla dili reklama çok yakın olan tanıtım mesajlarıdır ([hata analizi](../services/ml-service/reports/error-analysis.md)).
+- **Altın küme:** Veri setinde olmayan 26 mesajın 23'ünde model, Kişi 1'in verdiği etiketi verdi ([`golden-deviations.md`](../services/ml-service/reports/golden-deviations.md)).
+
+### 3.4 Risk puanı ve tetikleyiciler
+
+```text
+risk_score = min(100, round(100 × P(fraud) + bonus))
+bonus      = 20 × min(1, eşleşen kalıpların ağırlık toplamı)
+```
+
+- **Kalıplar:** 6 kategoride 70 etkin kalıp vardır: aciliyet, bilgi isteme, ödül, kurum taklidi, şüpheli bağlantı ve para transferi.
+- **Tetikleyiciler:** Eşleşen her kalıp, metindeki karşılığı (`term`) ve koduyla (`pattern_code`, ör. `URG-003`) döner; en çok 8 tanedir. Ön yüz bu parçaları vurgular.
+
+| Eşik (doğrulama bölmesi) | Yakalanan `fraud` | Yanlış alarm |
+|---|---|---|
+| 40 (orta seviye) | 19/24 (%79) | 4/716 (%0,6) |
+| 70 (yüksek seviye, aile uyarısı) | 18/24 (%75) | 1/716 (%0,1) |
+
+Kalıp puanı, 33 gerçek banka ve doğrulama kodu mesajının hiçbirine puan eklemedi ([risk eşikleri](../services/ml-service/reports/risk-thresholds.md)). Zararlı bağlantı tespiti nihai puanı ayrıca yükseltebilir (§7).
+
+### 3.5 Hız ve yeniden eğitim
+
+- **Hız:** Docker'da, gateway'in 2 saniyelik süresiyle 200 sıralı istekte p95 3,8 ms ölçüldü; 20 paralel istekte hata çıkmadı. Üç protokolün karşılaştırması §8'dedir.
+- **Yeniden eğitim:** Yöneticinin onayladığı kullanıcı geri bildirimleri `training_samples` koleksiyonuna eklenir. Yeni sürüm, testte eski sürümden belirgin kötü değilse (macro-F1 ve `fraud` duyarlılığında en çok 0,01 düşüş) etkin yapılır. Denemede `v1.1` bu kuralı geçemedi ve `v1.0` etkin kaldı.
+
+### 3.6 Kanıtlar
+
+| Kanıt | Dosya |
+|---|---|
+| Kalıplar yokken servis açılmıyor | [`01-startup-without-patterns.txt`](evidence/grpc/01-startup-without-patterns.txt) |
+| Kalıp dosyası ile veritabanı aynı (71 kayıt, 70 etkin) | [`02-check-patterns.txt`](evidence/grpc/02-check-patterns.txt) |
+| `grpcurl` ile 15 sentetik demo mesajı ve sunucu logu | [`03-classify-15-demo.txt`](evidence/grpc/03-classify-15-demo.txt), [`04-server-log.txt`](evidence/grpc/04-server-log.txt) |
+| `grpcurl` ile üç çağrı ve aynı `message_id`'li sunucu logu | [`06-k1-11-three-calls.txt`](evidence/grpc/06-k1-11-three-calls.txt), [`07-k1-11-server-log.txt`](evidence/grpc/07-k1-11-server-log.txt) |
+| Gateway üzerinden çağrı: iki tarafın logunda eşleşen `message_id`, `requestId`, model sürümü ve süre | [`05-gateway-real-model.txt`](evidence/grpc/05-gateway-real-model.txt) |
+
+### 3.7 Sınırlılıklar
+
+- Temel veri 2021 yayınından geliyor. Bugün yaygın olan kargo, HGS ve icra dolandırıcılıkları elle toplanarak eklendi, ama sayıları az.
+- Testte yalnızca 24 `fraud` örneği var; tek bir mesaj duyarlılığı yaklaşık 4 puan değiştirir.
+- Eğitimdeki `fraud` örneklerinin yaklaşık yarısı sentetik.
+- Mesajların çoğunu tek kişi etiketledi ve ortak ölçümlerde kappa düşük çıktı (§3.2).
+- Model bazı gerçek banka bildirimlerini dolandırıcılık, bazı tanışma tanıtımlarını reklam sayıyor.
+
+### Kaynak
+
+1. Karasoy, O., Ballı, S. (2021). Spam SMS Detection for Turkish Language with Deep Text Analysis and Deep Learning Methods. *Arabian Journal for Science and Engineering*. <https://doi.org/10.1007/s13369-021-06187-1>
 
 ## 4. SOAP ile iletişim
 
@@ -154,6 +249,10 @@ Kod sekiz modüle ayrılır: `auth`, `messages`, `complaints`, `family`, `notifi
 3. Rolün bu işleme izni var mı bakılır. Yoksa 403 döner.
 4. Gövde ve parametreler şemayla doğrulanır. Hatalıysa 400 döner.
 5. İşleyici çalışır. Bütün hatalar tek biçimde döner: `{code, message, details, requestId}`.
+
+![Çalışan gateway'in Swagger UI sayfası](evidence/gateway/12-swagger-ui/swagger-ui.png)
+
+*Çalışan gateway'in `/api/v1/docs` sayfası (`main` 21275f9, 2026-12-26). Görüntüde `auth`, `messages` ve `complaints` uçları var; sayfa 35 ucun hepsini listeler.*
 
 ### 5.2 Kimlik doğrulama ve yetki
 
@@ -315,12 +414,14 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | En az bir hazır API | `01-live-match.txt`, `10-live-analysis-steps.txt` | `live` | `01` alınırken model `stub` idi; `10` aynı yolu `real` ile gösterir |
 | Mimariye uygun API | `10-live-analysis-steps.txt` | `real`, `live` | – |
 
-## 11. Eksikler
+## 11. Teslimden önce kalanlar
 
-| Eksik | Kimden | Bağlı olduğu iş |
+| İş | Kimden | Bağlı olduğu iş |
 |---|---|---|
-| Nihai model bölümünün çapraz okuması | Kişi 1 | K1-12, ORT-06 |
-| Gerçek kiplerle (`real`, `live`) son kanıt koşusu, Swagger UI görüntüsü ve PDF | Kişi 2 | ORT-05 |
+| §3'teki model metninin çapraz okuması | Kişi 1 | K1-12, ORT-06 |
+| Gerçek kiplerle (`real`, `live`) son kanıt koşusu | Kişi 2 | ORT-05 (`v1.0-rc1`) |
+
+Bu bölüm teslim sürümünde kaldırılır.
 
 ### 11.1 ORT-07 demo girdisi
 
