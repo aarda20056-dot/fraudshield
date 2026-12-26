@@ -28,6 +28,7 @@ onMounted(() => {
   <div>
     <PageHeader
       :title="tr.nav.education"
+      tail="aynı tuzağa düşmeyin."
       subtitle="Yaygın dolandırıcılık yöntemlerini ve korunma yollarını öğrenin."
     />
 
@@ -70,9 +71,6 @@ onMounted(() => {
           data-testid="education-card"
         >
           <div>
-            <div class="fs-eyebrow mb-3">
-              {{ tr.categories[item.categorySlug] || item.categorySlug }}
-            </div>
             <h2 class="fs-section-heading mb-2">{{ item.title }}</h2>
             <p class="text-body-1 fs-muted mb-4">{{ item.summary }}</p>
             <div v-if="item.tags?.length" class="d-flex flex-wrap ga-1 mb-4">
@@ -82,18 +80,20 @@ onMounted(() => {
                 size="x-small"
                 rounded="sm"
                 variant="tonal"
-                class="font-mono"
               >
                 #{{ tag }}
               </v-chip>
             </div>
           </div>
 
-          <div>
+          <div class="d-flex flex-wrap align-center justify-space-between ga-3">
+            <span class="fs-muted">{{
+              tr.categories[item.categorySlug] || tr.categories.other
+            }}</span>
             <v-btn
               :to="`/education/${item.slug}`"
               color="primary"
-              variant="outlined"
+              variant="text"
               rounded="sm"
               class="tap-target"
               append-icon="mdi-arrow-right"

@@ -138,6 +138,7 @@ onMounted(() => {
   <div>
     <PageHeader
       :title="tr.nav.family"
+      tail="birlikte daha güvende."
       subtitle="Yakınlarınızla güvenli bir aile grubu kurun ve yüksek riskli mesaj uyarılarını yönetin."
     />
 
@@ -145,7 +146,6 @@ onMounted(() => {
       v-if="actionSuccess"
       type="success"
       variant="tonal"
-      border="start"
       closable
       class="mb-4"
       @click:close="actionSuccess = ''"
@@ -178,7 +178,6 @@ onMounted(() => {
       />
 
       <v-card class="fs-surface-card pa-5">
-        <div class="fs-mono-label mb-1">Aile Grubu</div>
         <h2 class="fs-section-heading mb-3">Aile Grubu Kur</h2>
         <ErrorBox
           v-if="createError"
@@ -218,9 +217,8 @@ onMounted(() => {
         >
           <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
             <div>
-              <div class="fs-mono-label mb-1">Korunan Grup</div>
               <h2 class="fs-section-heading">{{ group.name }}</h2>
-              <div class="font-mono text-body-2 fs-muted">
+              <div class="fs-num text-body-2 fs-muted">
                 Kuruluş: {{ formatDate(group.createdAt) }}
               </div>
             </div>
@@ -230,7 +228,7 @@ onMounted(() => {
           </div>
 
           <h3 class="fs-mono-label mb-2">Grup Üyeleri</h3>
-          <v-list class="fs-tint-box pa-1 mb-5">
+          <v-list class="fs-rows pa-0 mb-5">
             <v-list-item v-for="member in group.members" :key="member.userId" class="py-3">
               <template #title>
                 <span class="font-weight-medium">{{ member.fullName }}</span>
@@ -259,7 +257,7 @@ onMounted(() => {
 
           <div v-if="group.pendingInvites?.length" class="mb-5">
             <h3 class="fs-mono-label mb-2">Bekleyen Davetler</h3>
-            <v-list class="fs-tint-box pa-1">
+            <v-list class="fs-rows pa-0">
               <v-list-item
                 v-for="invite in group.pendingInvites"
                 :key="`${invite.email}-${invite.expiresAt}`"
@@ -284,10 +282,7 @@ onMounted(() => {
           </div>
 
           <h3 class="fs-mono-label mb-2">Koruyucu Davet Et</h3>
-          <div
-            class="fs-tint-box pa-3 mb-3 d-flex align-start ga-3"
-            style="border-left: 3px solid var(--navy)"
-          >
+          <div class="fs-note mb-3">
             <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
             <span class="text-body-2" style="color: var(--ink-2)">
               {{ tr.disclaimers.guardianInviteNote }}
@@ -327,7 +322,6 @@ onMounted(() => {
         <v-card class="fs-surface-card pa-5 mb-4">
           <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-4">
             <div>
-              <div class="fs-mono-label mb-1">Koruyucu Görünümü</div>
               <h2 class="fs-section-heading">Yakınlarımın Uyarıları</h2>
               <p class="text-body-2 fs-muted mb-0">
                 Koruduğunuz yakınlarınız yüksek riskli bir mesajla karşılaştığında burada
@@ -370,7 +364,7 @@ onMounted(() => {
                   <div class="text-subtitle-1 font-weight-bold">
                     {{ alert.protectedUser?.fullName || 'Korunan Üye' }}
                   </div>
-                  <div class="font-mono text-body-2 fs-muted">
+                  <div class="fs-num text-body-2 fs-muted">
                     {{ formatDate(alert.createdAt) }}
                   </div>
                 </div>
@@ -410,7 +404,7 @@ onMounted(() => {
 
         <v-card class="fs-surface-card pa-5">
           <h2 class="fs-section-heading mb-3">Koruyucu Olduğum Gruplar</h2>
-          <v-list class="fs-tint-box pa-1">
+          <v-list class="fs-rows pa-0">
             <v-list-item v-for="group in familyStore.guardianGroups" :key="group.id" class="py-3">
               <template #title>
                 <span class="font-weight-medium">{{ group.name }}</span>
@@ -442,7 +436,6 @@ onMounted(() => {
       </section>
 
       <v-card v-if="!familyStore.isProtected" class="fs-surface-card pa-5">
-        <div class="fs-mono-label mb-1">Yeni Grup</div>
         <h2 class="fs-section-heading mb-2">Kendi Aile Grubunuzu Kurun</h2>
         <p class="text-body-2 text-secondary mb-3">
           Başka bir grupta koruyucu olsanız bile, kendiniz için de bir korunan grup kurup

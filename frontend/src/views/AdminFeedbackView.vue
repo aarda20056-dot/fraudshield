@@ -70,7 +70,6 @@ onMounted(() => {
       v-if="actionSuccess"
       type="success"
       variant="tonal"
-      border="start"
       closable
       class="mb-4"
       @click:close="actionSuccess = ''"
@@ -114,15 +113,15 @@ onMounted(() => {
       >
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
           <div class="d-flex flex-wrap align-center ga-2">
-            <v-chip color="secondary" variant="tonal" rounded="sm" size="small" class="font-mono">
+            <v-chip color="secondary" variant="tonal" rounded="sm" size="small">
               Model: {{ tr.labels[item.modelLabel] || item.modelLabel }}
             </v-chip>
             <v-icon icon="mdi-arrow-right" size="18" aria-hidden="true" />
-            <v-chip color="primary" variant="tonal" rounded="sm" size="small" class="font-mono">
+            <v-chip color="primary" variant="tonal" rounded="sm" size="small">
               Öneri: {{ tr.labels[item.suggestedLabel] || item.suggestedLabel || '—' }}
             </v-chip>
           </div>
-          <span class="font-mono text-body-2 fs-muted">{{ formatDate(item.createdAt) }}</span>
+          <span class="fs-num text-body-2 fs-muted">{{ formatDate(item.createdAt) }}</span>
         </div>
 
         <div class="fs-tint-box pa-3 text-body-1 mb-3" style="color: var(--ink)">

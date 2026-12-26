@@ -66,10 +66,7 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
       </template>
     </PageHeader>
 
-    <div
-      class="fs-tint-box pa-4 mb-4 d-flex align-start ga-3"
-      style="border-left: 3px solid var(--navy)"
-    >
+    <div class="fs-note mb-4">
       <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
       <span class="text-body-2" style="color: var(--ink-2)">
         {{ tr.disclaimers.complaintSimulation }} {{ tr.disclaimers.complaintSyncNote }}
@@ -106,7 +103,6 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
         v-if="complaintsStore.current.status === 'failed'"
         type="error"
         variant="tonal"
-        border="start"
         class="mb-4"
       >
         <div class="d-flex flex-wrap align-center justify-space-between ga-3">
@@ -138,7 +134,7 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
             variant="tonal"
             rounded="sm"
             size="large"
-            class="font-weight-bold font-mono"
+            class="font-weight-medium"
           >
             {{
               tr.complaintStatuses[complaintsStore.current.status] || complaintsStore.current.status
@@ -178,7 +174,7 @@ watch(() => route.params.id, loadComplaint, { immediate: true })
             <div class="font-weight-bold">
               {{ tr.complaintStatuses[entry.status] || entry.status }}
             </div>
-            <div class="font-mono text-body-2 fs-muted">{{ formatDate(entry.at) }}</div>
+            <div class="fs-num text-body-2 fs-muted">{{ formatDate(entry.at) }}</div>
             <div v-if="entry.note" class="text-body-2 mt-1 fs-muted">{{ entry.note }}</div>
           </v-timeline-item>
         </v-timeline>

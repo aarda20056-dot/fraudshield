@@ -47,7 +47,6 @@ const chartOptions = computed(() =>
   <v-card class="fs-surface-card pa-5" data-testid="chart-malicious-domains">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <div class="fs-mono-label mb-1">Alan Adları · GET /stats/malicious-domains</div>
         <h2 class="fs-section-heading mb-0">En Sık Zararlı Alan Adları</h2>
         <div class="text-body-2 fs-muted">
           Güvenlik nedeniyle alan adları tıklanamaz düz metin olarak gösterilir
@@ -110,7 +109,7 @@ const chartOptions = computed(() =>
       </figure>
     </template>
 
-    <div class="font-mono text-caption fs-muted mt-3">
+    <div class="fs-num text-caption fs-muted mt-3">
       Kaynak: <code>messages.links[]</code> → <code>maliciousDomainsPipeline</code> →
       <code>GET /stats/malicious-domains</code>
     </div>

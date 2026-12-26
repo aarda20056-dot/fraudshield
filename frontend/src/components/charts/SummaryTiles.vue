@@ -43,11 +43,8 @@ const summaryRows = computed(() => {
   <v-card class="fs-surface-card pa-5" data-testid="chart-summary-tiles">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <div class="fs-mono-label mb-1">Özet · GET /stats/summary</div>
         <h2 class="fs-section-heading mb-0">Genel Özet Kutucukları</h2>
-        <div class="font-mono text-body-2 fs-muted">
-          Son {{ data?.weeks ?? '—' }} haftalık dağılım
-        </div>
+        <div class="fs-num text-body-2 fs-muted">Son {{ data?.weeks ?? '—' }} haftalık dağılım</div>
       </div>
       <v-switch
         v-model="showTable"
@@ -94,10 +91,10 @@ const summaryRows = computed(() => {
       <div v-else>
         <v-row class="mb-2" aria-label="Özet istatistik kutucukları">
           <v-col cols="12" sm="4">
-            <div class="fs-tint-box pa-4 h-100" style="border-left: 3px solid var(--navy)">
+            <div class="fs-tint-box pa-4 h-100">
               <div class="fs-mono-label">Toplam Mesaj</div>
               <div
-                class="font-mono text-h4 font-weight-bold mt-1"
+                class="fs-figure mt-1"
                 style="color: var(--ink); font-variant-numeric: tabular-nums"
               >
                 {{ data.total }}
@@ -105,10 +102,10 @@ const summaryRows = computed(() => {
             </div>
           </v-col>
           <v-col cols="12" sm="4">
-            <div class="fs-tint-box pa-4 h-100" style="border-left: 3px solid var(--red-700)">
+            <div class="fs-tint-box pa-4 h-100">
               <div class="fs-mono-label">Dolandırıcılık Oranı</div>
               <div
-                class="font-mono text-h4 font-weight-bold mt-1"
+                class="fs-figure mt-1"
                 style="color: var(--red-700); font-variant-numeric: tabular-nums"
               >
                 {{ fraudPercentText }}
@@ -116,9 +113,9 @@ const summaryRows = computed(() => {
             </div>
           </v-col>
           <v-col cols="12" sm="4">
-            <div class="fs-tint-box pa-4 h-100" style="border-left: 3px solid var(--rule-2)">
+            <div class="fs-tint-box pa-4 h-100">
               <div class="fs-mono-label">Etkin Model</div>
-              <div class="font-mono text-h4 font-weight-bold mt-1" style="color: var(--ink)">
+              <div class="fs-figure mt-1" style="color: var(--ink)">
                 {{ data.activeModelVersion || '—' }}
               </div>
             </div>
@@ -168,7 +165,7 @@ const summaryRows = computed(() => {
       </div>
     </template>
 
-    <div class="font-mono text-caption fs-muted mt-3">
+    <div class="fs-num text-caption fs-muted mt-3">
       Kaynak: <code>daily_stats</code> → <code>summaryPipeline</code> →
       <code>GET /stats/summary</code>
     </div>

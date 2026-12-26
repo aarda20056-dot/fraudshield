@@ -84,7 +84,7 @@ onMounted(() => {
             educationStore.current.categorySlug
           }}
         </span>
-        <span class="font-mono text-body-2 fs-muted">
+        <span class="fs-num text-body-2 fs-muted">
           • Yayın: {{ formatDate(educationStore.current.publishedAt) }}
         </span>
       </div>

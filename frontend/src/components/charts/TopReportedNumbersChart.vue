@@ -52,7 +52,6 @@ const chartOptions = computed(() =>
   <v-card class="fs-surface-card pa-5" data-testid="chart-top-numbers">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <div class="fs-mono-label mb-1">Gönderenler · GET /stats/top-reported-numbers</div>
         <h2 class="fs-section-heading mb-0">En Çok İhbar Edilen Numaralar</h2>
         <div class="text-body-2 fs-muted">
           Maskelenmiş gönderen kayıtları (değiştirilmeden gösterilir)
@@ -115,7 +114,7 @@ const chartOptions = computed(() =>
       </figure>
     </template>
 
-    <div class="font-mono text-caption fs-muted mt-3">
+    <div class="fs-num text-caption fs-muted mt-3">
       Kaynak: <code>complaints</code> + <code>reported_numbers</code> →
       <code>topReportedNumbersPipeline</code> → <code>GET /stats/top-reported-numbers</code>
     </div>

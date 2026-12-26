@@ -58,7 +58,6 @@ async function handleSubmit() {
     </RouterLink>
 
     <v-card class="fs-surface-card pa-6 pa-md-8">
-      <div class="fs-eyebrow mb-2">Giriş · Dolandırıcılık Kalkanı</div>
       <h1 class="fs-section-heading mb-2" style="font-size: 1.6rem">{{ tr.nav.login }}</h1>
       <p class="text-body-1 fs-muted mb-6">
         Mesajlarınızı kontrol etmek için hesabınıza giriş yapın.
@@ -73,7 +72,7 @@ async function handleSubmit() {
 
       <v-form @submit.prevent="handleSubmit">
         <div class="mb-4">
-          <label for="login-email" class="d-block font-weight-bold mb-2">E-posta adresi</label>
+          <label for="login-email" class="d-block font-weight-medium mb-2">E-posta adresi</label>
           <v-text-field
             id="login-email"
             v-model="email"
@@ -86,7 +85,7 @@ async function handleSubmit() {
         </div>
 
         <div class="mb-6">
-          <label for="login-password" class="d-block font-weight-bold mb-2">Şifre</label>
+          <label for="login-password" class="d-block font-weight-medium mb-2">Şifre</label>
           <v-text-field
             id="login-password"
             v-model="password"

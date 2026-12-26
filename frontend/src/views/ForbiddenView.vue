@@ -4,7 +4,6 @@
       <div class="fs-tint-box d-inline-grid pa-3 mb-4" aria-hidden="true">
         <v-icon icon="mdi-shield-lock-outline" size="36" style="color: var(--red-700)" />
       </div>
-      <div class="fs-eyebrow mb-2">403 · Yetkisiz Erişim</div>
       <h1 class="fs-section-heading mb-3" style="font-size: 1.5rem">
         Bu Sayfaya Erişim Yetkiniz Yok (403)
       </h1>

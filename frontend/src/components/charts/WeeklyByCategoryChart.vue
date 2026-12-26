@@ -48,7 +48,6 @@ const chartOptions = computed(() =>
   <v-card class="fs-surface-card pa-5" data-testid="chart-weekly-category">
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <div>
-        <div class="fs-mono-label mb-1">Kategoriler · GET /stats/weekly-by-category</div>
         <h2 class="fs-section-heading mb-0">Haftalara Göre Risk Kategorileri</h2>
         <div class="text-body-2 fs-muted">Yığılmış sütun — hafta sınırları sunucudan alınır</div>
       </div>
@@ -107,7 +106,7 @@ const chartOptions = computed(() =>
       </figure>
     </template>
 
-    <div class="font-mono text-caption fs-muted mt-3">
+    <div class="fs-num text-caption fs-muted mt-3">
       Kaynak: <code>risk_events</code> → <code>weeklyByCategoryPipeline</code> →
       <code>GET /stats/weekly-by-category</code>
     </div>

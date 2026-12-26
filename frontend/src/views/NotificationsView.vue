@@ -88,6 +88,7 @@ onMounted(() => {
   <div>
     <PageHeader
       :title="tr.nav.notifications"
+      tail="kaçırmayın."
       subtitle="Yüksek riskli aile uyarıları ve ihbar durumu güncellemeleri."
     >
       <template #actions>
@@ -134,87 +135,84 @@ onMounted(() => {
       action-to="/analyze"
     />
 
-    <div v-else class="d-flex flex-column ga-3">
-      <v-card
-        v-for="item in notificationsStore.items"
-        :key="item.id"
-        class="fs-surface-card pa-4"
-        :style="
-          item.readAt === null
-            ? 'background-color: var(--navy-soft) !important; box-shadow: inset 3px 0 0 0 var(--navy), var(--ring) !important;'
-            : ''
-        "
-      >
-        <div class="d-flex flex-column flex-md-row align-start justify-space-between ga-3">
-          <div class="d-flex align-start ga-3 flex-grow-1 notification-main">
-            <v-avatar
-              :color="eventColor(item.eventType)"
-              variant="tonal"
-              rounded="sm"
-              size="44"
-              class="mt-1"
-            >
-              <v-icon :icon="eventIcon(item.eventType)" aria-hidden="true" />
-            </v-avatar>
-            <div class="flex-grow-1 notification-copy">
-              <div class="d-flex flex-wrap align-center ga-2 mb-1">
-                <span class="fs-mono-label">
-                  {{ tr.eventTypes[item.eventType] || item.eventType }}
-                </span>
-                <v-chip
-                  v-if="item.readAt === null"
-                  color="error"
-                  variant="tonal"
-                  rounded="sm"
-                  size="x-small"
-                  class="font-weight-bold font-mono"
-                >
-                  Yeni
-                </v-chip>
-                <span class="font-mono text-body-2 fs-muted">
-                  • {{ formatDate(item.createdAt) }}
-                </span>
-              </div>
-              <h2
-                class="text-subtitle-1 font-weight-bold mb-1 notification-title"
-                style="color: var(--ink)"
+    <div v-else>
+      <div class="fs-rows mb-5">
+        <v-card
+          v-for="item in notificationsStore.items"
+          :key="item.id"
+          class="fs-notice"
+          :class="{ 'fs-notice--new': item.readAt === null }"
+        >
+          <div class="d-flex flex-column flex-md-row align-start justify-space-between ga-3">
+            <div class="d-flex align-start ga-3 flex-grow-1 notification-main">
+              <v-avatar
+                :color="eventColor(item.eventType)"
+                variant="tonal"
+                rounded="sm"
+                size="44"
+                class="mt-1"
               >
-                {{ item.title }}
-              </h2>
-              <p class="text-body-1 mb-0 notification-body" style="color: var(--ink-2)">
-                {{ item.body }}
-              </p>
+                <v-icon :icon="eventIcon(item.eventType)" aria-hidden="true" />
+              </v-avatar>
+              <div class="flex-grow-1 notification-copy">
+                <div class="d-flex flex-wrap align-center ga-2 mb-1">
+                  <span class="text-body-2 fs-muted">
+                    {{ tr.eventTypes[item.eventType] || item.eventType }}
+                  </span>
+                  <v-chip
+                    v-if="item.readAt === null"
+                    color="error"
+                    variant="tonal"
+                    rounded="sm"
+                    size="x-small"
+                    class="font-weight-medium"
+                  >
+                    Yeni
+                  </v-chip>
+                  <span class="fs-num text-body-2 fs-muted">
+                    • {{ formatDate(item.createdAt) }}
+                  </span>
+                </div>
+                <h2
+                  class="text-subtitle-1 font-weight-medium mb-1 notification-title"
+                  style="color: var(--ink)"
+                >
+                  {{ item.title }}
+                </h2>
+                <p class="text-body-1 mb-0 notification-body" style="color: var(--ink-2)">
+                  {{ item.body }}
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="d-flex flex-wrap align-center ga-2 align-self-end align-self-md-center notification-actions"
+            >
+              <v-btn
+                :to="targetRoute(item)"
+                variant="text"
+                color="primary"
+                rounded="sm"
+                class="tap-target"
+                append-icon="mdi-arrow-right"
+              >
+                İncele
+              </v-btn>
+              <v-btn
+                v-if="item.readAt === null"
+                variant="outlined"
+                rounded="sm"
+                class="tap-target"
+                prepend-icon="mdi-check"
+                :loading="notificationsStore.markingId === item.id"
+                @click="handleMarkRead(item.id)"
+              >
+                Okundu işaretle
+              </v-btn>
             </div>
           </div>
-
-          <div
-            class="d-flex flex-wrap align-center ga-2 align-self-end align-self-md-center notification-actions"
-          >
-            <v-btn
-              :to="targetRoute(item)"
-              variant="outlined"
-              color="primary"
-              rounded="sm"
-              class="tap-target"
-              append-icon="mdi-arrow-right"
-            >
-              İncele
-            </v-btn>
-            <v-btn
-              v-if="item.readAt === null"
-              variant="flat"
-              color="primary"
-              rounded="sm"
-              class="tap-target"
-              prepend-icon="mdi-check"
-              :loading="notificationsStore.markingId === item.id"
-              @click="handleMarkRead(item.id)"
-            >
-              Okundu işaretle
-            </v-btn>
-          </div>
-        </div>
-      </v-card>
+        </v-card>
+      </div>
 
       <div v-if="totalPages > 1" class="d-flex justify-center mt-2">
         <v-pagination
@@ -229,6 +227,17 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.fs-notice {
+  padding: 1.1rem 1.25rem;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.fs-notice--new {
+  background: var(--navy-soft);
+}
+
 .notification-main,
 .notification-copy {
   min-width: 0;

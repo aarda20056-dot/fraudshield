@@ -62,13 +62,11 @@ onMounted(() => {
   <div>
     <PageHeader
       title="İhbarlarım"
+      tail="adım adım."
       subtitle="Oluşturduğunuz ihbarları ve kurum tarafındaki son durumlarını buradan izleyebilirsiniz."
     />
 
-    <div
-      class="fs-tint-box pa-4 mb-5 d-flex align-start ga-3"
-      style="border-left: 3px solid var(--navy)"
-    >
+    <div class="fs-note mb-5">
       <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
       <span class="text-body-2" style="color: var(--ink-2)">
         {{ tr.disclaimers.complaintSimulation }}
@@ -115,7 +113,7 @@ onMounted(() => {
           <code class="font-mono">{{ item.complaintNo || '—' }}</code>
         </template>
         <template #[`item.createdAt`]="{ item }">
-          <span class="font-mono text-body-2">{{ formatDate(item.createdAt) }}</span>
+          <span class="fs-num text-body-2">{{ formatDate(item.createdAt) }}</span>
         </template>
         <template #[`item.status`]="{ item }">
           <v-chip
@@ -123,7 +121,7 @@ onMounted(() => {
             variant="tonal"
             rounded="sm"
             size="small"
-            class="font-weight-bold font-mono"
+            class="font-weight-medium"
           >
             {{ tr.complaintStatuses[item.status] || item.status }}
           </v-chip>
@@ -142,10 +140,11 @@ onMounted(() => {
               {{ tr.buttons.resend }}
             </v-btn>
             <v-btn
-              variant="outlined"
+              variant="text"
               color="primary"
               rounded="sm"
               size="small"
+              append-icon="mdi-arrow-right"
               :to="`/complaints/${item.id}`"
             >
               Detay
@@ -163,7 +162,7 @@ onMounted(() => {
               variant="tonal"
               rounded="sm"
               size="small"
-              class="font-weight-bold font-mono"
+              class="font-weight-medium"
             >
               {{ tr.complaintStatuses[item.status] || item.status }}
             </v-chip>
@@ -172,7 +171,7 @@ onMounted(() => {
             <span class="fs-mono-label mr-2">Gönderen</span>
             <span class="font-mono">{{ item.reportedNumber }}</span>
           </div>
-          <div class="font-mono text-body-2 fs-muted mb-3">{{ formatDate(item.createdAt) }}</div>
+          <div class="fs-num text-body-2 fs-muted mb-3">{{ formatDate(item.createdAt) }}</div>
           <div class="d-flex flex-column ga-2">
             <v-btn
               v-if="item.status === 'failed'"
@@ -199,7 +198,7 @@ onMounted(() => {
       </div>
 
       <div class="d-flex flex-wrap align-center justify-space-between ga-3">
-        <div class="font-mono text-body-2 fs-muted">Toplam {{ complaintsStore.total }} ihbar</div>
+        <div class="fs-num text-body-2 fs-muted">Toplam {{ complaintsStore.total }} ihbar</div>
         <v-pagination
           :model-value="complaintsStore.page"
           :length="totalPages"

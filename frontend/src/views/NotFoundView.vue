@@ -4,7 +4,6 @@
       <div class="fs-tint-box d-inline-grid pa-3 mb-4" aria-hidden="true">
         <v-icon icon="mdi-map-marker-question-outline" size="36" style="color: var(--navy)" />
       </div>
-      <div class="fs-eyebrow mb-2">404 · Sayfa Bulunamadı</div>
       <h1 class="fs-section-heading mb-3" style="font-size: 1.5rem">Sayfa Bulunamadı (404)</h1>
       <p class="text-body-1 fs-muted mb-6">
         Aradığınız sayfa taşınmış veya adresi yanlış yazılmış olabilir.

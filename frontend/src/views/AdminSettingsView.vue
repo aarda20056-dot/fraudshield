@@ -97,10 +97,7 @@ onMounted(() => {
       subtitle="Risk puanı bantlarının alt ve üst sınır eşiklerini yönetin."
     />
 
-    <div
-      class="fs-tint-box pa-4 mb-5 d-flex align-start ga-3"
-      style="border-left: 3px solid var(--navy)"
-    >
+    <div class="fs-note mb-5">
       <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
       <span class="text-body-2" style="color: var(--ink-2)">
         {{ tr.disclaimers.thresholdCacheNote }}
@@ -132,7 +129,6 @@ onMounted(() => {
     <v-skeleton-loader v-if="adminStore.settingsLoading" type="article" />
 
     <v-card v-else class="fs-surface-card pa-5">
-      <div class="fs-mono-label mb-1">Sistem Ayarı</div>
       <h2 class="fs-section-heading mb-4">Risk Bandı Eşikleri</h2>
 
       <v-form @submit.prevent="handleSave">
@@ -168,7 +164,7 @@ onMounted(() => {
         <div class="mb-6">
           <div class="fs-mono-label mb-2">Önizleme Şeridi (0–100)</div>
           <div
-            class="d-flex overflow-hidden font-mono font-weight-bold text-center"
+            class="d-flex overflow-hidden font-weight-medium text-center"
             style="
               min-height: 46px;
               font-size: 0.8rem;

@@ -68,7 +68,6 @@ async function handleAccept() {
           <v-icon icon="mdi-account-heart-outline" style="color: var(--navy)" />
         </div>
         <div>
-          <div class="fs-mono-label mb-1">Rol: {{ tr.memberRoles.guardian }}</div>
           <h2 class="fs-section-heading mb-0">Koruyucu Katılım Onayı</h2>
         </div>
       </div>
@@ -79,10 +78,7 @@ async function handleAccept() {
         uyarısı paylaşılır.
       </p>
 
-      <div
-        class="fs-tint-box pa-3 mb-4 d-flex align-start ga-3"
-        style="border-left: 3px solid var(--navy)"
-      >
+      <div class="fs-note mb-4">
         <v-icon icon="mdi-information-outline" style="color: var(--navy)" aria-hidden="true" />
         <span class="text-body-2" style="color: var(--ink-2)">
           {{ tr.disclaimers.guardianInviteNote }}
