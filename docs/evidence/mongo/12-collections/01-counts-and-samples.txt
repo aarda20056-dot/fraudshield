@@ -1,0 +1,585 @@
+# ORT-08 (c): 24 koleksiyonun belge sayısı ve örnek belgesi, tam seed ve gerçek akıştan sonra
+# Tarih: 2026-12-26, main 863049b, herkese açık depodan temiz klon, boş volume
+# Kipler: MODEL_BACKEND=real (model v1.0), VITE_USE_MOCKS=false, SAFE_BROWSING_MODE=mock (bu makinede anahtar yok)
+#
+# Sıra:
+#   1. docker compose up -d --wait mongo mailpit; npm run seed -- --reset; docker compose up -d --build --wait
+#   2. E2E_DESTRUCTIVE=1 npm run test:e2e              → 13 testin 13'ü geçti
+#   3. python -m training.export_to_mongo --model models/v1.0/metadata.json, --activate v1.0
+#   4. REST ile: analiz, geri bildirim ve admin onayı, eşik ayarı, dört istatistik ucu, eğitim içerikleri, bağlantılı bir mesaj
+#   5. db/evidence/ort-08-collections.mongosh.js (sızıntı sınaması ort-08-collections.selftest.sh: geçti)
+#
+# Okurken:
+# - link_checks ve blacklisted_domains artmadı: servis bu ikisine yalnız live kipte yazar
+#   (services/link-check/src/checkUrls.js). Canlı yazmanın kanıtı: docs/evidence/safe-browsing/01-live-match.txt
+#   (blacklisted_domains belgesi).
+# - training_samples boş: veri seti (dataset_v1.csv) lisans gereği depoda yok, yalnız Kişi 1'in makinesinde.
+#   Aktarımın sayısı (5.019) ve örnek belgesi: docs/evidence/mongo/k1-09-export/01-export-crud.txt
+# - daily_stats'ın sayısı değişmedi: günün belgesi seed'de vardı, analizler onu günceller.
+# - Referans veri (roles, scam_*, notification_templates, education_contents) çalışma anında değişmez.
+#
+# Seed sonrası → akış sonrası
+# koleksiyon                 seed    akış   fark
+# users                        200     220    +20
+# roles                          2       2     +0
+# devices                      393     415    +22
+# sessions                      65      87    +22
+# family_groups                 60      64     +4
+# messages                   50000   50025    +25
+# analysis_results           50000   50025    +25
+# user_feedback               1000    1001     +1
+# link_checks                  433     433     +0
+# blacklisted_domains           15      15     +0
+# scam_categories               27      27     +0
+# scam_patterns                 71      71     +0
+# complaints                  1500    1502     +2
+# institution_complaints      1433    1435     +2
+# reported_numbers             289     291     +2
+# notifications               7552    8100   +548
+# notification_templates         6       6     +0
+# training_samples               0       0     +0
+# model_versions                 0       1     +1
+# daily_stats                  180     180     +0
+# risk_events                50000   50025    +25
+# audit_logs                  2817    2868    +51
+# education_contents            10      10     +0
+# settings                       2       3     +1
+
+# fraudshield: 24 koleksiyon, belge sayısı ve örnek (2026-12-26T15:53:56.327Z)
+# mongo 7.0.50
+
+users                    collection countDocuments=220
+roles                    collection countDocuments=2
+devices                  collection countDocuments=415
+sessions                 collection countDocuments=87
+family_groups            collection countDocuments=64
+messages                 collection countDocuments=50025
+analysis_results         collection countDocuments=50025
+user_feedback            collection countDocuments=1001
+link_checks              collection countDocuments=433
+blacklisted_domains      collection countDocuments=15
+scam_categories          collection countDocuments=27
+scam_patterns            collection countDocuments=71
+complaints               collection countDocuments=1502
+institution_complaints   collection countDocuments=1435
+reported_numbers         collection countDocuments=291
+notifications            collection countDocuments=8100
+notification_templates   collection countDocuments=6
+training_samples         collection countDocuments=0
+model_versions           collection countDocuments=1
+daily_stats              collection countDocuments=180
+risk_events              timeseries countDocuments=50025
+audit_logs               collection countDocuments=2868
+education_contents       collection countDocuments=10
+settings                 collection countDocuments=3
+
+beklenen: 24, eksik: 0, boş: 1, beklenmeyen: -
+
+## Örnek belgeler (en son yazılan; yalnız SAFE listesindeki alanlar)
+
+### users
+{
+  "_id": {
+    "$oid": "6b2fe28d1a262aa2c6176b96"
+  },
+  "role": "user",
+  "preferences": {
+    "notifications": {
+      "email": true,
+      "inApp": true
+    },
+    "shareMessageText": false
+  },
+  "lastLoginAt": {
+    "$date": "2026-12-26T15:51:41.714Z"
+  },
+  "createdAt": {
+    "$date": "2026-12-26T15:51:41.596Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-26T15:51:41.714Z"
+  }
+}
+
+### roles
+{
+  "_id": {
+    "$oid": "6b2fe236fbac139c745225b9"
+  },
+  "name": "admin",
+  "permissions": [
+    "auth:read-profile",
+    "auth:update-profile",
+    "… (+24)"
+  ],
+  "createdAt": {
+    "$date": "2026-12-26T15:50:00Z"
+  }
+}
+
+### devices
+{
+  "_id": {
+    "$oid": "6b2fe2fefbac139c74524357"
+  },
+  "userId": {
+    "$oid": "6b2fe236fbac139c745226c5"
+  },
+  "lastSeenAt": {
+    "$date": "2026-12-26T15:53:34.663Z"
+  },
+  "createdAt": {
+    "$date": "2026-12-26T15:53:34.663Z"
+  }
+}
+
+### sessions
+{
+  "_id": {
+    "$oid": "6b2fe3131a262aa2c6176baf"
+  },
+  "userId": {
+    "$oid": "6b2fe236fbac139c745226c1"
+  },
+  "deviceId": {
+    "$oid": "6b2fe2fefbac139c74524351"
+  },
+  "expiresAt": {
+    "$date": "2027-01-02T15:53:55.629Z"
+  },
+  "createdAt": {
+    "$date": "2026-12-26T15:53:55.629Z"
+  }
+}
+
+### family_groups
+{
+  "_id": {
+    "$oid": "6b2fe282fbac139c74523738"
+  },
+  "ownerId": {
+    "$oid": "6b2fe2821a262aa2c6176b6b"
+  },
+  "members": [
+    {
+      "userId": {
+        "$oid": "6b2fe2821a262aa2c6176b6b"
+      },
+      "role": "protected",
+      "joinedAt": {
+        "$date": "2026-12-26T15:51:30.807Z"
+      }
+    },
+    {
+      "userId": {
+        "$oid": "6b2fe2821a262aa2c6176b6e"
+      },
+      "role": "guardian",
+      "joinedAt": {
+        "$date": "2026-12-26T15:51:31.464Z"
+      }
+    },
+    "… (+1)"
+  ],
+  "invites": [
+    {
+      "role": "guardian",
+      "expiresAt": {
+        "$date": "2027-01-02T15:51:30.935Z"
+      },
+      "acceptedAt": {
+        "$date": "2026-12-26T15:51:31.464Z"
+      }
+    },
+    {
+      "role": "guardian",
+      "expiresAt": {
+        "$date": "2027-01-02T15:51:31.590Z"
+      },
+      "acceptedAt": {
+        "$date": "2026-12-26T15:51:32.113Z"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2026-12-26T15:51:30.807Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-26T15:51:32.113Z"
+  }
+}
+
+### messages
+{
+  "_id": {
+    "$oid": "6b2fe3131a262aa2c6176bb1"
+  },
+  "userId": {
+    "$oid": "6b2fe236fbac139c745226c1"
+  },
+  "channel": "email",
+  "analysis": {
+    "label": "normal",
+    "riskScore": 5,
+    "riskLevel": "low",
+    "modelVersion": "v1.0"
+  },
+  "links": [
+    {
+      "verdict": "clean",
+      "source": "safe_browsing"
+    }
+  ],
+  "createdAt": {
+    "$date": "2026-12-26T15:53:55.650Z"
+  }
+}
+
+### analysis_results
+{
+  "_id": {
+    "$oid": "6b2fe3131a262aa2c6176bb2"
+  },
+  "messageId": {
+    "$oid": "6b2fe3131a262aa2c6176bb1"
+  },
+  "userId": {
+    "$oid": "6b2fe236fbac139c745226c1"
+  },
+  "label": "normal",
+  "probabilities": {
+    "normal": 0.5400964092688123,
+    "advertisement": 0.4095552814032004,
+    "fraud": 0.050348309327987305
+  },
+  "riskScore": 5,
+  "riskLevel": "low",
+  "modelVersion": "v1.0",
+  "triggers": [],
+  "matchedPatternIds": [],
+  "familyNotified": false,
+  "steps": [
+    {
+      "name": "classify",
+      "durationMs": 5
+    },
+    {
+      "name": "link_check",
+      "durationMs": 4
+    },
+    "… (+2)"
+  ],
+  "createdAt": {
+    "$date": "2026-12-26T15:53:55.650Z"
+  }
+}
+
+### user_feedback
+{
+  "_id": {
+    "$oid": "6b2fe2fefbac139c74524367"
+  },
+  "userId": {
+    "$oid": "6b2fe236fbac139c745226c1"
+  },
+  "messageId": {
+    "$oid": "6b2fe2fe1a262aa2c6176baa"
+  },
+  "isCorrect": false,
+  "suggestedLabel": "normal",
+  "status": "approved",
+  "reviewedBy": {
+    "$oid": "6b2fe236fbac139c745226c5"
+  },
+  "reviewedAt": {
+    "$date": "2026-12-26T15:53:34.695Z"
+  },
+  "createdAt": {
+    "$date": "2026-12-26T15:53:34.689Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-26T15:53:34.695Z"
+  }
+}
+
+### link_checks
+{
+  "_id": {
+    "$oid": "6b2fda8bb300000000000005"
+  },
+  "verdict": "clean",
+  "source": "safe_browsing",
+  "checkedAt": {
+    "$date": "2026-12-26T15:17:31.601Z"
+  },
+  "expiresAt": {
+    "$date": "2027-01-25T15:50:00Z"
+  }
+}
+
+### blacklisted_domains
+{
+  "_id": {
+    "$oid": "6b2fe236fbac139c745226bf"
+  },
+  "source": "seed",
+  "isActive": true,
+  "addedAt": {
+    "$date": "2026-12-26T15:50:00Z"
+  }
+}
+
+### scam_categories
+{
+  "_id": {
+    "$oid": "6b2fe236fbac139c745225f1"
+  },
+  "slug": "relative-money-request",
+  "name": "Yakın adına para isteme",
+  "parentId": {
+    "$oid": "6b2fe236fbac139c745225d7"
+  },
+  "ancestors": [
+    "social-engineering",
+    "relative-scam"
+  ],
+  "level": 3
+}
+
+### scam_patterns
+{
+  "_id": {
+    "$oid": "6b2fe236fbac139c74522680"
+  },
+  "code": "MNY-010",
+  "categorySlug": "money-transfer",
+  "type": "regex",
+  "weight": 0.6,
+  "isActive": true
+}
+
+### complaints
+{
+  "_id": {
+    "$oid": "6b2fe2861a262aa2c6176b8f"
+  },
+  "userId": {
+    "$oid": "6b2fe2841a262aa2c6176b80"
+  },
+  "messageId": {
+    "$oid": "6b2fe2841a262aa2c6176b8b"
+  },
+  "category": "urgency",
+  "complaintNo": "CMP-2026-X10QB42P",
+  "status": "received",
+  "statusHistory": [
+    {
+      "status": "pending",
+      "at": {
+        "$date": "2026-12-26T15:51:34.985Z"
+      }
+    },
+    {
+      "status": "failed",
+      "at": {
+        "$date": "2026-12-26T15:51:39.988Z"
+      }
+    },
+    "… (+2)"
+  ],
+  "createdAt": {
+    "$date": "2026-12-26T15:51:34.985Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-26T15:51:41Z"
+  },
+  "lastSyncedAt": {
+    "$date": "2026-12-26T15:52:29.634Z"
+  }
+}
+
+### institution_complaints
+{
+  "_id": {
+    "$oid": "6b2fe28d835ca3775e5659b8"
+  },
+  "complaintNo": "CMP-2026-X10QB42P",
+  "category": "urgency",
+  "status": "IN_REVIEW",
+  "receivedAt": {
+    "$date": "2026-12-26T15:51:41.588Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-26T15:52:50.645Z"
+  }
+}
+
+### reported_numbers
+{
+  "_id": {
+    "$oid": "6b2fe28dfbac139c745237ea"
+  },
+  "reportCount": 1,
+  "firstReportedAt": {
+    "$date": "2026-12-26T15:51:41Z"
+  },
+  "lastReportedAt": {
+    "$date": "2026-12-26T15:51:41Z"
+  }
+}
+
+### notifications
+{
+  "_id": {
+    "$oid": "6b2fe2fafbac139c74524337"
+  },
+  "userId": {
+    "$oid": "6a3b2219a100000000000006"
+  },
+  "eventType": "COMPLAINT_STATUS_CHANGED",
+  "channel": "in_app",
+  "status": "sent",
+  "attempts": 0,
+  "nextAttemptAt": null,
+  "readAt": null,
+  "sentAt": {
+    "$date": "2026-12-26T15:53:30.850Z"
+  },
+  "createdAt": {
+    "$date": "2026-12-26T15:53:30.850Z"
+  }
+}
+
+### notification_templates
+{
+  "_id": {
+    "$oid": "6b2fe236fbac139c7452268d"
+  },
+  "eventType": "COMPLAINT_STATUS_CHANGED",
+  "channel": "in_app",
+  "variables": [
+    "complaintNo",
+    "statusText"
+  ],
+  "updatedAt": {
+    "$date": "2026-12-26T15:50:00Z"
+  }
+}
+
+### training_samples
+(boş)
+
+### model_versions
+{
+  "_id": {
+    "$oid": "6b2fe2fbfbac139c74524341"
+  },
+  "version": "v1.0",
+  "algorithm": "TF-IDF (word + char_wb) + LogisticRegression",
+  "datasetVersion": "dataset_v1",
+  "classCounts": {
+    "normal": 1602,
+    "advertisement": 1729,
+    "fraud": 207
+  },
+  "metrics": {
+    "macroF1": 0.9048
+  },
+  "isActive": true,
+  "trainedAt": {
+    "$date": "2026-12-18T16:45:38Z"
+  }
+}
+
+### daily_stats
+{
+  "_id": "2026-12-26",
+  "totals": {
+    "count": 262,
+    "riskScoreSum": 6107,
+    "label": {
+      "normal": 163,
+      "advertisement": 60,
+      "fraud": 39
+    },
+    "riskLevel": {
+      "low": 218,
+      "medium": 5,
+      "high": 39
+    },
+    "channel": {
+      "sms": 185,
+      "whatsapp": 50,
+      "email": 27
+    }
+  },
+  "updatedAt": {
+    "$date": "2026-12-26T15:53:55.652Z"
+  }
+}
+
+### risk_events
+{
+  "_id": {
+    "$oid": "6b2fe3131a262aa2c6176bb3"
+  },
+  "ts": {
+    "$date": "2026-12-26T15:53:55.650Z"
+  },
+  "meta": {
+    "label": "normal",
+    "riskLevel": "low",
+    "channel": "email",
+    "category": "other"
+  },
+  "riskScore": 5
+}
+
+### audit_logs
+{
+  "_id": {
+    "$oid": "6b2fe3131a262aa2c6176bb4"
+  },
+  "actorId": {
+    "$oid": "6b2fe236fbac139c745226c1"
+  },
+  "actorRole": "user",
+  "action": "messages.analyze",
+  "resource": {
+    "type": "message"
+  },
+  "requestId": "1726f034-d380-4abf-a58a-c38a97fe958f",
+  "at": {
+    "$date": "2026-12-26T15:53:55.650Z"
+  }
+}
+
+### education_contents
+{
+  "_id": {
+    "$oid": "6b2fe236fbac139c745226a1"
+  },
+  "slug": "aile-grubu-nasil-calisir",
+  "title": "Aile grubu ile yakınlarınızı koruyun",
+  "categorySlug": "other",
+  "tags": [
+    "aile",
+    "bildirim",
+    "… (+1)"
+  ],
+  "publishedAt": {
+    "$date": "2026-12-26T15:50:00Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-26T15:50:00Z"
+  }
+}
+
+### settings
+{
+  "_id": "risk.thresholdsLock",
+  "value": "[gizli]",
+  "updatedAt": {
+    "$date": "2026-12-26T15:53:34.706Z"
+  }
+}

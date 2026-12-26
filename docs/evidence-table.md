@@ -25,7 +25,7 @@ Son güncelleme: 2026-12-25 (`main` 47e88e8; açık PR'lar aynı gün denetlendi
 | (a) SOA isterleri | 6 | 6 | 6 | 0 | 0 |
 | (b) NoSQL isterleri | 10 | 10 | 10 | 0 | 0 |
 | (c) Koleksiyonlar: yazan/okuyan kodda | 24 | 24 | 24 | 0 | 0 |
-| (c) Koleksiyonlar: gerçek akış sonrası sayım ve örnek | 24 | – | 0 | 0 | 24 (ORT-05) |
+| (c) Koleksiyonlar: gerçek akış sonrası sayım ve örnek | 24 | – | 23 | 0 | 1 (`training_samples`; ayrı kanıtı var, bkz. (c)) |
 
 Altı SOA isterinin altısının da kodu ve gerçek kiplerle alınmış kanıtı `main`'de. 2026-12-21'de tamamlananlar:
 
@@ -70,6 +70,8 @@ Girdi: Kişi 4'ün NoSQL raporu ([`nosql/report.md`](nosql/report.md), "İsterle
 Amaç, sayıyı doldurmak için açılmış koleksiyon olmadığını göstermek. "Yazan" ve "okuyan" sütunları kaynak koddan doğrulandı (2026-12-18, `main` 612128d); [`data-model.md`](nosql/data-model.md) §2 ve §4 ile karşılaştırıldı. Çalışma anında bütün erişim resmî `mongodb` sürücüsüyle (`db.collection('<ad>')`) yapılır; `packages/db-models` paketindeki Mongoose modelleri çalışma anında kullanılmaz, paketten yalnız istatistik yazıcısı ve pipeline üreticileri kullanılır. Satır numaraları o commit'e göredir; 8, 12, 18 ve 19. satırlar 2026-12-20'de `main` a96ef9c üzerinde yeniden doğrulandı (K1-08, K1-09, K1-10 birleştikten sonra). ml-service tarafı Python resmî sürücüsüyle (`pymongo`) erişir.
 
 **Sayım ve örnek belge:** [`db/evidence/ort-08-collections.mongosh.js`](../db/evidence/ort-08-collections.mongosh.js) her koleksiyon için `countDocuments` ve bir örnek belge yazar. Örnek belgeye yalnız koleksiyon başına bir izin listesindeki yaprak yollar girer (kimlik, enum, sayı, tarih); üst nesneler (`preferences`, `meta`, `totals`, `settings.value` ...) bütün olarak alınmaz, içlerine sonradan eklenen alan da gizli kalır. Yaprakta nesne çıkarsa yerine `[gizli]` yazılır; `settings.value` yalnız bilinen sayısal ayarlarda (`risk.mediumThreshold`, `risk.highThreshold`) gösterilir. E-posta, ad, telefon, gönderen, mesaj metni, bağlantı adresi, IP, davet bilgisi, bildirim içeriği ve benzeri alanlar listede olmadığı için çıkmaz. [`ort-08-collections.selftest.sh`](../db/evidence/ort-08-collections.selftest.sh) bu alanlara ve izinli üst nesnelerin içine saklanmış alanlara sahte değerler yazıp çıktıda arar, yaprak alanların hâlâ basıldığını ve sayısal ayarın göründüğünü de denetler; 2026-12-18: sızan satır 0, 24 örneğin 24'ü basıldı, `[gizli]` 4 yerde (listeye bilerek `email` ya da `preferences.secret` eklenince test kaldı). Kart, bu çıktının tam seed üzerinde gerçek akış koştuktan sonra alınmasını istiyor; bu yüzden ORT-05 günü alınıp `docs/evidence/mongo/ort-08-collections.txt` olarak eklenecek. 2026-12-18'de yerel bir veritabanında denendi: 24 koleksiyonun 24'ü var, betik çalışıyor (o veritabanı tam seed'li olmadığı için çıktı kanıt olarak konmadı).
+
+Son koşu (2026-12-26, `main` 863049b, temiz klon, gerçek model `v1.0`): [`12-collections/01-counts-and-samples.txt`](evidence/mongo/12-collections/01-counts-and-samples.txt). 24 koleksiyonun hepsi var, 23'ü dolu. `training_samples` bu makinede boş, çünkü veri seti depoda yok; 5.019 belgelik aktarımı ve örnek belgesi [`k1-09-export/01-export-crud.txt`](evidence/mongo/k1-09-export/01-export-crud.txt) dosyasında. Koşuda Safe Browsing `mock` kipteydi; bu kipte servis `link_checks` ve `blacklisted_domains`'e yazmaz, bu ikisinin belgeleri seed'den.
 
 | # | Koleksiyon | Yazan (çalışma anı) | Okuyan (çalışma anı) | Durum |
 |---|---|---|---|---|
@@ -120,7 +122,7 @@ Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin ken
 | İzlenebilirlik tablosunu gerçek kip kanıtlarına bağla (S1, S6) | Kişi 2 | K2-11 #23 | PR'da bekliyor: #224, Kişi 1'in onayı eksik |
 | SOA raporunda ön yüz kanıtına bağlantı (S4) | Kişi 2 | K2-12 #24 | PR'da bekliyor: #229, Kişi 1'in onayı eksik |
 | N9 satırındaki iki yetki kanıtını (`01-authz-test.txt`, `k3-10-service-users/`) yenile; #184 birleşti ama bu iki dosyaya dokunmadı | Kişi 4 | K4-12 #48 | eksik |
-| 24 koleksiyonun sayım ve örnek çıktısı, tam seed + gerçek akış sonrası (c) | Kişi 3, Kişi 4 | ORT-08 #68 | eksik (ORT-05 #65 günü) |
+| `training_samples`'ın aynı koşuda sayımı ve örneği (c); öbür 23 koleksiyon tamam. Veri seti yalnız Kişi 1'de | Kişi 1 | ORT-08 #68 | eksik; aktarım kanıtı K1-09'da |
 | Her kanıtı sahibi olmayan biri doğrular; gizli bilgi taraması; paket, `v1.0` etiketi, `docs/delivery/` | Herkes, yürüten Kişi 3 | ORT-08 #68 | eksik (ORT-05, ORT-06 #66) |
 
 **2026-12-18'den beri kapananlar** (birleşen PR'larla, tablodan çıkarıldı):
