@@ -16,7 +16,7 @@ CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 PORT="${GATEWAY_PORT:-18080}"
 NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 mkdir -p "$OUT"
-set -a; . "$ROOT/.env"; set +a
+. "$ROOT/db/evidence/lib/load-env.sh"; load_env "$ROOT/.env" || exit 1
 
 export MSYS_NO_PATHCONV=1
 MOUNT_SRC="$ROOT"

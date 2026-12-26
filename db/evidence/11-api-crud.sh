@@ -37,6 +37,7 @@ mongo_eval() { # parola konteynerin kendi ortamından okunur
 }
 
 # ---------- 1) yeniden başlat ----------
+sleep 1   # START tam saniyedir; hemen önce koşan 11-authz.sh'nin bilerek reddettirdiği işlemler sayıma girmesin
 START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 for s in "${SERVICES[@]}"; do docker restart "$PROJECT-$s-1" > /dev/null; done
 for s in "${SERVICES[@]}"; do
