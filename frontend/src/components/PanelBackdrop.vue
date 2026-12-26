@@ -56,14 +56,24 @@ watch(
 </template>
 
 <style scoped>
+/* kayıtlı renk: bir riskten diğerine geçerken renk yumuşakça değişir */
+@property --lit {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c2eae0;
+}
+
 .fs-backdrop {
   --lit: var(--navy);
+  --lit-side: 52%;
+  --lit-top: 14%;
   position: absolute;
   inset: 0 0 auto;
-  height: 46rem;
+  height: min(46rem, 100dvh - 68px);
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  transition: --lit 0.9s var(--ease);
   background:
     radial-gradient(38% 46% at 0 34%, var(--glow), transparent 72%),
     radial-gradient(38% 46% at 100% 34%, var(--glow), transparent 72%);
@@ -74,11 +84,18 @@ watch(
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    46% 60% at 100% 40%,
-    color-mix(in srgb, var(--lit) 20%, transparent),
-    transparent 75%
-  );
+  background:
+    radial-gradient(
+      48% 72% at 100% 36%,
+      color-mix(in srgb, var(--lit) var(--lit-side), transparent),
+      transparent 78%
+    ),
+    radial-gradient(
+      48% 72% at 0 36%,
+      color-mix(in srgb, var(--lit) var(--lit-side), transparent),
+      transparent 78%
+    ),
+    linear-gradient(color-mix(in srgb, var(--lit) var(--lit-top), transparent), transparent 70%);
   opacity: 0;
   transition: opacity 0.9s var(--ease);
 }
@@ -115,7 +132,18 @@ watch(
   fill: none;
   stroke: var(--lit);
   stroke-width: 0.8;
-  transition: stroke 0.9s var(--ease);
+}
+
+.fs-rings {
+  transition: opacity 0.9s var(--ease);
+}
+
+.fs-lit .fs-rings {
+  opacity: 1;
+}
+
+.fs-lit .fs-rings svg {
+  stroke-width: 1.2;
 }
 
 .fs-rings.side {
@@ -124,6 +152,11 @@ watch(
 }
 
 @media (max-width: 960px) {
+  /* dar ekranda yazılar ışığın üstüne gelir; okunurluk için daha hafif */
+  .fs-backdrop {
+    --lit-side: 30%;
+  }
+
   .fs-rings.side {
     display: none;
   }

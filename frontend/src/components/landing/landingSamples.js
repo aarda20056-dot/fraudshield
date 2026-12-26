@@ -89,3 +89,21 @@ export const TRY_SAMPLES = [
     steps: { classify: 35, reported_number: 2, persist: 8 },
   },
 ]
+
+/** Giriş sayfasındaki örnek: üç risk rengi de görünsün diye yüksek, düşük, orta sırasıyla döner. */
+export const SHOWCASE_SAMPLES = [
+  TRY_SAMPLES[0],
+  TRY_SAMPLES[3],
+  {
+    key: 'icra',
+    text: 'Sayın vatandaş, adınıza açılmış icra dosyası bulunmaktadır. Savcılık takibinden kaçınmak için hemen avukatlık büromuzu arayın.',
+    sender: '+905550000888',
+    channel: 'sms',
+    riskScore: 64,
+    riskLevel: 'medium',
+    triggers: [
+      { term: 'Savcılık', category: 'institution-impersonation' },
+      { term: 'hemen', category: 'urgency' },
+    ],
+  },
+]

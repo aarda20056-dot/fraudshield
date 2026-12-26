@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { showcaseMood } from '@/composables/backdrop.js'
 import { useAuthStore } from '@/stores/auth.js'
 import AppLayout from '@/components/AppLayout.vue'
 import BrandMark from '@/components/BrandMark.vue'
@@ -17,6 +18,10 @@ const isBare = computed(() => {
   if (route.matched.length) return Boolean(route.meta.bare)
   return Boolean(router.resolve(window.location.pathname).meta.bare)
 })
+
+const showcaseLevel = computed(() =>
+  ['low', 'medium', 'high'].includes(showcaseMood.value) ? showcaseMood.value : ''
+)
 </script>
 
 <template>
@@ -33,10 +38,22 @@ const isBare = computed(() => {
       <ThemeToggle />
     </v-app-bar>
     <v-main style="position: relative; isolation: isolate">
-      <PanelBackdrop />
-      <v-container class="py-8 px-4" style="max-width: 1120px">
+      <PanelBackdrop :busy="showcaseMood === 'reading'" :level="showcaseLevel" />
+      <v-container class="fs-auth-page px-4" style="max-width: 1120px">
         <RouterView />
       </v-container>
     </v-main>
   </v-app>
 </template>
+
+<style scoped>
+.fs-auth-page {
+  padding-block: 2rem;
+}
+
+@media (min-width: 961px) and (max-height: 860px) {
+  .fs-auth-page {
+    padding-block: 1rem 0.5rem;
+  }
+}
+</style>

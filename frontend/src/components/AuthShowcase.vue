@@ -1,12 +1,13 @@
 <!-- Giriş ve kayıt sayfalarının yanındaki canlı örnek: demo mesajları sırayla kontrol edilir.
      Sunucuya istek atmaz; veriler tanıtım sayfasındaki örneklerle aynıdır. -->
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { showcaseMood } from '@/composables/backdrop.js'
 import { canAnimate } from '@/composables/motion.js'
 import HighlightedText from '@/components/HighlightedText.vue'
 import RiskIndicator from '@/components/RiskIndicator.vue'
 import ShieldBuddy from '@/components/ShieldBuddy.vue'
-import { TRY_SAMPLES } from '@/components/landing/landingSamples.js'
+import { SHOWCASE_SAMPLES } from '@/components/landing/landingSamples.js'
 import tr from '@/locales/tr.js'
 
 const SCAN_AT = 900
@@ -17,7 +18,7 @@ const index = ref(0)
 const phase = ref('result') // arrive | scan | result
 const animated = canAnimate()
 const playing = ref(animated)
-const sample = computed(() => TRY_SAMPLES[index.value])
+const sample = computed(() => SHOWCASE_SAMPLES[index.value])
 const mood = computed(
   () => ({ arrive: 'idle', scan: 'reading' })[phase.value] ?? sample.value.riskLevel
 )
@@ -35,7 +36,7 @@ function play() {
     setTimeout(() => (phase.value = 'scan'), SCAN_AT),
     setTimeout(() => (phase.value = 'result'), RESULT_AT),
     setTimeout(() => {
-      index.value = (index.value + 1) % TRY_SAMPLES.length
+      index.value = (index.value + 1) % SHOWCASE_SAMPLES.length
       play()
     }, NEXT_AT),
   ]
@@ -54,7 +55,11 @@ function toggle() {
 onMounted(() => {
   if (animated) play()
 })
-onBeforeUnmount(clearTimers)
+watch(mood, (value) => (showcaseMood.value = value), { immediate: true })
+onBeforeUnmount(() => {
+  clearTimers()
+  showcaseMood.value = 'idle'
+})
 </script>
 
 <template>
@@ -208,6 +213,31 @@ onBeforeUnmount(clearTimers)
 .fs-show-toggle:hover {
   background: var(--navy-soft);
   color: var(--ink);
+}
+
+/* alçak ekran (dizüstü): sayfa kaydırmadan sığsın */
+@media (min-width: 961px) and (max-height: 860px) {
+  .fs-show {
+    gap: 0.6rem;
+    padding-block: 1.1rem 0.6rem;
+  }
+
+  .fs-show-head .fs-buddy {
+    width: 7.25rem;
+    margin-top: 0;
+  }
+
+  .fs-show-title {
+    font-size: 1.7rem;
+  }
+
+  .fs-show-scene {
+    gap: 0.6rem;
+  }
+
+  .fs-show-message {
+    min-height: 11.4rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
