@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.js'
+import AuthLayout from '@/components/AuthLayout.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import tr from '@/locales/tr.js'
 
@@ -61,111 +62,104 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto py-4 py-md-8" style="max-width: 500px">
-    <RouterLink to="/" class="fs-back-link mb-4">
-      <v-icon icon="mdi-arrow-left" size="18" aria-hidden="true" />
-      <span>Tanıtım sayfasına dön</span>
-    </RouterLink>
+  <AuthLayout>
+    <h1 class="fs-section-heading mb-2" style="font-size: 2.2rem">{{ tr.nav.register }}</h1>
+    <p class="text-body-1 fs-muted mb-6">
+      Ücretsiz hesap oluşturarak mesajlarınızı güvenle kontrol edebilirsiniz.
+    </p>
 
-    <v-card class="fs-surface-card pa-6 pa-md-8">
-      <h1 class="fs-section-heading mb-2" style="font-size: 1.6rem">{{ tr.nav.register }}</h1>
-      <p class="text-body-1 fs-muted mb-6">
-        Ücretsiz hesap oluşturarak mesajlarınızı güvenle kontrol edebilirsiniz.
-      </p>
+    <ErrorBox
+      v-if="errorState"
+      :message="errorState.message"
+      :request-id="errorState.requestId"
+      :show-retry="false"
+    />
 
-      <ErrorBox
-        v-if="errorState"
-        :message="errorState.message"
-        :request-id="errorState.requestId"
-        :show-retry="false"
-      />
-
-      <v-form @submit.prevent="handleSubmit">
-        <div class="mb-4">
-          <label for="reg-fullname" class="d-block font-weight-medium mb-2">Ad Soyad</label>
-          <v-text-field
-            id="reg-fullname"
-            v-model="fullName"
-            autocomplete="name"
-            placeholder="Örn. Ayşe Demir"
-            hide-details="auto"
-            required
-          />
-        </div>
-
-        <div class="mb-4">
-          <label for="reg-email" class="d-block font-weight-medium mb-2">E-posta adresi</label>
-          <v-text-field
-            id="reg-email"
-            v-model="email"
-            type="email"
-            autocomplete="email"
-            placeholder="ornek@eposta.com"
-            hide-details="auto"
-            required
-          />
-        </div>
-
-        <div class="mb-4">
-          <label for="reg-password" class="d-block font-weight-medium mb-2">
-            Şifre (en az 8 karakter)
-          </label>
-          <v-text-field
-            id="reg-password"
-            v-model="password"
-            :type="showPassword ? 'text' : 'password'"
-            autocomplete="new-password"
-            hide-details="auto"
-            required
-          >
-            <template #append-inner>
-              <v-btn
-                variant="text"
-                size="small"
-                :aria-label="showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword"
-                @click="showPassword = !showPassword"
-              >
-                {{ showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword }}
-              </v-btn>
-            </template>
-          </v-text-field>
-        </div>
-
-        <div class="mb-6">
-          <label for="reg-password-confirm" class="d-block font-weight-medium mb-2">
-            Şifre tekrarı
-          </label>
-          <v-text-field
-            id="reg-password-confirm"
-            v-model="passwordConfirm"
-            :type="showPassword ? 'text' : 'password'"
-            autocomplete="new-password"
-            hide-details="auto"
-            required
-          />
-        </div>
-
-        <v-btn
-          type="submit"
-          color="primary"
-          block
-          size="large"
-          :loading="loading"
-          :disabled="loading"
-        >
-          {{ tr.nav.register }}
-        </v-btn>
-      </v-form>
-
-      <div class="mt-6 text-center text-body-1 fs-muted">
-        Zaten hesabınız var mı?
-        <router-link
-          :to="{ path: '/login', query: route.query }"
-          class="font-weight-bold text-primary"
-        >
-          {{ tr.nav.login }}
-        </router-link>
+    <v-form @submit.prevent="handleSubmit">
+      <div class="mb-4">
+        <label for="reg-fullname" class="d-block font-weight-medium mb-2">Ad Soyad</label>
+        <v-text-field
+          id="reg-fullname"
+          v-model="fullName"
+          autocomplete="name"
+          placeholder="Örn. Ayşe Demir"
+          hide-details="auto"
+          required
+        />
       </div>
-    </v-card>
-  </div>
+
+      <div class="mb-4">
+        <label for="reg-email" class="d-block font-weight-medium mb-2">E-posta adresi</label>
+        <v-text-field
+          id="reg-email"
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          placeholder="ornek@eposta.com"
+          hide-details="auto"
+          required
+        />
+      </div>
+
+      <div class="mb-4">
+        <label for="reg-password" class="d-block font-weight-medium mb-2">
+          Şifre (en az 8 karakter)
+        </label>
+        <v-text-field
+          id="reg-password"
+          v-model="password"
+          :type="showPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          hide-details="auto"
+          required
+        >
+          <template #append-inner>
+            <v-btn
+              variant="text"
+              size="small"
+              :aria-label="showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword"
+              @click="showPassword = !showPassword"
+            >
+              {{ showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword }}
+            </v-btn>
+          </template>
+        </v-text-field>
+      </div>
+
+      <div class="mb-6">
+        <label for="reg-password-confirm" class="d-block font-weight-medium mb-2">
+          Şifre tekrarı
+        </label>
+        <v-text-field
+          id="reg-password-confirm"
+          v-model="passwordConfirm"
+          :type="showPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          hide-details="auto"
+          required
+        />
+      </div>
+
+      <v-btn
+        type="submit"
+        color="primary"
+        block
+        size="large"
+        :loading="loading"
+        :disabled="loading"
+      >
+        {{ tr.nav.register }}
+      </v-btn>
+    </v-form>
+
+    <div class="mt-6 text-body-1 fs-muted">
+      Zaten hesabınız var mı?
+      <router-link
+        :to="{ path: '/login', query: route.query }"
+        class="font-weight-bold text-primary"
+      >
+        {{ tr.nav.login }}
+      </router-link>
+    </div>
+  </AuthLayout>
 </template>
