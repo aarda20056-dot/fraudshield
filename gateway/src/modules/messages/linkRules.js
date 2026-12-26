@@ -13,7 +13,7 @@ const BRANDS = [
   { title: 'VakıfBank', pattern: /vakifbank/, domains: ['vakifbank.com.tr'] },
   { title: 'Halkbank', pattern: /halkbank/, domains: ['halkbank.com.tr'] },
   { title: 'DenizBank', pattern: /denizbank/, domains: ['denizbank.com', 'denizbank.com.tr'] },
-  { title: 'QNB', pattern: /^qnb|finansbank/, domains: ['qnb.com.tr', 'qnb.com', 'qnbfinansbank.com', 'finansbank.com.tr'] },
+  { title: 'QNB', pattern: /^(?:qnb|finansbank)/, domains: ['qnb.com.tr', 'qnb.com', 'qnbfinansbank.com', 'finansbank.com.tr'] },
   { title: 'Kuveyt Türk', pattern: /kuveytturk/, domains: ['kuveytturk.com.tr'] },
   { title: 'Papara', pattern: /^papara(?!zz)/, domains: ['papara.com'] },
   { title: 'e-Devlet', pattern: /edevlet|turkiyegov/, domains: ['turkiye.gov.tr'] },
@@ -39,9 +39,19 @@ const SHORTENERS = [
 ];
 
 // Words scam pages put next to a brand name.
-const BAIT = /guvenli|giris|iade|odeme|onay|dogrula|kampanya|odul|hediye|destek|musteri|aidat|basvuru|kredi|kart|kargo|takip|sube|bloke|aktivasyon|guncelle|indirim|puan|cekilis|login|secure|verify|account|online|mobil/;
+const BAIT_WORDS = [
+  'guvenli', 'giris', 'iade', 'odeme', 'onay', 'dogrula', 'kampanya', 'odul', 'hediye', 'destek', 'musteri',
+  'aidat', 'basvuru', 'kredi', 'kart', 'kargo', 'takip', 'sube', 'bloke', 'aktivasyon', 'guncelle', 'indirim',
+  'puan', 'cekilis', 'login', 'secure', 'verify', 'account', 'online', 'mobil',
+];
 
-const BETTING_BRANDS = /^(mostbet|1xbet|bets10|mobilbahis|betboo|superbetin|betpas|tipobet|matbet|jojobet|holiganbet|marsbahis|onwin|sahabet|grandpashabet|betturkey|betsat|betebet|casibom|bahsegel|bahigo|betano|bet365|betwinner|melbet|22bet|parimatch|pinupcasino|vdcasino)(?=\d|-|$|giris|guncel|turk|tr|casino)/;
+const BETTING_BRANDS = [
+  'mostbet', '1xbet', 'bets10', 'mobilbahis', 'betboo', 'superbetin', 'betpas', 'tipobet', 'matbet', 'jojobet',
+  'holiganbet', 'marsbahis', 'onwin', 'sahabet', 'grandpashabet', 'betturkey', 'betsat', 'betebet', 'casibom',
+  'bahsegel', 'bahigo', 'betano', 'bet365', 'betwinner', 'melbet', '22bet', 'parimatch', 'pinupcasino', 'vdcasino',
+];
+// What may follow the brand: "mostbet123", "mostbet-giris", "mostbetguncel".
+const AFTER_BETTING_BRAND = /^(?:$|[\d-]|giris|guncel|tr|casino)/;
 const BETTING_WORDS = /casino|bahis|(^|-)poker(-|$)|(^|-)bet\d/;
 const BET_ENDING = /[a-z]{2}bet(-|$)/;
 // Ordinary words and names that end in "bet": "sohbet.example" is not a betting site.
@@ -81,32 +91,45 @@ function isOfficial(host) {
     || BRANDS.some(({ domains }) => domains.some((domain) => isUnder(host, domain)));
 }
 
-function findBrand(host) {
-  const { name, sub, ending } = splitHost(host);
+const hasBait = (label) => BAIT_WORDS.some((word) => label.includes(word));
+
+/** "strong": a scam address; "weak": the name is there but nothing else is wrong; null: no trace of the brand. */
+function imitates({ pattern, weak, domains }, { host, name, sub, ending }) {
+  // "turkiye.gov.tr.odeme.example": the official address is only the beginning of another one.
+  if (domains.some((domain) => ('.' + host).includes('.' + domain + '.'))) return 'strong';
   const own = sub ? sub + '.' + name : name;
+  if (hasBrand(own, pattern)) {
+    const rest = own.replaceAll('-', '').replace(new RegExp(pattern.source.replaceAll('^', '')), '');
+    // "ziraatbank.xyz": the bare name under an ending that is not a country's.
+    const bareName = !rest && ending.length > 2;
+    return hasBait(rest) || bareName ? 'strong' : 'weak';
+  }
+  if (hasBrand(own, weak) && hasBait(own)) return 'strong';
   // "garant1bbva": digits stand for letters, 1 for "i" or "l".
   const readings = ['i', 'l'].map((one) => replaceAll(own, { ...DIGITS, 1: one }));
-  for (const { title, pattern, weak, domains } of BRANDS) {
-    const imitation = { level: 'high', warning: `${title} adresini taklit ediyor. Bu adres ${title} resmi sitesi değil.` };
-    // "turkiye.gov.tr.odeme.example": the official address is only the beginning of another one.
-    if (domains.some((domain) => ('.' + host).includes('.' + domain + '.'))) return imitation;
-    if (hasBrand(own, pattern)) {
-      const rest = own.replace(/-/g, '').replace(new RegExp(pattern.source.replaceAll('^', ''), 'g'), '');
-      // "ziraatbank.xyz": the bare name under an ending that is not a country's.
-      const bareName = !sub && !rest && ending.length > 2;
-      return BAIT.test(rest) || bareName ? imitation
-        : { level: 'medium', warning: `Adreste ${title} adı geçiyor ama bilinen resmi adreslerinden değil.` };
-    }
-    if (hasBrand(own, weak) && BAIT.test(own)) return imitation;
-    if (/\d/.test(own) && readings.some((reading) => hasBrand(reading, pattern))) return imitation;
+  return readings.some((reading) => reading !== own && hasBrand(reading, pattern)) ? 'strong' : null;
+}
+
+function findBrand(host) {
+  const parts = { host, ...splitHost(host) };
+  for (const brand of BRANDS) {
+    const { title } = brand;
+    const match = imitates(brand, parts);
+    if (match === 'strong') return { level: 'high', warning: `${title} adresini taklit ediyor. Bu adres ${title} resmi sitesi değil.` };
+    if (match === 'weak') return { level: 'medium', warning: `Adreste ${title} adı geçiyor ama bilinen resmi adreslerinden değil.` };
   }
   return null;
 }
 
+function isBettingBrand(label) {
+  return BETTING_BRANDS.some((brand) => label.startsWith(brand) && AFTER_BETTING_BRAND.test(label.slice(brand.length)));
+}
+
 function findBetting(host) {
   const { name, sub } = splitHost(host);
-  const bare = name.replace(/\d+$/, '');
-  if ([name, ...sub.split('.')].some((label) => BETTING_BRANDS.test(label))) {
+  // "yenibet77" is read as "yenibet"; a host label has at most 63 characters.
+  const bare = name.replace(/(?<!\d)\d+$/, '');
+  if ([name, ...sub.split('.')].some(isBettingBrand)) {
     return { level: 'high', warning: 'Bahis veya kumar sitesi. İzinsiz bahis siteleri yasa dışıdır; para ve kart bilgisi vermeyin.' };
   }
   if (BETTING_WORDS.test(name) || (BET_ENDING.test(bare) && !BET_WORDS.test(bare))) {

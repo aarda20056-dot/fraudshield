@@ -16,7 +16,7 @@ const linkify = new LinkifyIt({ fuzzyLink: true }).tlds(BARE_TLDS, true);
 
 // "http://site.com/odeme'den": the suffix after the apostrophe is Turkish grammar, not part of the address.
 // A suffix always has a vowel, so "/McDonald's" stays whole.
-const TURKISH_SUFFIX = /['’](?=\p{L}*[aeıioöuü])\p{L}{1,6}$/iu;
+const TURKISH_SUFFIX = /['’](?=\p{L}*[aeıioöuüAEIİOÖUÜ])\p{L}{1,6}$/u;
 
 function isAddress({ schema, raw }) {
   if (schema) return /^https?:$/i.test(schema);
@@ -31,8 +31,8 @@ function wholeUrl({ url, index }, text) {
   const start = text.slice(index).match(USER_PART)?.[0];
   if (!start) return url;
   const rest = text.slice(index + start.length);
-  const target = linkify.matchAtStart('http://' + rest);
-  return target ? start + target.url.slice('http://'.length) : url;
+  const target = linkify.matchAtStart('https://' + rest);
+  return target ? start + target.url.slice('https://'.length) : url;
 }
 
 function findUrls(text) {
@@ -60,7 +60,9 @@ export function categoryFor(triggers) {
 export function combineRisk(prediction, links, thresholds, findings = []) {
   const has = (level) => findings.some((finding) => finding?.level === level);
   const malicious = links.some((link) => link.verdict === 'malicious');
-  const floor = malicious || has('high') ? thresholds.high : has('medium') ? thresholds.medium : 0;
+  let floor = 0;
+  if (has('medium')) floor = thresholds.medium;
+  if (malicious || has('high')) floor = thresholds.high;
   const riskScore = Math.max(prediction.riskScore, floor);
   return {
     label: prediction.label,
