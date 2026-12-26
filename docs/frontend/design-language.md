@@ -67,3 +67,14 @@ Nane vurgu (`#c2eae0` koyu / `#0e6b5a` açık) nadir ve bilinçli kullanılmalı
 
 - **Kullan:** Birincil eylem düğmesi (CTA), etkin gezinme/sekme göstergesi, klavye odak halkası (`:focus-visible`), seçili giriş kenarlığı.
 - **Kullanma:** Büyük kart zeminleri, gövde metni, dekoratif kenarlıklar, risk seviyesi bildirimleri (risk seviyeleri yalnızca yeşil/sarı/kırmızı renklerle gösterilir).
+
+## 7. Panel yerleşimi
+
+Panel, tanıtım sayfasının görünümünü sürdürür (`K5-15`):
+
+- **Üst menü:** Geniş ekranda gezinme üst çubuktadır, yönetici sayfaları "Yönetici" listesindedir. 960 px'in altında çekmece ve alt gezinme açılır. Büyük yazı kipinde bu eşik yazı boyuyla birlikte büyür.
+- **Arka plan:** `PanelBackdrop.vue` kenardaki nane ışığı (`--glow`) ve durağan ışık halkalarını çizer. Halkalar metnin arkasından geçmez: Mesaj Kontrol'de başlığı çevreler, diğer sayfalarda sağ kenardadır.
+- **Mesaj Kontrol:** Form ve sonuç yan yanadır. Sonuç alanı boşken örnek mesajlar, beklerken kontrol adımları görünür. Dar ekranda sonuç formun altına iner ve ekran oraya kayar.
+- **Başlıklar:** `400` ağırlıkta, büyük ve sıkı aralıklıdır. `PageHeader` içindeki `tail` başlığın soluk devamıdır. Başlığın üstüne küçük etiket konmaz.
+- **Listeler:** Kart yığını yerine tek çerçeve içinde satırlar (`.fs-rows`). Bilgi notu `.fs-note`, ayar satırı `.fs-setting` sınıfını kullanır.
+- **İhbar et:** Orta ve yüksek riskte kırmızı dolu, düşük riskte çerçeveli düğmedir.

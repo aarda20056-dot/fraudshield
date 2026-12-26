@@ -167,7 +167,7 @@ Tanıtım sayfası (`K3-13`) ve Vuetify uygulama paneli **tek bir ortak tasarım
 
 Her ekran için **Masaüstü (`1280 px`)** ve **Mobil (`360 px`)** düşük sadakatli tel kafesler hazırlanmıştır:
 
-1. [01-auth-and-shell.svg](wireframes/01-auth-and-shell.svg) — `AppLayout` (üst çubukta `ModeIndicator` ve `NotificationBell`, masaüstü yan menü, mobil alt gezinme), `/login`, `/register`, `/403`, `404`
+1. [01-auth-and-shell.svg](wireframes/01-auth-and-shell.svg) — `AppLayout` (üst çubukta `ModeIndicator` ve `NotificationBell`, masaüstü üst menü, mobil alt gezinme), `/login`, `/register`, `/403`, `404`
 2. [02-analyze-states.svg](wireframes/02-analyze-states.svg) — `/analyze` dört ayrı durum: **(a)** Boş form, **(b)** Yükleniyor (`Mesajınız inceleniyor…`), **(c)** Sonuç (`RiskIndicator`, `HighlightedText`, `LinkResultList`, `ResultCard`, açılır `TechnicalDetailPanel`), **(d)** Hata (`503 ML_UNAVAILABLE`)
 3. [03-history-and-complaints.svg](wireframes/03-history-and-complaints.svg) — `/history` (filtreler + sayfalama + mobilde kart listesi), `/history/:id`, `/complaints` (simülasyon notu + `failed` satırında "Tekrar gönder"), `/complaints/:id` (`statusHistory[]` zaman çizelgesi + `TechnicalDetailPanel` içinde `complaintNo` ve `rawSoapEnvelope`)
 4. [04-family-notifications-settings.svg](wireframes/04-family-notifications-settings.svg) — `/family` (`protected` üye/davet yönetimi + `guardian` "Yakınlarımın Uyarıları"), `/family/invites/:token`, `/notifications`, `/settings` (5 bölüm + büyük yazı anahtarı)
@@ -185,7 +185,7 @@ Her ekran için **Masaüstü (`1280 px`)** ve **Mobil (`360 px`)** düşük sada
 
 ### `ORT-02` Sözleşme Toplantısı — 15 Dakikalık K5 Sunum Akışı
 
-1. **0–3 dk:** 18 rota ve `AppLayout` yapısı (masaüstü yan menü + mobil alt gezinme + `ModeIndicator` + `NotificationBell`).
+1. **0–3 dk:** 18 rota ve `AppLayout` yapısı (masaüstü üst menü + mobil alt gezinme + `ModeIndicator` + `NotificationBell`).
 2. **3–7 dk:** 35 ucun ekranlara ters eşlemesi ve eksik/fazla uç olmadığının teyidi (`gateway.yaml` ile satır satır kontrol).
 3. **7–11 dk:** `/analyze` 4 durum + `ResultCard` / `HighlightedText` / `LinkResultList` / `TechnicalDetailPanel` (analiz + SOAP zarfı) + `/family` üyelik rolü (`protected` vs `guardian`) ayrımı.
 4. **11–15 dk:** Yaşlı dostu tema (18 px, 48 px dokunma hedefi, ≥ 4,5:1 kontrast), `src/locales/tr.js` Türkçe enum karşılıkları ve `1. İşletme alanı` katman satırının onayı.
