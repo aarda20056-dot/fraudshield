@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { canAnimate } from '@/composables/motion.js'
 import tr from '@/locales/tr.js'
 
 const RING_LENGTH = 264
@@ -23,6 +24,31 @@ const normalizedLevel = computed(() =>
 )
 const clampedScore = computed(() => Math.min(100, Math.max(0, Number(props.riskScore) || 0)))
 const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.value) / 100)
+
+// Halka çizilirken puan da sayar. Ekran okuyucu yalnız son puanı görür.
+const shownScore = ref(props.riskScore)
+const COUNT_MS = 1100
+let frame = 0
+
+function countUp() {
+  cancelAnimationFrame(frame)
+  if (props.compact || !canAnimate()) {
+    shownScore.value = props.riskScore
+    return
+  }
+  const start = performance.now()
+  const step = (now) => {
+    const progress = Math.min(1, Math.max(0, (now - start) / COUNT_MS))
+    shownScore.value = Math.round(props.riskScore * (1 - (1 - progress) ** 4))
+    if (progress < 1) frame = requestAnimationFrame(step)
+  }
+  shownScore.value = 0
+  frame = requestAnimationFrame(step)
+}
+
+onMounted(countUp)
+watch(() => props.riskScore, countUp)
+onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
@@ -56,8 +82,9 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
           />
         </svg>
         <div class="fs-risk-ring-label">
-          <span class="fs-risk-score-num">{{ riskScore }}</span>
-          <small>{{ ' / 100' }}</small>
+          <span class="d-sr-only">{{ riskScore }} / 100</span>
+          <span class="fs-risk-score-num" aria-hidden="true">{{ shownScore }}</span>
+          <small aria-hidden="true">/ 100</small>
         </div>
       </div>
 
@@ -243,5 +270,79 @@ const ringOffset = computed(() => RING_LENGTH - (RING_LENGTH * clampedScore.valu
   color: var(--ink-2);
   font-size: var(--fs-5);
   line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fs-risk-banner {
+    animation: fs-banner-in 0.6s var(--ease) backwards;
+  }
+
+  .fs-risk-ring-val {
+    animation: fs-ring-draw 1.1s var(--ease) backwards;
+  }
+
+  .fs-risk-edge {
+    animation: fs-edge-draw 1.1s var(--ease) backwards;
+  }
+
+  .fs-risk-level .v-icon {
+    animation: fs-stamp 0.55s var(--ease) 0.35s backwards;
+  }
+
+  .fs-risk-level,
+  .fs-risk-sentence {
+    animation: fs-sharpen 0.7s var(--ease) 0.12s backwards;
+  }
+
+  .fs-risk-sentence {
+    animation-delay: 0.24s;
+  }
+
+  .fs-risk--high .fs-risk-ring::after {
+    content: '';
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    border: 2px solid var(--lv);
+    opacity: 0;
+    animation: fs-alarm 1s var(--ease) 0.95s 2;
+  }
+}
+
+@keyframes fs-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+
+@keyframes fs-ring-draw {
+  from {
+    stroke-dashoffset: 264;
+  }
+}
+
+@keyframes fs-edge-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes fs-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-12deg);
+  }
+}
+
+@keyframes fs-alarm {
+  from {
+    opacity: 0.8;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
 }
 </style>

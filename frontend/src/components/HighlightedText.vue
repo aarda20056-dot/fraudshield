@@ -5,6 +5,8 @@ import tr from '@/locales/tr.js'
 const props = defineProps({
   text: { type: String, required: true },
   triggers: { type: Array, default: () => [] },
+  /** Yalnız mesaj balonu: başlık ve tür etiketi yazılmaz. */
+  plain: { type: Boolean, default: false },
 })
 
 function buildLowerIndexMap(source) {
@@ -122,12 +124,14 @@ function categoryLabel(slug) {
 
 <template>
   <div>
-    <h3 class="fs-part-title">{{ hasMarks ? 'Takıldığımız yerler' : 'Kontrol edilen mesaj' }}</h3>
+    <h3 v-if="!plain" class="fs-part-title">
+      {{ hasMarks ? 'Takıldığımız yerler' : 'Kontrol edilen mesaj' }}
+    </h3>
     <p class="fs-highlight-text fs-highlight-box mb-0">
       <template v-for="(seg, idx) in segments" :key="idx">
-        <mark v-if="seg.highlighted" class="fs-mark">
+        <mark v-if="seg.highlighted" class="fs-mark" :style="{ '--i': idx }">
           {{ seg.text }}
-          <span v-if="seg.categories.length" class="fs-mark-cat">
+          <span v-if="!plain && seg.categories.length" class="fs-mark-cat">
             ({{ seg.categories.map(categoryLabel).join(', ') }})
           </span>
         </mark>
@@ -167,5 +171,21 @@ function categoryLabel(slug) {
   font-size: 0.78em;
   font-weight: 400;
   opacity: 0.9;
+}
+
+/* işaretler soldan sağa, fosforlu kalemle çizilir gibi sırayla gelir */
+@media (prefers-reduced-motion: no-preference) {
+  .fs-mark {
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%;
+    animation: fs-marker 0.55s var(--ease) backwards;
+    animation-delay: calc(0.45s + var(--i) * 0.13s);
+  }
+}
+
+@keyframes fs-marker {
+  from {
+    background-size: 0 100%;
+    color: var(--ink);
+  }
 }
 </style>

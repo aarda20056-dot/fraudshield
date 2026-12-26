@@ -381,4 +381,31 @@ async function sendWrongFeedback() {
 .fs-dialog-actions {
   border-top: 1px solid var(--rule);
 }
+
+/* karar önce gelir, ayrıntılar sırayla ardından */
+@media (prefers-reduced-motion: no-preference) {
+  .fs-result-card > :nth-child(n + 3) {
+    animation: fs-rise 0.6s var(--ease) backwards;
+  }
+
+  .fs-result-card > :nth-child(3) {
+    animation-delay: 0.22s;
+  }
+
+  .fs-result-card > :nth-child(4) {
+    animation-delay: 0.34s;
+  }
+
+  .fs-result-card > :nth-child(5) {
+    animation-delay: 0.46s;
+  }
+
+  .fs-result-card > :nth-child(n + 6) {
+    animation-delay: 0.58s;
+  }
+
+  .fs-trigger-chip {
+    animation: fs-rise 0.5s var(--ease) 0.95s backwards;
+  }
+}
 </style>

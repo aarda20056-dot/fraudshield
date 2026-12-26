@@ -3,6 +3,7 @@ import { computed, nextTick, ref } from 'vue'
 import { useAnalysisStore } from '@/stores/analysis.js'
 import ErrorBox from '@/components/ErrorBox.vue'
 import ResultCard from '@/components/ResultCard.vue'
+import ShieldBuddy from '@/components/ShieldBuddy.vue'
 import TechnicalDetailPanel from '@/components/TechnicalDetailPanel.vue'
 import ComplaintConfirmDialog from '@/components/ComplaintConfirmDialog.vue'
 import { TRY_SAMPLES } from '@/components/landing/landingSamples.js'
@@ -22,7 +23,6 @@ const channelOptions = [
   { title: tr.channels.whatsapp, value: 'whatsapp', icon: 'mdi-whatsapp' },
   { title: tr.channels.email, value: 'email', icon: 'mdi-email-outline' },
 ]
-const channelIcon = Object.fromEntries(channelOptions.map((option) => [option.value, option.icon]))
 const outcome = ref(null)
 const form = ref(null)
 
@@ -113,7 +113,10 @@ function handleReport() {
 <template>
   <div>
     <header class="fs-ask">
-      <h1>Tıklamadan önce <em>buraya yapıştırın.</em></h1>
+      <h1>
+        <span>Tıklamadan</span> <span>önce</span>{{ ' ' }}
+        <em><span>buraya</span> <span>yapıştırın.</span></em>
+      </h1>
       <p>
         Şüphelendiğiniz SMS, WhatsApp veya <span class="text-no-wrap">e-posta</span> mesajının
         riskini birlikte kontrol edelim.
@@ -153,17 +156,19 @@ function handleReport() {
             {{ clipboardHint }}
           </v-alert>
 
-          <v-textarea
-            id="analyze-text"
-            v-model="text"
-            rows="5"
-            :maxlength="2000"
-            counter="2000"
-            placeholder="Örn: Sayın müşterimiz, hesabınız bloke edilmiştir. Şifrenizi doğrulamak için..."
-            :disabled="analysisStore.loading"
-            :error-messages="validationError ? [validationError] : []"
-            class="fs-bubble"
-          />
+          <div class="fs-scan" :class="{ 'fs-scan--on': analysisStore.loading }">
+            <v-textarea
+              id="analyze-text"
+              v-model="text"
+              rows="5"
+              :maxlength="2000"
+              counter="2000"
+              placeholder="Örn: Sayın müşterimiz, hesabınız bloke edilmiştir. Şifrenizi doğrulamak için..."
+              :disabled="analysisStore.loading"
+              :error-messages="validationError ? [validationError] : []"
+              class="fs-bubble"
+            />
+          </div>
         </div>
 
         <div>
@@ -206,6 +211,7 @@ function handleReport() {
         </div>
 
         <div v-if="analysisStore.loading" class="fs-wait" data-testid="analysis-progress">
+          <ShieldBuddy mood="reading" />
           <h2 class="fs-section-heading">Mesajınızı okuyoruz</h2>
           <ul>
             <li v-for="(label, key, index) in tr.steps" :key="key" :style="{ '--i': index }">
@@ -246,28 +252,27 @@ function handleReport() {
         </template>
 
         <div v-else class="fs-idle">
+          <div class="fs-welcome">
+            <svg class="fs-gauge" viewBox="0 0 240 132" aria-hidden="true">
+              <path class="fs-gauge-low" d="M20 120A100 100 0 0 1 66.4 35.6" />
+              <path class="fs-gauge-medium" d="M75.8 30.3A100 100 0 0 1 164.2 30.3" />
+              <path class="fs-gauge-high" d="M173.6 35.6A100 100 0 0 1 220 120" />
+            </svg>
+            <ShieldBuddy />
+          </div>
           <h2 class="fs-section-heading">Sonuç burada görünecek</h2>
           <p class="fs-muted">
-            Risk puanını, takıldığımız ifadeleri ve ne yapmanız gerektiğini gösteririz. Elinizde
-            mesaj yoksa bir örnekle deneyin.
+            Mesajı kutuya yapıştırıp “{{ tr.buttons.checkMessage }}” düğmesine basın. Ne kadar
+            riskli olduğunu ve ne yapmanız gerektiğini söyleyelim.
           </p>
-          <div class="fs-rows">
-            <button
-              v-for="sample in TRY_SAMPLES"
-              :key="sample.key"
-              type="button"
-              class="fs-sample"
-              data-testid="analyze-sample"
-              @click="useSample(sample)"
-            >
-              <v-icon :icon="channelIcon[sample.channel]" size="20" aria-hidden="true" />
-              <span>
-                <b>{{ sample.title }}</b>
-                <small>{{ sample.text }}</small>
-              </span>
-              <v-icon icon="mdi-arrow-left" size="18" aria-hidden="true" />
-            </button>
-          </div>
+          <v-btn
+            variant="outlined"
+            rounded="sm"
+            data-testid="analyze-sample"
+            @click="useSample(TRY_SAMPLES[0])"
+          >
+            Örnek bir mesajla dene
+          </v-btn>
         </div>
       </section>
     </div>
@@ -417,87 +422,71 @@ function handleReport() {
 .fs-idle {
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
   height: 100%;
+  padding-block: 1.5rem;
+  text-align: center;
 }
 
 .fs-idle p {
-  margin: 0.5rem 0 1.5rem;
-  max-width: 34rem;
+  margin: 0.6rem 0 1.6rem;
+  max-width: 27rem;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
-.fs-sample {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
+.fs-welcome {
+  position: relative;
+  width: min(19rem, 88%);
+  margin-bottom: 1.5rem;
+}
+
+.fs-welcome .fs-buddy {
+  width: 74%;
+  margin: -58% auto 0;
+}
+
+.fs-gauge {
+  display: block;
   width: 100%;
-  min-height: 72px;
-  padding: 0.75rem 1.1rem;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--t-fast) var(--ease-ui);
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
 }
 
-.fs-sample + .fs-sample {
-  border-top: 1px solid var(--rule);
+.fs-gauge-low {
+  stroke: var(--green-700);
 }
 
-.fs-sample > .v-icon {
-  color: var(--ink-3);
+.fs-gauge-medium {
+  stroke: var(--amber-700);
 }
 
-.fs-sample > .v-icon:first-child {
-  color: var(--navy);
-}
-
-.fs-sample > .v-icon:last-child {
-  transition: transform 0.2s var(--ease);
-}
-
-.fs-sample:hover {
-  background: var(--navy-soft);
-}
-
-.fs-sample:hover > .v-icon:last-child {
-  transform: translateX(-4px);
-  color: var(--navy);
-}
-
-.fs-sample:focus-visible {
-  outline-offset: -3px;
-}
-
-.fs-sample b {
-  display: block;
-  font-weight: 500;
-}
-
-.fs-sample small {
-  display: block;
-  overflow: hidden;
-  color: var(--ink-3);
-  font-size: var(--fs-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.fs-gauge-high {
+  stroke: var(--red-700);
 }
 
 .fs-wait {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 0.9rem;
   height: 100%;
+}
+
+.fs-wait .fs-buddy {
+  width: 8rem;
+  margin-inline: auto;
+}
+
+.fs-wait h2 {
+  text-align: center;
 }
 
 .fs-wait ul {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.45rem;
   padding: 0;
   list-style: none;
 }
@@ -506,7 +495,7 @@ function handleReport() {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  min-height: 52px;
+  min-height: 46px;
   padding: 0 1.1rem;
   border-radius: var(--r-lg);
   box-shadow: var(--ring);
@@ -517,8 +506,111 @@ function handleReport() {
   width: 0.6rem;
   height: 0.6rem;
   background: var(--navy);
-  animation: fs-wait 1.5s var(--ease-ui) infinite;
-  animation-delay: calc(var(--i) * 0.18s);
+}
+
+.fs-scan {
+  position: relative;
+}
+
+.fs-ask h1 span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fs-ask h1 span {
+    animation: fs-sharpen 0.9s var(--ease) backwards;
+  }
+
+  .fs-ask h1 span:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .fs-ask h1 em span {
+    animation-delay: 0.16s;
+  }
+
+  .fs-ask h1 em span:last-child {
+    animation-delay: 0.24s;
+  }
+
+  .fs-ask p {
+    animation: fs-sharpen 0.8s var(--ease) 0.3s backwards;
+  }
+
+  .fs-stage {
+    animation: fs-rise 0.8s var(--ease) 0.18s backwards;
+  }
+
+  .fs-gauge path {
+    stroke-dasharray: 110;
+    animation:
+      fs-gauge-draw 0.8s var(--ease) backwards,
+      fs-gauge-glow 4.5s var(--ease-ui) 1.6s infinite;
+  }
+
+  .fs-gauge-low {
+    animation-delay: 0.45s, 1.6s;
+  }
+
+  .fs-gauge path.fs-gauge-medium {
+    animation-delay: 0.6s, 2.1s;
+  }
+
+  .fs-gauge path.fs-gauge-high {
+    animation-delay: 0.75s, 2.6s;
+  }
+
+  .fs-wait li {
+    position: relative;
+    overflow: hidden;
+    animation: fs-rise 0.4s var(--ease) backwards;
+    animation-delay: calc(var(--i) * 0.05s);
+  }
+
+  .fs-wait li::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--navy-soft), transparent);
+    transform: translateX(-100%);
+    animation: fs-sweep 1.3s var(--ease-ui) infinite;
+    animation-delay: calc(var(--i) * 0.14s);
+  }
+
+  .fs-wait i {
+    animation: fs-wait 1.3s var(--ease-ui) infinite;
+    animation-delay: calc(var(--i) * 0.14s);
+  }
+
+  /* okuma ışığı mesajın üstünden geçer */
+  .fs-scan--on::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 1.5rem;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--navy-soft) 90%, var(--navy) 98%, transparent) 0
+      0 / 100% 45% no-repeat;
+    animation: fs-beam 1.1s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes fs-gauge-draw {
+  from {
+    stroke-dashoffset: 110;
+    stroke-opacity: 0;
+  }
+}
+
+@keyframes fs-gauge-glow {
+  0%,
+  45%,
+  100% {
+    stroke-opacity: 1;
+  }
+
+  20% {
+    stroke-opacity: 0.35;
+  }
 }
 
 @keyframes fs-wait {
@@ -533,6 +625,23 @@ function handleReport() {
   }
 }
 
+@keyframes fs-sweep {
+  70%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fs-beam {
+  from {
+    background-position: 0 -40%;
+  }
+
+  to {
+    background-position: 0 125%;
+  }
+}
+
 @media (max-width: 960px) {
   .fs-stage {
     grid-template-columns: minmax(0, 1fr);
@@ -541,10 +650,6 @@ function handleReport() {
   .fs-stage-in {
     position: static;
     scroll-margin-top: 5rem;
-  }
-
-  .fs-sample > .v-icon:last-child {
-    rotate: 90deg;
   }
 
   .fs-stage-out {
