@@ -87,4 +87,21 @@ defineProps({
     font-size: 1.85rem;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fs-page-title,
+  .fs-page-title em,
+  .fs-page-subtitle {
+    animation: fs-sharpen 0.7s var(--ease) backwards;
+  }
+
+  .fs-page-title em {
+    display: inline-block;
+    animation-delay: 0.14s;
+  }
+
+  .fs-page-subtitle {
+    animation-delay: 0.2s;
+  }
+}
 </style>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.js'
@@ -67,6 +67,38 @@ const mobilePrimaryItems = computed(() => [
 
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 
+const isAnalyze = computed(() => route.path === '/analyze')
+const outcomeLevel = computed(() => (isAnalyze.value && analysisStore.result?.riskLevel) || '')
+
+const buddyMood = computed(() =>
+  isAnalyze.value && analysisStore.loading ? 'reading' : outcomeLevel.value || 'idle'
+)
+
+// Etkin sayfanın altındaki çizgi, menüde bir öğeden diğerine kayar.
+const nav = ref(null)
+const marker = ref({ x: 0, width: 0 })
+let navResize
+
+async function placeMarker() {
+  await nextTick()
+  const link = nav.value?.querySelector('.router-link-active')
+  marker.value = link
+    ? { x: link.offsetLeft, width: link.offsetWidth }
+    : { x: marker.value.x, width: 0 }
+}
+
+watch(() => route.path, placeMarker)
+watch(nav, (el, previous) => {
+  if (previous) navResize?.unobserve(previous)
+  if (el) navResize?.observe(el)
+})
+onMounted(() => {
+  navResize = new ResizeObserver(placeMarker)
+  if (nav.value) navResize.observe(nav.value)
+  void placeMarker()
+})
+onBeforeUnmount(() => navResize?.disconnect())
+
 function toggleLargeText() {
   settingsStore.setLargeText(!settingsStore.largeText)
 }
@@ -100,9 +132,9 @@ async function handleLogout() {
           class="tap-target fs-topbar-icon-btn"
           @click="drawerOpen = !drawerOpen"
         />
-        <BrandMark to="/analyze" :compact="hasTopNav && !isRoomy" />
+        <BrandMark to="/analyze" :compact="hasTopNav && !isRoomy" :mood="buddyMood" />
 
-        <nav v-if="hasTopNav" class="fs-topnav" aria-label="Ana menü">
+        <nav v-if="hasTopNav" ref="nav" class="fs-topnav" aria-label="Ana menü">
           <RouterLink
             v-for="item in topNavItems"
             :key="item.to"
@@ -137,6 +169,12 @@ async function handleLogout() {
               />
             </v-list>
           </v-menu>
+
+          <i
+            class="fs-topnav-marker"
+            aria-hidden="true"
+            :style="{ transform: `translateX(${marker.x}px) scaleX(${marker.width})` }"
+          />
         </nav>
 
         <slot name="topbar" />
@@ -229,7 +267,11 @@ async function handleLogout() {
     </v-navigation-drawer>
 
     <v-main class="fs-main">
-      <PanelBackdrop :side="route.path !== '/analyze'" />
+      <PanelBackdrop
+        :side="!isAnalyze"
+        :busy="isAnalyze && analysisStore.loading"
+        :level="outcomeLevel"
+      />
       <v-container class="fs-page">
         <slot />
       </v-container>
@@ -291,6 +333,7 @@ async function handleLogout() {
 }
 
 .fs-topnav {
+  position: relative;
   display: flex;
   align-items: stretch;
   align-self: stretch;
@@ -318,24 +361,20 @@ async function handleLogout() {
   color: var(--navy);
 }
 
-.fs-topnav-link::after {
-  content: '';
+.fs-topnav-marker {
   position: absolute;
-  inset: auto 0 0;
+  left: 0;
+  bottom: 0;
+  width: 1px;
   height: 2px;
   background: var(--navy);
-  transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.24s var(--ease);
+  transition: transform 0.45s var(--ease);
 }
 
 .fs-topnav-link.router-link-active {
   color: var(--ink);
   font-weight: 500;
-}
-
-.fs-topnav-link.router-link-active::after {
-  transform: none;
 }
 
 .fs-font-btn {

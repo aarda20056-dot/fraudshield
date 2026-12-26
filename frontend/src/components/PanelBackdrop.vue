@@ -1,39 +1,63 @@
-<!-- Tanıtım sayfasının ışık halkaları: sayfa başlığının arkasında, durağan ve yalnız süs. -->
+<!-- Tanıtım sayfasının ışık halkaları: sayfa başlığının arkasında, yalnız süs.
+     Mesaj kontrol edilirken hızlanır, sonuç gelince risk rengini alır. -->
 <script setup>
-defineProps({
+import { ref, watch } from 'vue'
+
+const props = defineProps({
   /** Halkaları sağ kenara alır; sola yaslı sayfa başlıklarının üstünden çizgi geçmez. */
   side: { type: Boolean, default: false },
+  busy: { type: Boolean, default: false },
+  /** low | medium | high; boşsa nane */
+  level: { type: String, default: '' },
 })
 
-const RINGS = [
-  { r: 300, dash: '210 1675', turn: 214, o: 0.5 },
-  { r: 312, dash: '420 1540', turn: 196, o: 0.28 },
-  { r: 326, dash: '140 1908', turn: 262, o: 0.7 },
-  { r: 344, dash: '560 1601', turn: 226, o: 0.2 },
-  { r: 366, dash: '260 2040', turn: 288, o: 0.36 },
-  { r: 392, dash: '760 1703', turn: 208, o: 0.13 },
+const LAYERS = [
+  [
+    { r: 300, dash: '210 1675', turn: 214, o: 0.55 },
+    { r: 326, dash: '140 1908', turn: 262, o: 0.75 },
+    { r: 366, dash: '260 2040', turn: 60, o: 0.4 },
+  ],
+  [
+    { r: 312, dash: '420 1540', turn: 196, o: 0.32 },
+    { r: 344, dash: '560 1601', turn: 20, o: 0.24 },
+    { r: 392, dash: '760 1703', turn: 208, o: 0.16 },
+  ],
 ]
+
+const layers = ref([])
+
+watch(
+  () => props.busy,
+  (busy) => {
+    for (const svg of layers.value) {
+      for (const spin of svg.getAnimations?.() ?? []) spin.updatePlaybackRate(busy ? 16 : 1)
+    }
+  }
+)
 </script>
 
 <template>
-  <div class="fs-backdrop" aria-hidden="true">
-    <svg viewBox="0 0 800 800" :class="{ side }">
-      <circle
-        v-for="ring in RINGS"
-        :key="ring.r"
-        cx="400"
-        cy="400"
-        :r="ring.r"
-        :stroke-dasharray="ring.dash"
-        :stroke-opacity="ring.o"
-        :transform="`rotate(${ring.turn} 400 400)`"
-      />
-    </svg>
+  <div class="fs-backdrop" :class="level && `fs-lit fs-lit--${level}`" aria-hidden="true">
+    <div class="fs-rings" :class="{ side }">
+      <svg v-for="(rings, index) in LAYERS" :key="index" ref="layers" viewBox="0 0 800 800">
+        <circle
+          v-for="ring in rings"
+          :key="ring.r"
+          cx="400"
+          cy="400"
+          :r="ring.r"
+          :stroke-dasharray="ring.dash"
+          :stroke-opacity="ring.o"
+          :transform="`rotate(${ring.turn} 400 400)`"
+        />
+      </svg>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .fs-backdrop {
+  --lit: var(--navy);
   position: absolute;
   inset: 0 0 auto;
   height: 46rem;
@@ -46,26 +70,90 @@ const RINGS = [
   mask-image: linear-gradient(#000 45%, transparent);
 }
 
-.fs-backdrop svg {
+.fs-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    46% 60% at 100% 40%,
+    color-mix(in srgb, var(--lit) 20%, transparent),
+    transparent 75%
+  );
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+
+.fs-lit::before {
+  opacity: 1;
+}
+
+.fs-lit--high {
+  --lit: var(--red-700);
+}
+
+.fs-lit--medium {
+  --lit: var(--amber-700);
+}
+
+.fs-lit--low {
+  --lit: var(--green-700);
+}
+
+.fs-rings {
   position: absolute;
   left: 50%;
   top: 0;
   width: max(84rem, 118vw);
+  aspect-ratio: 1;
   transform: translate(-50%, -13%);
-  fill: none;
-  stroke: var(--navy);
-  stroke-width: 0.8;
   opacity: 0.55;
 }
 
-.fs-backdrop svg.side {
+.fs-rings svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--lit);
+  stroke-width: 0.8;
+  transition: stroke 0.9s var(--ease);
+}
+
+.fs-rings.side {
   left: 108%;
   mask-image: linear-gradient(#000 21%, transparent 28%);
 }
 
 @media (max-width: 960px) {
-  .fs-backdrop svg.side {
+  .fs-rings.side {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fs-rings {
+    animation: fs-rings-in 1.8s var(--ease) backwards;
+  }
+
+  .fs-rings svg {
+    animation: fs-orbit 130s linear infinite;
+  }
+
+  .fs-rings svg:last-child {
+    animation-duration: 190s;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes fs-orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes fs-rings-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -13%) scale(1.06) rotate(-14deg);
   }
 }
 </style>

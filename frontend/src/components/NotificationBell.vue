@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useNotificationsStore } from '@/stores/notifications.js'
 import tr from '@/locales/tr.js'
 
@@ -11,6 +11,12 @@ const ariaLabel = computed(() =>
     ? `${tr.nav.notifications} (${unreadCount.value} okunmamış)`
     : tr.nav.notifications
 )
+
+// Yeni bildirim gelince zil bir kez sallanır.
+const swinging = ref(false)
+watch(unreadCount, (now, before) => {
+  if (now > before) swinging.value = true
+})
 
 onMounted(() => {
   notificationsStore.startPolling()
@@ -37,7 +43,12 @@ onUnmounted(() => {
       offset-x="-3"
       offset-y="-3"
     >
-      <v-icon icon="mdi-bell-outline" size="22" />
+      <v-icon
+        icon="mdi-bell-outline"
+        size="22"
+        :class="{ 'fs-bell-swing': swinging }"
+        @animationend="swinging = false"
+      />
     </v-badge>
   </v-btn>
 </template>
