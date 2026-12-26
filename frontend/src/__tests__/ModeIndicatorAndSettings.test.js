@@ -26,6 +26,10 @@ import ModeIndicator from '@/components/ModeIndicator.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import AdminSettingsView from '@/views/AdminSettingsView.vue'
 import AdminFeedbackView from '@/views/AdminFeedbackView.vue'
+import SummaryTiles from '@/components/charts/SummaryTiles.vue'
+import WeeklyByCategoryChart from '@/components/charts/WeeklyByCategoryChart.vue'
+import TopReportedNumbersChart from '@/components/charts/TopReportedNumbersChart.vue'
+import MaliciousDomainsChart from '@/components/charts/MaliciousDomainsChart.vue'
 import tr from '@/locales/tr.js'
 
 const server = setupServer(
@@ -332,5 +336,38 @@ describe('K5-12 ModeIndicator, SettingsView, and Admin views unit tests', () => 
       expect(wrapper.text()).toContain('Geri bildirim onaylandı')
     })
     expect(mockState.adminFeedback.find((f) => f.id === targetFeedback.id)?.status).toBe('approved')
+  })
+
+  it('chart components display exact pipeline names in their Kaynak attribution line (#58)', () => {
+    const cases = [
+      [SummaryTiles, 'daily_stats', 'summaryPipeline', 'GET /stats/summary'],
+      [
+        WeeklyByCategoryChart,
+        'risk_events',
+        'weeklyByCategoryPipeline',
+        'GET /stats/weekly-by-category',
+      ],
+      [
+        TopReportedNumbersChart,
+        'reported_numbers',
+        'topReportedNumbersPipeline',
+        'GET /stats/top-reported-numbers',
+      ],
+      [
+        MaliciousDomainsChart,
+        'messages.links[]',
+        'maliciousDomainsPipeline',
+        'GET /stats/malicious-domains',
+      ],
+    ]
+
+    for (const [Component, collection, pipeline, endpoint] of cases) {
+      const wrapper = mountTracked(Component, { props: { data: null } })
+      const text = wrapper.text()
+      expect(text).toContain('Kaynak:')
+      expect(text).toContain(collection)
+      expect(text).toContain(pipeline)
+      expect(text).toContain(endpoint)
+    }
   })
 })

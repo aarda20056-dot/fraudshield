@@ -108,7 +108,7 @@ const chartOptions = computed(() =>
     </template>
 
     <div class="font-mono text-caption fs-muted mt-3">
-      Kaynak: <code>risk_events</code> → haftalık kategori kümeleme →
+      Kaynak: <code>risk_events</code> → <code>weeklyByCategoryPipeline</code> →
       <code>GET /stats/weekly-by-category</code>
     </div>
   </v-card>

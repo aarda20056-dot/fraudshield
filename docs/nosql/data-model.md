@@ -14,7 +14,7 @@ Bu belge, ortak sözlüğün (`docs/decisions.md`) MongoDB girdisidir. Kesin kay
 |---|---|---|---|---|
 | Kanala göre değişen mesaj | Kullanıcı (POST /messages/analyze) | JSON, kanala göre farklı alan kümesi | `messages` (sms: `senderKind`, `countryCode`; whatsapp: `countryCode`; email: `senderDomain`) | **Yarı yapısal:** ortak çekirdek alanlar sabittir, kanala özel alanlar belgeden belgeye değişir |
 | Safe Browsing ham yanıtı | Google Safe Browsing API | Dış API'nin JSON'u (`matches[]`, `threatType`, `cacheDuration`) | `link_checks.rawResponse` | **Yarı yapısal:** biçimi bize değil dış API'ye aittir, olduğu gibi saklanır |
-| Denetim ayrıntısı | Gateway (giriş, ihbar, admin işlemleri) | İşleme göre değişen JSON (`before`/`after`, hata nedeni) | `audit_logs.details` | **Yarı yapısal:** her `action` farklı ayrıntı taşır |
+| Denetim ayrıntısı | Gateway (giriş, analiz, ihbar, admin işlemleri) | İşleme göre değişen JSON (`before`/`after`, hata nedeni) | `audit_logs.details` | **Yarı yapısal:** her `action` farklı ayrıntı taşır |
 | Bildirim yükü | Gateway → notification | Olaya göre değişen JSON (3 eventType, 3 farklı alan kümesi) | `notifications.payload` | **Yarı yapısal:** HIGH_RISK_DETECTED `{messageId, riskScore, riskLevel, label}`, FAMILY_INVITE `{groupId, email, token}`, COMPLAINT_STATUS_CHANGED `{complaintId, complaintNo, status}` |
 | Model hiperparametreleri | ml-service (Kişi 1) | Algoritmaya göre değişen JSON | `model_versions.hyperparams`, `model_versions.metrics` | **Yarı yapısal:** yeni algoritma yeni anahtar getirir, şema değişmez |
 | Ayar değeri | Admin (PUT /admin/settings) | Anahtar başına değişen tip | `settings.value` | **Yarı yapısal:** anahtar-değer; değerin tipi anahtara bağlıdır |
@@ -566,10 +566,10 @@ Metrik değerleri örnektir. Gerçek değerleri Kişi 1'in eğitimi üretir.
 
 ### 2.22 audit_logs
 
-- **Amaç:** Giriş, ihbar ve admin işlemlerinin denetim izi. REST ucu yoktur.
-- **Ana alanlar:** `actorId`, `actorRole`, `action` (`<module>.<işlem>` biçimi önerilir, ör. `auth.login.success`, `complaints.create`, `admin.settings.update`), `resource {type, id}`, `details {}` (işleme göre değişir; parola ve belirteç **yazılmaz**), `requestId` (gateway'in `crypto.randomUUID()` ile ürettiği UUID; aynı değer `X-Request-Id` başlığında ve hata gövdesinde), `at`.
+- **Amaç:** Giriş, analiz, ihbar ve admin işlemlerinin denetim izi. REST ucu yoktur.
+- **Ana alanlar:** `actorId`, `actorRole`, `action` (`<module>.<işlem>`: `auth.login.success`, `auth.login.failure`, `messages.analyze`, `complaints.create`, `admin.feedback.review`, `admin.settings.update`), `resource {type, id}`, `details {}` (işleme göre değişir; parola ve belirteç **yazılmaz**), `requestId` (gateway'in `crypto.randomUUID()` ile ürettiği UUID; aynı değer `X-Request-Id` başlığında ve hata gövdesinde), `at`.
 - **Karar:** **Yalnız ekleme** (append-only). Kayıt güncellenmez ve silinmez. Ayrı bir koleksiyondur, çünkü sınırsız büyür ve okuyanı farklıdır.
-- **Yazan:** gateway (Kişi 2'nin `writeAuditLog` yardımcısı: auth, complaints, admin). **Okuyan:** `admin` DB kullanıcısı (mongosh/Compass).
+- **Yazan:** gateway (Kişi 2'nin `writeAuditLog` yardımcısı: auth, messages, complaints, admin). **Okuyan:** `admin` DB kullanıcısı (mongosh/Compass).
 
 ```json
 {
@@ -701,7 +701,7 @@ Kaynak §8 ve §13. **Y** = yazar (insert/update/delete), **O** = okur, **Y/O** 
 | model_versions | | O | | | | O | | O | | | | Y/O | | |
 | daily_stats | | Y | | | | O | | | | | | | Y | |
 | risk_events | | Y | | | | O | | | | | | | Y | |
-| audit_logs | Y | | Y | | | | | Y | | | | | Y | O |
+| audit_logs | Y | Y | Y | | | | | Y | | | | | Y | O |
 | education_contents | | | | | | | O | | | | | | Y | |
 | settings | | O | | | | | | Y/O | | | | | Y | |
 
@@ -730,7 +730,7 @@ ORT-02'de birleştirilen `enums.md`, Mongo tarafının bütün enum'larını zat
 - `messages.senderKind`
 - `blacklisted_domains.source`
 - `training_samples.source` ve `split` (Kişi 1)
-- `audit_logs.action` biçimi (öneri)
+- `audit_logs.action`
 - `daily_stats` sayaç anahtarları
 
 ## 7. KVKK notu
@@ -765,7 +765,7 @@ ORT-02'de birleştirilen `enums.md`, Mongo tarafının bütün enum'larını zat
 
 - **ml_service ve scam_categories (kapandı):** Kişi 1 PR #73'te doğruladı: ml-service bu koleksiyonu okumuyor, kategoriyi `scam_patterns.categorySlug` alanından alıyor. Bu yüzden ml_service yetki listesi değişmez (en az yetki). `decisions.md` §8 ve `mongo-design.md` tablosundaki "ml-service kategori kodları" ifadesi bu PR'da kaldırıldı.
 - **`clientReferenceNo` biçimi:** mesaj kimliği (24 hex). Kişi 2 onayladı, Kişi 3'ün onayı bekleniyor.
-- **Analiz akışı audit_logs yazar mı? Karar (Kişi 4, Kişi 2'nin önerisiyle, 2026-12-10): yazmaz.** Her analiz zaten `messages` (gömülü özet), `analysis_results` (tam kayıt) ve `risk_events` (zaman serisi) koleksiyonlarında tutuluyor; `audit_logs` ayrıca yazılırsa aynı bilgi dördüncü kez tekrarlanır ve 50.000 mesajlık hacimde gereksiz büyür. `audit_logs` yalnız giriş, ihbar ve admin işlemlerini tutar (§8, §4 matrisi). K2-08 kartındaki "analiz akışı audit_logs yazar" ifadesi Kişi 2 tarafından güncellenecek.
+- **Analiz akışı audit_logs yazar mı? Karar (Kişi 4, 2026-12-26): yazar.** Gateway her analizde bir `messages.analyze` kaydı ekler (`gateway/src/modules/messages/analysis.js`). Kayıt kimin hangi mesajı ne zaman analiz ettirdiğini tutar; `details` boştur, mesaj metni ve analiz sonucu yazılmaz. 2026-12-10 tarihli ilk karar, veri tekrarını önlemek için "yazmaz" idi. K2-08 bu kaydı yazacak biçimde birleştiği için belge koda uyduruldu. Seed bu kaydı üretmez.
 - **`users.phone` kaldırıldı:** sözleşmede, kayıt ve profil uçlarında ve ekranlarda telefon alanı yok, yazan olmayacaktı. KVKK açısından da gereksiz kişisel veri. `mongo-design.md` satırı da düzeltildi.
 - **Kategori ağacının üst seviyeleri:** örnekteki `phishing` ve `bank-phishing` gösterim amaçlıdır. Kesin ağaç K4-05 seed'inde kurulur ve yedi yaprak slug değişmez.
 - **Özet biçimi:** SHA-256 özetleri (`textHash`, `datasetHash`, `urlHash`, `refreshTokenHash`) önek olmadan 64 karakterlik küçük harfli hex olarak saklanır (`hashlib.sha256(...).hexdigest()` / `crypto.createHash('sha256').digest('hex')`). İstisna `devices.deviceKey`: kaynağı ayırt etmek için öneklidir (`ua-sha256:` + 64 hex) ya da istemcinin gönderdiği `deviceId` değeridir.

@@ -1,0 +1,47 @@
+[
+  {
+    "ts": {
+      "$date": "2026-09-09T09:24:13.965Z"
+    },
+    "meta": {
+      "category": "other",
+      "channel": "sms",
+      "label": "normal",
+      "riskLevel": "low"
+    },
+    "riskScore": 5,
+    "_id": {
+      "$oid": "6b256d1c287a2a49044887a0"
+    }
+  },
+  {
+    "ts": {
+      "$date": "2026-08-12T21:59:01.649Z"
+    },
+    "meta": {
+      "category": "other",
+      "channel": "sms",
+      "label": "normal",
+      "riskLevel": "low"
+    },
+    "riskScore": 3,
+    "_id": {
+      "$oid": "6b256d1c287a2a49044887a1"
+    }
+  },
+  {
+    "ts": {
+      "$date": "2026-10-16T03:06:34.885Z"
+    },
+    "meta": {
+      "category": "other",
+      "channel": "sms",
+      "label": "normal",
+      "riskLevel": "low"
+    },
+    "riskScore": 6,
+    "_id": {
+      "$oid": "6b256d1c287a2a49044887a2"
+    }
+  }
+]

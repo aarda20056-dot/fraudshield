@@ -3,7 +3,7 @@
 > **Durum: taslak (Kişi 3).** SOA raporuna girecek bölüm; derleyen Kişi 2'dir ([`decisions.md`](decisions.md) §9). Katman adları hocanın kesin adlarıdır ([`decisions.md`](decisions.md) §13.1).
 >
 > Henüz kapanmayan iki nokta:
-> - `POST /api/v1/messages/analyze` (REST) gerçek orkestrasyonla ölçüldü ama model `stub` kipinde; `ClassifyMessage` (gRPC) ve analyze'ın `MODEL_BACKEND=real` ölçümü gerçek model (K1-08) gelince alınacak (§4.1).
+> - `POST /api/v1/messages/analyze` (REST) gerçek orkestrasyonla ölçüldü ama model `stub` kipinde; `ClassifyMessage` (gRPC) ve analyze'ın `MODEL_BACKEND=real` kipindeki 100'er çağrılık ölçümü bekliyor. Gerçek model `main`'de (K1-08, #213), ama model dosyası git'e girmez; ölçüm, dosyanın bulunduğu makinede alınacak (§4.1).
 > - Seçim gerekçeleri (§7) Kişi 1 ve Kişi 2 ile **gözden geçirilecek**; teknik doğruluk onayı PR'da verilir.
 
 Bu bölüm genel protokol bilgisini tekrar etmez. Her ölçüt projedeki bir dosyaya ya da uca dayanır; sayılar bu depodaki betiklerle alınmış gerçek ölçümlerdir. Betikler, ham örnekler ve sonuç dosyaları [`protocol-comparison/`](protocol-comparison/) klasöründedir (Ek A, Ek B).
@@ -83,10 +83,10 @@ Yorum:
 |---|---|---|---|---|---|
 | `GetComplaintStatus` (gateway'in SOAP istemcisiyle) | SOAP | gerçek HTTP + WSDL | **4,33 ms** | **5,21 ms** | Ölçüldü ([`latency-soap-status.json`](protocol-comparison/results/latency-soap-status.json)) |
 | `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=stub` | **17,76 ms** | **22,55 ms** | Ölçüldü, stub modelle ([`latency-rest-analyze-stub.json`](protocol-comparison/results/latency-rest-analyze-stub.json)). Gerçek orkestrasyon (K2-08, PR #110 main'de): her çağrı yeni `analysis_results` kaydı açar; adımlar `classify > reported_number > persist > notify` (örnek metinde bağlantı olmadığı için `link_check` yok). Ölçüm 2026-12-14 21:16 UTC, 100 ardışık çağrı, 5 ısınma. `real` ölçümü K1-08 sonrası |
-| `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=real` | – | – | **Gerçek model (K1-08) gelince ölçülecek** |
-| `ClassifyMessage` | gRPC | `MODEL_BACKEND=real` | – | – | **Bağımlılık birleşince ölçülecek.** Gerçek model Kişi 1'in K1-08 kartına bağlı; ml-service bugün `real` kipini reddediyor (`MODEL_BACKEND=real henüz yok (K1-08)`) |
+| `POST /api/v1/messages/analyze` | REST | `MODEL_BACKEND=real` | – | – | **Ölçülecek.** Model dosyası (`models/v1.0/`) olan makine gerekir |
+| `ClassifyMessage` | gRPC | `MODEL_BACKEND=real` | – | – | **Bu yöntemle ölçülecek** (model dosyası olan makinede). Kişi 1'in ayrı ölçümü var: 200 sıralı çağrıda p50 2,4 ms, p95 3,8 ms ([`demo-messages-v1.md`](../services/ml-service/reports/demo-messages-v1.md)). Betik ve makine farklı olduğu için bu tablonun değerleriyle birebir kıyaslanmaz |
 
-Bağımlılıklar birleşince komutlar (sonuç `results/latency-<hedef>-real.json` dosyasına yazılır):
+Model dosyası yerindeyken komutlar (sonuç `results/latency-<hedef>-real.json` dosyasına yazılır):
 
 ```bash
 node docs/protocol-comparison/measure-latency.mjs rest-analyze

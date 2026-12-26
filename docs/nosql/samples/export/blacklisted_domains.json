@@ -1,0 +1,38 @@
+[
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a72"
+    },
+    "source": "seed",
+    "domain": "guvenli-giris.example",
+    "addedAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "isActive": true,
+    "note": "Sahte banka giriş sayfası"
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a74"
+    },
+    "source": "seed",
+    "domain": "hesap-dogrula.example",
+    "addedAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "isActive": true,
+    "note": "Kimlik bilgisi toplayan sayfa"
+  },
+  {
+    "_id": {
+      "$oid": "6b256d16d58c5cf678869a76"
+    },
+    "domain": "e-devlet-borc.example",
+    "source": "seed",
+    "addedAt": {
+      "$date": "2026-12-18T17:27:00Z"
+    },
+    "isActive": true,
+    "note": "Kamu kurumu taklidi, sahte borç sorgusu"
+  }
+]

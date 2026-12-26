@@ -1,0 +1,67 @@
+# K4-12: npm run nosql:evidence, temiz kurulumda (ayrı compose projesi fs-temiz, yeni volume)
+# Tarih: 2026-12-18. Makine: Windows 11, Docker 29.10.1, Git Bash, Node 26.15.
+# Komutlar (depo kökünden; asıl yığın önce -v olmadan durduruldu, verisi korundu):
+#   docker compose down
+#   export COMPOSE_PROJECT_NAME=fs-temiz VITE_USE_MOCKS=false JWT_SECRET=<rastgele>
+#   docker compose down -v && docker compose up -d --build --wait
+#   npm run nosql:evidence
+#   bash db/evidence/export-samples.sh
+#   docker compose down -v                     # yalnız fs-temiz
+# Aşağıda koşunun başlıkları ve sonuç satırları var (tam çıktı 5.100 satır; kanıt dosyaları depodakiyle aynı biçimde üretildi,
+# rapordaki sayılarla tutarlı kalsın diye depodaki kanıtlar bu PR'da değiştirilmedi).
+
+## 2026-12-18T17:26:23Z fs-temiz down -v (yalnız fs-temiz)
+## 2026-12-18T17:26:25Z fs-temiz up
+ Container fs-temiz-mailpit-1 Healthy 
+ Container fs-temiz-ml-service-1 Healthy 
+ Container fs-temiz-frontend-1 Healthy 
+container fs-temiz-notification-1 is unhealthy
+fs-temiz-complaint-soap-1 Up 2 seconds (health: starting)
+fs-temiz-frontend-1 Up 8 seconds (healthy)
+fs-temiz-gateway-1 Up 2 seconds (health: starting)
+fs-temiz-link-check-1 Up 8 seconds (health: starting)
+fs-temiz-mailpit-1 Up 7 seconds (healthy)
+fs-temiz-ml-service-1 Up 8 seconds (healthy)
+fs-temiz-notification-1 Up Less than a second (health: starting)
+nosql:evidence başladı: 2026-12-18T17:26:40Z, proje: fs-temiz, çıktı: /d/DolandırıcılıkKalkanıProjesi/fraudshield/docs/evidence/mongo
+=================== 01-setup.sh → 01-setup
+=================== data-model-samples.sh → 02-data-model
+=================== 03-collections.sh → 03-collections
+toplam: 23 collection + 1 timeseries
+collection: 23 (doğrulayıcılı: 23)
+toplam: 23 collection + 1 timeseries
+toplam: 23 collection + 1 timeseries
+meta alanlarının sözlük denetimi yazan tarafta (gateway / packages/db-models) yapılır.
+toplam: 23 collection + 1 timeseries
+=================== 05-crud.sh → 05-crud
+SONUÇ: 0 yetim, 0 uyumsuzluk
+=================== 06-aggregation.sh → 06-aggregation
+SONUÇ: 4/4 pipeline boş olmayan sonuç döndürdü
+SONUÇ: summary toplamları sağlama pipeline'ı ile birebir aynı (3 pencere × 4 kırılım)
+SONUÇ: 3/3 ek pipeline boş olmayan sonuç döndürdü, yeniden hesaplanan daily_stats canlıyla aynı
+=================== 07-udf.sh → 07-udf
+SONUÇ: 2 $function + 1 $accumulator seed veride doğru; 2 kabuk yardımcısı çalışıyor
+=================== 08-stats-api.sh → 08-stats-api
+SONUÇ: 4/4 uç mongosh çıktısıyla birebir aynı
+SONUÇ: 4/4 uç mongosh çıktısıyla birebir aynı
+SONUÇ: 4/4 uç mongosh çıktısıyla birebir aynı
+=================== 09-analyze-trace.sh → 09-analyze-trace
+SONUÇ: 4 koleksiyonda (messages, analysis_results, daily_stats, risk_events) beklenen kayıt var
+SONUÇ: yeni eşik ilk kez PUT'tan 60.8 sn sonraki istekte görüldü (önbellek 60 sn + en çok bir 2 sn'lik yoklama aralığı)
+SONUÇ: 4 koleksiyonda (messages, analysis_results, daily_stats, risk_events) beklenen kayıt var
+=================== 09-api-crud.sh → 09-api-crud
+SONUÇ: 13 adımın hepsi beklenen sonucu verdi (API çağrıları ve ml_service adımı); önce/sonra belgeleri yukarıda
+=================== 10-performance.sh → 10-performance
+toplam: 11 performans indeksi
+=================== 11-authz.sh → 11-authz
+| 3 | gateway_rw | `audit_logs.remove` | red | red | 13 | denetim kaydı silinemez |
+| 14 | admin | `audit_logs.find` | izin | izin | 0 | denetim kayıtlarını admin okur |
+13 red + 9 izin senaryosu; SONUÇ: hepsi beklendiği gibi
+=================== 11-api-crud.sh → 11-authz
+SONUÇ: 13 adımın hepsi beklenen sonucu verdi (API çağrıları ve ml_service adımı); önce/sonra belgeleri yukarıda
+SONUÇ: 10 API çağrısının hepsi beklenen sonucu verdi
+## Sayacın denetimi: gateway_rw ile bilerek yasak yazma, readAt'i gateway yazamaz
+SONUÇ: CRUD izi dar yetkilerle hatasız, servislerde yetki hatası 0
+nosql:evidence bitti: 2026-12-18T17:30:37Z
+atlanan: 10-stats-mapping (Playwright Chromium yok: npx playwright install chromium)
+## exit 0

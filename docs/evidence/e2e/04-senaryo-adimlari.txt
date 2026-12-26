@@ -1,0 +1,26 @@
+# ORT-04 / K3-12: senaryo adımları D6, E5, E8, F6 · 2026-12-25T15:33:09.437Z
+# main @ 47e88e8, izole Compose, STATUS_STEP_SECONDS=60. Betik: 04-senaryo-adimlari.mjs
+# Adımlar model kipinden bağımsızdır: bildirim, SOAP kaydı ve e-posta yeniden denemesi.
+modes: {"modelBackend":"stub","safeBrowsingMode":"mock"}
+
+## D6 okundu işareti
+önce: [{"attempts":1,"channel":"email","lastError":null,"readAt":null,"status":"sent"},{"attempts":0,"channel":"in_app","lastError":null,"readAt":null,"status":"sent"}]
+PATCH /notifications/:id/read: 200
+sonra: [{"attempts":1,"channel":"email","lastError":null,"readAt":null,"status":"sent"},{"attempts":0,"channel":"in_app","lastError":null,"readAt":"2026-12-25T15:33:11.270Z","status":"sent"}]
+
+## E5 ihbar kayıtları
+complaints: {"status":"received","statusHistory":["pending","received"]}
+institution_complaints: {"kayit":1,"status":"RECEIVED"}
+reported_numbers.reportCount: 1 → 2
+
+## E8 durum bildirimi e-postası
+advance-status: CMP-2026-OZTOCTXP: RECEIVED → IN_REVIEW (2026-12-25T15:33:15Z)
+ihbar sahibine: İhbarınızın durumu değişti: CMP-2026-OZTOCTXP
+guardian'ın e-postaları: ["Yakınınıza şüpheli bir mesaj geldi","E2E ort04-kurucu sizi aile grubuna davet etti"]
+
+## F6 Mailpit kapalı
+mailpit kapalıyken analiz: {"riskLevel":"high","familyNotified":true}
+email kaydı: {"status":"queued","attempts":1}
+mailpit açılınca: {"status":"sent","attempts":2}
+
+SONUÇ: D6, E5, E8 (e-posta) ve F6 geçti

@@ -1,0 +1,42 @@
+[
+  {
+    "_id": "risk.highThreshold",
+    "description": "high bandının alt sınırı; malicious link tabanı",
+    "updatedAt": {
+      "$date": "2026-12-18T17:30:30.864Z"
+    },
+    "updatedBy": {
+      "$oid": "6650a0000000000000000002"
+    },
+    "value": 70,
+    "fence": 10
+  },
+  {
+    "_id": "risk.mediumThreshold",
+    "description": "medium bandının alt sınırı",
+    "updatedAt": {
+      "$date": "2026-12-18T17:30:30.864Z"
+    },
+    "updatedBy": {
+      "$oid": "6650a0000000000000000002"
+    },
+    "value": 40,
+    "fence": 10
+  },
+  {
+    "_id": "risk.thresholdsLock",
+    "updatedAt": {
+      "$date": "2026-12-18T17:30:30.857Z"
+    },
+    "updatedBy": {
+      "$oid": "6650a0000000000000000002"
+    },
+    "value": {
+      "token": 10,
+      "until": {
+        "$date": "1970-01-01T00:00:00Z"
+      },
+      "undo": null
+    }
+  }
+]

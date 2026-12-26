@@ -1,0 +1,165 @@
+[
+  {
+    "_id": {
+      "$oid": "6a38de12c10000000000014f"
+    },
+    "userId": {
+      "$oid": "6a27faa5a1000000000000a1"
+    },
+    "messageId": {
+      "$oid": "6a38d1c7b1000000000007f1"
+    },
+    "reportedNumber": "+905550001014",
+    "category": "other",
+    "clientReferenceNo": "6a38d1c7b1000000000007f1",
+    "complaintNo": "CMP-2026-M33A5461",
+    "status": "in_review",
+    "statusHistory": [
+      {
+        "status": "pending",
+        "at": {
+          "$date": "2026-06-22T07:02:42.73Z"
+        },
+        "note": null
+      },
+      {
+        "status": "received",
+        "at": {
+          "$date": "2026-06-22T07:02:43.73Z"
+        },
+        "note": "CreateComplaint OK"
+      },
+      {
+        "status": "in_review",
+        "at": {
+          "$date": "2026-12-18T17:27:59Z"
+        },
+        "note": "GetComplaintStatus: IN_REVIEW"
+      }
+    ],
+    "rawSoapEnvelope": {
+      "request": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaint xmlns=\"urn:fraudshield:complaint:v1\"><clientReferenceNo>6a38d1c7b1000000000007f1</clientReferenceNo><reportedNumber>+905550001014</reportedNumber><messageText>Merhaba, ilanınızı gördüm, ürünü almak istiyorum. Kuryem gelip alacak, ödemeyi şu linkten onaylayın: https://icra-dosyasi.example/dogrula</messageText><category>other</category><reporterId>6a27faa5a1000000000000a1</reporterId></CreateComplaint></soap:Body></soap:Envelope>",
+      "response": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaintResponse xmlns=\"urn:fraudshield:complaint:v1\"><complaintNo>CMP-2026-M33A5461</complaintNo><status>RECEIVED</status><receivedAt>2026-06-22T07:02:43Z</receivedAt></CreateComplaintResponse></soap:Body></soap:Envelope>"
+    },
+    "createdAt": {
+      "$date": "2026-06-22T07:02:42.73Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-18T17:27:59Z"
+    },
+    "lastSyncedAt": {
+      "$date": "2026-12-18T17:28:37.815Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a39a554c1000000000005d6"
+    },
+    "userId": {
+      "$oid": "6a1f9748a100000000000085"
+    },
+    "messageId": {
+      "$oid": "6a397df4b100000000008174"
+    },
+    "reportedNumber": "+905550001938",
+    "category": "institution-impersonation",
+    "clientReferenceNo": "6a397df4b100000000008174",
+    "complaintNo": "CMP-2026-XTYSULKF",
+    "status": "in_review",
+    "statusHistory": [
+      {
+        "status": "pending",
+        "at": {
+          "$date": "2026-06-22T21:12:52.228Z"
+        },
+        "note": null
+      },
+      {
+        "status": "received",
+        "at": {
+          "$date": "2026-06-22T21:12:53.228Z"
+        },
+        "note": "CreateComplaint OK"
+      },
+      {
+        "status": "in_review",
+        "at": {
+          "$date": "2026-12-18T17:27:59Z"
+        },
+        "note": "GetComplaintStatus: IN_REVIEW"
+      }
+    ],
+    "rawSoapEnvelope": {
+      "request": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaint xmlns=\"urn:fraudshield:complaint:v1\"><clientReferenceNo>6a397df4b100000000008174</clientReferenceNo><reportedNumber>+905550001938</reportedNumber><messageText>Banka tarafından hesabınıza bloke konulmuştur. Kaldırmak için müşteri temsilcimizi arayın.</messageText><category>institution-impersonation</category><reporterId>6a1f9748a100000000000085</reporterId></CreateComplaint></soap:Body></soap:Envelope>",
+      "response": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaintResponse xmlns=\"urn:fraudshield:complaint:v1\"><complaintNo>CMP-2026-XTYSULKF</complaintNo><status>RECEIVED</status><receivedAt>2026-06-22T21:12:53Z</receivedAt></CreateComplaintResponse></soap:Body></soap:Envelope>"
+    },
+    "createdAt": {
+      "$date": "2026-06-22T21:12:52.228Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-18T17:27:59Z"
+    },
+    "lastSyncedAt": {
+      "$date": "2026-12-18T17:28:37.84Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a39faa2c100000000000559"
+    },
+    "userId": {
+      "$oid": "6a1fd6dea1000000000000b9"
+    },
+    "messageId": {
+      "$oid": "6a399385b10000000000bfed"
+    },
+    "reportedNumber": "+905550002225",
+    "category": "institution-impersonation",
+    "clientReferenceNo": "6a399385b10000000000bfed",
+    "complaintNo": "CMP-2026-NC210CKW",
+    "status": "rejected",
+    "statusHistory": [
+      {
+        "status": "pending",
+        "at": {
+          "$date": "2026-06-23T03:16:50.539Z"
+        },
+        "note": null
+      },
+      {
+        "status": "received",
+        "at": {
+          "$date": "2026-06-23T03:16:51.539Z"
+        },
+        "note": "CreateComplaint OK"
+      },
+      {
+        "status": "in_review",
+        "at": {
+          "$date": "2026-06-23T04:31:09.307Z"
+        },
+        "note": "GetComplaintStatus: IN_REVIEW"
+      },
+      {
+        "status": "rejected",
+        "at": {
+          "$date": "2026-06-24T02:24:02.149Z"
+        },
+        "note": "GetComplaintStatus: REJECTED"
+      }
+    ],
+    "rawSoapEnvelope": {
+      "request": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaint xmlns=\"urn:fraudshield:complaint:v1\"><clientReferenceNo>6a399385b10000000000bfed</clientReferenceNo><reportedNumber>+905550002225</reportedNumber><messageText>Banka tarafından hesabınıza bloke konulmuştur. Kaldırmak için müşteri temsilcimizi arayın.</messageText><category>institution-impersonation</category><reporterId>6a1fd6dea1000000000000b9</reporterId></CreateComplaint></soap:Body></soap:Envelope>",
+      "response": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><CreateComplaintResponse xmlns=\"urn:fraudshield:complaint:v1\"><complaintNo>CMP-2026-NC210CKW</complaintNo><status>RECEIVED</status><receivedAt>2026-06-23T03:16:51Z</receivedAt></CreateComplaintResponse></soap:Body></soap:Envelope>"
+    },
+    "createdAt": {
+      "$date": "2026-06-23T03:16:50.539Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-24T02:24:02.149Z"
+    },
+    "lastSyncedAt": {
+      "$date": "2026-06-24T02:24:02.149Z"
+    }
+  }
+]

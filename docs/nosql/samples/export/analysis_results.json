@@ -1,0 +1,140 @@
+[
+  {
+    "_id": {
+      "$oid": "6a385483b200000000009fab"
+    },
+    "messageId": {
+      "$oid": "6a385483b100000000009fab"
+    },
+    "userId": {
+      "$oid": "6a271aeea1000000000000bd"
+    },
+    "label": "advertisement",
+    "probabilities": {
+      "advertisement": 0.82,
+      "normal": 0.15,
+      "fraud": 0.03
+    },
+    "riskScore": 3,
+    "riskLevel": "low",
+    "modelVersion": "stub-0.1",
+    "triggers": [],
+    "matchedPatternIds": [],
+    "recommendations": [],
+    "familyNotified": false,
+    "steps": [
+      {
+        "name": "classify",
+        "durationMs": 16
+      },
+      {
+        "name": "reported_number",
+        "durationMs": 4
+      },
+      {
+        "name": "persist",
+        "durationMs": 20
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-06-21T21:15:47.063Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a385611b20000000000a993"
+    },
+    "messageId": {
+      "$oid": "6a385611b10000000000a993"
+    },
+    "userId": {
+      "$oid": "6a271aeea1000000000000bd"
+    },
+    "label": "advertisement",
+    "probabilities": {
+      "advertisement": 0.67,
+      "normal": 0.03,
+      "fraud": 0.3
+    },
+    "riskScore": 30,
+    "riskLevel": "low",
+    "modelVersion": "stub-0.1",
+    "triggers": [],
+    "matchedPatternIds": [],
+    "recommendations": [],
+    "familyNotified": false,
+    "steps": [
+      {
+        "name": "classify",
+        "durationMs": 48
+      },
+      {
+        "name": "link_check",
+        "durationMs": 265
+      },
+      {
+        "name": "reported_number",
+        "durationMs": 2
+      },
+      {
+        "name": "persist",
+        "durationMs": 19
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-06-21T21:22:25.582Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a385ec2b200000000005551"
+    },
+    "messageId": {
+      "$oid": "6a385ec2b100000000005551"
+    },
+    "userId": {
+      "$oid": "6a27b562a100000000000013"
+    },
+    "label": "normal",
+    "probabilities": {
+      "normal": 0.75,
+      "advertisement": 0.08,
+      "fraud": 0.17
+    },
+    "riskScore": 23,
+    "riskLevel": "low",
+    "modelVersion": "stub-0.1",
+    "triggers": [
+      {
+        "term": "Acil",
+        "category": "urgency",
+        "weight": 0.3,
+        "patternCode": "URG-001"
+      }
+    ],
+    "matchedPatternIds": [
+      {
+        "$oid": "6b256d16d58c5cf678869a21"
+      }
+    ],
+    "recommendations": [],
+    "familyNotified": false,
+    "steps": [
+      {
+        "name": "classify",
+        "durationMs": 79
+      },
+      {
+        "name": "reported_number",
+        "durationMs": 6
+      },
+      {
+        "name": "persist",
+        "durationMs": 10
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-06-21T21:59:30.003Z"
+    }
+  }
+]

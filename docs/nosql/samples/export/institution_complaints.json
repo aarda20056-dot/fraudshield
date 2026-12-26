@@ -1,0 +1,56 @@
+[
+  {
+    "_id": {
+      "$oid": "6a38de13c20000000000013e"
+    },
+    "complaintNo": "CMP-2026-M33A5461",
+    "clientReferenceNo": "6a38d1c7b1000000000007f1",
+    "reportedNumber": "+905550001014",
+    "messageText": "Merhaba, ilanınızı gördüm, ürünü almak istiyorum. Kuryem gelip alacak, ödemeyi şu linkten onaylayın: https://icra-dosyasi.example/dogrula",
+    "category": "other",
+    "reporterId": "6a27faa5a1000000000000a1",
+    "status": "RESOLVED",
+    "receivedAt": {
+      "$date": "2026-06-22T07:02:43.73Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-18T17:28:59.55Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a39a555c200000000000599"
+    },
+    "complaintNo": "CMP-2026-XTYSULKF",
+    "clientReferenceNo": "6a397df4b100000000008174",
+    "reportedNumber": "+905550001938",
+    "messageText": "Banka tarafından hesabınıza bloke konulmuştur. Kaldırmak için müşteri temsilcimizi arayın.",
+    "category": "institution-impersonation",
+    "reporterId": "6a1f9748a100000000000085",
+    "status": "RESOLVED",
+    "receivedAt": {
+      "$date": "2026-06-22T21:12:53.228Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-18T17:28:59.55Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a39faa3c200000000000521"
+    },
+    "complaintNo": "CMP-2026-NC210CKW",
+    "clientReferenceNo": "6a399385b10000000000bfed",
+    "reportedNumber": "+905550002225",
+    "messageText": "Banka tarafından hesabınıza bloke konulmuştur. Kaldırmak için müşteri temsilcimizi arayın.",
+    "category": "institution-impersonation",
+    "reporterId": "6a1fd6dea1000000000000b9",
+    "status": "REJECTED",
+    "receivedAt": {
+      "$date": "2026-06-23T03:16:51.539Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-24T02:24:02.149Z"
+    }
+  }
+]

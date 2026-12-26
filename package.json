@@ -21,6 +21,7 @@
     "check:contracts": "npm run lint:openapi && npm run test:contracts",
     "seed": "node db/seed/seed.js",
     "seed:check": "node db/seed/check.js",
+    "nosql:evidence": "bash db/evidence/all.sh",
     "e2e:wait": "node tests/e2e/wait-for-stack.mjs",
     "e2e:up": "docker compose up -d --wait && node tests/e2e/wait-for-stack.mjs",
     "test:e2e": "node tests/e2e/wait-for-stack.mjs && node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",

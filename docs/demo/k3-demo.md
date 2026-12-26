@@ -13,9 +13,13 @@ Süreler bir provadan ölçülmedi, tahmindir **(öneri)**. Prova 1'de ölçül�
 
 ## 1. Ana dalın durumu
 
-Bu dosya `main`'e göre yazıldı (son denetim: 2026-12-16). Kişi 3 adımlarının hepsi `main`'de gerçek veriyle çalışır: aile grubu ve davet, bildirim merkezi, "Yakınlarımın uyarıları", ihbar ve ham SOAP zarfı, `/health` içindeki servis ve kip alanları.
+Bu dosya `main`'e göre yazıldı (son denetim: 2026-12-25). Kişi 3 adımlarının hepsi `main`'de gerçek veriyle çalışır: aile grubu ve davet, bildirim merkezi, "Yakınlarımın uyarıları", ihbar ve ham SOAP zarfı, `/health` içindeki servis ve kip alanları.
 
-Bekleyen tek parça gerçek modeldir (K1-08): ml-service bugün `MODEL_BACKEND=real` kipini reddeder. O kart birleşene kadar A4 yalnız `stub` kipinde denenebilir ve K5 geçmez.
+Gerçek model de `main`'dedir (K1-08, #213). Kişi 3 adımları gerçek kiplerle (`real`, `live`) uçtan uca takımda geçti (13/13, #64). Demo makinesinde iki şey elle hazırlanır, git'e girmez: `services/ml-service/models/v1.0/` klasörü (`model.joblib` ve `metadata.json`, Kişi 1'den) ve `.env` içinde `SAFE_BROWSING_API_KEY`. Biri eksikse K5 geçmez. Yığın kipleri sabitleyen dosyayla açılır:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait
+```
 
 ## 2. Kişi 3 adımları (ORT-07 senaryosuna)
 
@@ -127,7 +131,7 @@ K2, K3, K8 ve K9 komutları da aynı gün aynı yığında denendi. O yığında
 | Madde | Düzeltme |
 |---|---|
 | K4 Mailpit dolu | Mailpit arayüzünde (8025) bütün iletileri silin. (öneri) API ile: `curl -s -X DELETE http://localhost:8025/api/v1/messages`; bu uç depoda denenmedi, kullanmadan önce provada doğrulayın |
-| K5 kip `stub` / `mock` | `.env` içinde `MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`, `VITE_USE_MOCKS=false`; sonra `docker compose up -d --build --wait` |
+| K5 kip `stub` / `mock` | Model klasörü ve `SAFE_BROWSING_API_KEY` yerindeyse §1'deki `docker-compose.demo.yml` komutu; üç kipi `real`, `live` ve `false` olarak sabitler |
 | K6 seed eksik ya da K7'de aile grubu var | `npm run seed -- --reset` (tam seed; `db/seed/README.md`), sonra `npm run seed:check` ve K7 yeniden. `--reset` 22 koleksiyonu boşaltır; demo hesapları yeniden oluşur ve seed onları hiçbir gruba koymaz |
 | K10 atlanırsa | Volume eski bir şemayla kurulduysa yeni alan kuralları veritabanına gelmez. 2026-12-18 provasında `messages.sender = null` eski doğrulayıcıya takıldı, analiz 500 döndü (gateway logunda `Document failed validation`, kod 121). K10 komutu bunu veri silmeden düzeltir |
 | K8 değer farklı | `.env` içindeki `STATUS_STEP_SECONDS` satırını silin ya da `60` yapın, `docker compose up -d complaint-soap` |

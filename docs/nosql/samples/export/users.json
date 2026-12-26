@@ -1,0 +1,77 @@
+[
+  {
+    "_id": {
+      "$oid": "6a1e1428a10000000000006e"
+    },
+    "email": "idil.akar@example.com",
+    "passwordHash": "[gizli]",
+    "fullName": "İdil Akar",
+    "role": "user",
+    "preferences": {
+      "notifications": {
+        "email": false,
+        "inApp": true
+      },
+      "shareMessageText": false
+    },
+    "lastLoginAt": {
+      "$date": "2026-12-05T07:55:25.612Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-01T23:22:16.287Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-01T23:22:16.287Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a1e34c4a100000000000063"
+    },
+    "email": "elif_buruk@example.com",
+    "passwordHash": "[gizli]",
+    "fullName": "Elif Buruk",
+    "role": "user",
+    "preferences": {
+      "notifications": {
+        "email": true,
+        "inApp": true
+      },
+      "shareMessageText": true
+    },
+    "lastLoginAt": {
+      "$date": "2026-11-20T19:58:22.047Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-02T01:41:24.024Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T01:41:24.024Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a1e3732a1000000000000b5"
+    },
+    "email": "azer_korkmaz@example.com",
+    "passwordHash": "[gizli]",
+    "fullName": "Azer Korkmaz",
+    "role": "user",
+    "preferences": {
+      "notifications": {
+        "email": true,
+        "inApp": true
+      },
+      "shareMessageText": false
+    },
+    "lastLoginAt": {
+      "$date": "2026-11-17T18:46:17.158Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-02T01:51:46.686Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T01:51:46.686Z"
+    }
+  }
+]

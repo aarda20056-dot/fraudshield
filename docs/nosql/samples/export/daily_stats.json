@@ -1,0 +1,380 @@
+[
+  {
+    "_id": "2026-06-22",
+    "date": {
+      "$date": "2026-06-21T21:00:00Z"
+    },
+    "totals": {
+      "count": 252,
+      "riskScoreSum": 6259,
+      "label": {
+        "normal": 140,
+        "advertisement": 73,
+        "fraud": 39
+      },
+      "riskLevel": {
+        "low": 208,
+        "medium": 5,
+        "high": 39
+      },
+      "channel": {
+        "sms": 174,
+        "whatsapp": 53,
+        "email": 25
+      }
+    },
+    "hourly": {
+      "10": {
+        "count": 15,
+        "fraud": 4
+      },
+      "11": {
+        "count": 19,
+        "fraud": 3
+      },
+      "12": {
+        "count": 20,
+        "fraud": 3
+      },
+      "13": {
+        "count": 13,
+        "fraud": 3
+      },
+      "14": {
+        "count": 13,
+        "fraud": 2
+      },
+      "15": {
+        "count": 19,
+        "fraud": 3
+      },
+      "16": {
+        "count": 11,
+        "fraud": 2
+      },
+      "17": {
+        "count": 11,
+        "fraud": 0
+      },
+      "18": {
+        "count": 8,
+        "fraud": 1
+      },
+      "19": {
+        "count": 7,
+        "fraud": 1
+      },
+      "20": {
+        "count": 11,
+        "fraud": 2
+      },
+      "21": {
+        "count": 11,
+        "fraud": 2
+      },
+      "22": {
+        "count": 14,
+        "fraud": 3
+      },
+      "23": {
+        "count": 8,
+        "fraud": 0
+      },
+      "09": {
+        "count": 21,
+        "fraud": 2
+      },
+      "08": {
+        "count": 10,
+        "fraud": 0
+      },
+      "07": {
+        "count": 16,
+        "fraud": 3
+      },
+      "05": {
+        "count": 4,
+        "fraud": 0
+      },
+      "01": {
+        "count": 4,
+        "fraud": 0
+      },
+      "03": {
+        "count": 2,
+        "fraud": 2
+      },
+      "06": {
+        "count": 4,
+        "fraud": 1
+      },
+      "02": {
+        "count": 6,
+        "fraud": 2
+      },
+      "00": {
+        "count": 3,
+        "fraud": 0
+      },
+      "04": {
+        "count": 2,
+        "fraud": 0
+      }
+    },
+    "updatedAt": {
+      "$date": "2026-06-22T20:49:05.169Z"
+    }
+  },
+  {
+    "_id": "2026-06-23",
+    "date": {
+      "$date": "2026-06-22T21:00:00Z"
+    },
+    "totals": {
+      "count": 254,
+      "riskScoreSum": 5805,
+      "label": {
+        "normal": 166,
+        "advertisement": 58,
+        "fraud": 30
+      },
+      "riskLevel": {
+        "low": 221,
+        "medium": 3,
+        "high": 30
+      },
+      "channel": {
+        "sms": 171,
+        "whatsapp": 56,
+        "email": 27
+      }
+    },
+    "hourly": {
+      "10": {
+        "count": 13,
+        "fraud": 0
+      },
+      "11": {
+        "count": 11,
+        "fraud": 1
+      },
+      "12": {
+        "count": 22,
+        "fraud": 2
+      },
+      "13": {
+        "count": 17,
+        "fraud": 2
+      },
+      "14": {
+        "count": 17,
+        "fraud": 3
+      },
+      "15": {
+        "count": 21,
+        "fraud": 5
+      },
+      "16": {
+        "count": 15,
+        "fraud": 2
+      },
+      "17": {
+        "count": 10,
+        "fraud": 2
+      },
+      "18": {
+        "count": 10,
+        "fraud": 0
+      },
+      "19": {
+        "count": 16,
+        "fraud": 2
+      },
+      "20": {
+        "count": 11,
+        "fraud": 1
+      },
+      "21": {
+        "count": 14,
+        "fraud": 2
+      },
+      "22": {
+        "count": 12,
+        "fraud": 0
+      },
+      "23": {
+        "count": 10,
+        "fraud": 1
+      },
+      "03": {
+        "count": 7,
+        "fraud": 1
+      },
+      "07": {
+        "count": 8,
+        "fraud": 0
+      },
+      "09": {
+        "count": 9,
+        "fraud": 0
+      },
+      "06": {
+        "count": 4,
+        "fraud": 0
+      },
+      "08": {
+        "count": 13,
+        "fraud": 3
+      },
+      "05": {
+        "count": 6,
+        "fraud": 2
+      },
+      "00": {
+        "count": 3,
+        "fraud": 1
+      },
+      "04": {
+        "count": 1,
+        "fraud": 0
+      },
+      "02": {
+        "count": 2,
+        "fraud": 0
+      },
+      "01": {
+        "count": 2,
+        "fraud": 0
+      }
+    },
+    "updatedAt": {
+      "$date": "2026-06-23T20:54:07.709Z"
+    }
+  },
+  {
+    "_id": "2026-06-24",
+    "date": {
+      "$date": "2026-06-23T21:00:00Z"
+    },
+    "totals": {
+      "count": 284,
+      "riskScoreSum": 6700,
+      "label": {
+        "normal": 166,
+        "advertisement": 81,
+        "fraud": 37
+      },
+      "riskLevel": {
+        "low": 246,
+        "medium": 1,
+        "high": 37
+      },
+      "channel": {
+        "sms": 197,
+        "whatsapp": 58,
+        "email": 29
+      }
+    },
+    "hourly": {
+      "10": {
+        "count": 20,
+        "fraud": 2
+      },
+      "11": {
+        "count": 22,
+        "fraud": 3
+      },
+      "12": {
+        "count": 27,
+        "fraud": 5
+      },
+      "13": {
+        "count": 16,
+        "fraud": 0
+      },
+      "14": {
+        "count": 18,
+        "fraud": 3
+      },
+      "15": {
+        "count": 22,
+        "fraud": 3
+      },
+      "16": {
+        "count": 8,
+        "fraud": 1
+      },
+      "17": {
+        "count": 11,
+        "fraud": 0
+      },
+      "18": {
+        "count": 9,
+        "fraud": 0
+      },
+      "19": {
+        "count": 17,
+        "fraud": 3
+      },
+      "20": {
+        "count": 13,
+        "fraud": 0
+      },
+      "21": {
+        "count": 6,
+        "fraud": 1
+      },
+      "22": {
+        "count": 13,
+        "fraud": 3
+      },
+      "23": {
+        "count": 5,
+        "fraud": 2
+      },
+      "07": {
+        "count": 10,
+        "fraud": 0
+      },
+      "03": {
+        "count": 6,
+        "fraud": 1
+      },
+      "09": {
+        "count": 11,
+        "fraud": 2
+      },
+      "08": {
+        "count": 18,
+        "fraud": 3
+      },
+      "02": {
+        "count": 4,
+        "fraud": 0
+      },
+      "04": {
+        "count": 4,
+        "fraud": 1
+      },
+      "01": {
+        "count": 4,
+        "fraud": 2
+      },
+      "00": {
+        "count": 7,
+        "fraud": 2
+      },
+      "05": {
+        "count": 3,
+        "fraud": 0
+      },
+      "06": {
+        "count": 10,
+        "fraud": 0
+      }
+    },
+    "updatedAt": {
+      "$date": "2026-06-24T20:59:12.367Z"
+    }
+  }
+]

@@ -1,0 +1,75 @@
+[
+  {
+    "_id": {
+      "$oid": "6a385483b100000000009fab"
+    },
+    "userId": {
+      "$oid": "6a271aeea1000000000000bd"
+    },
+    "channel": "sms",
+    "sender": "MODAEVI",
+    "senderKind": "alphanumeric",
+    "text": "Doğum gününüz kutlu olsun! SPORCU ailesi olarak bu ay alışverişlerinizde kampanya fırsatı sunuyoruz.",
+    "analysis": {
+      "label": "advertisement",
+      "riskScore": 3,
+      "riskLevel": "low",
+      "modelVersion": "stub-0.1"
+    },
+    "links": [],
+    "createdAt": {
+      "$date": "2026-06-21T21:15:47.063Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a385611b10000000000a993"
+    },
+    "userId": {
+      "$oid": "6a271aeea1000000000000bd"
+    },
+    "channel": "whatsapp",
+    "sender": "+905556147572",
+    "countryCode": "TR",
+    "text": "TEKNOSEPET: Sepetinizde unuttuğunuz ürünler %13 indirimle sizi bekliyor. https://belediye-duyuru.example/kampanya",
+    "analysis": {
+      "label": "advertisement",
+      "riskScore": 30,
+      "riskLevel": "low",
+      "modelVersion": "stub-0.1"
+    },
+    "links": [
+      {
+        "url": "https://belediye-duyuru.example/kampanya",
+        "verdict": "clean",
+        "source": "cache"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-06-21T21:22:25.582Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "6a385ec2b100000000005551"
+    },
+    "userId": {
+      "$oid": "6a27b562a100000000000013"
+    },
+    "channel": "sms",
+    "sender": "+905556376081",
+    "senderKind": "phone",
+    "countryCode": "TR",
+    "text": "Acil değil ama müsait olunca arar mısın?",
+    "analysis": {
+      "label": "normal",
+      "riskScore": 23,
+      "riskLevel": "low",
+      "modelVersion": "stub-0.1"
+    },
+    "links": [],
+    "createdAt": {
+      "$date": "2026-06-21T21:59:30.003Z"
+    }
+  }
+]

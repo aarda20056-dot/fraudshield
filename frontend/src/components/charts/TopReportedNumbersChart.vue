@@ -117,7 +117,7 @@ const chartOptions = computed(() =>
 
     <div class="font-mono text-caption fs-muted mt-3">
       Kaynak: <code>complaints</code> + <code>reported_numbers</code> →
-      <code>GET /stats/top-reported-numbers</code>
+      <code>topReportedNumbersPipeline</code> → <code>GET /stats/top-reported-numbers</code>
     </div>
   </v-card>
 </template>

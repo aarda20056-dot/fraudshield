@@ -146,7 +146,7 @@ onMounted(() => {
         "
       >
         <div class="d-flex flex-column flex-md-row align-start justify-space-between ga-3">
-          <div class="d-flex align-start ga-3 flex-grow-1">
+          <div class="d-flex align-start ga-3 flex-grow-1 notification-main">
             <v-avatar
               :color="eventColor(item.eventType)"
               variant="tonal"
@@ -156,7 +156,7 @@ onMounted(() => {
             >
               <v-icon :icon="eventIcon(item.eventType)" aria-hidden="true" />
             </v-avatar>
-            <div class="flex-grow-1">
+            <div class="flex-grow-1 notification-copy">
               <div class="d-flex flex-wrap align-center ga-2 mb-1">
                 <span class="fs-mono-label">
                   {{ tr.eventTypes[item.eventType] || item.eventType }}
@@ -175,16 +175,21 @@ onMounted(() => {
                   • {{ formatDate(item.createdAt) }}
                 </span>
               </div>
-              <h2 class="text-subtitle-1 font-weight-bold mb-1" style="color: var(--ink)">
+              <h2
+                class="text-subtitle-1 font-weight-bold mb-1 notification-title"
+                style="color: var(--ink)"
+              >
                 {{ item.title }}
               </h2>
-              <p class="text-body-1 mb-0" style="color: var(--ink-2)">
+              <p class="text-body-1 mb-0 notification-body" style="color: var(--ink-2)">
                 {{ item.body }}
               </p>
             </div>
           </div>
 
-          <div class="d-flex flex-wrap align-center ga-2 align-self-end align-self-md-center">
+          <div
+            class="d-flex flex-wrap align-center ga-2 align-self-end align-self-md-center notification-actions"
+          >
             <v-btn
               :to="targetRoute(item)"
               variant="outlined"
@@ -222,3 +227,21 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.notification-main,
+.notification-copy {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.notification-title,
+.notification-body {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.notification-actions {
+  flex-shrink: 0;
+}
+</style>
