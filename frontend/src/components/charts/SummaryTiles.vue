@@ -152,7 +152,8 @@ const summaryRows = computed(() => {
     </template>
 
     <div class="text-caption text-secondary mt-3">
-      Kaynak: <code>daily_stats</code> → özet kümeleme hattı → <code>GET /stats/summary</code>
+      Kaynak: <code>daily_stats</code> → <code>summaryPipeline</code> →
+      <code>GET /stats/summary</code>
     </div>
   </v-card>
 </template>

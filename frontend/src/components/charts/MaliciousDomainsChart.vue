@@ -115,7 +115,7 @@ const chartOptions = {
     </template>
 
     <div class="text-caption text-secondary mt-3">
-      Kaynak: <code>messages.links[]</code> → alan adı kümeleme →
+      Kaynak: <code>messages.links[]</code> → <code>maliciousDomainsPipeline</code> →
       <code>GET /stats/malicious-domains</code>
     </div>
   </v-card>
