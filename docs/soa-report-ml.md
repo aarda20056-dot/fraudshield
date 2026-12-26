@@ -89,8 +89,8 @@ Kalıp bonusu 33 gerçek banka ve doğrulama kodu mesajının hiçbirine puan ek
 | Kalıplar yokken servis açılmıyor | [`01-startup-without-patterns.txt`](evidence/grpc/01-startup-without-patterns.txt) |
 | Kalıp dosyası ile veritabanı aynı (71 kayıt, 70 etkin) | [`02-check-patterns.txt`](evidence/grpc/02-check-patterns.txt) |
 | grpcurl ile 15 demo mesajı ve sunucu logu | [`03-classify-15-demo.txt`](evidence/grpc/03-classify-15-demo.txt), [`04-server-log.txt`](evidence/grpc/04-server-log.txt) |
-| grpcurl ile 3 çağrı (normal, reklam, fraud) ve aynı `message_id`'li sunucu logu | [`05-k1-11-three-calls.txt`](evidence/grpc/05-k1-11-three-calls.txt), [`06-k1-11-server-log.txt`](evidence/grpc/06-k1-11-server-log.txt) |
-| Gateway üzerinden gerçek modelle çağrı (iki tarafın logu) | Entegrasyon gününde (ORT-04) Kişi 2 ile alınacak |
+| grpcurl ile 3 çağrı (normal, reklam, fraud) ve aynı `message_id`'li sunucu logu | [`06-k1-11-three-calls.txt`](evidence/grpc/06-k1-11-three-calls.txt), [`07-k1-11-server-log.txt`](evidence/grpc/07-k1-11-server-log.txt) |
+| Gateway üzerinden gerçek modelle çağrı (iki tarafın logu) | [`05-gateway-real-model.txt`](evidence/grpc/05-gateway-real-model.txt) (Kişi 2, K2-10) |
 
 ## 3.x Sınırlılıklar
 

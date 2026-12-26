@@ -1,9 +1,9 @@
 # Sunum akışı ve konuşma metni (taslak, ORT-06)
 
-> **Durum:** iskelet (Kişi 1, 2026-12-20). Slaytlar henüz yapılmadı. Bu belge, hocanın "Proje Sunum Şablonu" (pptx) gelince slaytlara aktarılacak akışı, konuşmacıları ve konuşma notlarını tutar.
+> **Durum:** iskelet (Kişi 1, 2026-12-20; son güncelleme 2026-12-26). Slaytlar henüz yapılmadı. Bu belge, hocanın "Proje Sunum Şablonu" (pptx) gelince slaytlara aktarılacak akışı, konuşmacıları ve konuşma notlarını tutar.
 >
 > **Açık noktalar:**
-> - **Tarih:** `instructor-answers.md` SOA için 21.12 ve 28.12, NoSQL için 30.12 diyor. Ekipte konuşulan ilk sunum tarihi 27.12. Kesin tarih teyit edilip `instructor-answers.md` sahibine bildirilecek.
+> - **Tarih:** SOA sunumu 28.12.2026 Pazartesi, NoSQL sunumu 30.12.2026 (#65).
 > - **Süre:** Belli değil. Aşağıdaki süreler **öneri**: yaklaşık 15 dakika anlatım + 6-8 dakika demo (`demo-script.md`). Süre öğrenilince sütun güncellenir.
 > - **Şablon:** pptx dosyası ekipten bekleniyor; elde yalnızca PDF'i var.
 > - **Konuşmacılar:** öneri. Ekip Prova 1'den önce kesinleştirir.
@@ -21,7 +21,7 @@
 | # | Şablon türü | Başlık | Tek mesaj | İçerik ve görsel kaynağı | Konuşmacı (öneri) | Süre (öneri) | Durum |
 |---|---|---|---|---|---|---|---|
 | 1 | Kapak | Dolandırıcılık Kalkanı | Proje adı, ders, ekip | — | Kişi 1 | 0:15 | Şablon bekleniyor |
-| 2 | Proje organizasyonu | Ekip, iş bölümü ve araçlar | 5 kişi, kart başına dal ve PR, onaylı birleştirme | `docs/plan/`, `contributing.md`; GitHub ve Trello bağlantıları | Kişi 1 | 0:45 | Depo ve pano **herkese açık** olmalı (karar Kişi 3'te) |
+| 2 | Proje organizasyonu | Ekip, iş bölümü ve araçlar | 5 kişi, kart başına dal ve PR, onaylı birleştirme | `docs/plan/`, `contributing.md`; GitHub ve Trello bağlantıları | Kişi 1 | 0:45 | Depo herkese açık; panonun görünürlüğü denetlenecek (Kişi 3) |
 | 3 | Bölüm | Problem ve hedef kitle | SMS/WhatsApp/e-posta dolandırıcılığı; yaşlı ve teknolojiyle az ilgili kullanıcılar ile yakınları | `soa-report.md` §1; varsa istatistik **yalnızca** `sources.md`'de doğrulanırsa | Kişi 1 | 1:00 | Kaynak doğrulaması bekliyor |
 | 4 | Figür | Çözüm: üç adımda koruma | Mesajı yapıştır → risk puanı ve açıklama → yakına uyarı ve ihbar | `analysis-flow.md`; ekran görüntüsü (Kişi 5) | Kişi 5 | 1:00 | Görüntü bekleniyor |
 | 5 | — | Canlı demo | Gerçek kiplerle uçtan uca akış | `demo-script.md` D0-D6 | Kişi 5 + Kişi 3 | 6-8 dk | ORT-07 provası bekliyor |
@@ -30,7 +30,7 @@
 | 8 | Tablo | Veri seti ve etiketleme | 5.018 Türkçe mesaj, üç sınıf, iki etiketleyici | `docs/dataset.md`, `reports/labeling-summary.md` | **Kişi 1** | 1:00 | Hazır (§4) |
 | 9 | Tablo | Model ve sonuçlar | TF-IDF + Lojistik Regresyon; test macro-F1 0,905; sınırları açıkça | `reports/metrics-v1.json`, `reports/error-analysis.md` | **Kişi 1** | 1:15 | Hazır (§4) |
 | 10 | Figür | Risk puanı ve açıklama | Olasılık + kalıp tetikleyicileri → 0-100 puan, 40/70 eşikleri | `reports/risk-thresholds.md`, `grpc-contract.md` | **Kişi 1** | 0:45 | Hazır (§4) |
-| 11 | Tablo | Sınırlar ve gelecek | Neyi yapamıyoruz, neyi geliştirirdik | `soa-report-ml.md` §7, rapor sınırlılık bölümleri | Kişi 1 + herkes | 0:45 | Ekipten birer madde |
+| 11 | Tablo | Sınırlar ve gelecek | Neyi yapamıyoruz, neyi geliştirirdik | `soa-report-ml.md` "Sınırlılıklar", rapor sınırlılık bölümleri | Kişi 1 + herkes | 0:45 | Ekipten birer madde |
 | 12 | Kaynakça | Kaynaklar | Doğrulanmış kaynakların tamamı | `docs/slides/sources.md` | — | 0:10 | `sources.md` yazılacak |
 | 13 | — | Teşekkürler ve sorular | Depo ve pano bağlantısı tekrar | — | Kişi 1 | — | — |
 
@@ -61,13 +61,13 @@
 Rakamların hepsi depodaki raporlardan alındı; bağlantılar tablolarda.
 
 **Slayt 8 · Veri seti ve etiketleme (~1 dk)**
-> Modeli eğitmek için 5.018 Türkçe mesajlık bir veri seti kurduk. Temeli, Karasoy ve Ballı'nın 2021'de yayımladığı Türkçe SMS koleksiyonu. Bu koleksiyon yalnızca "normal" ve "spam" ayrımı yapıyordu; biz her mesajı üç sınıfa ayırdık: normal, reklam ve dolandırıcılık. Gerçek dolandırıcılık örnekleri azdı; haber ve uyarı sayfalarından kişisel bilgileri maskeleyerek 157 gerçek örnek topladık, 98 yapay örneği ise yalnızca eğitimde kullandık, testte asla. Etiketleri iki kişi ayrı ayrı verdi ve yazılı bir kılavuza bağladı. Uyum oranı yüzde 92; kappa düşük çıktı çünkü mesajların neredeyse tamamı tek sınıftaydı, bunu raporda ayrıca açıklıyoruz.
+> Modeli eğitmek için 5.018 Türkçe mesajlık bir veri seti kurduk. Temeli, Karasoy ve Ballı'nın 2021'de yayımladığı Türkçe SMS koleksiyonu. Bu koleksiyon yalnızca "normal" ve "spam" ayrımı yapıyordu; biz her mesajı üç sınıfa ayırdık: normal, reklam ve dolandırıcılık. Gerçek dolandırıcılık örnekleri azdı; haber ve uyarı sayfalarından kişisel bilgileri maskeleyerek 107 örnek daha topladık, böylece gerçek örnek sayısı 157 oldu. 98 yapay örneği ise yalnızca eğitimde kullandık, testte asla. Etiketlemeyi iki kişi yazılı bir kılavuza göre yaptı; mesajların çoğunu tek kişi etiketledi. İkimizin ayrı ayrı etiketlediği 50 mesajlık son ölçümde uyum yüzde 92; kappa düşük çıktı çünkü mesajların neredeyse tamamı tek sınıftaydı, bunu raporda ayrıca açıklıyoruz.
 
 **Slayt 9 · Model ve sonuçlar (~1 dk 15 sn)**
 > Model olarak TF-IDF özellikleri ve lojistik regresyon seçtik: hızlı, açıklanabilir ve bu veri boyutuna uygun. Hiç görmediği test bölmesinde macro-F1 0,905 aldı; kelime listesine dayanan ilk sürümümüz 0,63'te kalıyordu. Ama dürüst olmamız gereken bir sonuç var: dolandırıcılık mesajlarının yalnızca yüzde 71'ini yakalıyor, hedefimiz yüzde 85'ti. Kaçan 7 mesajın 6'sı eski SMS koleksiyonundan; dili reklama çok benzeyen cinsel ürün, tanışma ve ödül vaadi mesajları. Model metnin biçimine bakıyor, kılavuz ise içeriğine. Bu yüzden model tek başına karar vermiyor; bir sonraki slayttaki kalıp tetikleyicileriyle birlikte çalışıyor.
 
 **Slayt 10 · Risk puanı ve açıklama (~45 sn)**
-> Kullanıcıya etiket değil, 0-100 arası bir risk puanı gösteriyoruz. Puanı, modelin dolandırıcılık olasılığı ve veritabanındaki 70 etkin kalıptan eşleşenler belirliyor; örneğin "acil", "kart bilgilerinizi güncelleyin" gibi ifadeler. Eşleşen ifadeler ekranda işaretlenir, böylece kullanıcı neden uyarıldığını görür. 40'ın altı düşük, 40-69 orta, 70 ve üstü yüksek risk; yüksek riskte aile üyesine uyarı gider. Doğrulama bölmesinde 70 eşiğinde 716 normal mesajdan yalnızca 1'i yanlış alarm verdi.
+> Kullanıcıya etiket değil, 0-100 arası bir risk puanı gösteriyoruz. Puanı, modelin dolandırıcılık olasılığı ve veritabanındaki 70 etkin kalıptan eşleşenler belirliyor; örneğin "acil", "kart bilgilerinizi güncelleyin" gibi ifadeler. Eşleşen ifadeler ekranda işaretlenir, böylece kullanıcı neden uyarıldığını görür. 40'ın altı düşük, 40-69 orta, 70 ve üstü yüksek risk; yüksek riskte aile üyesine uyarı gider. Doğrulama bölmesinde 70 eşiğinde dolandırıcılık olmayan 716 mesajdan yalnızca 1'i yanlış alarm verdi.
 
 **Slayt S1 · gRPC (~1 dk)**
 > Model Python'da, gateway Node.js'te çalışıyor. İkisini gRPC ile bağladık: tek bir `.proto` dosyası iki dilde de aynı alanları ve etiketleri üretiyor, böylece sözleşme bozulamıyor. Her analizde gateway modele bir çağrı yapar ve 2 saniye bekler; ölçtüğümüz yanıt süresi p95'te 3,8 milisaniye. Burada grpcurl ile yapılmış gerçek bir çağrıyı ve aynı `message_id`'nin iki servisin logunda göründüğünü görüyorsunuz. Model ya da kalıplar yüklenemezse servis hiç açılmaz, gateway 503 döner ve veritabanına yarım kayıt yazılmaz.
@@ -90,8 +90,8 @@ Rakamların hepsi depodaki raporlardan alındı; bağlantılar tablolarda.
 
 | Kimden | Ne | Ne zaman |
 |---|---|---|
-| Ekip | Şablon pptx dosyası, kesin tarih ve sunum süresi | İlk iş |
-| Kişi 3 | Depo ve Trello'nun herkese açık yapılması; S2-S3 notları ve protokol özet tablosu | Prova 1'den önce |
+| Ekip | Şablon pptx dosyası ve sunum süresi | İlk iş |
+| Kişi 3 | Trello panosunun görünürlüğü; S2-S3 notları ve protokol özet tablosu | Prova 1'den önce |
 | Kişi 2 | Slayt 6-7 ve S4-S5 notları; analiz akışı şeması | Prova 1'den önce |
 | Kişi 4 | N1-N4 notları ve veri şeması | NoSQL sunumundan önce |
 | Kişi 5 | Slayt 4 ve demo ekran görüntüleri, demo akışının son süresi | Prova 1'den önce |
