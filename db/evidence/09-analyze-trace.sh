@@ -19,7 +19,9 @@ CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 PORT="${GATEWAY_PORT:-18081}"
 FAKE_PORT="${FAKE_CLASSIFIER_PORT:-50551}"
 mkdir -p "$OUT"
-set -a; . "$ROOT/.env"; set +a
+# Yalnız komut satırından verilen adres "gerçek servis" sayılır; .env'deki ml-service:50051 ana makineden açılmaz.
+ML_ADDRESS="${ML_SERVICE_ADDRESS:-}"
+. "$ROOT/db/evidence/lib/load-env.sh"; load_env "$ROOT/.env" || exit 1
 
 export MSYS_NO_PATHCONV=1
 MOUNT_SRC="$ROOT"
@@ -43,7 +45,6 @@ trace() {
     mongo:7.0 bash -c "mongosh --quiet \"mongodb://admin:\${MONGO_ADMIN_PASSWORD}@localhost:27017/admin\" --file /repo/db/evidence/analyze-trace.mongosh.js"
 }
 
-ML_ADDRESS="${ML_SERVICE_ADDRESS:-}"
 if [[ -z "$ML_ADDRESS" ]]; then
   node "$MOUNT_SRC/db/evidence/fake-classifier.mjs" "$FAKE_PORT" > "$WORK/fake.log" 2>&1 &
   PIDS+=($!)

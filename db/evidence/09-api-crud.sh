@@ -15,7 +15,7 @@ OUT="${1:-${TMPDIR:-/tmp}/fraudshield-evidence/09-api-crud}"
 CONTAINER="${MONGO_CONTAINER:-fraudshield-mongo}"
 PORT="${GATEWAY_PORT:-18080}"
 mkdir -p "$OUT"
-set -a; . "$ROOT/.env"; set +a
+. "$ROOT/db/evidence/lib/load-env.sh"; load_env "$ROOT/.env" || exit 1
 
 export MSYS_NO_PATHCONV=1
 MOUNT_SRC="$ROOT"

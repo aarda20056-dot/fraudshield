@@ -40,4 +40,5 @@ for (const [name, withLimit] of ENDPOINTS) {
   }
 }
 console.log(failed ? `SONUÇ: ${failed}/4 uç farklı` : 'SONUÇ: 4/4 uç mongosh çıktısıyla birebir aynı');
-process.exit(failed ? 1 : 0);
+// process.exit() fetch'ten hemen sonra Windows'ta Node 24'ü düşürebiliyor (UV_HANDLE_CLOSING).
+process.exitCode = failed ? 1 : 0;
