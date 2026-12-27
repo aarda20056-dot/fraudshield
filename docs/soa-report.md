@@ -490,9 +490,9 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 
 ## 11. Sonuç ve sınırlar
 
-Altı ders isteri, çalışan tek bir sistemde karşılandı. Sekiz konteyner altı katmana eşlendi. Gateway üç protokolü gerçek bir ihtiyaç için kullanıyor: Python'daki modele gRPC, kurum servisine SOAP, diğer servislere REST. Bağlantı denetimi Google Safe Browsing'e dayanıyor. `POST /api/v1/messages/analyze` akışı bu parçaların mimaride nerede durduğunu tek istekte gösteriyor.
+Altı ders isteri, çalışan tek bir sistemde karşılandı. Gateway üç protokolü gerçek bir ihtiyaç için kullanıyor: Python'daki modele gRPC, kurum servisine SOAP, diğer servislere REST. `POST /api/v1/messages/analyze` akışı bütün parçaların mimarideki yerini tek istekte gösteriyor.
 
-Katmanları ayırmanın karşılığı, değişikliğin tek yerde kalmasıdır. Model yenilenirse sözleşme, ön yüz ve ihbar süreci aynı kalır. Google'ın yerine başka bir sağlayıcı gelirse yalnız link-check değişir. Yardımcı bir servis çökerse analiz yine tamamlanır (§9.1).
+Katmanları ayırınca değişiklik tek yerde kalıyor. Model yenilenirse sözleşme ve ön yüz aynı kalır; Google'ın yerine başka bir sağlayıcı gelirse yalnız link-check değişir.
 
 Bilinen sınırlar:
 
@@ -507,26 +507,4 @@ Bilinen sınırlar:
 ## Kaynakça
 
 1. Karasoy, O., Ballı, S. (2022). Spam SMS Detection for Turkish Language with Deep Text Analysis and Deep Learning Methods. *Arabian Journal for Science and Engineering*, 47(8), 9361–9377. <https://doi.org/10.1007/s13369-021-06187-1>
-2. Google. Safe Browsing APIs (v4). <https://developers.google.com/safe-browsing/v4> (erişim: 27.12.2026)
-
-## Ek A. Teslimden önce kalanlar
-
-| İş | Kimden | Bağlı olduğu iş |
-|---|---|---|
-| §3'teki model metninin çapraz okuması | Kişi 1 | K1-12, ORT-06 |
-| Gerçek kiplerle (`real`, `live`) son kanıt koşusu | Kişi 2 | ORT-05 (`v1.0-rc1`) |
-
-Bu ek teslim sürümünde kaldırılır.
-
-### ORT-07 demo girdisi
-
-1. Demo öncesinde `GET /health` çıktısında `status: ok`, `modes.modelBackend: real`, `modes.safeBrowsingMode: live` ve beş servisin de `up` olduğunu doğrula. Ön yüzü `VITE_USE_MOCKS=false` ile derle. Tarayıcıda sahte kip uyarısının görünmediğini ve ağ sekmesinde isteklerin gateway'in `/api/v1` uçlarına gittiğini kaydet.
-2. M-SAFE için [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt) dosyasındaki Google test adresli SMS'i, kanıttaki örnek gönderenle analiz et. İlk istekte bu URL için geçerli bir kara liste veya önbellek kaydı bulunmadığında `riskLevel: high`, `links[].verdict: malicious` ve `links[].source: safe_browsing` beklenir. Kayıt geçerliyken tekrarda `source: blacklist` beklenir. Teknik ayrıntıda `classify`, `link_check`, `reported_number`, `persist` ve `notify` adımlarını göster. Mesajın etiketi ve tetikleyicileri model çıktısına bağlıdır.
-3. [K1-08 mesaj setindeki](../services/ml-service/reports/demo-messages-v1.md) aşağıdaki örnekleri belirtilen gönderenleriyle kullan. Seviyeler 40/70 eşiklerine dayanır. `k108-demo-09` metnindeki adres bozuk yazılmıştır (`hxxps`, `[.]`). #261'den beri gateway bu adresi de okur, link-check'e sorar ve uyarı ekler (`main` ad2e86a ile 2026-12-27'de denendi). `notify` yüksek riskte çalışır. [Beş mesajın #261 öncesindeki Gateway çıktısı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875136857)
-
-| Mesaj | Beklenen etiket | riskLevel | links[].source | steps[].name |
-|---|---|---|---|---|
-| `k108-demo-01` | `normal` | `low` | `links=[]` | `classify`, `reported_number`, `persist` |
-| `k108-demo-05` | `advertisement` | `low` | `links=[]` | `classify`, `reported_number`, `persist` |
-| `k108-demo-09` | `fraud` | `high` | `safe_browsing` (`verdict: clean`, `warning` dolu); 30 dakika içinde tekrarda `cache` | `classify`, `link_check`, `reported_number`, `persist`, `notify` |
-| `M-SAFE` | `fraud` (v1.0 koşusu) | `high` | İlk çağrı `safe_browsing`, tekrar `blacklist` | `classify`, `link_check`, `reported_number`, `persist`, `notify` |
+2. Google. Safe Browsing APIs (v4). <https://developers.google.com/safe-browsing/v4> (27.12.2026)
