@@ -1,0 +1,119 @@
+# ORT-08 (c), K1-09 ek: training_samples aynı kurulumda, 24 koleksiyonun sayımı ve örneği
+# Tarih: 2026-12-27, main ad2e86a, boş volume, ayrı mongo:7.0 konteyneri (127.0.0.1:27047)
+# Kapsam: yalnız MongoDB, tam seed ve ml-service betikleri. Servisler açılmadı; uçtan uca akıştan sonraki sayım: ../12-collections/01-counts-and-samples.txt
+# training_samples örneğinde mesaj metni, kaynağı ve özeti yoktur (veri setinin lisansı belirsiz).
+
+$ npm run seed -- --reset
+koleksiyon                 belge
+analysis_results           50000
+audit_logs                 2821
+blacklisted_domains        15
+complaints                 1500
+daily_stats                180
+devices                    393
+education_contents         10
+family_groups              60
+institution_complaints     1421
+link_checks                429
+messages                   50000
+notification_templates     6
+notifications              7487
+reported_numbers           285
+risk_events                50000
+roles                      2
+scam_categories            27
+scam_patterns              71
+sessions                   65
+settings                   2
+user_feedback              1000
+users                      200
+training_samples           0 (seed öncesi 0, dokunulmadı)
+model_versions             0 (seed öncesi 0, dokunulmadı)
+
+bitti: 18.6 sn
+
+$ npm run seed:check
+SONUÇ: 0 yetim, 0 uyumsuzluk
+
+# ml_service kullanıcısıyla (MONGO_URI ortamdan)
+$ python -m training.export_to_mongo --samples data/processed/dataset_v1.csv
+{"datasetVersion": "dataset_v1", "rows": 5018, "upserted": 5018, "modified": 0, "removed": 0}
+çıkış kodu 0
+$ python -m training.export_to_mongo --model models/v1.0/metadata.json
+{"version": "v1.0", "upserted": 1, "modified": 0}
+çıkış kodu 0
+$ python -m training.export_to_mongo --activate v1.0
+{"active": "v1.0", "deactivated": []}
+çıkış kodu 0
+$ python -m training.export_to_mongo --verify data/processed/dataset_v1.csv
+{"datasetVersion": "dataset_v1", "csvRows": 5018, "documents": 5018, "classBySource": {"advertisement/collected": 14, "advertisement/turkish_sms": 2460, "fraud/collected": 107, "fraud/synthetic": 98, "fraud/turkish_sms": 50, "normal/collected": 72, "normal/turkish_sms": 2217}, "match": true}
+çıkış kodu 0
+
+$ mongosh --file db/evidence/ort-08-collections.mongosh.js
+# fraudshield: 24 koleksiyon, belge sayısı ve örnek (2026-12-27T12:47:21.246Z)
+# mongo 7.0.50
+
+users                    collection countDocuments=200
+roles                    collection countDocuments=2
+devices                  collection countDocuments=393
+sessions                 collection countDocuments=65
+family_groups            collection countDocuments=60
+messages                 collection countDocuments=50000
+analysis_results         collection countDocuments=50000
+user_feedback            collection countDocuments=1000
+link_checks              collection countDocuments=429
+blacklisted_domains      collection countDocuments=15
+scam_categories          collection countDocuments=27
+scam_patterns            collection countDocuments=71
+complaints               collection countDocuments=1500
+institution_complaints   collection countDocuments=1421
+reported_numbers         collection countDocuments=285
+notifications            collection countDocuments=7487
+notification_templates   collection countDocuments=6
+training_samples         collection countDocuments=5018
+model_versions           collection countDocuments=1
+daily_stats              collection countDocuments=180
+risk_events              timeseries countDocuments=50000
+audit_logs               collection countDocuments=2821
+education_contents       collection countDocuments=10
+settings                 collection countDocuments=2
+
+beklenen: 24, eksik: 0, boş: 0, beklenmeyen: -
+
+### training_samples
+{
+  "_id": {
+    "$oid": "6b3108d4cb21274d88a3962d"
+  },
+  "sampleId": "tsc-004750",
+  "label": "normal",
+  "source": "turkish_sms",
+  "split": "train",
+  "datasetVersion": "dataset_v1",
+  "createdAt": {
+    "$date": "2026-12-27T12:47:15.621Z"
+  }
+}
+
+### model_versions
+{
+  "_id": {
+    "$oid": "6b3108d5cb21274d88a39636"
+  },
+  "version": "v1.0",
+  "algorithm": "TF-IDF (word + char_wb) + LogisticRegression",
+  "datasetVersion": "dataset_v1",
+  "classCounts": {
+    "normal": 1602,
+    "advertisement": 1729,
+    "fraud": 207
+  },
+  "metrics": {
+    "macroF1": 0.9048
+  },
+  "isActive": true,
+  "trainedAt": {
+    "$date": "2026-12-18T16:45:38Z"
+  }
+}
+

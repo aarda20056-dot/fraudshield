@@ -3,6 +3,10 @@
 const HIDDEN = '[gizli]';
 const RULES = {
   users: (doc) => { if ('passwordHash' in doc) doc.passwordHash = HIDDEN; },
+  // Gerçek SMS metni içerir, veri setinin lisansı belirsiz: metin, kaynağı ve özeti dosyaya yazılmaz.
+  training_samples: (doc) => {
+    for (const field of ['text', 'sourceUrl', 'textHash']) if (doc[field] != null) doc[field] = HIDDEN;
+  },
   sessions: (doc) => { if ('refreshTokenHash' in doc) doc.refreshTokenHash = HIDDEN; },
   family_groups: (doc) => {
     for (const invite of doc.invites ?? []) if ('token' in invite) invite.token = HIDDEN;
