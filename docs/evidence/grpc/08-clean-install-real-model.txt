@@ -1,0 +1,70 @@
+# K1-12: gRPC kanıtı, temiz kurulum, gerçek model (2026-12-27, main f3de4cb)
+# Kişi 1'in bilgisayarında boş volume, tam seed (50.000 mesaj), dataset_v1 aktarımı ve etkin v1.0 kaydı. MODEL_BACKEND=real, SAFE_BROWSING_MODE=mock (bu makinede anahtar yok).
+# Demo makinesinde (Kişi 3) alınmadı; oradaki /health ve açılış denetimi provada yapılacak. Ayrı compose projesi (önek fsbak), gateway kapısı 18080.
+# İleti: integration-scenario.md M1. grpcurl v1.9.3 compose ağı içinden çalıştı.
+
+## 1. Açılış ve sağlık
+
+$ docker logs fsbak-ml-service-1
+{"event": "start", "port": 50051, "model_backend": "real", "model_version": "v1.0", "warmup_ms": 4.1, "patterns": 70, "pattern_source": "mongodb:scam_patterns"}
+
+$ grpcurl -plaintext -emit-defaults ml-service:50051 grpc.health.v1.Health/Check
+{
+  "status": "SERVING"
+}
+(çıkış kodu 0)
+
+$ curl http://localhost:18080/health
+{"status": "ok", "modes": {"modelBackend": "real", "safeBrowsingMode": "mock"}, "modelVersion": "v1.0", "services": {"mongo": "up", "mlService": "up", "linkCheck": "up", "notification": "up", "complaintSoap": "up"}}
+
+## 2. Doğrudan gRPC çağrısı ve sunucu logu
+
+$ grpcurl -plaintext -emit-defaults -d '{"message_id": "k112-son-m1", "text": "Kargonuz adres hatası nedeniyle teslim edilemedi. 24 saat içinde http://kargo-teslimat-dogrula.example/odeme adresinden 14,90 TL ödeyip adresinizi güncelleyin, aksi halde gönderiniz iade edilecektir.", "sender": "+905550000123", "channel": "sms"}' ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.0009745155591017711,
+    "fraud": 0.998282205502109,
+    "normal": 0.0007432789387892985
+  },
+  "triggers": [
+    {
+      "term": "adresinizi güncelleyin",
+      "category": "credential-request",
+      "weight": 0.6,
+      "pattern_code": "CRED-011"
+    },
+    {
+      "term": "aksi halde",
+      "category": "urgency",
+      "weight": 0.6,
+      "pattern_code": "URG-004"
+    },
+    {
+      "term": "24 saat içinde",
+      "category": "urgency",
+      "weight": 0.5,
+      "pattern_code": "URG-003"
+    },
+    {
+      "term": "iade edilecektir",
+      "category": "urgency",
+      "weight": 0.4,
+      "pattern_code": "URG-008"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ docker logs fsbak-ml-service-1
+{"event": "classify", "message_id": "k112-son-m1", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 4, "truncated": false, "duration_ms": 3.8}
+
+## 3. Aynı ileti gateway üzerinden; message_id iki tarafta aynı
+
+$ POST http://localhost:18080/api/v1/messages/analyze   # yanıttan seçilen alanlar
+{"messageId": "6b31146ea52aa2f1fcf433e1", "label": "fraud", "riskScore": 100, "modelVersion": "v1.0", "classify": {"name": "classify", "durationMs": 6}}
+
+$ docker logs fsbak-ml-service-1
+{"event": "classify", "message_id": "6b31146ea52aa2f1fcf433e1", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 4, "truncated": false, "duration_ms": 2.1}

@@ -1,0 +1,229 @@
+# K1-12: yeniden eğitim gösterimi, baştan sona (2026-12-27, main f3de4cb)
+# Akış: 5 onaylı geri bildirim → training/retrain.py → yeni model_versions kaydı ve usedInModelVersion → servis v1.1 ile yeniden başlatılır → yanıtta yeni model_version.
+# Ayrı compose projesi (MODEL_BACKEND=real, SAFE_BROWSING_MODE=mock), npm run seed -- --reset --reference-only, ardından training.export_to_mongo ile dataset_v1 (5.018 örnek, --verify: match true) ve v1.0 (aktif).
+# Kapılar diğer kurulumla çakışmasın diye değiştirildi (gateway 18080). Konteyner öneki: fsrt.
+# Beş mesaj bu deneme için yazıldı, veri setinden alınmadı. 12 uydurma mesaj önce v1.0'a soruldu; yanıldığı beşi seçildi, seçim yeniden eğitimden önce yapıldı.
+# SAYIM, aşağıda dört yerde çalıştırılan mongosh ifadesidir:
+#   const f=db.user_feedback.aggregate([{$group:{_id:{s:"$status",u:{$ifNull:["$usedInModelVersion","(yok)"]}},n:{$sum:1}}}]).toArray().map(d=>d._id.s+"/"+d._id.u+": "+d.n).join(", ");print("user_feedback: "+(f||"boş"));print("training_samples: "+db.training_samples.countDocuments({})+", source=feedback: "+db.training_samples.countDocuments({source:"feedback"}));db.model_versions.find({},{_id:0,version:1,parentVersion:1,feedbackCount:1,isActive:1}).sort({version:1}).forEach(d=>print("model_versions: "+EJSON.stringify(d)))
+
+## 1. Başlangıç
+
+$ curl http://localhost:18080/health
+{"status": "ok", "modes": {"modelBackend": "real", "safeBrowsingMode": "mock"}, "modelVersion": "v1.0", "services": {"mongo": "up", "mlService": "up", "linkCheck": "up", "notification": "up", "complaintSoap": "up"}}
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval "$SAYIM"
+user_feedback: boş
+training_samples: 5018, source=feedback: 0
+model_versions: {"version":"v1.0","isActive":true}
+(çıkış kodu 0)
+
+## 2. Kullanıcı (demo.korunan) beş mesajı analiz ettirir; v1.0 beşinde de yanılır
+
+f1: İlanınızdaki koltuğu almak istiyorum. Kaporayı güvenli ödeme sayfasından yatırdım, onay için size gelen kodu bana yazın.
+f2: Site yönetimi: Aralık aidatınız 850 TL'dir. Ödemenizi ay sonuna kadar her zamanki hesaba yapabilirsiniz.
+f3: Kartınızdan 412,50 TL harcama yapıldı. İşlem size ait değilse kartınızın arkasındaki numarayı arayın.
+f4: Mahallemizde yeni açılan fırında bu hafta sonu iki ekmek alana bir simit bizden, bekleriz.
+f5: Randevunuz 29 Aralık saat 14.30'dadır. Gelemeyecekseniz lütfen kliniği arayarak bildirin.
+
+f1  200  message_id=6b311257dcc6e8ba959b3c99  model=v1.0  etiket=normal        puan=41   doğrusu=fraud
+f2  200  message_id=6b311259dcc6e8ba959b3c9d  model=v1.0  etiket=fraud         puan=48   doğrusu=normal
+f3  200  message_id=6b31125cdcc6e8ba959b3ca1  model=v1.0  etiket=fraud         puan=82   doğrusu=normal
+f4  200  message_id=6b31125edcc6e8ba959b3ca5  model=v1.0  etiket=normal        puan=3    doğrusu=advertisement
+f5  200  message_id=6b311260dcc6e8ba959b3ca9  model=v1.0  etiket=advertisement puan=12   doğrusu=normal
+
+$ docker logs fsrt-ml-service-1   # aynı message_id değerleri
+{"event": "classify", "message_id": "6b311257dcc6e8ba959b3c99", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 41, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.7}
+{"event": "classify", "message_id": "6b311259dcc6e8ba959b3c9d", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 48, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 4.7}
+{"event": "classify", "message_id": "6b31125cdcc6e8ba959b3ca1", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 82, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.5}
+{"event": "classify", "message_id": "6b31125edcc6e8ba959b3ca5", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 3, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 4.7}
+{"event": "classify", "message_id": "6b311260dcc6e8ba959b3ca9", "channel": "sms", "status": "OK", "label": "advertisement", "risk_score": 12, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 4.4}
+
+## 3. Kullanıcı düzeltme önerir, yönetici (demo.admin) onaylar
+
+f1  POST /messages/6b311257dcc6e8ba959b3c99/feedback  öneri=fraud         → 201   PATCH /admin/feedback/6b3112642c1d10724997f3ce  approved → 200
+f2  POST /messages/6b311259dcc6e8ba959b3c9d/feedback  öneri=normal        → 201   PATCH /admin/feedback/6b3112682c1d10724997f3db  approved → 200
+f3  POST /messages/6b31125cdcc6e8ba959b3ca1/feedback  öneri=normal        → 201   PATCH /admin/feedback/6b31126c2c1d10724997f3e5  approved → 200
+f4  POST /messages/6b31125edcc6e8ba959b3ca5/feedback  öneri=advertisement → 201   PATCH /admin/feedback/6b3112702c1d10724997f3f7  approved → 200
+f5  POST /messages/6b311260dcc6e8ba959b3ca9/feedback  öneri=normal        → 201   PATCH /admin/feedback/6b3112742c1d10724997f403  approved → 200
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval "$SAYIM"
+user_feedback: approved/(yok): 5
+training_samples: 5018, source=feedback: 0
+model_versions: {"version":"v1.0","isActive":true}
+(çıkış kodu 0)
+
+## 4. Yeniden eğitim
+
+$ python -m training.retrain
+{
+ "parentVersion": "v1.0",
+ "feedbackRead": 5,
+ "accepted": 5,
+ "conflicts": [],
+ "alreadyInSamples": [],
+ "emptyText": [],
+ "dryRun": false,
+ "version": "v1.1",
+ "trainSize": 3543,
+ "testSize": 740,
+ "promoted": false,
+ "blockedBy": [
+  "macroF1 0.9048 → 0.8792 (en çok 0.01 düşebilir)",
+  "fraudRecall 0.7083 → 0.6250 (en çok 0.01 düşebilir)"
+ ],
+ "result": "v1.1 kaydedildi, terfi etmedi (aktif sürüm değişmedi)",
+ "samplesWritten": 5
+}
+| Ölçüt (test bölmesi) | v1.0 | v1.1 | Fark |
+|---|---|---|---|
+| macroF1 | 0.9048 | 0.8792 | -0.0256 |
+| fraudRecall | 0.7083 | 0.6250 | -0.0833 |
+| normal F1 | 0.9913 | 0.9885 | -0.0028 |
+| advertisement F1 | 0.9838 | 0.9825 | -0.0013 |
+| fraud F1 | 0.7391 | 0.6667 | -0.0724 |
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval "$SAYIM"
+user_feedback: approved/v1.1: 5
+training_samples: 5023, source=feedback: 5
+model_versions: {"version":"v1.0","isActive":true}
+model_versions: {"version":"v1.1","parentVersion":"v1.0","feedbackCount":5,"isActive":false}
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.user_feedback.find({usedInModelVersion:{$ne:null}},{_id:1,status:1,suggestedLabel:1,usedInModelVersion:1}).toArray())'
+[
+  {
+    _id: ObjectId('6b3112642c1d10724997f3ce'),
+    status: 'approved',
+    suggestedLabel: 'fraud',
+    usedInModelVersion: 'v1.1'
+  },
+  {
+    _id: ObjectId('6b3112682c1d10724997f3db'),
+    status: 'approved',
+    suggestedLabel: 'normal',
+    usedInModelVersion: 'v1.1'
+  },
+  {
+    _id: ObjectId('6b31126c2c1d10724997f3e5'),
+    status: 'approved',
+    suggestedLabel: 'normal',
+    usedInModelVersion: 'v1.1'
+  },
+  {
+    _id: ObjectId('6b3112702c1d10724997f3f7'),
+    status: 'approved',
+    suggestedLabel: 'advertisement',
+    usedInModelVersion: 'v1.1'
+  },
+  {
+    _id: ObjectId('6b3112742c1d10724997f403'),
+    status: 'approved',
+    suggestedLabel: 'normal',
+    usedInModelVersion: 'v1.1'
+  }
+]
+(çıkış kodu 0)
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval 'printjson(db.model_versions.findOne({version:"v1.1"},{_id:0,version:1,parentVersion:1,feedbackCount:1,classCounts:1,isActive:1,trainedAt:1,"metrics.macroF1":1,"metrics.fraudRecall":1}))'
+{
+  version: 'v1.1',
+  parentVersion: 'v1.0',
+  feedbackCount: 5,
+  classCounts: {
+    normal: 1605,
+    advertisement: 1730,
+    fraud: 208
+  },
+  metrics: {
+    macroF1: 0.8792,
+    fraudRecall: 0.625
+  },
+  isActive: false,
+  trainedAt: ISODate('2026-12-27T13:28:32.749Z')
+}
+(çıkış kodu 0)
+
+## 5. Servis v1.1 ile yeniden başlatılır
+
+$ MODEL_VERSION=v1.1 docker compose up -d --no-deps ml-service
+(çıkış kodu 0)
+
+$ docker logs fsrt-ml-service-1   # açılış satırı
+{"event": "start", "port": 50051, "model_backend": "real", "model_version": "v1.1", "warmup_ms": 3.3, "patterns": 70, "pattern_source": "mongodb:scam_patterns"}
+
+$ curl http://localhost:18080/health
+{"status": "ok", "modes": {"modelBackend": "real", "safeBrowsingMode": "mock"}, "modelVersion": "v1.0", "services": {"mongo": "up", "mlService": "up", "linkCheck": "up", "notification": "up", "complaintSoap": "up"}}
+
+## 6. Aynı beş mesaj, gateway üzerinden, yeni sürümle
+
+f1  200  message_id=6b31128adcc6e8ba959b3cb6  model=v1.1  etiket=fraud         puan=97   doğrusu=fraud
+f2  200  message_id=6b31128adcc6e8ba959b3cba  model=v1.1  etiket=normal        puan=8    doğrusu=normal
+f3  200  message_id=6b31128adcc6e8ba959b3cbe  model=v1.1  etiket=normal        puan=14   doğrusu=normal
+f4  200  message_id=6b31128adcc6e8ba959b3cc2  model=v1.1  etiket=advertisement puan=2    doğrusu=advertisement
+f5  200  message_id=6b31128adcc6e8ba959b3cc6  model=v1.1  etiket=normal        puan=3    doğrusu=normal
+
+$ docker logs fsrt-ml-service-1   # aynı message_id değerleri
+{"event": "classify", "message_id": "6b31128adcc6e8ba959b3cb6", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 97, "model_version": "v1.1", "triggers": 0, "truncated": false, "duration_ms": 2.5}
+{"event": "classify", "message_id": "6b31128adcc6e8ba959b3cba", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 8, "model_version": "v1.1", "triggers": 0, "truncated": false, "duration_ms": 2.0}
+{"event": "classify", "message_id": "6b31128adcc6e8ba959b3cbe", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 14, "model_version": "v1.1", "triggers": 0, "truncated": false, "duration_ms": 2.1}
+{"event": "classify", "message_id": "6b31128adcc6e8ba959b3cc2", "channel": "sms", "status": "OK", "label": "advertisement", "risk_score": 2, "model_version": "v1.1", "triggers": 0, "truncated": false, "duration_ms": 2.3}
+{"event": "classify", "message_id": "6b31128adcc6e8ba959b3cc6", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 3, "model_version": "v1.1", "triggers": 0, "truncated": false, "duration_ms": 2.0}
+
+## 7. Doğrudan gRPC çağrısı (f1)
+
+$ grpcurl -plaintext -emit-defaults -d '{"message_id": "k112-v11-f1", "text": "<f1>", "sender": "+905550000321", "channel": "sms"}' ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage   # compose ağı içinden, fullstorydev/grpcurl:v1.9.3
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 97,
+  "probabilities": {
+    "advertisement": 0.00547982646812239,
+    "fraud": 0.9732064452764355,
+    "normal": 0.02131372825544192
+  },
+  "triggers": [],
+  "model_version": "v1.1"
+}
+(çıkış kodu 0)
+
+$ docker logs fsrt-ml-service-1
+{"event": "classify", "message_id": "k112-v11-f1", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 97, "model_version": "v1.1", "triggers": 0, "truncated": false, "duration_ms": 2.3}
+
+## 8. Yeniden v1.0
+
+$ MODEL_VERSION=v1.0 docker compose up -d --no-deps ml-service
+(çıkış kodu 0)
+
+$ docker logs fsrt-ml-service-1   # açılış satırı
+{"event": "start", "port": 50051, "model_backend": "real", "model_version": "v1.0", "warmup_ms": 3.2, "patterns": 70, "pattern_source": "mongodb:scam_patterns"}
+
+$ curl http://localhost:18080/health
+{"status": "ok", "modes": {"modelBackend": "real", "safeBrowsingMode": "mock"}, "modelVersion": "v1.0", "services": {"mongo": "up", "mlService": "up", "linkCheck": "up", "notification": "up", "complaintSoap": "up"}}
+
+f1  200  message_id=6b311292dcc6e8ba959b3cca  model=v1.0  etiket=normal        puan=41   doğrusu=fraud
+
+$ docker logs fsrt-ml-service-1   # aynı message_id değerleri
+{"event": "classify", "message_id": "6b311292dcc6e8ba959b3cca", "channel": "sms", "status": "OK", "label": "normal", "risk_score": 41, "model_version": "v1.0", "triggers": 0, "truncated": false, "duration_ms": 2.3}
+
+$ mongosh "$MONGO_URI_ML_SERVICE" --quiet --eval "$SAYIM"
+user_feedback: approved/v1.1: 5
+training_samples: 5023, source=feedback: 5
+model_versions: {"version":"v1.0","isActive":true}
+model_versions: {"version":"v1.1","parentVersion":"v1.0","feedbackCount":5,"isActive":false}
+(çıkış kodu 0)
+
+## Sonuç
+
+| Beklenen (K1-12) | Sonuç |
+|---|---|
+| 5 onaylı geri bildirim | 5 kayıt: kullanıcı 201, yönetici onayı 200 |
+| Yeni `model_versions` kaydı | v1.1 (parentVersion v1.0, feedbackCount 5) |
+| `usedInModelVersion` işaretleri | 5/5 kayıtta v1.1 |
+| Servis yeniden başlayınca yanıtta yeni `model_version` | v1.1: gateway yanıtı, ml-service logu ve doğrudan gRPC çağrısı |
+| Aynı beş mesaj | v1.0'da 0/5, v1.1'de 5/5 doğru |
+
+Nasıl okunmalı:
+
+- Beş mesaj v1.1'in eğitim verisine girdi. 5/5, geri bildirimin modele işlendiğini gösterir; modelin genel olarak iyileştiğini göstermez.
+- Dondurulmuş test bölmesinde v1.1 daha kötü: macro-F1 0,9048 → 0,8792, dolandırıcılık duyarlılığı 0,7083 → 0,6250 (24 mesajda 17 → 15). Terfi kuralı bu yüzden v1.1'i etkinleştirmedi. Bu koşuda v1.1, yalnız gösterim için MODEL_VERSION ile elle açıldı; ardından v1.0'a dönüldü. Demo ve teslim sürümü v1.0'dır.
+- 5. adımda `/health` içindeki `modelVersion` v1.0 kalır, çünkü gateway bu alanı `model_versions`'taki etkin sürümden okur. Yanıtı veren sürüm, her analizin kendi `modelVersion` alanındadır.
