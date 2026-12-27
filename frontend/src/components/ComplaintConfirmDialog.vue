@@ -73,7 +73,7 @@ function goToComplaints() {
     </v-alert>
 
     <template v-if="createdComplaint">
-      <v-alert type="success" variant="tonal" border="start" class="mb-4">
+      <v-alert type="success" variant="tonal" class="mb-4">
         <div class="font-weight-bold mb-1">İhbarınız kuruma iletildi!</div>
         <div>
           İhbar Numarası:
@@ -111,7 +111,7 @@ function goToComplaints() {
 
       <div class="mb-3">
         <div class="fs-mono-label mb-1">İhbar Edilecek Gönderen</div>
-        <div class="font-weight-bold font-mono" style="color: var(--ink)">{{ sender || '—' }}</div>
+        <div class="font-weight-medium" style="color: var(--ink)">{{ sender || '—' }}</div>
       </div>
 
       <div class="mb-4 pa-3 fs-preview-box">

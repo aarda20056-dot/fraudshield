@@ -326,6 +326,8 @@ paths:
 
         - `riskLevel` yalnız gateway'de, `settings` eşikleriyle hesaplanır (varsayılan low 0-39, medium 40-69, high 70-100).
         - En az bir linkin `verdict` değeri `malicious` ise `riskScore` en az `risk.highThreshold` değerine çekilir.
+        - Adres kuralları (`links[].warning`) `riskScore` değerini en az `risk.mediumThreshold`, açık taklit ve bilinen bahis
+          sitelerinde en az `risk.highThreshold` değerine çeker.
         - Gönderen daha önce ihbar edilmişse yalnız `recommendations` içine uyarı eklenir; skor değişmez.
         - link-check'e ulaşılamazsa analiz sürer: her link `verdict: unknown`, `source: null`.
         - Bildirim hatası analizi düşürmez; `familyNotified: false` kalır.
@@ -1975,6 +1977,11 @@ components:
         url: { type: string, maxLength: 2048 }
         verdict: { $ref: '#/components/schemas/Verdict' }
         source: { $ref: '#/components/schemas/LinkSource' }
+        warning:
+          type: string
+          description: >
+            Yalnız adres kuralları bir şey bulduğunda gelir (kurum taklidi, bahis sitesi, gizlenmiş adres, IP adresi,
+            kısaltılmış bağlantı). `verdict` değerinden bağımsızdır; listede olmayan bir adres de uyarı alabilir.
     Step:
       type: object
       required: [name, durationMs]

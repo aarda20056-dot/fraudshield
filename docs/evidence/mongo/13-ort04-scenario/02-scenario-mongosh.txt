@@ -1,0 +1,142 @@
+# ORT-04: senaryonun adım adım mongosh çıktıları · 2026-12-26T22:24:44.574Z
+# main @ 21275f9, 01-preconditions.txt'teki yığın. Betik: adimlar.mjs. Deneme kullanıcıları rastgeledir.
+modes: {"modelBackend":"real","safeBrowsingMode":"live"}
+  TAMAM  gerçek model ve canlı Safe Browsing
+
+## A2-A4 aile grubu
+> db.family_groups.findOne({_id: ObjectId("6b303eac927a5b5b520ce39e")}, {_id: 0, "members.role": 1, "invites.role": 1, "invites.acceptedAt": 1})
+{ "invites": [ { "role": "guardian", "acceptedAt": { "$date": "2026-12-26T22:24:45.407Z" } } ], "members": [ { "role": "protected" }, { "role": "guardian" } ] }
+  TAMAM  kuran kişi protected, daveti kabul eden guardian
+  TAMAM  davetin acceptedAt alanı dolu
+
+## B1 gündelik mesaj (M3)
+> db.messages.findOne({_id: ObjectId("6b303eaf5127acbee007bd33")}, {_id: 0, channel: 1, sender: 1, analysis: 1, links: 1})
+{ "channel": "sms", "sender": "+905320000456", "analysis": { "label": "normal", "modelVersion": "v1.0", "riskScore": 0, "riskLevel": "low" }, "links": [] }
+> db.analysis_results.findOne({messageId: ObjectId("6b303eaf5127acbee007bd33")}, {_id: 0, label: 1, riskScore: 1, riskLevel: 1, modelVersion: 1, familyNotified: 1, "triggers.category": 1, "steps.name": 1})
+{ "label": "normal", "modelVersion": "v1.0", "riskScore": 0, "riskLevel": "low", "triggers": [], "familyNotified": false, "steps": [ { "name": "classify" }, { "name": "reported_number" }, { "name": "persist" } ] }
+> db.risk_events.find({"meta.label": "normal", riskScore: 0}, {_id: 0}).sort({ts: -1}).limit(1).toArray()
+[ { "ts": { "$date": "2026-12-26T22:24:47.568Z" }, "meta": { "category": "other", "channel": "sms", "label": "normal", "riskLevel": "low" }, "riskScore": 0 } ]
+daily_stats["2026-12-27"].totals.count: 12 → 13 · risk_events: 50000 → 50001
+  TAMAM  etiket normal
+  TAMAM  risk seviyesi low
+  TAMAM  messages ile analysis_results aynı sonucu taşıyor
+  TAMAM  risk_events kaydı bu analizin
+  TAMAM  daily_stats ve risk_events birer arttı
+  TAMAM  aileye bildirim gitmedi
+
+## B2 kampanya (M2)
+> db.messages.findOne({_id: ObjectId("6b303eb45127acbee007bd37")}, {_id: 0, channel: 1, sender: 1, analysis: 1, links: 1})
+{ "channel": "sms", "sender": "MODAEVI", "analysis": { "label": "advertisement", "modelVersion": "v1.0", "riskScore": 0, "riskLevel": "low" }, "links": [] }
+> db.analysis_results.findOne({messageId: ObjectId("6b303eb45127acbee007bd37")}, {_id: 0, label: 1, riskScore: 1, riskLevel: 1, modelVersion: 1, familyNotified: 1, "triggers.category": 1, "steps.name": 1})
+{ "label": "advertisement", "modelVersion": "v1.0", "riskScore": 0, "riskLevel": "low", "triggers": [], "familyNotified": false, "steps": [ { "name": "classify" }, { "name": "reported_number" }, { "name": "persist" } ] }
+> db.risk_events.find({"meta.label": "advertisement", riskScore: 0}, {_id: 0}).sort({ts: -1}).limit(1).toArray()
+[ { "ts": { "$date": "2026-12-26T22:24:52.589Z" }, "meta": { "category": "other", "channel": "sms", "label": "advertisement", "riskLevel": "low" }, "riskScore": 0 } ]
+daily_stats["2026-12-27"].totals.count: 13 → 14 · risk_events: 50001 → 50002
+  TAMAM  etiket advertisement
+  TAMAM  risk seviyesi low
+  TAMAM  messages ile analysis_results aynı sonucu taşıyor
+  TAMAM  risk_events kaydı bu analizin
+  TAMAM  daily_stats ve risk_events birer arttı
+  TAMAM  aileye bildirim gitmedi
+
+## B3, B5 sahte kargo (M1)
+> db.messages.findOne({_id: ObjectId("6b303eb95127acbee007bd3b")}, {_id: 0, channel: 1, sender: 1, analysis: 1, links: 1})
+{ "channel": "sms", "sender": "+905550000123", "analysis": { "label": "fraud", "modelVersion": "v1.0", "riskScore": 100, "riskLevel": "high" }, "links": [ { "url": "http://kargo-teslimat-dogrula.example/odeme", "verdict": "clean", "source": "safe_browsing" } ] }
+> db.analysis_results.findOne({messageId: ObjectId("6b303eb95127acbee007bd3b")}, {_id: 0, label: 1, riskScore: 1, riskLevel: 1, modelVersion: 1, familyNotified: 1, "triggers.category": 1, "steps.name": 1})
+{ "label": "fraud", "modelVersion": "v1.0", "riskScore": 100, "riskLevel": "high", "triggers": [ { "category": "credential-request" }, { "category": "urgency" }, { "category": "urgency" }, { "category": "urgency" } ], "familyNotified": true, "steps": [ { "name": "classify" }, { "name": "link_check" }, { "name": "reported_number" }, { "name": "persist" }, { "name": "notify" } ] }
+> db.risk_events.find({"meta.label": "fraud", riskScore: 100}, {_id: 0}).sort({ts: -1}).limit(1).toArray()
+[ { "ts": { "$date": "2026-12-26T22:24:58.233Z" }, "meta": { "category": "credential-request", "channel": "sms", "label": "fraud", "riskLevel": "high" }, "riskScore": 100 } ]
+daily_stats["2026-12-27"].totals.count: 14 → 15 · risk_events: 50002 → 50003
+  TAMAM  etiket fraud
+  TAMAM  risk seviyesi high
+  TAMAM  messages ile analysis_results aynı sonucu taşıyor
+  TAMAM  risk_events kaydı bu analizin
+  TAMAM  daily_stats ve risk_events birer arttı
+  TAMAM  beş adım da kayıtlı
+  TAMAM  aileye bildirim gitti
+
+## C1-C2 canlı Safe Browsing (M4)
+> db.blacklisted_domains.countDocuments({domain: "testsafebrowsing.appspot.com"})
+0
+  TAMAM  deneme alan adı önceden kara listede yok
+> db.messages.findOne({_id: ObjectId("6b303ebe5127acbee007bd3f")}, {_id: 0, links: 1, "analysis.riskScore": 1, "analysis.riskLevel": 1})
+{ "analysis": { "riskScore": 100, "riskLevel": "high" }, "links": [ { "url": "http://testsafebrowsing.appspot.com/s/phishing.html", "verdict": "malicious", "source": "safe_browsing" } ] }
+  TAMAM  bağlantı Google tarafından zararlı bulundu
+  TAMAM  risk puanı en az 70
+> db.blacklisted_domains.findOne({domain: "testsafebrowsing.appspot.com"}, {_id: 0, domain: 1, source: 1, isActive: 1, note: 1})
+{ "source": "safe_browsing", "domain": "testsafebrowsing.appspot.com", "isActive": true, "note": "Google Safe Browsing URL match" }
+  TAMAM  alan adı kara listeye eklendi
+
+## C3 aynı mesaj ikinci kez
+> db.messages.findOne({_id: ObjectId("6b303ec05127acbee007bd43")}, {_id: 0, links: 1, "analysis.riskScore": 1, "analysis.riskLevel": 1})
+{ "analysis": { "riskScore": 100, "riskLevel": "high" }, "links": [ { "url": "http://testsafebrowsing.appspot.com/s/phishing.html", "verdict": "malicious", "source": "blacklist" } ] }
+  TAMAM  sonuç bu kez kara listeden geldi
+
+## D1 aile bildirimi
+> db.notifications.find({eventType: "HIGH_RISK_DETECTED", "payload.messageId": {$in: ["6b303eb95127acbee007bd3b", ObjectId("6b303eb95127acbee007bd3b")]}}, {_id: 0, userId: 1, channel: 1, status: 1, payload: 1, readAt: 1}).sort({channel: 1}).toArray()
+[ { "channel": "email", "payload": { "messageId": "6b303eb95127acbee007bd3b", "label": "fraud", "riskScore": 100, "riskLevel": "high" }, "readAt": null, "status": "sent", "userId": { "$oid": "6b303eac5127acbee007bd30" } }, { "channel": "in_app", "payload": { "messageId": "6b303eb95127acbee007bd3b", "label": "fraud", "riskScore": 100, "riskLevel": "high" }, "readAt": null, "status": "sent", "userId": { "$oid": "6b303eac5127acbee007bd30" } } ]
+  TAMAM  e-posta ve uygulama içi bildirim gönderildi
+  TAMAM  ikisinin de alıcısı guardian
+  TAMAM  bildirim kaydı mesaj metni ya da bağlantı taşımıyor
+
+## D6 okundu işareti
+> db.notifications.findOne({_id: ObjectId("6b303eba927a5b5b520ce4cc")}, {_id: 0, channel: 1, readAt: 1})
+{ "channel": "in_app", "readAt": { "$date": "2026-12-26T22:25:06.569Z" } }
+  TAMAM  readAt doldu
+
+## E1, E5 ihbar (M1)
+> db.complaints.findOne({messageId: ObjectId("6b303eb95127acbee007bd3b")}, {_id: 0, complaintNo: 1, status: 1, "statusHistory.status": 1, reportedNumber: 1})
+{ "reportedNumber": "+905550000123", "status": "received", "statusHistory": [ { "status": "pending" }, { "status": "received" } ], "complaintNo": "CMP-2026-CRO8TVJ8" }
+  TAMAM  durum geçmişi pending → received
+  TAMAM  kurumun verdiği ihbar numarası kayıtlı
+> db.institution_complaints.find({complaintNo: "CMP-2026-CRO8TVJ8"}, {_id: 0, complaintNo: 1, status: 1, reportedNumber: 1}).toArray()
+[ { "complaintNo": "CMP-2026-CRO8TVJ8", "reportedNumber": "+905550000123", "status": "RECEIVED" } ]
+  TAMAM  kurum tarafında tek kayıt, RECEIVED
+> db.reported_numbers.findOne({number: "+905550000123"}, {_id: 0, number: 1, reportCount: 1})
+{ "number": "+905550000123", "reportCount": 1 }
+  TAMAM  ihbar sayacı 0 → 1
+
+## E2 aynı ihbar yeniden
+> db.complaints.countDocuments({messageId: ObjectId("6b303eb95127acbee007bd3b")})
+1
+  TAMAM  409 döndü, kayıt sayısı değişmedi
+
+## E6-E8 durum değişimi
+advance-status: CMP-2026-CRO8TVJ8: RECEIVED → IN_REVIEW (2026-12-26T22:25:11Z)
+> db.institution_complaints.find({complaintNo: "CMP-2026-CRO8TVJ8"}, {_id: 0, complaintNo: 1, status: 1, reportedNumber: 1}).toArray()
+[ { "complaintNo": "CMP-2026-CRO8TVJ8", "reportedNumber": "+905550000123", "status": "IN_REVIEW" } ]
+  TAMAM  kurum kaydı IN_REVIEW
+> db.complaints.findOne({messageId: ObjectId("6b303eb95127acbee007bd3b")}, {_id: 0, complaintNo: 1, status: 1, "statusHistory.status": 1, reportedNumber: 1})
+{ "reportedNumber": "+905550000123", "status": "in_review", "statusHistory": [ { "status": "pending" }, { "status": "received" }, { "status": "in_review" } ], "complaintNo": "CMP-2026-CRO8TVJ8" }
+  TAMAM  eşitleme işi geçmişe in_review ekledi
+> db.notifications.find({eventType: "COMPLAINT_STATUS_CHANGED", "payload.complaintNo": "CMP-2026-CRO8TVJ8"}, {_id: 0, userId: 1, channel: 1, status: 1, payload: 1}).sort({channel: 1}).toArray()
+[ { "channel": "email", "payload": { "complaintId": "6b303ec45127acbee007bd47", "complaintNo": "CMP-2026-CRO8TVJ8", "status": "in_review" }, "status": "sent", "userId": { "$oid": "6b303eac5127acbee007bd2d" } }, { "channel": "in_app", "payload": { "complaintId": "6b303ec45127acbee007bd47", "complaintNo": "CMP-2026-CRO8TVJ8", "status": "in_review" }, "status": "sent", "userId": { "$oid": "6b303eac5127acbee007bd2d" } } ]
+  TAMAM  bildirim ihbarı yapana gitti, guardian'a değil
+
+## F1 ml-service kapalı
+> db.messages.countDocuments()
+50005
+> db.messages.countDocuments()
+50005
+  TAMAM  503 ML_UNAVAILABLE döndü, messages'a kayıt düşmedi
+
+## F2 complaint-soap kapalı (M4 ihbar edilir)
+> db.complaints.findOne({messageId: ObjectId("6b303ebe5127acbee007bd3f")}, {_id: 0, complaintNo: 1, status: 1, "statusHistory.status": 1, reportedNumber: 1})
+{ "reportedNumber": "+905550000789", "status": "failed", "statusHistory": [ { "status": "pending" }, { "status": "failed" } ] }
+  TAMAM  502 döndü, ihbar failed olarak saklandı
+
+## F3 complaint-soap açıldı, aynı ihbar yeniden
+  TAMAM  yeniden gönderme HTTP 200
+> db.complaints.findOne({messageId: ObjectId("6b303ebe5127acbee007bd3f")}, {_id: 0, complaintNo: 1, status: 1, "statusHistory.status": 1, reportedNumber: 1})
+{ "reportedNumber": "+905550000789", "status": "received", "statusHistory": [ { "status": "pending" }, { "status": "failed" }, { "status": "pending" }, { "status": "received" } ], "complaintNo": "CMP-2026-W5BZ4QID" }
+  TAMAM  aynı kayıt received oldu
+> db.institution_complaints.countDocuments({clientReferenceNo: "6b303ebe5127acbee007bd3f"})
+1
+  TAMAM  kurumda tek kayıt var
+
+## F4 link-check kapalı
+> db.messages.findOne({_id: ObjectId("6b303ee95127acbee007bd4e")}, {_id: 0, links: 1, "analysis.riskScore": 1, "analysis.riskLevel": 1})
+{ "analysis": { "riskScore": 100, "riskLevel": "high" }, "links": [ { "url": "http://kargo-teslimat-dogrula.example/odeme", "verdict": "unknown", "source": null } ] }
+  TAMAM  analiz sürdü, bağlantı unknown
+
+SONUÇ: 10 koleksiyonda beklenen kayıtlar var; A2-A4, B1-B3, B5, C1-C3, D1, D6, E1, E2, E5-E8, F1-F4 geçti

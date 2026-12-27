@@ -42,4 +42,19 @@ sequenceDiagram
 
 Gateway ilk 10 benzersiz HTTP(S) bağlantısını denetler. `http://` olmadan yazılan adresler (`ptt-kargo.xyz/ode`) de bulunur ve başına `http://` eklenir. Adresin sonundaki Türkçe ek (`odeme'den`) atılır. Zararlı bağlantı varsa skor `max(model skoru, risk.highThreshold)` olur. Eşiklerin varsayılan değerleri 40 ve 70’tir. Bir numaranın daha önce ihbar edilmiş olması yalnızca önerilere uyarı ekler. Kategori, en yüksek ağırlıklı tetikleyicinin `category` alanından gelir. Tetikleyici yoksa `other` kullanılır.
 
+### Adres kuralları
+
+Safe Browsing yalnız bildirilmiş zararlı siteleri bilir; yeni açılmış sahte adresi ve bahis sitelerini listelemez. Bu yüzden gateway adresin kendisini de inceler (`gateway/src/modules/messages/linkRules.js`). Adres açılmaz, yalnız yazımına bakılır.
+
+| Kural | Örnek | Skor tabanı |
+|---|---|---|
+| Kurum taklidi (ad + tuzak kelime, resmi adresin başa yazılması, harf yerine rakam) | `ziraatbank-guvenlik.example` | `risk.highThreshold` |
+| Latin harfine benzeyen yabancı harf | Kiril `а` ile `gаrantibbva.example` | `risk.highThreshold` |
+| `@` ile gizlenen gerçek adres | `garantibbva.com.tr@giris-onay.example` | `risk.highThreshold` |
+| Bilinen bahis markası | `mostbet` | `risk.highThreshold` |
+| Bahis sitesine benzeyen ad, yalnız kurum adı geçen adres | `yenibet.example` | `risk.mediumThreshold` |
+| IP adresi, kısaltılmış bağlantı, bozuk yazım (`hxxp`, `[.]`) | `bit.ly/3abcXYZ` | `risk.mediumThreshold` |
+
+Eşleşen bağlantıya `warning` metni eklenir; `verdict` değişmez. Kurallar skoru yalnız yükseltir. Resmi adres ve marka listeleri elle tutulur: listede olmayan bir kurumun taklidi yakalanmaz, listede eksik kalan gerçek bir adres de uyarı alabilir.
+
 Link servisine erişilemezse bağlantılar `unknown` ve `source: null` ile döner. Yüksek riskte bildirim servisine mesaj kimliği, etiket, skor ve seviye gönderilir. Yalnızca pozitif alıcı sayısı `familyNotified` değerini doğru yapar. Yanıtın `steps` dizisi yalnız çalıştırılan adımların sürelerini içerir.

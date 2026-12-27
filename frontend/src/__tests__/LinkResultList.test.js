@@ -45,4 +45,21 @@ describe('LinkResultList', () => {
     expect(clean.find('[data-testid="link-clean-note"]').text()).toBe(tr.linkCleanNote)
     expect(mountWith('malicious').find('[data-testid="link-clean-note"]').exists()).toBe(false)
   })
+
+  it('shows the address rule warning instead of "no known threat"', () => {
+    const warning = 'Bahis veya kumar sitesi.'
+    const mountWith = (verdict) =>
+      mount(LinkResultList, {
+        props: {
+          links: [{ url: 'https://bahis.example', verdict, source: 'safe_browsing', warning }],
+        },
+        global: { plugins: [vuetify] },
+      })
+
+    const clean = mountWith('clean')
+    expect(clean.find('.v-chip').text()).toBe(tr.verdicts.suspicious)
+    expect(clean.find('[data-testid="link-warning"]').text()).toBe(warning)
+    expect(clean.find('[data-testid="link-clean-note"]').exists()).toBe(false)
+    expect(mountWith('malicious').find('.v-chip').text()).toContain(tr.verdicts.malicious)
+  })
 })

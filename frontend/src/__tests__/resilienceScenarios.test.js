@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { setupServer } from 'msw/node'
@@ -23,6 +23,9 @@ const server = setupServer(
   ...statsHandlers,
   ...notificationHandlers
 )
+
+// Yavaş makinede (CI) yanıt geç gelebilir: sabit süre yerine içerik beklenir.
+const WAIT = { timeout: 4000 }
 
 beforeAll(() => {
   api.defaults.adapter = 'fetch'
@@ -50,9 +53,7 @@ describe('MSW resilience error and empty scenarios', () => {
 
     await wrapper.find('textarea').setValue('Şifrenizi acil girin')
     await wrapper.find('form').trigger('submit')
-    await new Promise((r) => setTimeout(r, 40))
-
-    expect(wrapper.text()).toContain(tr.errors.ML_UNAVAILABLE)
+    await vi.waitFor(() => expect(wrapper.text()).toContain(tr.errors.ML_UNAVAILABLE), WAIT)
     expect(wrapper.text()).toContain('İstek Kimliği:')
     wrapper.unmount()
   })
@@ -63,8 +64,10 @@ describe('MSW resilience error and empty scenarios', () => {
       global: { plugins: [vuetify, router] },
     })
 
-    await new Promise((r) => setTimeout(r, 60))
-    expect(wrapper.text()).toContain(tr.errors.COMPLAINT_SERVICE_UNAVAILABLE)
+    await vi.waitFor(
+      () => expect(wrapper.text()).toContain(tr.errors.COMPLAINT_SERVICE_UNAVAILABLE),
+      WAIT
+    )
     expect(wrapper.text()).toContain(tr.buttons.retry)
     wrapper.unmount()
   })
@@ -78,9 +81,10 @@ describe('MSW resilience error and empty scenarios', () => {
       global: { plugins: [vuetify, router] },
     })
 
-    await new Promise((r) => setTimeout(r, 40))
-    expect(histWrapper.text()).toContain('Kayıtlı mesaj bulunamadı')
-    expect(notifWrapper.text()).toContain('Henüz bildiriminiz yok')
+    await vi.waitFor(() => {
+      expect(histWrapper.text()).toContain('Kayıtlı mesaj bulunamadı')
+      expect(notifWrapper.text()).toContain('Henüz bildiriminiz yok')
+    }, WAIT)
     histWrapper.unmount()
     notifWrapper.unmount()
   })

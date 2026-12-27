@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.js'
+import AuthLayout from '@/components/AuthLayout.vue'
 import ErrorBox from '@/components/ErrorBox.vue'
 import tr from '@/locales/tr.js'
 
@@ -51,9 +52,9 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <v-card variant="outlined" class="pa-6 pa-md-8 mx-auto" style="max-width: 520px">
-    <h1 class="text-h5 font-weight-bold mb-2">{{ tr.nav.login }}</h1>
-    <p class="text-body-1 text-secondary mb-6">
+  <AuthLayout>
+    <h1 class="fs-section-heading mb-2" style="font-size: 2.2rem">{{ tr.nav.login }}</h1>
+    <p class="text-body-1 fs-muted mb-6">
       Mesajlarınızı kontrol etmek için hesabınıza giriş yapın.
     </p>
 
@@ -66,7 +67,7 @@ async function handleSubmit() {
 
     <v-form @submit.prevent="handleSubmit">
       <div class="mb-4">
-        <label for="login-email" class="d-block font-weight-bold mb-2">E-posta adresi</label>
+        <label for="login-email" class="d-block font-weight-medium mb-2">E-posta adresi</label>
         <v-text-field
           id="login-email"
           v-model="email"
@@ -79,7 +80,7 @@ async function handleSubmit() {
       </div>
 
       <div class="mb-6">
-        <label for="login-password" class="d-block font-weight-bold mb-2">Şifre</label>
+        <label for="login-password" class="d-block font-weight-medium mb-2">Şifre</label>
         <v-text-field
           id="login-password"
           v-model="password"
@@ -92,6 +93,7 @@ async function handleSubmit() {
             <v-btn
               variant="text"
               size="small"
+              rounded="sm"
               :aria-label="showPassword ? tr.buttons.hidePassword : tr.buttons.showPassword"
               @click="showPassword = !showPassword"
             >
@@ -106,6 +108,7 @@ async function handleSubmit() {
         color="primary"
         block
         size="large"
+        rounded="sm"
         :loading="loading"
         :disabled="loading"
       >
@@ -113,7 +116,7 @@ async function handleSubmit() {
       </v-btn>
     </v-form>
 
-    <div class="mt-6 text-center text-body-1">
+    <div class="mt-6 text-body-1 fs-muted">
       Hesabınız yok mu?
       <router-link
         :to="{ path: '/register', query: route.query }"
@@ -123,23 +126,38 @@ async function handleSubmit() {
       </router-link>
     </div>
 
-    <v-alert v-if="isMockMode" type="info" variant="tonal" class="mt-6">
-      <div class="font-weight-bold mb-1">Sahte API Demo Hesapları (VITE_USE_MOCKS=true)</div>
-      <div class="text-body-2 mb-2">
+    <div v-if="isMockMode" class="fs-tint-box pa-4 mt-6">
+      <div class="fs-mono-label mb-1">Sahte API Demo Hesapları (VITE_USE_MOCKS=true)</div>
+      <div class="text-body-2 fs-muted mb-3">
         Hesap seçtikten sonra en az 6 karakterli herhangi bir test şifresi girebilirsiniz (hatalı
-        şifre testi için: <code>yanlis</code>).
+        şifre testi için: <code class="font-mono">yanlis</code>).
       </div>
       <div class="d-flex flex-wrap ga-2">
-        <v-btn size="small" variant="outlined" @click="fillDemo('ayse.demo@example.com')">
+        <v-btn
+          size="small"
+          variant="outlined"
+          rounded="sm"
+          @click="fillDemo('ayse.demo@example.com')"
+        >
           Kullanıcı (Ayşe)
         </v-btn>
-        <v-btn size="small" variant="outlined" @click="fillDemo('mehmet.demo@example.com')">
+        <v-btn
+          size="small"
+          variant="outlined"
+          rounded="sm"
+          @click="fillDemo('mehmet.demo@example.com')"
+        >
           Koruyucu (Mehmet)
         </v-btn>
-        <v-btn size="small" variant="outlined" @click="fillDemo('admin.demo@example.com')">
+        <v-btn
+          size="small"
+          variant="outlined"
+          rounded="sm"
+          @click="fillDemo('admin.demo@example.com')"
+        >
           Yönetici (Admin)
         </v-btn>
       </div>
-    </v-alert>
-  </v-card>
+    </div>
+  </AuthLayout>
 </template>

@@ -26,6 +26,7 @@ export const tr = {
     // Not "Güvenli": the lists only know reported addresses, a new scam address is not on them yet.
     clean: 'Bilinen tehdit yok',
     malicious: 'Tehlikeli',
+    suspicious: 'Şüpheli adres',
     unknown: 'Bilinmiyor',
   },
   linkCleanNote:

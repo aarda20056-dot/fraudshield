@@ -1,0 +1,81 @@
+[
+  {
+    "address": "www.turkiye.gov.tr",
+    "http": 200,
+    "riskScore": 27,
+    "riskLevel": "low",
+    "label": "normal",
+    "modelVersion": "v1.0",
+    "links": [
+      {
+        "url": "http://www.turkiye.gov.tr",
+        "verdict": "clean",
+        "source": "safe_browsing"
+      }
+    ]
+  },
+  {
+    "address": "ziraatbank-guvenlik.example",
+    "http": 200,
+    "riskScore": 70,
+    "riskLevel": "high",
+    "label": "normal",
+    "modelVersion": "v1.0",
+    "links": [
+      {
+        "url": "http://ziraatbank-guvenlik.example",
+        "verdict": "clean",
+        "source": "safe_browsing",
+        "warning": "Ziraat Bankası adresini taklit ediyor. Bu adres Ziraat Bankası resmi sitesi değil."
+      }
+    ]
+  },
+  {
+    "address": "http://garantibbva.com.tr@giris-onay.example",
+    "http": 200,
+    "riskScore": 70,
+    "riskLevel": "high",
+    "label": "normal",
+    "modelVersion": "v1.0",
+    "links": [
+      {
+        "url": "http://garantibbva.com.tr@giris-onay.example",
+        "verdict": "unknown",
+        "source": "safe_browsing",
+        "warning": "Gerçek adres gizlenmiş: bağlantı @ işaretinden sonraki giris-onay.example sitesine gider."
+      }
+    ]
+  },
+  {
+    "address": "bit.ly/3abcXYZ",
+    "http": 200,
+    "riskScore": 75,
+    "riskLevel": "high",
+    "label": "fraud",
+    "modelVersion": "v1.0",
+    "links": [
+      {
+        "url": "http://bit.ly/3abcXYZ",
+        "verdict": "clean",
+        "source": "safe_browsing",
+        "warning": "Kısaltılmış bağlantı: hangi siteye gittiği görünmüyor."
+      }
+    ]
+  },
+  {
+    "address": "mostbet.com",
+    "http": 200,
+    "riskScore": 70,
+    "riskLevel": "high",
+    "label": "normal",
+    "modelVersion": "v1.0",
+    "links": [
+      {
+        "url": "http://mostbet.com",
+        "verdict": "clean",
+        "source": "safe_browsing",
+        "warning": "Bahis veya kumar sitesi. İzinsiz bahis siteleri yasa dışıdır; para ve kart bilgisi vermeyin."
+      }
+    ]
+  }
+]

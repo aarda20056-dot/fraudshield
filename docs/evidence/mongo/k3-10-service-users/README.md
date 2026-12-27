@@ -8,7 +8,7 @@
 | `02-roles-privileges.txt` | Her kullanıcının kendi bağlantısıyla `connectionStatus` rolleri ve ayrıcalıkları |
 | `03-write-probes.txt` | Koleksiyon başına yazma denemesi, beklenenle karşılaştırma |
 
-## Sonuç (2026-12-16)
+## Sonuç (2026-12-16; 2026-12-27'de yeniden koşuldu, aynı)
 
 - **Bağlantı kullanıcıları doğru:** complaint-soap `complaint_soap_rw`, notification `notification_rw`, gateway `gateway_rw` ile bağlanıyor.
 - **Yetki dışı yazma reddediliyor.** Her kullanıcının tek bir özel rolü var (`fs_<servis>`), yerleşik `readWrite` kalmadı; üç blokta da sonuç "hepsi beklendiği gibi" (`03-write-probes.txt`).

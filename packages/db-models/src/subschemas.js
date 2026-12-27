@@ -18,11 +18,12 @@ const AnalysisSummary = sub({
   modelVersion: { type: String, required: true },
 });
 
-/** messages.links[]: source null ise link-check'e ulaşılamamıştır ve verdict 'unknown' olur. */
+/** messages.links[]: source null ise link-check'e ulaşılamamıştır ve verdict 'unknown' olur. warning yalnız adres kuralı eşleşince yazılır. */
 const Link = sub({
   url: { type: String, required: true, minlength: 1 },
   verdict: { type: String, enum: E.VERDICTS, required: true },
   source: { type: String, enum: [...E.LINK_SOURCES, null], default: null },
+  warning: { type: String },
 });
 
 /** family_groups.members[] */

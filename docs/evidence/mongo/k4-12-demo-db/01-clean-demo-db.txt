@@ -1,0 +1,66 @@
+# K4-12 (#48): demo veritabanı sıfırdan, belgelenen sırayla
+# Tarih: 2026-12-27, 12:15-12:20 UTC. main @ eef7feb. Makine: Windows 11, Docker 29.10.1, Git Bash.
+# Ayrı compose projesi (fs-kanit), boş volume, mongo host portu 27037. Bu bilgisayardaki asıl veritabanı kapalıydı, değişmedi.
+# Kipler: MODEL_BACKEND=real (v1.0), VITE_USE_MOCKS=false, SAFE_BROWSING_MODE=mock (bu makinede API anahtarı yok).
+# Gerçek ve canlı kiplerle temiz kurulum: Kişi 3, #257.
+
+## 1. mongo ve mailpit
+$ docker compose up -d --build --wait mongo mailpit
+çıkış kodu 0
+
+## 2. Tam seed
+$ npm run seed -- --reset
+koleksiyon                 belge
+analysis_results           50000
+audit_logs                 2821
+blacklisted_domains        15
+complaints                 1500
+daily_stats                180
+devices                    393
+education_contents         10
+family_groups              60
+institution_complaints     1425
+link_checks                440
+messages                   50000
+notification_templates     6
+notifications              7298
+reported_numbers           285
+risk_events                50000
+roles                      2
+scam_categories            27
+scam_patterns              71
+sessions                   65
+settings                   2
+user_feedback              1000
+users                      200
+training_samples           0 (seed öncesi 0, dokunulmadı)
+model_versions             0 (seed öncesi 0, dokunulmadı)
+
+bitti: 7.7 sn
+çıkış kodu 0
+$ npm run seed:check
+SONUÇ: 0 yetim, 0 uyumsuzluk
+çıkış kodu 0
+
+## 3. Bütün servisler
+$ docker compose up -d --build --wait
+çıkış kodu 0; sekiz konteyner healthy
+ml-service: {"event": "start", "model_backend": "real", "model_version": "v1.0", "patterns": 70, "pattern_source": "mongodb:scam_patterns"}
+
+## 4. Etkin model kaydı (ml_service kullanıcısıyla, ml-service imajının içinde)
+$ python -m training.export_to_mongo --model models/v1.0/metadata.json
+{"version": "v1.0", "upserted": 1, "modified": 0}
+$ python -m training.export_to_mongo --activate v1.0
+{"active": "v1.0", "deactivated": []}
+training_samples aktarılmadı: veri seti yalnız Kişi 1'de. Aktarım kanıtı: ../k1-09-export/
+
+## 5. Demo akışı (docs/demo/k4-nosql.md §2.2, adım 3-6)
+M1 analizi: HTTP 200, fraud, 100, high, v1.0
+GET /stats/summary toplamı: 15899 → 15900, activeModelVersion: v1.0
+analysis_results.find({messageId}) hint({$natural: 1}): 50001 belge okundu
+analysis_results.find({messageId}) indeksle:                1 belge okundu
+ml_service ile db.messages.findOne(): MongoServerError[Unauthorized]: not authorized on fraudshield to execute command { find: "messages", ... }
+
+## 6. Yönetici panosu
+$ bash db/evidence/10-stats-mapping.sh <geçici klasör>
+SONUÇ: 4/4 eşleşiyor (ekran = API = mongosh). Görüntü: 02-admin-stats.png

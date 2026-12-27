@@ -44,7 +44,6 @@ defineEmits(['retry'])
 .fs-error-box {
   background: var(--red-soft);
   border: 1px solid var(--red-line);
-  border-left: 3px solid var(--red-700);
   border-radius: var(--r-lg);
   color: var(--ink);
 }

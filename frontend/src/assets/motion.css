@@ -1,0 +1,124 @@
+/* Panelin ortak hareketleri. Hepsi süs: kapalıyken içerik aynı yerinde ve görünürdür. */
+@keyframes fs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes fs-sharpen {
+  from {
+    opacity: 0;
+    filter: blur(9px);
+    transform: translateY(0.14em);
+  }
+}
+
+@keyframes fs-bell {
+  20% {
+    transform: rotate(16deg);
+  }
+
+  40% {
+    transform: rotate(-13deg);
+  }
+
+  60% {
+    transform: rotate(8deg);
+  }
+
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes fs-spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* sayfa gövdesi: başlıktan sonraki bölümler */
+  .fs-page > div > :not(header) {
+    animation: fs-rise 0.6s var(--ease) 0.12s backwards;
+  }
+
+  .fs-rows > *,
+  .v-data-table tbody > tr,
+  .v-timeline > * {
+    animation: fs-rise 0.5s var(--ease) backwards;
+    animation-delay: calc(0.12s + var(--n, 0) * 0.045s);
+  }
+
+  :is(.fs-rows, .v-data-table tbody, .v-timeline) > :nth-child(2) {
+    --n: 1;
+  }
+
+  :is(.fs-rows, .v-data-table tbody, .v-timeline) > :nth-child(3) {
+    --n: 2;
+  }
+
+  :is(.fs-rows, .v-data-table tbody, .v-timeline) > :nth-child(4) {
+    --n: 3;
+  }
+
+  :is(.fs-rows, .v-data-table tbody, .v-timeline) > :nth-child(5) {
+    --n: 4;
+  }
+
+  :is(.fs-rows, .v-data-table tbody, .v-timeline) > :nth-child(n + 6) {
+    --n: 5;
+  }
+
+  .v-btn {
+    transition:
+      transform 0.18s var(--ease),
+      background-color var(--t-fast) var(--ease-ui),
+      border-color var(--t-fast) var(--ease-ui),
+      box-shadow var(--t-fast) var(--ease-ui);
+  }
+
+  .v-btn:active {
+    transform: scale(0.975);
+  }
+
+  .v-btn__append,
+  .v-btn__prepend {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .v-btn:hover .v-btn__append {
+    transform: translateX(4px);
+  }
+
+  .fs-back-btn:hover .v-btn__prepend,
+  .fs-back-link:hover .v-icon {
+    transform: translateX(-4px);
+  }
+
+  .fs-back-link .v-icon {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .fs-feature-card {
+    transition:
+      transform 0.35s var(--ease),
+      background-color var(--t-base) var(--ease-ui),
+      box-shadow var(--t-base) var(--ease-ui);
+  }
+
+  .fs-feature-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .fs-bell-swing {
+    transform-origin: 50% 10%;
+    animation: fs-bell 0.9s ease-in-out;
+  }
+
+  .fs-icon-btn .fs-icon-svg {
+    animation: fs-spin-in 0.45s var(--ease) backwards;
+  }
+}

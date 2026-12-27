@@ -1,0 +1,42 @@
+# K4-12 (#48): mongodump yedeği ve ayrı ada geri yükleme
+# Tarih: 2026-12-27T12:17:19Z. 01-clean-demo-db.txt'teki veritabanı.
+# Yedek alınırken gateway ve notification durduruldu. Açıkken alınan ilk denemede yalnız notifications farklı çıktı
+# (7470 / 7298), çünkü bildirim yazımı yedek ile sayım arasında sürüyordu.
+# Yedek dosyası konteynerin içinde kaldı ve silindi, depoya konmadı.
+$ mongodump --db fraudshield --gzip --archive=/tmp/demo.gz
+$ mongorestore --gzip --archive=/tmp/demo.gz --nsFrom='fraudshield.*' --nsTo='fs_yedek.*'
+
+mongodump çıkış 0
+7172963 bayt
+mongorestore çıkış 0
+2026-12-27T12:17:27.986+0000	117825 document(s) restored successfully. 0 document(s) failed to restore.
+OK   analysis_results         50001  50001  collection  indeks 2/2
+OK   audit_logs                2824   2824  collection  indeks 1/1
+OK   blacklisted_domains         15     15  collection  indeks 4/4
+OK   complaints                1500   1500  collection  indeks 4/4
+OK   daily_stats                180    180  collection  indeks 1/1
+OK   devices                    395    395  collection  indeks 2/2
+OK   education_contents          10     10  collection  indeks 1/1
+OK   family_groups               60     60  collection  indeks 4/4
+OK   institution_complaints    1425   1425  collection  indeks 4/4
+OK   link_checks                440    440  collection  indeks 3/3
+OK   messages                 50001  50001  collection  indeks 6/6
+OK   model_versions               1      1  collection  indeks 3/3
+OK   notification_templates       6      6  collection  indeks 2/2
+OK   notifications             7471   7471  collection  indeks 4/4
+OK   reported_numbers           285    285  collection  indeks 2/2
+OK   risk_events              50001  50001  timeseries  indeks 1/1
+OK   roles                        2      2  collection  indeks 1/1
+OK   scam_categories             27     27  collection  indeks 2/2
+OK   scam_patterns               71     71  collection  indeks 2/2
+OK   sessions                    67     67  collection  indeks 2/2
+OK   settings                     2      2  collection  indeks 1/1
+OK   training_samples             0      0  collection  indeks 3/3
+OK   user_feedback             1000   1000  collection  indeks 3/3
+OK   users                      200    200  collection  indeks 2/2
+koleksiyon: 24, fark: 0
+doğrulayıcı: 24 / 24 (23 standart koleksiyon ve system.buckets.risk_events)
+fs_yedek silindi
+
+Sütunlar: koleksiyon, asıl belge sayısı, geri yüklenen belge sayısı, tür, indeks sayısı (asıl/geri yüklenen).
+SONUÇ: 24 koleksiyonun 24'ünde belge sayısı, tür ve indeks sayısı aynı; risk_events zaman serisi olarak geri geldi.
