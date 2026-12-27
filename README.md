@@ -43,18 +43,25 @@ Herkes ilk PR'ında kendi satırını doldurur.
 Bütün yığın kökteki [`docker-compose.yml`](docker-compose.yml) ile kalkar (Docker Desktop ya da Docker Engine + Compose v2.24 ve üstü):
 
 ```bash
-cp .env.example .env                 # MONGO_*_PASSWORD satırlarını (docs/nosql/setup.md) ve JWT_SECRET değerini doldurun
-docker compose config --quiet        # dosyayı doğrular
-docker compose up -d mongo mailpit   # altyapı servisleri
-docker compose ps                    # ikisi de "healthy" olmalı
+cp .env.example .env                       # MONGO_*_PASSWORD satırlarını (docs/nosql/setup.md) ve JWT_SECRET değerini doldurun
+npm ci                                     # seed ve testler için; Node.js 24 gerekir
+docker compose config --quiet              # .env'i ve compose dosyasını doğrular
+docker compose up -d --wait mongo mailpit  # önce altyapı
+npm run seed                               # sonra veri: roller, kalıplar, demo hesapları, 50.000 mesaj
+docker compose up -d --build --wait        # en son bütün servisler
+curl http://localhost:8080/health          # "status":"ok" ve bütün servisler "up"
 ```
 
+Arayüz http://localhost:5173 adresindedir; giriş için [demo hesapları](db/seed/README.md#demo-hesapları) kullanılabilir.
+
+- **İlk kurulumda sıra önemlidir.** Seed atlanırsa kayıt ve giriş çalışır ama mesaj analizi 403 `FORBIDDEN` döner, çünkü roller seed ile gelir. `MODEL_BACKEND=real` iken ml-service boş veritabanında hiç açılmaz (`scam_patterns koleksiyonunda etkin kalıp yok`). Yanlış sırayla açıldıysa `npm run seed`, ardından `docker compose up -d --wait` yeter; veri silmek gerekmez.
+- Sonraki açılışlarda yalnız `docker compose up -d --wait` yeter. Veritabanı doluyken `npm run seed` ikinci kez yazmaz, hata verir; `npm run seed -- --reset` demo verisini silip yeniden yükler.
 - Mailpit arayüzü: http://localhost:8025. MongoDB: `mongodb://admin:<parola>@localhost:27017/?authSource=admin`.
 - Makinede yerel bir MongoDB 27017'yi kullanıyorsa `up` "ports are not available" hatası verir. Konteyner kapalıyken `localhost:27017` dizesi de yerel sunucuya gider ve `Authentication failed` döner. Çözüm: `.env` içinde `MONGO_PORT=27018` yazın ve Compass/mongosh dizesinde bu portu kullanın. Servislerin `MONGO_URI_*` dizeleri (`mongo:27017`) değişmez.
 - Uygulama servisleri `docker compose up -d --build --wait <servisler>` ile kalkar; ör. `docker compose up -d --build --wait mongo mailpit gateway link-check`. Her uygulama servisinin sağlık denetimi vardır, `--wait` hepsi "healthy" olana kadar bekler.
 - **Geliştirme kipi** (gateway ve link-check): `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch gateway link-check`. Kaydedilen kaynak dosya konteynere kopyalanır ve süreç `node --watch` ile yeniden başlar; Windows'ta da çalışır. Ayrıntı dosyanın başında.
 - Ana makineye yalnız 5173, 8080, 50051, 8001, 27017 (`MONGO_PORT`) ve 8025 açılır (hepsi `127.0.0.1`). 3001 (link-check), 3002 (notification) ve 1025 (SMTP) iç ağda kalır.
-- Kipler `.env` içindeki `MODEL_BACKEND` (`real` | `stub`), `SAFE_BROWSING_MODE` (`live` | `mock`) ve `VITE_USE_MOCKS` (`true` | `false`) ile seçilir. Demo ve kanıtlar için `docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait` komutu bu üç kipi `real`, `live` ve `false` olarak sabitler. Önce `.env` içinde `SAFE_BROWSING_API_KEY` değerini ve `services/ml-service/models/<MODEL_VERSION>/` altında model dosyalarını hazırlayın.
+- Kipler `.env` içindeki `MODEL_BACKEND` (`real` | `stub`), `SAFE_BROWSING_MODE` (`live` | `mock`) ve `VITE_USE_MOCKS` (`true` | `false`) ile seçilir. Demo ve kanıtlar için `docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build --wait` komutu bu üç kipi `real`, `live` ve `false` olarak sabitler. Önce `.env` içinde `SAFE_BROWSING_API_KEY` değerini (boşsa komut hata verip durur) ve `services/ml-service/models/<MODEL_VERSION>/` altında model dosyalarını (`model.joblib`, `metadata.json`; git'e girmez, Kişi 1'den alınır) hazırlayın. İlk kurulumda bu komut yukarıdaki sıranın son adımının yerine geçer; mongo ve seed yine önce gelir.
 
 **Servis sahipleri için (Dockerfile ve sağlık denetimi):**
 

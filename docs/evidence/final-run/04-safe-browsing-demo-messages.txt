@@ -1,0 +1,23 @@
+# K3-12 son koşu: canlı Safe Browsing ve demo mesajları, gateway üzerinden · main @ 21275f9 · 2026-12-26
+modes: {"modelBackend":"real","safeBrowsingMode":"live"} services: {"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}
+ilk istek: HTTP 200 {"label":"fraud","riskScore":70,"riskLevel":"high","modelVersion":"v1.0","links":[{"url":"http://testsafebrowsing.appspot.com/s/phishing.html","verdict":"malicious","source":"safe_browsing"}],"steps":[{"name":"classify","durationMs":10},{"name":"link_check","durationMs":254},{"name":"reported_number","durationMs":2},{"name":"persist","durationMs":5},{"name":"notify","durationMs":4}]}
+aynı adres yeniden: HTTP 200 {"label":"fraud","riskScore":70,"riskLevel":"high","modelVersion":"v1.0","links":[{"url":"http://testsafebrowsing.appspot.com/s/phishing.html","verdict":"malicious","source":"blacklist"}],"steps":[{"name":"classify","durationMs":5},{"name":"link_check","durationMs":4},{"name":"reported_number","durationMs":1},{"name":"persist","durationMs":4},{"name":"notify","durationMs":3}]}
+temiz adres: HTTP 200 {"label":"fraud","riskScore":51,"riskLevel":"medium","modelVersion":"v1.0","links":[{"url":"https://www.wikipedia.org/","verdict":"clean","source":"safe_browsing"}],"steps":[{"name":"classify","durationMs":4},{"name":"link_check","durationMs":87},{"name":"reported_number","durationMs":1},{"name":"persist","durationMs":4}]}
+
+## link-check logu (aynı üç istek)
+{"level":30,"time":1798309813360,"pid":1,"hostname":"c85ffef01132","requestId":"8f9bb3f1-5b29-4393-ba0e-bde4280a2f67","urlCount":1,"httpStatus":200,"durationMs":233,"msg":"safe browsing queried"}
+{"level":30,"time":1798309813368,"pid":1,"hostname":"c85ffef01132","requestId":"8f9bb3f1-5b29-4393-ba0e-bde4280a2f67","host":"testsafebrowsing.appspot.com","verdict":"malicious","source":"safe_browsing","mode":"live","durationMs":245,"msg":"link checked"}
+{"level":30,"time":1798309813401,"pid":1,"hostname":"c85ffef01132","requestId":"96faf056-cff1-47fc-aadc-58054af39dad","host":"testsafebrowsing.appspot.com","verdict":"malicious","source":"blacklist","mode":"live","durationMs":2,"msg":"link checked"}
+{"level":30,"time":1798309813504,"pid":1,"hostname":"c85ffef01132","requestId":"ef80da00-bcbd-4961-b031-23188e87930b","urlCount":1,"httpStatus":200,"durationMs":82,"msg":"safe browsing queried"}
+{"level":30,"time":1798309813506,"pid":1,"hostname":"c85ffef01132","requestId":"ef80da00-bcbd-4961-b031-23188e87930b","host":"www.wikipedia.org","verdict":"clean","source":"safe_browsing","mode":"live","durationMs":85,"msg":"link checked"}
+
+## Demo mesajları ve üç ek deneme: ad | HTTP | etiket | puan | seviye | bağlantı kararı/kaynağı | metnin başı
+M1 | 200 | fraud | 100 | high | clean/safe_browsing | Kargonuz adres hatası nedeniyle teslim edilemedi. 24 saat içinde http:
+M2 | 200 | advertisement | 0 | low | - | Sezon sonu indirimi başladı! Tüm ürünlerde %40 indirim hafta sonuna ka
+M3 | 200 | normal | 0 | low | - | Anne akşam yemeğe geliyorum, markete uğrayacağım. Bir şey lazım mı?
+M-SAFE | 200 | fraud | 100 | high | malicious/blacklist | Paketiniz teslim edilemedi, adresinizi dogrulayin: http://testsafebrow
+zararsız+bağlantı 1 | 200 | fraud | 51 | medium | clean/cache | Merhaba, şu sayfaya bakar mısın: https://www.wikipedia.org/
+zararsız+bağlantı 2 | 200 | normal | 2 | low | clean/cache | Akşam izleriz, filmin sayfası https://www.wikipedia.org/ anneme de söy
+zararsız, bağlantısız | 200 | normal | 8 | low | - | Merhaba, şu sayfaya bakar mısın
+
+M-SAFE burada 'blacklist' döndü, çünkü adres yukarıdaki ilk istekte kara listeye yazılmıştı.
