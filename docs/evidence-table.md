@@ -69,10 +69,10 @@ Girdi: Kişi 4'ün NoSQL raporu ([`nosql/report.md`](nosql/report.md), "İsterle
 |---|---|---|---|---|---|
 | N1 | Yarı yapısal / yapısal olmayan veri | Kişi 4 | Rapor §2; [`samples-and-patterns.txt`](evidence/mongo/02-data-model/samples-and-patterns.txt); envanter [`data-model.md`](nosql/data-model.md) §1 | 2026-12-10 | **tamam** |
 | N2 | En az 20 koleksiyon | Kişi 4 | Rapor §3; [`02-count-collections.txt`](evidence/mongo/03-collections/02-count-collections.txt): 23 standart + 1 zaman serisi = 24, `system.*` sayılmadı. Her birinin yazanı ve okuyanı aşağıda (c) bölümünde | 2026-12-14 | **tamam** |
-| N3 | En az 2 iç içe koleksiyon | Kişi 4 | Rapor §4: 6 gömülü yapı (`family_groups.members[]`/`invites[]`, `complaints.statusHistory[]`, `messages.analysis`/`links[]` ve diğerleri); [`samples-and-patterns.txt`](evidence/mongo/02-data-model/samples-and-patterns.txt), örnek belgeler [`04-db-models/`](evidence/mongo/04-db-models/) | 2026-12-10 | **tamam** |
+| N3 | En az 2 iç içe koleksiyon | Kişi 4 | Rapor §4: 7 gömülü yapı (`family_groups.members[]`/`invites[]`, `complaints.statusHistory[]`, `messages.analysis`/`links[]` ve diğerleri); [`samples-and-patterns.txt`](evidence/mongo/02-data-model/samples-and-patterns.txt), örnek belgeler [`04-db-models/`](evidence/mongo/04-db-models/) | 2026-12-10 | **tamam** |
 | N4 | En az 5 veri modeli | Kişi 4 | Rapor §5: 9 belge modelleme biçimi, her biri bir sorguyla; [`04-modeling-patterns.txt`](evidence/mongo/03-collections/04-modeling-patterns.txt) | 2026-12-11 | **tamam** |
 | N5 | CRUD | Kişi 4 | Rapor §6: 39 mongosh örneği [`03-crud.txt`](evidence/mongo/05-crud/03-crud.txt) ve aynı işlemlerin REST API izi [`01-api-crud-trace.txt`](evidence/mongo/09-api-crud/01-api-crud-trace.txt); servis kullanıcısıyla yazma [`04-notification-rw.txt`](evidence/mongo/05-crud/04-notification-rw.txt) | 2026-12-13 – 14 | **tamam** |
-| N6 | Kümeleme ve fonksiyonlar | Kişi 4 | Rapor §8: uygulamadaki 4 aggregation pipeline + 4 ek; [`06-aggregation/`](evidence/mongo/06-aggregation/01-stats.txt), çapraz denetim `02-cross-check.txt` | 2026-12-13 | **tamam** |
+| N6 | Kümeleme ve fonksiyonlar | Kişi 4 | Rapor §8: uygulamadaki 4 aggregation pipeline + 5 ek; [`06-aggregation/`](evidence/mongo/06-aggregation/01-stats.txt), çapraz denetim `02-cross-check.txt` | 2026-12-13 | **tamam** |
 | N7 | Kullanıcı tanımlı fonksiyon | Kişi 4 | Rapor §9: 2 `$function`, 1 `$accumulator`, 2 kabuk fonksiyonu; [`01-udf-demo.txt`](evidence/mongo/07-udf/01-udf-demo.txt), [`02-function-vs-switch.txt`](evidence/mongo/07-udf/02-function-vs-switch.txt) | 2026-12-13 | **tamam** |
 | N8 | Sorgu performansı | Kişi 4 | Rapor §10: 11 indeks, 12 sorguda `explain()` önce/sonra; [`03-measure.txt`](evidence/mongo/10-performance/03-measure.txt), ham çıktı `explain-raw.json` | 2026-12-15 | **tamam** |
 | N9 | Yetkilendirme | Kişi 4 | Rapor §11: 7 DB kullanıcısı, 6 özel rol, 22 senaryo; [`01-authz-test.txt`](evidence/mongo/11-authz/01-authz-test.txt); servis kullanıcıları [`k3-10-service-users/`](evidence/mongo/k3-10-service-users/README.md). API üzerinden dar yetkili servis kullanıcılarıyla CRUD izi (K4-11, #184): [`02-api-crud-trace.txt`](evidence/mongo/11-authz/02-api-crud-trace.txt), `03`, `04`. İlk iki dosyanın #184 sonrası yenilenmesi açık işlerde | 2026-12-15 – 18 | **tamam** |
@@ -133,6 +133,8 @@ Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin ken
 |---|---|---|---|
 | N9 satırındaki iki yetki kanıtını (`01-authz-test.txt`, `k3-10-service-users/`) yenile; #184 birleşti ama bu iki dosyaya dokunmadı | Kişi 4 | K4-12 #48 | eksik |
 | `training_samples`'ın aynı koşuda sayımı ve örneği (c); öbür 23 koleksiyon tamam. Veri seti yalnız Kişi 1'de | Kişi 1 | ORT-08 #68 | eksik; aktarım kanıtı K1-09'da |
+| NoSQL raporunun "İsterlerin karşılanması" özeti gövdeyle uyuşmuyor: ister 3'te 6 yazıyor, §4'te 7 gömülü yapı var; ister 6'da ek 4 yazıyor, §8.2'de 5 pipeline var | Kişi 4 | K4-12 #48 | eksik; bu tablo gövdedeki sayıları kullanır |
+| `mongo/01-setup/04-compass-connected.png` 2026-12-09'dan kalma: servis kullanıcıları `readWrite` görünüyor. Bugün hepsi özel rolde (`fs_gateway`, `fs_link_check`, …); görüntü yenilenmeli ya da pakete girmemeli. Rapor bu görüntüye bağlanmıyor | Kişi 4 | K4-12 #48 | eksik |
 | Her kanıtı sahibi olmayan biri doğrular; gizli bilgi taraması; paket, `v1.0` etiketi, `docs/delivery/` | Herkes, yürüten Kişi 3 | ORT-08 #68 | eksik (ORT-05, ORT-06 #66) |
 
 **2026-12-18'den beri kapananlar** (birleşen PR'larla, tablodan çıkarıldı):
@@ -150,16 +152,30 @@ Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin ken
 - Gerçek kiplerle son koşu (K3-12, #253); 24 koleksiyonun sayımı ve örnek belgeleri (ORT-08, #248).
 - Compass görüntüsü yalnız Compass penceresine kırpıldı (K4-12, #249).
 
-Gizli bilgi taraması 2026-12-18'de depo public yapılmadan önce, 2026-12-26'da ikinci kez yapıldı (`main` b04010c). İkinci tarama gitleaks 8.30.1, ek desenler ve yerel `.env` değerlerinin birebir aranmasıyla yürütüldü:
+**Rapor ve kanıt karşılaştırması (2026-12-27, `main` d75468d).** İki rapordaki sayılar, bağlandıkları kanıt dosyalarıyla karşılaştırıldı. Bu, kartın istediği "sahibi olmayan bir kişi açıp doğrular" adımının ön denetimidir, yerine geçmez.
+
+| Bölüm | Karşılaştırılan | Sonuç |
+|---|---|---|
+| S3 | 15 `message_id`, gateway ve ml-service logunda aynı kimlik; test metrikleri, altın küme 23/26, p95 3,8 ms | aynı |
+| S4, S6 | 35 operasyon, 26 izin, canlı kip görüntüsü, beş `steps[]` adımı, 502/503/504 eşlemesi | aynı |
+| S5 | ilk analiz `safe_browsing` 481 ms, tekrar `blacklist` 7 ms | aynı |
+| Protokol karşılaştırması (SOA raporu §8) | ileti boyutları ve üç ucun gecikmesi | aynı |
+| N1–N5 | 6 + 5 veri türü, 23 + 1 koleksiyon, 9 modelleme biçimi, 39 CRUD örneği | aynı; N3'ün rapor özeti hariç (açık işler) |
+| N6, N7 | sağlama, kategori ağacı, 180 günlük yeniden hesaplama, 5.018 örnek; `riskLevel`, `maskPhone`, `topTerms`, 109 ms ve 34 ms | aynı; N6'nın rapor özeti hariç (açık işler) |
+| N8 | S1–S12 önce/sonra değerleri, kısmi indeks boyutu, ön hesaplama | aynı |
+| N9 | 7 kullanıcı, 22 senaryo (13 ret, 9 izin); çalışan veritabanında altı özel rol | aynı |
+| N10 | 4 uç ile mongosh çıktısı 4/4, ekran görüntüsü | aynı; görüntü sahte kipte, rapor bunu yazıyor |
+
+Gizli bilgi taraması 2026-12-18'de depo public yapılmadan önce, 2026-12-26'da (`main` b04010c) ve 2026-12-27'de (`main` d75468d) yapıldı. Son tarama gitleaks 8.30.1, ek desenler ve yerel `.env` değerlerinin birebir aranmasıyla yürütüldü:
 
 | Taranan | Sonuç |
 |---|---|
-| `main` çalışma ağacı | gitleaks 17 eşleşme; hepsi sözleşme örneği, test sabiti ya da silinmiş yerel test yığınının belirteci |
-| Bütün dalların git geçmişi (719 commit, 1.939 metin dosyası sürümü) | gitleaks 27 eşleşme; aynı türden örnek değerler |
-| 88 issue ve 143 PR'ın metinleri, yorumları ve incelemeleri | 0 eşleşme |
+| `main` çalışma ağacı | gitleaks 18 eşleşme; hepsi sözleşme örneği, test sabiti, seed'in ürettiği örnek belge ya da silinmiş yerel test yığınının belirteci |
+| Bütün dalların git geçmişi (810 commit, 2.120 metin dosyası sürümü) | gitleaks 27 eşleşme; aynı türden örnek değerler |
+| 92 issue ve 166 PR'ın metinleri, yorumları ve incelemeleri | aşağıdaki desenler ve `.env` değerleri için 0 eşleşme |
 | Google (Safe Browsing), GitHub, AWS, Slack ve LLM anahtarı, özel anahtar desenleri | 0 |
-| Taramanın yapıldığı makinedeki `.env` parolaları ve `JWT_SECRET` | geçmişte ve GitHub metinlerinde yok; `.env` hiç commit'lenmemiş |
-| Geçerli T.C. kimlik no, IBAN | 0; telefonlar örnek ya da seed'in ürettiği numara, dosyalardaki e-postalar örnek alan adlarında (commit yazar adresleri git gereği herkese açık) |
-| `main`'deki 25 görüntü (gözle) | parola ya da anahtar yok; `mongo/01-setup/04-compass-connected.png` arka plandaki pencereyi de gösteriyordu, #249 ile kırpıldı |
+| Taramanın yapıldığı makinedeki `.env` parolaları ve anahtarları | geçmişte ve GitHub metinlerinde yok; `.env` hiç commit'lenmemiş |
+| Geçerli T.C. kimlik no, IBAN | 0; IBAN biçimindeki test örnekleri sağlama basamağını tutmuyor |
+| Önceki taramadan sonra eklenen 12 ve değişen 1 görüntü (gözle) | parola ya da anahtar yok |
 
 Kapsam dışı: diğer üyelerin `.env` değerleri (herkes kendi makinesinde arar), issue düzenleme geçmişi, Actions günlükleri. `v1.0` etiketinden hemen önce, o güne dek eklenenler için yeniden yapılacak.
