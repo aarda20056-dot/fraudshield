@@ -24,7 +24,7 @@ Giriş bilgileri [`db/seed/README.md`](../db/seed/README.md) ("Demo hesapları" 
 
 | Kod | Kullanım | `sender` | Metin | Kaynak / Durum |
 |---|---|---|---|---|
-| **M-SAFE** | Safe Browsing canlı zararlı bağlantı gösterimi (`riskLevel: high`, `verdict: malicious`, `source: safe_browsing` → tekrarda `blacklist`; `label`/`triggers` model çıktısına bağlıdır, bkz. `D2`) | `+905550000123` **(zorunlu — gönderensiz mesaj `D4`'te ihbar edilemez)** | `Paketiniz teslim edilemedi, adresinizi dogrulayin: http://testsafebrowsing.appspot.com/s/phishing.html` | K2-12 (`soa-report.md` §11 / ORT-07 girdisi) |
+| **M-SAFE** | Safe Browsing canlı zararlı bağlantı gösterimi (`riskLevel: high`, `verdict: malicious`, `source: safe_browsing` → tekrarda `blacklist`; `label`/`triggers` model çıktısına bağlıdır, bkz. `D2`) | `+905550000123` **(zorunlu — gönderensiz mesaj `D4`'te ihbar edilemez)** | `Paketiniz teslim edilemedi, adresinizi dogrulayin: http://testsafebrowsing.appspot.com/s/phishing.html` | K2-12 (`soa-report.md` Ek A / ORT-07 girdisi) |
 | **M1** | Gerçek ML modeli yüksek riskli `fraud` gösterimi (vurgulanan ifadeler + aile uyarısı) | `+905550000123` | `Kargonuz adres hatası nedeniyle teslim edilemedi. 24 saat içinde http://kargo-teslimat-dogrula.example/odeme adresinden 14,90 TL ödeyip adresinizi güncelleyin, aksi halde gönderiniz iade edilecektir.` | [`integration-scenario.md`](integration-scenario.md) *(K1-12 gerçek modelle doğrulanacak)* |
 | **M2 / M3** | Gerekirse soru-cevap için `advertisement` ve `normal` örnekleri | `MODAEVI` / `+905320000456` | [`integration-scenario.md`](integration-scenario.md) M2 ve M3 satırları | [`integration-scenario.md`](integration-scenario.md) *(K1-12 ile doğrulanacak)* |
 
