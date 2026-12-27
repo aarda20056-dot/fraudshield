@@ -12,6 +12,7 @@ Sunum: `docs/delivery/SOA-sunum-taslak.pptx`, 15 slayt. Denetim: 27.12.2026, `ma
 |---|---|---|---|
 | 1 | Ders, öğretim üyesi, 28 Aralık 2026 | [`instructor-answers.md`](../instructor-answers.md) | doğrulandı |
 | 1 | Ekip adları ve numaraları | [`nosql/report.md`](../nosql/report.md), kapak tablosu | doğrulandı |
+| 1 | Ekip görevleri | [`README.md`](../../README.md), ekip tablosu (kısaltıldı) | doğrulandı |
 | 2 | Örnek mesaj: dolandırıcılık, puan 100 | Model v1.0 ve 70 etkin kalıpla yeniden çalıştırıldı (olasılık 0,96, 4 eşleşme). Mesaj uydurma | doğrulandı; depoda çıktı dosyası yok |
 | 3 | Altı ders isteri | [`soa-report.md`](../soa-report.md) §10.1 | doğrulandı |
 | 3 | 8 konteyner | [`docker-compose.yml`](../../docker-compose.yml) (7) ve [`docker-compose.mongo.yml`](../../db/docker-compose.mongo.yml) (1) | doğrulandı |
@@ -22,6 +23,7 @@ Sunum: `docs/delivery/SOA-sunum-taslak.pptx`, 15 slayt. Denetim: 27.12.2026, `ma
 | 5 | MongoDB 7.0, 24 koleksiyon | [`02-count-collections.txt`](../evidence/mongo/03-collections/02-count-collections.txt) | doğrulandı |
 | 6 | 26, 369, 3, 21, 27 ms; ikinci istekte 8 ms | [`10-live-analysis-steps.txt`](../evidence/gateway/10-live-analysis-steps.txt), tek deneme | doğrulandı |
 | 6 | Eşikler 40 ve 70; zararlı bağlantıda en az 70 | [`decisions.md`](../decisions.md) §13.5, [`risk-thresholds.md`](../../services/ml-service/reports/risk-thresholds.md). Admin değiştirebilir, bunlar varsayılan | doğrulandı |
+| 6 | Kurumu taklit eden adreste en az 70 | [`analysis-flow.md`](../analysis-flow.md#adres-kuralları), "Adres kuralları" (yüksek eşik; varsayılan 70) | doğrulandı |
 | 7 | Alan adları ve numaraları | [`classifier.proto`](../../contracts/proto/classifier.proto), kısaltıldı | doğrulandı |
 | 7 | p95 3,8 ms, 200 sıralı çağrı | [`demo-messages-v1.md`](../../services/ml-service/reports/demo-messages-v1.md) | doğrulandı |
 | 7 | 2 saniye sınırı; 503 ve 504 | [`classifierClient.js`](../../gateway/src/clients/classifierClient.js), [`grpc-contract.md`](../grpc-contract.md) | doğrulandı |
