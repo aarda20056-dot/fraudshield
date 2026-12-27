@@ -1,1 +1,53 @@
-[]
+[
+  {
+    "_id": {
+      "$oid": "6b3108d3cb21274d88a3828f"
+    },
+    "textHash": "[gizli]",
+    "createdAt": {
+      "$date": "2026-12-27T12:47:15.621Z"
+    },
+    "datasetVersion": "dataset_v1",
+    "label": "advertisement",
+    "sampleId": "fr-000001",
+    "source": "collected",
+    "sourceUrl": "[gizli]",
+    "split": "train",
+    "templateId": null,
+    "text": "[gizli]"
+  },
+  {
+    "_id": {
+      "$oid": "6b3108d3cb21274d88a38290"
+    },
+    "textHash": "[gizli]",
+    "createdAt": {
+      "$date": "2026-12-27T12:47:15.621Z"
+    },
+    "datasetVersion": "dataset_v1",
+    "label": "fraud",
+    "sampleId": "fr-000002",
+    "source": "collected",
+    "sourceUrl": "[gizli]",
+    "split": "train",
+    "templateId": null,
+    "text": "[gizli]"
+  },
+  {
+    "_id": {
+      "$oid": "6b3108d3cb21274d88a38291"
+    },
+    "textHash": "[gizli]",
+    "createdAt": {
+      "$date": "2026-12-27T12:47:15.621Z"
+    },
+    "datasetVersion": "dataset_v1",
+    "label": "fraud",
+    "sampleId": "fr-000003",
+    "source": "collected",
+    "sourceUrl": "[gizli]",
+    "split": "train",
+    "templateId": null,
+    "text": "[gizli]"
+  }
+]
