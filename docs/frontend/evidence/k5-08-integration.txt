@@ -1,0 +1,120 @@
+K5-08 (#56) · Gerçek gateway denetimi, 2026-12-27
+Kod: main 31d1f52 (v1.0-rc1); ayrı Compose yığını, tam seed, MODEL_BACKEND=real (v1.0), SAFE_BROWSING_MODE=live, VITE_USE_MOCKS=false; başsız Chrome.
+Bölüm 1: docs/screenshots/capture.mjs çıktısı. Bölüm 2-3: 15 dakika bekleyen oturum denemesi.
+
+=== 1. Ekran turu ve sözleşme denetimi ===
+# Ekran turu ve sözleşme denetimi · 2026-12-27T16:28:37.879Z
+health {"status":"ok","modes":{"modelBackend":"real","safeBrowsingMode":"live"},"modelVersion":"v1.0","services":{"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}}
+görüntü 01-landing
+görüntü 02-register
+görüntü 03-login
+görüntü 04-family-invite-sent
+görüntü 05-family-invite
+davet: e-postadaki bağlantı /family/invites/:token açtı, kabul eden hesap guardian
+görüntü 06-analyze-empty
+analiz {"label":"fraud","riskLevel":"high","links":[{"verdict":"malicious","source":"safe_browsing"}],"familyNotified":true,"modelVersion":"v1.0"}
+görüntü 07-analyze-result-high
+görüntü 08-analyze-technical-detail
+görüntü 09-complaint-confirm
+görüntü 10-complaint-created
+ilerletme CMP-2026-0MSQ7UXP: RECEIVED → IN_REVIEW (2026-12-27T16:29:04Z)
+görüntü 11-analyze-result-advertisement
+görüntü 12-analyze-result-normal
+görüntü 13-history
+görüntü 14-history-detail
+görüntü 15-family-alerts
+görüntü 16-notifications-guardian
+görüntü m01-login
+görüntü 21-education
+görüntü 24-admin-stats
+görüntü 22-education-detail
+görüntü 25-admin-feedback
+görüntü m02-analyze-empty
+görüntü 23-settings
+görüntü 26-admin-settings
+görüntü m03-analyze-result-high
+görüntü m04-history
+görüntü m05-family
+görüntü m06-notifications
+eşitleme: ihbar in_review
+görüntü 17-complaint-detail
+görüntü 18-complaint-soap-envelope
+görüntü 19-complaints
+görüntü 20-notifications-owner
+
+## Uç ↔ sözleşme (tarayıcının aldığı yanıtlar)
+uyumlu  DELETE /family-groups/{id}/members/{userId} 204  ×1
+uyumlu  GET /admin/feedback 200  ×2
+uyumlu  GET /admin/settings 200  ×2
+uyumlu  GET /complaints 200  ×1
+uyumlu  GET /complaints/{id} 200  ×12
+uyumlu  GET /education-contents 200  ×6
+uyumlu  GET /education-contents/{slug} 200  ×1
+uyumlu  GET /family-alerts 200  ×2
+uyumlu  GET /family-groups/mine 200  ×7
+uyumlu  GET /messages 200  ×2
+uyumlu  GET /messages/{id} 200  ×1
+uyumlu  GET /notifications 200  ×49
+uyumlu  GET /stats/malicious-domains 200  ×1
+uyumlu  GET /stats/summary 200  ×1
+uyumlu  GET /stats/top-reported-numbers 200  ×1
+uyumlu  GET /stats/weekly-by-category 200  ×1
+uyumlu  GET /users/me 200  ×36
+uyumlu  GET /users/me/devices 200  ×1
+uyumlu  GET /users/me/notification-preferences 200  ×2
+uyumlu  PATCH /admin/feedback/{id} 200  ×1
+uyumlu  PATCH /notifications/{id}/read 200  ×1
+uyumlu  PATCH /users/me 200  ×1
+uyumlu  POST /auth/login 200  ×6
+uyumlu  POST /auth/logout 204  ×1
+uyumlu  POST /auth/refresh 200  ×1
+uyumlu  POST /auth/register 201  ×1
+uyumlu  POST /complaints 201  ×1
+uyumlu  POST /family-groups 201  ×1
+uyumlu  POST /family-groups/{id}/invites 201  ×1
+uyumlu  POST /family-invites/{token}/accept 200  ×1
+uyumlu  POST /messages/analyze 200  ×4
+uyumlu  POST /messages/{id}/feedback 201  ×1
+uyumlu  POST /notifications/read-all 200  ×1
+uyumlu  PUT /admin/settings 200  ×1
+uyumlu  PUT /users/me/notification-preferences 200  ×1
+
+sözleşmedeki uç: 35, denenmeyen: 0
+farklı uç/durum: 35, şema farkı: 0
+service worker yanıtı: 0
+gateway dışına giden istek: https://fonts.googleapis.com, https://fonts.gstatic.com
+sayfa hatası: 0
+yatay taşma: 0
+"Canlı kip" rozeti olmayan görüntüler: 01-landing, 02-register, 03-login, m01-login, m02-analyze-empty, m03-analyze-result-high, m04-history, m05-family, m06-notifications
+görüntü: 32
+
+=== 2. Oturum, main 31d1f52 ===
+# Oturum denetimi · 2026-12-27T16:08:42.579Z
+erişim belirteci {"omur":900,"kalan":900}
+
+## Süresi gerçekten dolduktan sonra /family
+GET /api/v1/users/me 401
+POST /api/v1/auth/refresh 200
+GET /api/v1/users/me 200
+GET /api/v1/notifications 200
+GET /api/v1/family-groups/mine 200
+adres /family
+/auth/refresh sayısı 1 | yenileme belirteci değişti true | yeni erişim belirteci {"omur":900,"kalan":898}
+
+## Yenileme belirteci de geçersiz
+GET /api/v1/users/me 401
+POST /api/v1/auth/refresh 401
+adres /login?redirect=%2Fhistory
+ileti YOK
+
+=== 3. Oturum, düzeltme dalı k3/K5-08-oturum-iletisi ===
+# Oturum denetimi · 2026-12-27T16:36:03.477Z
+erişim belirteci {"omur":900,"kalan":900}
+
+## Yenileme belirteci de geçersiz
+GET /api/v1/users/me 401
+POST /api/v1/auth/refresh 401
+adres /login?redirect=%2Fhistory
+ileti Oturumunuz sona erdi. Lütfen tekrar giriş yapın.
+yeniden giriş /history
+çıkıştan sonra ileti false

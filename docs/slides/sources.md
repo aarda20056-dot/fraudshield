@@ -57,6 +57,4 @@ Slayt 6'daki 8 ms ile slayt 11'deki 7 ms çelişmez: iki ayrı denemenin ikinci 
 
 ## Açık noktalar
 
-1. [`soa-report.md`](../soa-report.md) §2.1 (Kişi 2) hâlâ "18 görünüm" diyor; slaytta 19.
-2. Slayt 2, 13 ve 14'teki ön yüz notları [#264](https://github.com/aarda20056-dot/fraudshield/pull/264)'ten; henüz birleşmedi.
-3. Slayt 7'deki 3,8 ms (200 çağrı) ile slayt 10'daki 3,5 ms (100 çağrı) iki ayrı koşunun p95 değerleridir.
+1. Slayt 7'deki 3,8 ms (200 çağrı) ile slayt 10'daki 3,5 ms (100 çağrı) iki ayrı koşunun p95 değerleridir.
