@@ -52,8 +52,10 @@ Açık P0 ya da P1 yok. Karttaki "en az 15 bulgu issue olarak kayda geçti" öl�
 
 Açık PR'lar birleşti (#263, #264, #267, #269, #270) ve beş çapraz test tamamlandı.
 
+`v1.0-rc1` etiketi 31d1f52'ye atıldı ve temiz klonda `real` / `live` kurulum Kişi 2'nin bilgisayarında geçti (sonuç #65'in yorumlarında).
+
 | Ne | Kim |
 |---|---|
-| `v1.0-rc1` etiketi, ardından temiz klonda `real` / `live` kurulum | Kişi 2 |
+| Aynı etiketle demo makinesinde kurulum | Kişi 3 |
 
 Etiketten sonra gereken her düzeltme `rc2`, `rc3` olarak etiketlenir.
