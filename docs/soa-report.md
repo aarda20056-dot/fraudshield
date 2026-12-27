@@ -66,7 +66,7 @@ Teknoloji sürümleri, portlar ve depo klasörleriyle ayrıntılı katman tablos
 | Admin (`role: admin`) | İstatistikleri izlemek, geri bildirimleri onaylamak, risk eşiklerini ayarlamak | `AdminStatsView`, `AdminFeedbackView`, `AdminSettingsView` |
 | Kurum | İhbarı almak ve durumunu ilerletmek | Paneli yok. Kurum, complaint-soap'ın arkasındaki benzetimdir; durum zamanlayıcıyla ya da `advance-status.js` betiğiyle ilerler |
 
-`guardian` ayrı bir uygulama rolü değildir; aile grubundaki üyelik rolüdür. Giriş, kayıt, `/403` ve bulunamadı ekranlarıyla birlikte ön yüzde 18 görünüm vardır.
+`guardian` ayrı bir uygulama rolü değildir; aile grubundaki üyelik rolüdür. Karşılama, giriş, kayıt, `/403` ve bulunamadı ekranlarıyla birlikte ön yüzde 19 görünüm vardır.
 
 ### 2.2 Süreçler ve giriş uçları (2. İş prosesi)
 
@@ -236,6 +236,12 @@ Servisin iç tasarımı, zamanlayıcı ve eşitleme işinin ayrıntıları: [`re
 
 **Compose kanıtı.** Gateway üzerinden oluşturulan ihbar HTTP 201 döndü. Gateway ve SOAP servisinin loglarında oluşturma isteğinin kimliği eşleşti. Ayrı bir eşitleme turunda ihbar `received` durumundan `in_review` durumuna geçti. Bu turun istek kimliği gateway, SOAP ve bildirim servislerinin loglarında eşleşti. Yığın `MODEL_BACKEND=stub` ve `SAFE_BROWSING_MODE=mock` kiplerinde çalıştı. [Ham akış kaydı](https://github.com/aarda20056-dot/fraudshield/blob/6ea59b669c4a40b38ef63ed15a0960a5eee18a86/docs/evidence/soap/17-gateway-complaint-flow.txt) · [Teknik ayrıntı paneli](https://github.com/aarda20056-dot/fraudshield/blob/6ea59b669c4a40b38ef63ed15a0960a5eee18a86/docs/evidence/soap/18-technical-detail-panel.png)
 
+Yeni panelde aynı bilgi ihbar ayrıntısı sayfasındadır. Aşağıdaki ihbar gerçek model ve canlı Safe Browsing ile yapılan bir analizden açıldı.
+
+![İhbar ayrıntısında SOAP istek ve yanıt zarfları](evidence/frontend/new-panel/04-ihbar-soap-zarfi.png)
+
+*İhbarın Teknik ayrıntı paneli: durum geçmişi, `CreateComplaint` isteği ve kurumun yanıtı (`main` ad2e86a, 2026-12-27).*
+
 ## 5. Node.js/Vue.js ile yazılmış API
 
 ### 5.1 Gateway
@@ -289,7 +295,17 @@ Vue 3, Vuetify, Pinia ve Vue Router ile geliştirilen ön yüz, İşletme alanı
 
 **Kip göstergesi ve hata dili.** Üst çubuktaki gösterge, ön yüz `VITE_USE_MOCKS=true` ile derlendiyse ya da `GET /health` yanıtında `stub` veya `mock` görürse "Sahte kip etkin" uyarısı verir; gerçek kiplerde görünmez. Gateway'in `{code, message, details, requestId}` hataları koda göre Türkçe metne çevrilir ve destek için `requestId` ile gösterilir. Ayrıntılar: [Kişi 5'in girdisi](report/soa-k5.md) §2 ve §3.
 
-**Canlı ön yüz kanıtı.** Ana dal 70d39e9 ile yapılan izole Edge koşusunda gerçek Gateway, gerçek ML ve canlı Safe Browsing göstergeleri doğrulandı. Tarayıcı ağ kaydında Gateway istekleri 200 döndü ve service worker yanıtı görülmedi. [Canlı kip görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png) · [Gateway ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) · [Analizin teknik ayrıntısı](evidence/frontend/real-gateway/S6-analiz-teknik-ayrinti.png)
+**Canlı ön yüz kanıtı.** Aşağıdaki iki görüntü çalışan Compose yığınından, gerçek model ve canlı Safe Browsing ile alındı. Mesaj, Google'ın zararlı sayılan test adresini taşır.
+
+![Mesaj Kontrol ekranında yüksek riskli sonuç](evidence/frontend/new-panel/01-analiz-sonucu.png)
+
+*Analiz sonucu: puan, tetikleyici, bağlantının Safe Browsing sonucu ve üstte "Canlı kip" göstergesi (`main` ad2e86a, 2026-12-27).*
+
+![Aynı analizin Teknik ayrıntı paneli](evidence/frontend/new-panel/02-teknik-ayrinti.png)
+
+*Aynı analizin Teknik ayrıntı paneli: beş adım, süreleri ve bağlantı sonucunun kaynağı.*
+
+Önceki tasarımla, ana dal 70d39e9 üzerinde yapılan izole Edge koşusunun tarayıcı ağ kaydında Gateway istekleri 200 döndü ve service worker yanıtı görülmedi. [Gateway ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) · [O koşunun canlı kip görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png) · [Yeni görüntülerin alınışı](evidence/frontend/new-panel/README.md)
 
 ## 6. Hazır API: Google Safe Browsing
 
@@ -309,6 +325,33 @@ Google'a ulaşılamazsa ya da kota dolarsa bağlantı "temiz" sayılmaz, `unknow
 | 2. analiz | `malicious` | `blacklist` | Yok | 7 ms |
 
 Google v4 sürümünü kullanımdan kaldırma sürecine almıştır ve API ticari olmayan kullanım içindir. Ürün ticarileşirse bu bağımlılık değişmelidir; değişiklik yalnız link-check'i etkiler.
+
+### 6.1 Google'ın bilmediği adresler
+
+Safe Browsing yalnız bildirilmiş zararlı siteleri bilir. Yeni açılmış sahte bir banka adresi bu yüzden `clean` dönebilir. Gateway bu boşluk için adresin yazımını kendisi de inceler; adresi açmaz.
+
+| Kural | Puan en az |
+|---|---|
+| Kurum adı taklidi, Latin harfine benzeyen yabancı harf, `@` ile gizlenen gerçek adres, bilinen bahis markası | Yüksek eşik (70) |
+| Bahis sitesine benzeyen ad, yalnız kurum adı geçen adres, IP adresi, kısaltılmış bağlantı, bozuk yazım (`hxxp`, `[.]`) | Orta eşik (40) |
+
+Kural eşleşince bağlantıya bir uyarı metni eklenir ve panel onu "Şüpheli adres" olarak gösterir. Safe Browsing sonucu (`verdict`) değiştirilmez. Aynı cümle farklı adreslerle, gerçek model ve canlı Safe Browsing ile denendi ([`05-address-rules.json`](evidence/frontend/new-panel/05-address-rules.json)):
+
+| Mesajdaki adres | Safe Browsing | Uyarı | Puan | Seviye |
+|---|---|---|---|---|
+| `www.turkiye.gov.tr` | `clean` | Yok | 27 | Düşük |
+| `ziraatbank-guvenlik.example` | `clean` | Ziraat Bankası taklidi | 70 | Yüksek |
+| `garantibbva.com.tr@giris-onay.example` | `unknown` | Gerçek adres gizlenmiş | 70 | Yüksek |
+| `mostbet.com` | `clean` | Bahis sitesi | 70 | Yüksek |
+| `bit.ly/3abcXYZ` | `clean` | Kısaltılmış bağlantı | 75 | Yüksek |
+
+Son satırda kural en az 40 ister; 75 puanı model verdi.
+
+![Banka adını taklit eden adres için uyarı](evidence/frontend/new-panel/03-adres-uyarisi.png)
+
+*Safe Browsing'in listelemediği taklit adres: model mesajı "Normal" buldu, adres kuralı riski yükseltti (`main` ad2e86a, 2026-12-27).*
+
+**Sınır.** Kurum ve bahis markası listeleri elle tutulur. Listede olmayan bir kurumun taklidi yakalanmaz; listede eksik kalan gerçek bir adres de uyarı alabilir. Kuralların tamamı: [`analysis-flow.md`](analysis-flow.md#adres-kuralları).
 
 ## 7. Mimariye uygun API
 
@@ -330,9 +373,10 @@ Gerekmeyen adım çalışmaz: mesajda bağlantı yoksa `link_check`, gönderen y
 
 1. Model 0-100 arası bir puan verir.
 2. Bağlantılardan biri zararlıysa puan en az yüksek risk eşiğine çıkarılır: `max(model puanı, yüksek eşik)`.
-3. Puan orta eşiğin altındaysa seviye düşük, yüksek eşiğe ulaşmışsa yüksek, arasındaysa ortadır. Eşikler varsayılan olarak 40 ve 70'tir.
+3. Bir adres kuralı eşleştiyse puan, kuralın düzeyine göre en az orta ya da yüksek eşiğe çıkarılır (§6.1). Kurallar puanı hiçbir zaman düşürmez.
+4. Puan orta eşiğin altındaysa seviye düşük, yüksek eşiğe ulaşmışsa yüksek, arasındaysa ortadır. Eşikler varsayılan olarak 40 ve 70'tir.
 
-§6'daki denemede bu kural görülür: sınıflandırıcı mesaja 5 puan verdi, zararlı bağlantı puanı 70'e çıkardı, seviye yüksek oldu ve guardian'a bildirim gitti. Bu deneme, gerçek model yerine kural tabanlı `stub` sınıflandırıcıyla yapıldı.
+§6'daki denemede 2. kural görülür: sınıflandırıcı mesaja 5 puan verdi, zararlı bağlantı puanı 70'e çıkardı, seviye yüksek oldu ve guardian'a bildirim gitti. Bu deneme, gerçek model yerine kural tabanlı `stub` sınıflandırıcıyla yapıldı.
 
 **Gerçek kipte aynı akış.** `MODEL_BACKEND=real` ve `SAFE_BROWSING_MODE=live` ile Google test adresli bir mesaj gateway üzerinden iki kez analiz edildi ([`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt)). İki yanıt da HTTP 200 döndü: `label: fraud`, `modelVersion: v1.0`, `riskScore: 100`, `riskLevel: high` ve `familyNotified: true`. `steps[]` beş adımı sırayla gösterdi:
 
@@ -344,7 +388,7 @@ Gerekmeyen adım çalışmaz: mesajda bağlantı yoksa `link_check`, gönderen y
 | `persist` | 21 | 7 |
 | `notify` | 27 | 15 |
 
-İkinci analizde adres kara listede bulunduğu için Google'a gidilmedi; `link_check` süresinin düşmesi bundandır. Aynı akışın tarayıcıdaki Teknik ayrıntı paneli §5.4'teki görüntüdedir.
+İkinci analizde adres kara listede bulunduğu için Google'a gidilmedi; `link_check` süresinin düşmesi bundandır. Google test adresli bir mesajın tarayıcıdaki Teknik ayrıntı paneli §5.4'tedir; o görüntü 2026-12-27'de ayrı bir koşuda alındı.
 
 ## 8. Protokol karşılaştırması
 
@@ -397,7 +441,7 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | 6 katmanlı SOA tasarımı | §2'deki tablolar ve diyagramlar, [`soa-layers.md`](soa-layers.md); bir isteğin katmanlar boyunca beş servisteki izi: [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) | Var; SOA4 slaytlarındaki tanımlarla karşılaştırıldı |
 | gRPC ile iletişim | [grpcurl](evidence/grpc/03-classify-15-demo.txt), [ML logları](evidence/grpc/04-server-log.txt), [Gateway/ML eşleşmesi](evidence/grpc/05-gateway-real-model.txt) | Gerçek `v1.0` ile doğrulandı |
 | SOAP ile iletişim | [Zarflar](evidence/soap/02-create-complaint.txt), [Fault](evidence/soap/05-fault-invalid-request.txt), [SoapUI koşusu](evidence/soap/11-soapui-testrunner.txt), [gateway üzerinden ihbar akışı](evidence/soap/17-gateway-complaint-flow.txt) | WSDL, SoapUI, Fault ve çalışan SOAP akışı doğrulandı |
-| Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md), [canlı kip ekran görüntüsü](evidence/frontend/real-gateway/S4-canli-kip.png), [tarayıcı ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) | Vue ön yüzü ve gerçek Express Gateway doğrulandı |
+| Node.js/Vue.js ile yazılmış API | [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt), [`error-mapping.md`](evidence/gateway/10-error-mapping/error-mapping.md), [canlı kip ekran görüntüsü](evidence/frontend/new-panel/01-analiz-sonucu.png), [tarayıcı ağ kaydı](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md) | Vue ön yüzü ve gerçek Express Gateway doğrulandı |
 | En az bir hazır API | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt), [`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt) | Canlı Google çağrısı (HTTP 200); gerçek `v1.0` ile yeniden doğrulandı |
 | Mimariye uygun API | [`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt): `steps[]` ve `familyNotified`; [ORT-04 canlı ön yüz ve analiz kaydı](https://github.com/aarda20056-dot/fraudshield/issues/64#issuecomment-7875271062): MongoDB kaydı ve bağımlılık kesintisi | Gerçek `v1.0` ve canlı Safe Browsing ile doğrulandı |
 
@@ -410,7 +454,7 @@ Gateway'in verdiği `X-Request-Id`, link-check, notification ve complaint-soap l
 | 6 katmanlı SOA tasarımı | `request-tracing.txt` | `stub` model | Tasarım isteri; çağrı izi katman sınırlarını gösterir. Gerçek kipte iz: `05-gateway-real-model.txt` |
 | gRPC ile iletişim | `03`, `04`, `05` (`evidence/grpc/`) | `real`, `v1.0` | – |
 | SOAP ile iletişim | `02`–`06`, `11`–`16`, `17` (`evidence/soap/`) | SOAP yolunda sahte kip yok | `17` alınırken model `stub` idi; SOAP akışı modelden bağımsızdır. Gerçek kiplerle uçtan uca koşu: ORT-04 (#64) |
-| Node.js/Vue.js ile yazılmış API | `S4-canli-kip.png`, Gateway ağ kaydı, `auth-flow.txt` | Ekran ve ağ kaydı: `real`, `live`, `VITE_USE_MOCKS=false` | – |
+| Node.js/Vue.js ile yazılmış API | `01-analiz-sonucu.png` (`evidence/frontend/new-panel/`), Gateway ağ kaydı, `auth-flow.txt` | Ekran ve ağ kaydı: `real`, `live`, `VITE_USE_MOCKS=false` | – |
 | En az bir hazır API | `01-live-match.txt`, `10-live-analysis-steps.txt` | `live` | `01` alınırken model `stub` idi; `10` aynı yolu `real` ile gösterir |
 | Mimariye uygun API | `10-live-analysis-steps.txt` | `real`, `live` | – |
 
