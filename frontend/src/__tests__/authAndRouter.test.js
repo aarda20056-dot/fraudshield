@@ -19,6 +19,7 @@ describe('Auth single-flight 401 refresh and router guards', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     localStorage.clear()
+    sessionStorage.clear()
   })
 
   it('uses body refreshToken once across concurrent 401s without credentials cookies', async () => {
@@ -119,5 +120,36 @@ describe('Auth single-flight 401 refresh and router guards', () => {
     expect(localStorage.getItem('fs_refresh_token')).toBeNull()
     expect(authStore.user).toBeNull()
     expect(authStore.isAuthenticated).toBe(false)
+    expect(authStore.sessionExpired).toBe(true)
+
+    // Giriş ekranına geçiş sayfayı yeniden yükler; bilgi yeni depoda da durur
+    setActivePinia(createPinia())
+    expect(useAuthStore().sessionExpired).toBe(true)
+  })
+
+  it('forgets the expired session after a new login and never sets it on logout', async () => {
+    sessionStorage.setItem('fs_session_expired', '1')
+    const authStore = useAuthStore()
+    server.use(
+      http.post('*/api/v1/auth/login', () =>
+        HttpResponse.json({
+          accessToken: 'new-access',
+          refreshToken: 'new-refresh',
+          user: { id: 'u1', email: 'u1@example.com', fullName: 'Test', role: 'user' },
+        })
+      ),
+      http.post('*/api/v1/auth/logout', () => new HttpResponse(null, { status: 204 })),
+      http.get('*/api/v1/notifications', () =>
+        HttpResponse.json({ code: 'UNAUTHORIZED', message: 'no token' }, { status: 401 })
+      )
+    )
+
+    await authStore.login({ email: 'u1@example.com', password: 'secret-pass' })
+    expect(authStore.sessionExpired).toBe(false)
+    expect(sessionStorage.getItem('fs_session_expired')).toBeNull()
+
+    await authStore.logout()
+    await expect(api.get('/notifications')).rejects.toBeDefined()
+    expect(authStore.sessionExpired).toBe(false)
   })
 })
