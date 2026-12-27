@@ -21,7 +21,7 @@
 | # | Şablon türü | Başlık | Tek mesaj | İçerik ve görsel kaynağı | Konuşmacı (öneri) | Süre (öneri) | Durum |
 |---|---|---|---|---|---|---|---|
 | 1 | Kapak | Dolandırıcılık Kalkanı | Proje adı, ders, ekip | — | Kişi 1 | 0:15 | Şablon bekleniyor |
-| 2 | Proje organizasyonu | Ekip, iş bölümü ve araçlar | 5 kişi, kart başına dal ve PR, onaylı birleştirme | `docs/plan/`, `contributing.md`; GitHub ve Trello bağlantıları | Kişi 1 | 0:45 | Depo herkese açık; panonun görünürlüğü denetlenecek (Kişi 3) |
+| 2 | Proje organizasyonu | Ekip, iş bölümü ve araçlar | 5 kişi, kart başına dal ve PR, onaylı birleştirme | `docs/plan/`, `contributing.md`; GitHub ve Trello bağlantıları | Kişi 1 | 0:45 | Depo ve Trello panosu herkese açık (pano 2026-12-27'de denetlendi) |
 | 3 | Bölüm | Problem ve hedef kitle | SMS/WhatsApp/e-posta dolandırıcılığı; yaşlı ve teknolojiyle az ilgili kullanıcılar ile yakınları | `soa-report.md` §1; varsa istatistik **yalnızca** `sources.md`'de doğrulanırsa | Kişi 1 | 1:00 | Kaynak doğrulaması bekliyor |
 | 4 | Figür | Çözüm: üç adımda koruma | Mesajı yapıştır → risk puanı ve açıklama → yakına uyarı ve ihbar | `analysis-flow.md`; ekran görüntüsü (Kişi 5) | Kişi 5 | 1:00 | Görüntü bekleniyor |
 | 5 | — | Canlı demo | Gerçek kiplerle uçtan uca akış | `demo-script.md` D0-D6 | Kişi 5 + Kişi 3 | 6-8 dk | ORT-07 provası bekliyor |
@@ -41,8 +41,8 @@
 | # | Şablon türü | Başlık | Tek mesaj | Kaynak | Konuşmacı (öneri) | Süre | Durum |
 |---|---|---|---|---|---|---|---|
 | S1 | Figür | gRPC: gateway ↔ ml-service | Tek `.proto` iki dili bağlar; aynı `message_id` iki tarafın logunda | `contracts/proto/classifier.proto`, `docs/evidence/grpc/` | **Kişi 1** | 1:00 | Hazır (§4) |
-| S2 | Figür | SOAP: kurum ihbar servisi (simülasyon) | WSDL, `ComplaintFault`, aynı referansla tekrar | `soap-examples.md`, `docs/evidence/soap/` | Kişi 3 | 1:00 | Kişi 3 |
-| S3 | Tablo | REST, gRPC ve SOAP karşılaştırması | Aynı projede üç protokol, ölçülmüş farklar | `protocol-comparison.md` özet tablosu | Kişi 3 | 1:00 | Kişi 3 (tek slaytlık tablo) |
+| S2 | Figür | SOAP: kurum ihbar servisi (simülasyon) | WSDL, `ComplaintFault`, aynı referansla tekrar | `soap-examples.md`, `docs/evidence/soap/` | Kişi 3 | 1:00 | Notlar hazır ([`k3-demo.md`](../demo/k3-demo.md) §5) |
+| S3 | Tablo | REST, gRPC ve SOAP karşılaştırması | Aynı projede üç protokol, ölçülmüş farklar | [`protocol-comparison.md`](../protocol-comparison.md) §9 | Kişi 3 | 1:00 | Tablo ve notlar hazır ([`k3-demo.md`](../demo/k3-demo.md) §5) |
 | S4 | Figür | Hazır API: Google Safe Browsing | Link kontrolü altyapı hizmeti olarak | `docs/evidence/safe-browsing/` | Kişi 2 | 0:45 | Kişi 2 |
 | S5 | Tablo | Hata ve dayanıklılık | 503/504 ayrımı, kayıt yazılmaması, yeniden deneme | `soa-report.md` hata eşleme bölümü | Kişi 2 | 0:45 | Kişi 2 |
 
@@ -91,7 +91,7 @@ Rakamların hepsi depodaki raporlardan alındı; bağlantılar tablolarda.
 | Kimden | Ne | Ne zaman |
 |---|---|---|
 | Ekip | Şablon pptx dosyası ve sunum süresi | İlk iş |
-| Kişi 3 | Trello panosunun görünürlüğü; S2-S3 notları ve protokol özet tablosu | Prova 1'den önce |
+| Kişi 3 | Tamam: pano herkese açık; S2-S3 notları [`k3-demo.md`](../demo/k3-demo.md) §5, protokol özet tablosu [`protocol-comparison.md`](../protocol-comparison.md) §9 | – |
 | Kişi 2 | Slayt 6-7 ve S4-S5 notları; analiz akışı şeması | Prova 1'den önce |
 | Kişi 4 | N1-N4 notları ve veri şeması | NoSQL sunumundan önce |
 | Kişi 5 | Slayt 4 ve demo ekran görüntüleri, demo akışının son süresi | Prova 1'den önce |
