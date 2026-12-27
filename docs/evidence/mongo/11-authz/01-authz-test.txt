@@ -1,5 +1,5 @@
 # K4-11 yetki testi (authz-test.mongosh.js)
-zaman: 2026-12-15T20:04:24.223Z
+zaman: 2026-12-27T12:16:53.693Z
 
 | # | Kullanıcı | İşlem | Beklenen | Sonuç | Kod | Not |
 |---|---|---|---|---|---|---|
