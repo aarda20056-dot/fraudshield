@@ -304,7 +304,7 @@ Akışın sıra diyagramı [`analysis-flow.md`](analysis-flow.md) dosyasındadı
 
 ## 7. İzlenebilirlik tablosu (6 SOA isteri)
 
-Altı isterin kanıtı da alındı; hangi kanıtın hangi kipte alındığı [`soa-report.md`](soa-report.md) §10.1'de. Tablo ORT-08 kanıt tablosuna girdi olarak iletilir.
+Altı isterin kanıtı da alındı; hangi kanıtın hangi kipte alındığı [`soa-report.md`](soa-report.md) §10'da. Tablo ORT-08 kanıt tablosuna girdi olarak iletilir.
 
 | İster | Katman ve bileşen | Dosya yolu | Uç ya da operasyon | Kanıt | Sahibi |
 |---|---|---|---|---|---|

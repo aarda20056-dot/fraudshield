@@ -43,7 +43,7 @@ Katman adları [`decisions.md`](../decisions.md) §13.1 ve [`soa-layers.md`](../
 
 ## 3. Sistem Kip Göstergesi ve Türkçe Hata Eşlemesi
 
-- **Kip şeffaflığı ([`ModeIndicator.vue`](../../frontend/src/components/ModeIndicator.vue) / [`stores/health.js`](../../frontend/src/stores/health.js)):** Üst çubuktaki kip göstergesi `VITE_USE_MOCKS=true` iken ya da `GET /health` yanıtında `modes.modelBackend=stub` / `modes.safeBrowsingMode=mock` gördüğünde **"Sahte kip etkin"** uyarısını gösterir; gerçek modlarda sessiz kalır.
+- **Kip şeffaflığı ([`ModeIndicator.vue`](../../frontend/src/components/ModeIndicator.vue) / [`stores/health.js`](../../frontend/src/stores/health.js)):** Üst çubuktaki kip göstergesi `VITE_USE_MOCKS=true` iken ya da `GET /health` yanıtında `modes.modelBackend=stub` / `modes.safeBrowsingMode=mock` gördüğünde **"Sahte kip etkin"** uyarısını gösterir; gerçek kiplerde ve bütün servisler ayaktayken **"Canlı kip"** yazar.
 - **Standart Türkçe hata dili ([`errorMessages.js`](../../frontend/src/services/errorMessages.js)):** Gateway'den dönen `{ code, message, details, requestId }` zarfı makine koduna göre Türkçeleştirilir (`503 ML_UNAVAILABLE`, `504 ML_TIMEOUT`, `502 COMPLAINT_SERVICE_UNAVAILABLE`, `409 COMPLAINT_ALREADY_EXISTS`, `409 FAMILY_INVITE_ALREADY_ACCEPTED`, `403 FAMILY_INVITE_EMAIL_MISMATCH` vb.) ve [`ErrorBox.vue`](../../frontend/src/components/ErrorBox.vue) bileşeninde destek başvurusu için `requestId` ile birlikte gösterilir.
 
 ---

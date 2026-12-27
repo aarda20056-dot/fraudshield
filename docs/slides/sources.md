@@ -14,7 +14,7 @@ Sunum: `docs/delivery/SOA-sunum-taslak.pptx`, 15 slayt. Denetim: 27.12.2026, `ma
 | 1 | Ekip adları ve numaraları | [`nosql/report.md`](../nosql/report.md), kapak tablosu | doğrulandı |
 | 1 | Ekip görevleri | [`README.md`](../../README.md), ekip tablosu (kısaltıldı) | doğrulandı |
 | 2 | Örnek mesaj: dolandırıcılık, puan 100 | Model v1.0 ve 70 etkin kalıpla yeniden çalıştırıldı (olasılık 0,96, 4 eşleşme). Mesaj uydurma | doğrulandı; depoda çıktı dosyası yok |
-| 3 | Altı ders isteri | [`soa-report.md`](../soa-report.md) §10.1 | doğrulandı |
+| 3 | Altı ders isteri | [`soa-report.md`](../soa-report.md) §10 | doğrulandı |
 | 3 | 8 konteyner | [`docker-compose.yml`](../../docker-compose.yml) (7) ve [`docker-compose.mongo.yml`](../../db/docker-compose.mongo.yml) (1) | doğrulandı |
 | 3, 5 | 35 uç | [`gateway.yaml`](../../contracts/openapi/gateway.yaml), sayıldı | doğrulandı |
 | 4 | Altı katman ve adları | [`soa-layers.md`](../soa-layers.md) | doğrulandı |
