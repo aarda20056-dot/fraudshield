@@ -48,36 +48,36 @@ Mesajın büyük harfle yazılması, link ya da telefon numarası içermesi tek 
 
 ## 4. Örnekler
 
-Örnekler TurkishSMSCollection'dan alınmıştır (Karasoy ve Ballı, 2021). Telefon numaraları ve kodlar `X` ile maskelenmiştir. Parantez içindeki sayı veri setindeki satır numarasıdır.
+Aşağıdaki mesajların hepsi **uydurmadır**, kuralları göstermek için yazılmıştır. Kurum, site ve numaralar gerçek değildir; numara ve kodlar `X` ile gösterilir. TurkishSMSCollection'ın lisansı belirsiz olduğu için gerçek mesaj metinleri depoya konmaz ([`data/README.md`](../services/ml-service/data/README.md)). Bu bölümdeki gerçek örnekler 2026-12-27'de değiştirildi; kurallar aynıdır (v2).
 
 ### `normal`
 
 | Mesaj | Neden |
 |---|---|
-| Wifi ın şifresini soracaktım? (4430) | S8: kişisel yazışma |
-| Bi denermisin sende şifre ekranı geliypr mu (836) | S8: kişisel yazışma |
-| Hayırlı olsun güle güle kullan (1967) | Kişisel yazışma |
-| Bu sohbete gönderdiğiniz mesajlar ve yaptığınız aramalar artık uçtan uca şifreleme ile korunmaktadır. (1078) | Sistem bildirimi, bir şey istemiyor |
+| Modemi değiştirdik, yeni şifre buzdolabının üstünde yazıyor | S8: kişisel yazışma |
+| Benim hesap açılmıyor, sen dizi sitesinin şifresini değiştirdin mi? | S8: kişisel yazışma |
+| Yeni eviniz hayırlı olsun, cumartesi uğrarız | Kişisel yazışma |
+| Yedekleme tamamlandı. Fotoğraflarınız yalnız sizin hesabınızda saklanır. | Sistem bildirimi, bir şey istemiyor |
 
 ### `advertisement`
 
 | Mesaj | Neden |
 |---|---|
-| Boyner ve www.boyner.com.tr de Adidas, Mavi, Nike ve bircok aktif spor markasinda size ozel %15 indirim! Sifre XXXXXXXXX, son gun 21.03. Detay Boyner'de (1004) | S7: "şifre" bir indirim kodu, kurum belli |
-| Vatan'da 18-19-20 Aralik'ta iPhone 6s 16 GB 2899 TL. Stoklarla limitlidir. SMS iptal icin MESAJ RET yaz 4933'e gonder. (4372) | Gerçek işletme, ürün tanıtımı |
-| Internet veya Cep Subesi'ne giris yaptiniz, 25 Apple TV ve iPhone 6S icin cekilise katilmaya hak kazandiniz. Detaylar garanti.com.tr'de. (2196) | S2, S3: banka adı ve kurumsal alan adı var, bilgi istenmiyor |
-| 1,29%'dan baslayan faiz oranlari ile dosya masrafsiz Yeni Yil Kredisi Odeabank'ta! Hemen basvurmak icin NAKIT bosluk TC kimlik numaranizi 8444'e gonderin. (53) | S6: TC kimlik adı geçen bankanın kısa numarasına gidiyor |
-| FIAT'tan Paro uyelerine yeni yilin en tarz firsati! [...] 2000TL INDIRIMDEN yararlanmak icin http://urlmi.com/XXXXXX tiklayip kampanya sifrenizle bilgilerinizi birakmaniz yeterli. (1656) | S5, S7: gerçek marka, "şifre" kampanya kodu; kararsız kalınırsa boş bırakılır |
-| ACIL VE KISA SURELI NAKIT IHTIYACLARINIZ ICIN SIZE OZEL 1.000 TL AVANS HESAP LIMITINIZI DE KREDINIZ ILE BIRLIKTE ONAYLATIP KULLANABILIRSINIZ. (320) | S4 (v2): kurum adı yok ama bilgi ya da para da istenmiyor |
+| Ornek Giyim'de mont ve botlarda sepette %20 indirim! Indirim sifreniz XXXXXX, pazar gunune kadar tum magazalarda ve ornekgiyim.example adresinde gecerli. | S7: "şifre" bir indirim kodu, kurum belli |
+| Ornek Elektronik'te hafta sonu firsati: 43 inc televizyon 7.990 TL. Kampanya mesaji almak istemiyorsaniz XXXX'e IPTAL yazin. | Gerçek işletme, ürün tanıtımı |
+| Ornekbank Mobil'i bu ay kullandiginiz icin tablet cekilisimize katildiniz. Kosullar ornekbank.example sayfasinda. | S2, S3: banka adı ve kurumsal alan adı var, bilgi istenmiyor |
+| Ornekbank'tan ihtiyac kredisinde ilk taksit uc ay sonra! Basvuru icin KREDI yazip TC kimlik numaranizla birlikte bankamizin XXXX kisa numarasina yollayin. | S6: TC kimlik adı geçen bankanın kısa numarasına gidiyor |
+| Ornek Otomotiv kulup uyelerine bakimda 500 TL indirim. Kampanya sifrenizi ve iletisim bilgilerinizi ornekotomotiv.example/kulup sayfasina yazmaniz yeterli. | S5, S7: belli bir marka, "şifre" kampanya kodu; kararsız kalınırsa boş bırakılır |
+| NAKDE MI SIKISTINIZ? 2.500 TL'YE KADAR EK LIMIT FIRSATINI KACIRMAYIN, DILEDIGINIZ GIBI HARCAYIN. | S4 (v2): kurum adı yok ama bilgi ya da para da istenmiyor |
 
 ### `fraud`
 
 | Mesaj | Neden |
 |---|---|
-| 5XXXXXXXXX No lu Telefon üzerinden Internet bankaciligi ve cep subesine giris yapmaniz sonucu Banka tarafindan S6 cep telefonu kazandiniz. Bilgi icin. 0212XXXXXXX (229) | S2, S3: banka adı yok, katılınmamış çekiliş, normal bir numara aratılıyor |
-| SEVGiLiLER GUNUNE OZEL YEPYENi YEMEK TAKIM KAZANDINIZ HEMEN ARAYIN TEL: 0850XXXXXXX (3630) | S3: gönderen belirsiz, "kazandınız, hemen arayın" |
-| Yuksek oranlar, tam 400TL ilk uye, aninda cekim! 10TL FREE icin linkten uye olurken kod: XXXXXX gir! http://[bahis-sitesi]/Register-3 (4677) | S1: yasa dışı bahis tanıtımı |
-| 10TL FREE bonus, canli mac izle, 15dk cekim ve 365TL ilk uye icin link'ten kod: XXXXXX ile uye ol, http://[bahis-sitesi]/u/1 (68) | S1: yasa dışı bahis tanıtımı |
+| Sayin abonemiz, bankaniz araciligiyla yapilan cekiliste hattiniza akilli saat cikti. Teslimat icin 0212XXXXXXX numarasini arayin. | S2, S3: banka adı yok, katılınmamış çekiliş, normal bir numara aratılıyor |
+| TEBRIKLER! YILBASI HEDIYENIZ OLAN TENCERE SETI SIZI BEKLIYOR, SON GUN BUGUN, ARAYIN: 0850XXXXXXX | S3: gönderen belirsiz, katılınmamış bir hediye için aratılıyor |
+| Ilk yatirimina iki kat bonus, kazancin dakikalar icinde hesabinda! Davet kodun XXXXXX, hemen kaydol: http://[bahis-sitesi]/kayit | S1: yasa dışı bahis tanıtımı |
+| Derbiye ozel 50 TL bedava bahis! Maci sitemizden izle, XXXXXX koduyla uyeligini ac: http://[bahis-sitesi]/derbi | S1: yasa dışı bahis tanıtımı |
 
 ## 5. Etiketleme dosyası
 
