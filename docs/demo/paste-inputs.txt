@@ -1,0 +1,43 @@
+DEMO YAPIŞTIRMA GİRDİLERİ (ORT-07, #67)
+Sahnede hiçbir metin elle yazılmaz, buradan yapıştırılır. Kaynaklar: docs/integration-scenario.md (M1-M4), docs/demo/k2-demo-input.md (M-SAFE).
+2026-12-27'de main 31d1f52 (v1.0-rc1) üzerinde, MODEL_BACKEND=real (v1.0) ve SAFE_BROWSING_MODE=live ile denendi. Kanal hepsinde SMS.
+
+== Hesaplar ==
+Parolalar db/seed/README.md "Demo hesapları" bölümündedir.
+Tarayıcı 1 (korunan):  demo.korunan@example.com
+Tarayıcı 2 (yakını):   demo.yakin@example.com
+Yönetici:              demo.admin@example.com
+Grup adı:              Demo Ailesi
+
+== M-SAFE  →  Dolandırıcılık, 100, Yüksek Risk; bağlantı zararlı ==
+Bağlantının kaynağı ilk denemede "Google Safe Browsing", sonrakilerde "Kara Liste" görünür. Google'ı göstermek için demodan önce bu mesajı denemeyin.
+Gönderen (zorunlu, yoksa ihbar edilemez):
++905550000123
+Mesaj:
+Paketiniz teslim edilemedi, adresinizi dogrulayin: http://testsafebrowsing.appspot.com/s/phishing.html
+
+== M1  →  Dolandırıcılık, 100, Yüksek Risk; bağlantı temiz (adres uydurma) ==
+Gönderen:
++905550000123
+Mesaj:
+Kargonuz adres hatası nedeniyle teslim edilemedi. 24 saat içinde http://kargo-teslimat-dogrula.example/odeme adresinden 14,90 TL ödeyip adresinizi güncelleyin, aksi halde gönderiniz iade edilecektir.
+
+== M2  →  Reklam, 0, Düşük Risk ==
+Gönderen:
+MODAEVI
+Mesaj:
+Sezon sonu indirimi başladı! Tüm ürünlerde %40 indirim hafta sonuna kadar mağazalarımızda. SMS almak istemiyorsanız RET yazıp 3456'ya gönderin.
+
+== M3  →  Normal, 0, Düşük Risk ==
+Gönderen:
++905320000456
+Mesaj:
+Anne akşam yemeğe geliyorum, markete uğrayacağım. Bir şey lazım mı?
+
+== Komutlar ==
+Sistem durumu:
+curl -s http://localhost:8080/health
+İhbar durumunu ilerletme (numarayı ekrandan kopyalayın):
+docker compose exec complaint-soap node scripts/advance-status.js CMP-2026-XXXXXXXX
+WSDL:
+http://localhost:8001/complaint?wsdl

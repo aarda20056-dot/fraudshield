@@ -4,7 +4,8 @@ Kart: ORT-07 (#67). Sorumlu: Kişi 5; girdiler Kişi 1 (`K1-12`), Kişi 2 (`K2-1
 
 - **Hedef süre:** 6-8 dakika (Prova 1'de ölçülüp kesinleştirilir).
 - **Kural:** Tüm demo gerçek kiplerle yapılır: `MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`, `VITE_USE_MOCKS=false`, SOAP gerçek HTTP + WSDL (`:8001`). Sorun çıkarsa `stub` / `mock` kipine geçilmez; [`demo-checklist.md`](demo-checklist.md) kurtarma adımları veya yedek video kullanılır.
-- **Bağımlılık notu (`main`):** Guardian bildirim zili / `/family-alerts` ve `POST /complaints` gerçek akışı `main`'de açıktır; Kişi 1'in `MODEL_BACKEND=real` mesaj seti ve `K4-10` son indeksleri tamamlandığında Prova 1 koşulur.
+- **Bağımlılık notu (`main`):** Guardian bildirim zili / `/family-alerts` ve `POST /complaints` gerçek akışı `main`'de açıktır. Mesaj seti 2026-12-27'de gerçek modelle doğrulandı.
+- **Yapıştırma girdileri:** hesaplar, mesajlar ve komutlar tek dosyada: [`demo/paste-inputs.txt`](demo/paste-inputs.txt).
 
 ---
 
@@ -25,8 +26,8 @@ Giriş bilgileri [`db/seed/README.md`](../db/seed/README.md) ("Demo hesapları" 
 | Kod | Kullanım | `sender` | Metin | Kaynak / Durum |
 |---|---|---|---|---|
 | **M-SAFE** | Safe Browsing canlı zararlı bağlantı gösterimi (`riskLevel: high`, `verdict: malicious`, `source: safe_browsing` → tekrarda `blacklist`; `label`/`triggers` model çıktısına bağlıdır, bkz. `D2`) | `+905550000123` **(zorunlu — gönderensiz mesaj `D4`'te ihbar edilemez)** | `Paketiniz teslim edilemedi, adresinizi dogrulayin: http://testsafebrowsing.appspot.com/s/phishing.html` | K2-12 ([`k2-demo-input.md`](demo/k2-demo-input.md)) |
-| **M1** | Gerçek ML modeli yüksek riskli `fraud` gösterimi (vurgulanan ifadeler + aile uyarısı) | `+905550000123` | `Kargonuz adres hatası nedeniyle teslim edilemedi. 24 saat içinde http://kargo-teslimat-dogrula.example/odeme adresinden 14,90 TL ödeyip adresinizi güncelleyin, aksi halde gönderiniz iade edilecektir.` | [`integration-scenario.md`](integration-scenario.md) *(K1-12 gerçek modelle doğrulanacak)* |
-| **M2 / M3** | Gerekirse soru-cevap için `advertisement` ve `normal` örnekleri | `MODAEVI` / `+905320000456` | [`integration-scenario.md`](integration-scenario.md) M2 ve M3 satırları | [`integration-scenario.md`](integration-scenario.md) *(K1-12 ile doğrulanacak)* |
+| **M1** | Gerçek ML modeli yüksek riskli `fraud` gösterimi (vurgulanan ifadeler + aile uyarısı) | `+905550000123` | `Kargonuz adres hatası nedeniyle teslim edilemedi. 24 saat içinde http://kargo-teslimat-dogrula.example/odeme adresinden 14,90 TL ödeyip adresinizi güncelleyin, aksi halde gönderiniz iade edilecektir.` | [`integration-scenario.md`](integration-scenario.md) *(2026-12-27'de gerçek modelle: `fraud`, 100, `high`)* |
+| **M2 / M3** | Gerekirse soru-cevap için `advertisement` ve `normal` örnekleri | `MODAEVI` / `+905320000456` | [`integration-scenario.md`](integration-scenario.md) M2 ve M3 satırları | [`integration-scenario.md`](integration-scenario.md) *(2026-12-27'de gerçek modelle: M2 `advertisement`, 0, `low`; M3 `normal`, 0, `low`)* |
 
 ---
 
@@ -72,6 +73,6 @@ Giriş bilgileri [`db/seed/README.md`](../db/seed/README.md) ("Demo hesapları" 
 ## 5. Provalar ve Yedek Video Planı (ORT-07)
 
 1. **Prova 1 (sunumdan 2-3 gün önce):** `ORT-05` sürüm etiketi (`v1.0-rc1` veya güncel `rc`) ile önceden derlenmiş Docker imajlarıyla çalıştırılır. `demo-checklist.md` doldurulur, süre ölçülür, aksayan noktalar issue açılır.
-2. **Yedek Video (3-5 dk, sesli ya da altyazılı):** Kayıt `curl -s http://localhost:8080/health` çıktısıyla başlar (`modelBackend=real`, `safeBrowsingMode=live`, tüm servisler `up`). Ekranda kişisel veri veya gerçek parola görünmediği doğrulanır ve video bağlantısı `ORT-08` teslim paketine eklenir.
+2. **Yedek Video (3-5 dk, sesli ya da altyazılı):** Kayıt `curl -s http://localhost:8080/health` çıktısıyla başlar (`modelBackend=real`, `safeBrowsingMode=live`, tüm servisler `up`). Ekranda kişisel veri veya gerçek parola görünmediği doğrulanır ve video bağlantısı `ORT-08` teslim paketine eklenir. **Hazır (2026-12-27):** [`delivery/yedek-demo.mp4`](delivery/yedek-demo.mp4), 3 dk 13 sn, altyazılı, sessiz. Betikle gerçek servislerde kaydedildi; ihbar eşitlemesindeki bekleme kesildi.
 3. **İkinci Dizüstü Provası:** Aynı sürüm etiketi yedek bilgisayarda gerçek kiplerle bir kez tam akıştan geçirilir. Salon ağı Safe Browsing çağrısını keserse telefon internetine geçilir; internet yoksa sahte kipe dönülmez, yedek video oynatılır.
 4. **Prova 2 (sunumdan 1 gün önce):** Slaytlarla (`ORT-06`) birlikte tam süreli genel prova yapılır; projeksiyon için `%125-150` yakınlaştırma ayarlanır.
