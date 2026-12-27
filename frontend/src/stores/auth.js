@@ -7,6 +7,8 @@ import { createRequestGuard } from './requestGuard.js'
 
 const ACCESS_KEY = 'fs_access_token'
 const REFRESH_KEY = 'fs_refresh_token'
+// Giriş ekranına tam sayfa geçişten sonra da okunabilsin diye sekmede tutulur
+const EXPIRED_KEY = 'fs_session_expired'
 
 function createRandomSuffix() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -31,6 +33,7 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
   const initialized = ref(false)
   const hydrateError = ref(null)
+  const sessionExpired = ref(sessionStorage.getItem(EXPIRED_KEY) === '1')
   let hydratePromise = null
   const sessionGuard = createRequestGuard()
 
@@ -49,6 +52,15 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem(REFRESH_KEY, refreshToken.value)
     } else {
       localStorage.removeItem(REFRESH_KEY)
+    }
+  }
+
+  function setSessionExpired(expired) {
+    sessionExpired.value = expired
+    if (expired) {
+      sessionStorage.setItem(EXPIRED_KEY, '1')
+    } else {
+      sessionStorage.removeItem(EXPIRED_KEY)
     }
   }
 
@@ -149,6 +161,7 @@ export const useAuthStore = defineStore('auth', () => {
       setTokens(res.accessToken, res.refreshToken)
       user.value = res.user
       initialized.value = true
+      setSessionExpired(false)
       return res.user
     } catch (err) {
       throw normalizeApiError(err)
@@ -175,6 +188,8 @@ export const useAuthStore = defineStore('auth', () => {
     getAccessToken: () => accessToken.value,
     refreshTokens: refresh,
     onAuthFailure: () => {
+      // Çıkıştan sonra dönen 401'de belirteç kalmamıştır; o durum "süresi doldu" sayılmaz
+      if (accessToken.value || refreshToken.value) setSessionExpired(true)
       clearSession()
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
         const redirect = encodeURIComponent(window.location.pathname + window.location.search)
@@ -189,6 +204,7 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     initialized,
     hydrateError,
+    sessionExpired,
     isAuthenticated,
     isAdmin,
     setTokens,

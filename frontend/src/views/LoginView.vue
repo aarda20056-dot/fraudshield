@@ -58,6 +58,16 @@ async function handleSubmit() {
       Mesajlarınızı kontrol etmek için hesabınıza giriş yapın.
     </p>
 
+    <v-alert
+      v-if="authStore.sessionExpired && !errorState"
+      type="info"
+      variant="tonal"
+      class="mb-4"
+      data-testid="session-expired"
+    >
+      {{ tr.errors.SESSION_EXPIRED }}
+    </v-alert>
+
     <ErrorBox
       v-if="errorState"
       :message="errorState.message"
