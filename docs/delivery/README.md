@@ -15,7 +15,7 @@ Teslim: proje iki dersin hocasına yüz yüze sunulur, her ders için bir PDF ra
 | Kanıt tablosu | [`evidence-table.md`](../evidence-table.md), dosyalar [`docs/evidence/`](../evidence/) |
 | Ekran görüntüleri | [`docs/screenshots/`](../screenshots/README.md) |
 
-PDF'ler 2026-12-27'de `main` 31d1f52'deki kaynaklardan üretildi. Rapor değişirse yeniden üretin:
+PDF'ler 2026-12-27'de üretildi: NoSQL raporu `main` 31d1f52'deki kaynaktan, SOA raporu `v1.0-rc2`'ye göre güncellenen son hâlinden. Rapor değişirse yeniden üretin:
 
 ```bash
 bash docs/report/build-pdf.sh "$(pwd)/docs/delivery/soa-raporu.pdf"
