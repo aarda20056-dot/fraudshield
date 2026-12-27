@@ -203,7 +203,7 @@ try {
 
 console.log('\n## Uç ↔ sözleşme (tarayıcının aldığı yanıtlar)');
 let differences = 0;
-for (const [key, { count, errors }] of [...seen].sort()) { differences += errors.size; console.log(`${errors.size ? 'FARK' : 'uyumlu'}  ${key}  ×${count}${errors.size ? `\n        ${[...errors].slice(0, 8).join('\n        ')}` : ''}`); }
+for (const [key, { count, errors }] of [...seen].sort(([a], [b]) => a.localeCompare(b))) { differences += errors.size; console.log(`${errors.size ? 'FARK' : 'uyumlu'}  ${key}  ×${count}${errors.size ? `\n        ${[...errors].slice(0, 8).join('\n        ')}` : ''}`); }
 const allOps = routes.flatMap((r) => Object.keys(r.item).filter((m) => ['get', 'post', 'put', 'patch', 'delete'].includes(m)).map((m) => `${m.toUpperCase()} ${r.path}`));
 const missing = allOps.filter((op) => ![...seen.keys()].some((x) => x.startsWith(`${op} `)));
 console.log(`\nsözleşmedeki uç: ${allOps.length}, denenmeyen: ${missing.length ? missing.join(', ') : 0}`);
