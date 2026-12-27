@@ -215,7 +215,8 @@ test('shared schemas match decisions.md §3 and §13.3 field by field', () => {
     'recommendations', 'familyNotified', 'steps', 'createdAt',
   ]);
   assert.deepEqual(Object.keys(s.Trigger.properties), ['term', 'category', 'weight']);
-  assert.deepEqual(Object.keys(s.LinkResult.properties), ['url', 'verdict', 'source']);
+  assert.deepEqual(Object.keys(s.LinkResult.properties), ['url', 'verdict', 'source', 'warning']);
+  assert.deepEqual(s.LinkResult.required, ['url', 'verdict', 'source'], 'warning comes only with an address rule');
   assert.deepEqual(Object.keys(s.Step.properties), ['name', 'durationMs']);
   assert.deepEqual(Object.keys(s.AnalyzeRequest.properties), ['text', 'sender', 'channel']);
   assert.deepEqual(Object.keys(s.FeedbackRequest.properties), ['isCorrect', 'suggestedLabel', 'note']);

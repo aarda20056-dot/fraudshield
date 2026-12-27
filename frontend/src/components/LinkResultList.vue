@@ -5,12 +5,19 @@ defineProps({
   links: { type: Array, default: () => [] },
 })
 
+// The lists may not know an address that the address rules warn about.
+function shownVerdict({ verdict, warning }) {
+  return warning && verdict !== 'malicious' ? 'suspicious' : verdict
+}
+
 function verdictColor(verdict) {
+  if (verdict === 'suspicious') return 'warning'
   if (verdict === 'malicious') return 'error'
   return 'secondary'
 }
 
 function verdictIcon(verdict) {
+  if (verdict === 'suspicious') return 'mdi-alert-outline'
   if (verdict === 'clean') return 'mdi-information-outline'
   if (verdict === 'malicious') return 'mdi-alert-octagon-outline'
   return 'mdi-help-circle-outline'
@@ -35,23 +42,30 @@ function verdictIcon(verdict) {
             <code class="fs-link-url">{{ item.url }}</code>
           </div>
           <v-chip
-            :color="verdictColor(item.verdict)"
-            :prepend-icon="verdictIcon(item.verdict)"
+            :color="verdictColor(shownVerdict(item))"
+            :prepend-icon="verdictIcon(shownVerdict(item))"
             variant="tonal"
             rounded="sm"
             size="small"
             class="font-weight-medium fs-verdict"
           >
-            {{ tr.verdicts[item.verdict] || tr.verdicts.unknown }}
-            <template v-if="item.source && tr.linkSources[item.source]">
+            {{ tr.verdicts[shownVerdict(item)] || tr.verdicts.unknown }}
+            <template
+              v-if="
+                shownVerdict(item) !== 'suspicious' && item.source && tr.linkSources[item.source]
+              "
+            >
               · {{ tr.linkSources[item.source] }}
             </template>
           </v-chip>
         </div>
+        <p v-if="item.warning" class="fs-link-warning mt-2 mb-0" data-testid="link-warning">
+          {{ item.warning }}
+        </p>
       </v-list-item>
     </v-list>
     <p
-      v-if="links.some((link) => link.verdict === 'clean')"
+      v-if="links.some((link) => shownVerdict(link) === 'clean')"
       class="fs-link-note mt-3 mb-0"
       data-testid="link-clean-note"
     >
@@ -78,5 +92,10 @@ function verdictIcon(verdict) {
   color: var(--ink);
   word-break: break-all;
   user-select: text;
+}
+
+.fs-link-warning {
+  color: var(--ink);
+  font-size: var(--fs-3);
 }
 </style>

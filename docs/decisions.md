@@ -47,7 +47,7 @@ Gateway modülleri `gateway/src/modules/<ad>/` altında ve sahipli: auth, messag
 | admin | GET /admin/feedback?status=pending; PATCH /admin/feedback/:id {status: approved|rejected}; GET, PUT /admin/settings | Kişi 4 |
 
 - Hata gövdesi: `{code, message, details, requestId}`. Sayfalama: page, limit. Kodlar: 400, 401, 403, 404, 409, 429, 502, 503, 504.
-- AnalysisResult: `{id, label, riskScore, riskLevel, modelVersion, triggers[{term, category, weight}], links[{url, verdict, source}], recommendations[], familyNotified, steps[{name, durationMs}], createdAt}`. Ön yüz vurgulamayı `triggers[].term` değerini metinde arayarak yapar.
+- AnalysisResult: `{id, label, riskScore, riskLevel, modelVersion, triggers[{term, category, weight}], links[{url, verdict, source, warning?}], recommendations[], familyNotified, steps[{name, durationMs}], createdAt}`. Ön yüz vurgulamayı `triggers[].term` değerini metinde arayarak yapar.
 - JWT: erişim 15 dk + yenileme belirteci. Ön yüz 401'de bir kez /auth/refresh dener.
 - Uygulama rolleri (JWT `role`): `user | admin`. "Aile üyesi" ayrı bir rol değildir; aile grubundaki üyelik rolüdür.
 
@@ -154,6 +154,7 @@ ORT-01 proje açılışı · ORT-02 sözleşme toplantısı · ORT-03 hocaya sor
 
 ### 13.5 Son netleştirmeler
 - Risk tabanı: link `malicious` ise riskScore en az `risk.highThreshold` değerine çekilir (sabit 70 değil; eşik değişirse taban da değişir).
+- Adres kuralları (K3-15): Safe Browsing yalnız bildirilmiş adresleri bilir. Gateway adresin kendisine de bakar ve eşleşmede `links[].warning` yazar. Kurum taklidi, benzer harf, `@` hilesi ve bilinen bahis sitelerinde taban `risk.highThreshold`; IP adresi, kısaltılmış ya da bozuk yazılmış adres ve bahis sitesine benzeyen adlarda `risk.mediumThreshold`.
 - gRPC kanıtında iki tarafın logu `message_id` ile eşleştirilir (proto alanı). `requestId` yalnızca REST hata gövdesi ve gateway logu içindir.
 - SOAP hata eşlemesi (Kişi 2'nin tablosu): ComplaintFault → 502 + failed; zaman aşımı → 504 + failed; servis kapalı → 502 COMPLAINT_SERVICE_UNAVAILABLE + failed.
 - `scam_categories` anahtar alanı `slug`; `scam_patterns.categorySlug` ve `education_contents.categorySlug` buna bağlanır. Etkinlik alanı her yerde `isActive`.
