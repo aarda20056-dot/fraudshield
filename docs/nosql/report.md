@@ -1,11 +1,3 @@
-<!--
-TESLİMDEN ÖNCE (bu not PDF'e girmez):
-1. Kapak dolduruldu (2026-12-18).
-2. §10 (performans) ve §12 (ön yüz) #167'nin, §11'deki 22 senaryo #173'ün kanıtlarına dayanır. İki PR birleşmeden o bağlantılar ve Şekil 2 açılmaz. S2, S3 ve §11.3'teki aile üyesi maddesi #154'teki uçları anlatır; #154 de birleşmiş olmalı.
-3. Son kanıtlar kod dondurmadan sonra yeniden alınırsa sayıları güncelleyin. Sayılar seed'in yüklendiği güne bağlıdır (§1.4).
-4. Şekil 2'de "Sahte kip etkin" rozeti var ve "Etkin Model" boş. Görüntü gerçek modelle yeniden alınınca §12 ve §13'teki ilgili cümleleri düzeltin.
--->
-
 # Dolandırıcılık Kalkanı: MongoDB ile Belge Tabanlı Veri Yönetimi
 
 **NoSQL Proje Raporu**
@@ -580,9 +572,9 @@ Kanıt: [01-authz-test.txt](../evidence/mongo/11-authz/01-authz-test.txt)
 
 Ön yüz Vue.js ile yazıldı. Yönetici panosundaki dört bileşen §8.1'deki dört pipeline'ın sonucunu gösterir.
 
-![Yönetici istatistik panosu](../evidence/mongo/10-stats-mapping/screens/00-admin-stats.png)
+![Yönetici istatistik panosu](../evidence/mongo/k4-12-demo-db/02-admin-stats.png)
 
-*Şekil 2. Yönetici panosu, son 8 hafta, yapay veri. Her bileşenin altında verinin geldiği koleksiyon ve uç yazar. Üstteki "Sahte kip etkin" rozeti sınıflandırıcının deneme kipini gösterir. Grafiklerdeki sayılar veritabanından gelir.*
+*Şekil 2. Yönetici panosu, son 8 hafta, yapay veri. Her bileşenin altında verinin geldiği koleksiyon ve uç yazar. Sınıflandırıcı gerçek modelle (v1.0) çalışıyordu. Üstteki "Sahte kip etkin" rozeti, bağlantı denetimindeki Safe Browsing sorgusunun deneme kipinde olduğunu gösterir. Grafiklerdeki sayılar veritabanından gelir.*
 
 | Bileşen | Uç | Pipeline | Koleksiyon |
 |---|---|---|---|

@@ -73,7 +73,7 @@ Girdi: Kişi 4'ün NoSQL raporu ([`nosql/report.md`](nosql/report.md), "İsterle
 | N6 | Kümeleme ve fonksiyonlar | Kişi 4 | Rapor §8: uygulamadaki 4 aggregation pipeline + 4 ek; [`06-aggregation/`](evidence/mongo/06-aggregation/01-stats.txt), çapraz denetim `02-cross-check.txt` | 2026-12-13 | **tamam** |
 | N7 | Kullanıcı tanımlı fonksiyon | Kişi 4 | Rapor §9: 2 `$function`, 1 `$accumulator`, 2 kabuk fonksiyonu; [`01-udf-demo.txt`](evidence/mongo/07-udf/01-udf-demo.txt), [`02-function-vs-switch.txt`](evidence/mongo/07-udf/02-function-vs-switch.txt) | 2026-12-13 | **tamam** |
 | N8 | Sorgu performansı | Kişi 4 | Rapor §10: 11 indeks, 12 sorguda `explain()` önce/sonra; [`03-measure.txt`](evidence/mongo/10-performance/03-measure.txt), ham çıktı `explain-raw.json` | 2026-12-15 | **tamam** |
-| N9 | Yetkilendirme | Kişi 4 | Rapor §11: 7 DB kullanıcısı, 6 özel rol, 22 senaryo; [`01-authz-test.txt`](evidence/mongo/11-authz/01-authz-test.txt); servis kullanıcıları [`k3-10-service-users/`](evidence/mongo/k3-10-service-users/README.md). API üzerinden dar yetkili servis kullanıcılarıyla CRUD izi (K4-11, #184): [`02-api-crud-trace.txt`](evidence/mongo/11-authz/02-api-crud-trace.txt), `03`, `04`. İlk iki dosyanın #184 sonrası yenilenmesi açık işlerde | 2026-12-15 – 18 | **tamam** |
+| N9 | Yetkilendirme | Kişi 4 | Rapor §11: 7 DB kullanıcısı, 6 özel rol, 22 senaryo; [`01-authz-test.txt`](evidence/mongo/11-authz/01-authz-test.txt); servis kullanıcıları [`k3-10-service-users/`](evidence/mongo/k3-10-service-users/README.md). API üzerinden dar yetkili servis kullanıcılarıyla CRUD izi (K4-11, #184): [`02-api-crud-trace.txt`](evidence/mongo/11-authz/02-api-crud-trace.txt), `03`, `04`. İlk iki kanıt #184 sonrasında yenilendi, sonuçlar aynı | 2026-12-18 – 27 | **tamam** |
 | N10 | Ön yüz | Kişi 4, Kişi 5 | Rapor §12: 4 grafik ↔ 4 uç ↔ 4 pipeline, değerler birebir; [`10-stats-mapping/`](evidence/mongo/10-stats-mapping/README.md) (API, mongosh, arayüz JSON'u ve ekran görüntüleri); ön yüz girdisi [`report/soa-k5.md`](report/soa-k5.md) §4 | 2026-12-15 | **tamam** |
 
 ## (c) 24 koleksiyon: yazan ve okuyan
@@ -130,7 +130,6 @@ Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin ken
 | İş | Sahip | Kart | Durum (2026-12-26) |
 |---|---|---|---|
 | ML testleri ve güncel gRPC kanıtı (`06`, `07`) (S3) | Kişi 1 | K1-11 #11 | PR'da bekliyor: #223; istenen değişiklik yapıldı (#11'deki maddeler işaretli), Kişi 2'nin yeniden incelemesi eksik |
-| N9 satırındaki iki yetki kanıtını (`01-authz-test.txt`, `k3-10-service-users/`) yenile; #184 birleşti ama bu iki dosyaya dokunmadı | Kişi 4 | K4-12 #48 | eksik |
 | `training_samples`'ın aynı koşuda sayımı ve örneği (c); öbür 23 koleksiyon tamam. Veri seti yalnız Kişi 1'de | Kişi 1 | ORT-08 #68 | eksik; aktarım kanıtı K1-09'da |
 | Her kanıtı sahibi olmayan biri doğrular; gizli bilgi taraması; paket, `v1.0` etiketi, `docs/delivery/` | Herkes, yürüten Kişi 3 | ORT-08 #68 | eksik (ORT-05, ORT-06 #66) |
 
@@ -143,7 +142,8 @@ Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin ken
 - Gateway tarafı gRPC kanıtı: gerçek modelle `/health` ve gateway ↔ ml-service log eşleşmesi; gerçek modelle `steps[]` dosyası (S3, S6; K2-10, #215).
 - SOA raporunda gerçek kip ve canlı hata kanıtları, canlı kip ekranı ve tarayıcı ağ kaydı (S4, S6; K2-12, #217).
 - İzlenebilirlik tablosu, slayt karşılaştırması ve SOA raporunun kanıt bağlantıları (S1, S4, S6; K2-12, #232).
-- NoSQL raporu, `nosql:evidence` komutu ve temiz kurulum koşusu [`01-clean-run.txt`](evidence/mongo/k4-12-nosql-evidence/01-clean-run.txt), maskeli örnek belgeler [`samples/export/`](nosql/samples/export/): 24 dosyanın 22'si dolu, `training_samples` ve `model_versions` boş, çünkü seed bu ikisine dokunmaz (K4-12, #237). ORT-05'teki sayım çıktısının yerine geçmez.
+- NoSQL raporu, `nosql:evidence` komutu ve temiz kurulum koşusu [`01-clean-run.txt`](evidence/mongo/k4-12-nosql-evidence/01-clean-run.txt), maskeli örnek belgeler [`samples/export/`](nosql/samples/export/): 24 dosyanın 23'ü dolu, `training_samples` boş, çünkü seed ona dokunmaz ve veri seti yalnız Kişi 1'de (K4-12, #237). ORT-05'teki sayım çıktısının yerine geçmez.
+- N9'un iki yetki kanıtı #184 sonrasında yenilendi; demo veritabanı gerçek modelle sıfırdan kuruldu, yedekten geri yükleme denendi: [`k4-12-demo-db/`](evidence/mongo/k4-12-demo-db/01-clean-demo-db.txt) (K4-12 #48).
 
 Gizli bilgi taraması 2026-12-18'de depo public yapılmadan önce, 2026-12-26'da ikinci kez yapıldı (`main` b04010c). İkinci tarama gitleaks 8.30.1, ek desenler ve yerel `.env` değerlerinin birebir aranmasıyla yürütüldü:
 

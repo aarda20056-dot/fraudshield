@@ -1,5 +1,5 @@
 # Yazma yetkisi denemesi (eşleşmeyen updateOne ve deleteOne ayrı ayrı; veri değişmez)
-# tarih: 2026-12-16T08:58:26Z
+# tarih: 2026-12-27T12:16:56Z
 # komut: mongosh <kullanıcı> --eval PROBE_JS
 
 ## complaint_soap_rw: yalnız institution_complaints'e yazabilmeli

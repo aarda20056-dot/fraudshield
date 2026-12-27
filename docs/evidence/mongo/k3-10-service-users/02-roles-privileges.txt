@@ -1,5 +1,5 @@
 # Rol ve ayrıcalıklar (her kullanıcı kendi bağlantısıyla)
-# tarih: 2026-12-16T08:58:24Z
+# tarih: 2026-12-27T12:16:54Z
 # komut: db.runCommand({connectionStatus:1, showPrivileges:true})
 
 ## complaint_soap_rw
