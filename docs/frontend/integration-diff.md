@@ -21,7 +21,7 @@ Tur başarılı akışları kapsar. 502 ve 503 hataları ayrı denendi: [`05-scr
 
 | # | Beklenen | Görülen | Durum |
 |---|---|---|---|
-| 1 | Yenileme belirteci de geçersizse "Oturumunuz sona erdi" iletisiyle `/login?redirect=...` | Yönlendirme doğru, ileti çıkmıyordu | Düzeltildi, `k3/K5-08-oturum-iletisi` dalındaki PR ile kapanır |
+| 1 | Yenileme belirteci de geçersizse "Oturumunuz sona erdi" iletisiyle `/login?redirect=...` | Yönlendirme doğru, ileti çıkmıyordu | Düzeltildi, [#275](https://github.com/aarda20056-dot/fraudshield/pull/275) ile kapanır |
 
 ## Oturum
 
