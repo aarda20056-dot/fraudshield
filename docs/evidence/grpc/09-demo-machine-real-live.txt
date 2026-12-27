@@ -1,0 +1,71 @@
+# K1-12: gRPC kanıtı, demo makinesi, gerçek model ve canlı Safe Browsing (2026-12-27, 18:30)
+# Kişi 3'ün bilgisayarındaki demo kopyası (compose projesi fraudshield). MODEL_BACKEND=real, SAFE_BROWSING_MODE=live, tam seed.
+# İmajlar main ad2e86a'dan derlendi; 31d1f52'ye kadar servis kodu değişmedi. v1.0-rc1 etiketi henüz yok, bu koşu o etikette alınmadı.
+# İleti: integration-scenario.md M1. grpcurl v1.9.3 (fullstorydev/grpcurl imajı) compose ağı içinden çalıştı.
+
+## 1. Açılış ve sağlık
+
+$ docker logs fraudshield-ml-service-1
+{"event": "start", "port": 50051, "model_backend": "real", "model_version": "v1.0", "warmup_ms": 3.0, "patterns": 70, "pattern_source": "mongodb:scam_patterns"}
+
+$ grpcurl -plaintext -emit-defaults ml-service:50051 grpc.health.v1.Health/Check
+{
+  "status": "SERVING"
+}
+(çıkış kodu 0)
+
+$ curl http://localhost:8080/health
+{"status":"ok","modes":{"modelBackend":"real","safeBrowsingMode":"live"},"modelVersion":"v1.0","services":{"mongo":"up","mlService":"up","linkCheck":"up","notification":"up","complaintSoap":"up"}}
+
+## 2. Doğrudan gRPC çağrısı ve sunucu logu
+
+$ grpcurl -plaintext -emit-defaults -d '{"message_id": "k112-demo-m1", "text": "Kargonuz adres hatası nedeniyle teslim edilemedi. 24 saat içinde http://kargo-teslimat-dogrula.example/odeme adresinden 14,90 TL ödeyip adresinizi güncelleyin, aksi halde gönderiniz iade edilecektir.", "sender": "+905550000123", "channel": "sms"}' ml-service:50051 fraudshield.v1.ClassifierService/ClassifyMessage
+{
+  "label": "LABEL_FRAUD",
+  "risk_score": 100,
+  "probabilities": {
+    "advertisement": 0.0009745155591017711,
+    "fraud": 0.998282205502109,
+    "normal": 0.0007432789387892985
+  },
+  "triggers": [
+    {
+      "term": "adresinizi güncelleyin",
+      "category": "credential-request",
+      "weight": 0.6,
+      "pattern_code": "CRED-011"
+    },
+    {
+      "term": "aksi halde",
+      "category": "urgency",
+      "weight": 0.6,
+      "pattern_code": "URG-004"
+    },
+    {
+      "term": "24 saat içinde",
+      "category": "urgency",
+      "weight": 0.5,
+      "pattern_code": "URG-003"
+    },
+    {
+      "term": "iade edilecektir",
+      "category": "urgency",
+      "weight": 0.4,
+      "pattern_code": "URG-008"
+    }
+  ],
+  "model_version": "v1.0"
+}
+(çıkış kodu 0)
+
+$ docker logs fraudshield-ml-service-1
+{"event": "classify", "message_id": "k112-demo-m1", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 4, "truncated": false, "duration_ms": 25.7}
+
+## 3. Gateway üzerinden yapılan bir analiz; message_id iki servisin logunda aynı
+# Aynı gün 16:41'de bu kopyada yapılmış başka bir ileti (M1 değil); metni buraya yazılmadı.
+
+$ docker logs fraudshield-gateway-1
+{"level":30,"time":1798378915151,"pid":1,"hostname":"02acf9701e00","message_id":"6b3115a3143d783e3fe21a44","requestId":"47b95828-049f-4245-8995-6da2ba124c2a","modelVersion":"v1.0","durationMs":23,"msg":"message classified"}
+
+$ docker logs fraudshield-ml-service-1
+{"event": "classify", "message_id": "6b3115a3143d783e3fe21a44", "channel": "sms", "status": "OK", "label": "fraud", "risk_score": 100, "model_version": "v1.0", "triggers": 3, "truncated": false, "duration_ms": 10.2}

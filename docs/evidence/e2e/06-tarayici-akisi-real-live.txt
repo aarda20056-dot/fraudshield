@@ -1,0 +1,27 @@
+# ORT-04 / #64: k3-demo.md §2.2 A1-A8 tarayıcıda, gerçek model ve canlı Safe Browsing · 2026-12-27
+# main ad2e86a, ayrı compose projesi, tam seed, MODEL_BACKEND=real, SAFE_BROWSING_MODE=live, VITE_USE_MOCKS=false.
+# Tek kişi, tek tarayıcı, hesap değiştirerek denendi. Ekipçe tarayıcı provasının (iki tarayıcı) yerine geçmez;
+# açık sayfadaki 30 sn'lik zil yenilemesi burada izlenmedi (kanıtı: 05-ekran-adimlari.txt, D2).
+# İleti M1'dir; Google test adresi bu akışta değil, ayrı denetimde denendi. Adımların sekizi de geçti.
+# Aşağıdaki kayıtlar koşudan sonra aynı veritabanından mongosh ile okundu; e-posta, numara, belirteç ve metin alınmadı.
+
+## A1-A2 aile daveti ve kabul · family_groups
+{"createdAt":"2026-12-27T13:20:31.348Z","members":[{"role":"protected","joinedAt":"2026-12-27T13:20:31.348Z"},{"role":"guardian","joinedAt":"2026-12-27T13:21:16.719Z"}],"invites":[{"role":"guardian","acceptedAt":"2026-12-27T13:21:16.719Z"}]}
+
+## A3 analiz · messages, analysis_results
+{"messageId":"6b3110e20dc544e12848f9fd","createdAt":"2026-12-27T13:21:38.638Z","links":[{"verdict":"clean","source":"safe_browsing"}]}
+{"label":"fraud","riskScore":100,"riskLevel":"high","modelVersion":"v1.0","familyNotified":true,"steps":[{"name":"classify","durationMs":28},{"name":"link_check","durationMs":312},{"name":"reported_number","durationMs":2},{"name":"persist","durationMs":53},{"name":"notify","durationMs":27}]}
+
+## A4, A8 bildirimler · notifications
+{"eventType":"FAMILY_INVITE","channel":"email","status":"sent","createdAt":"2026-12-27T13:20:39.188Z","alici":"yakin","mesajMetniVar":false}
+{"eventType":"FAMILY_INVITE","channel":"in_app","status":"sent","createdAt":"2026-12-27T13:20:39.188Z","alici":"yakin","mesajMetniVar":false}
+{"eventType":"HIGH_RISK_DETECTED","channel":"email","status":"sent","createdAt":"2026-12-27T13:21:38.696Z","alici":"yakin","mesajMetniVar":false}
+{"eventType":"HIGH_RISK_DETECTED","channel":"in_app","status":"sent","createdAt":"2026-12-27T13:21:38.696Z","alici":"yakin","mesajMetniVar":false}
+{"eventType":"COMPLAINT_STATUS_CHANGED","channel":"email","status":"sent","createdAt":"2026-12-27T13:22:59.365Z","alici":"korunan","mesajMetniVar":false}
+{"eventType":"COMPLAINT_STATUS_CHANGED","channel":"in_app","status":"sent","createdAt":"2026-12-27T13:22:59.365Z","alici":"korunan","mesajMetniVar":false}
+
+## A5-A7 ihbar ve durum · complaints, institution_complaints
+{"complaintNo":"CMP-2026-DCXHGEVJ","status":"in_review","statusHistory":[{"status":"pending","at":"2026-12-27T13:22:10.191Z","note":null},{"status":"received","at":"2026-12-27T13:22:10.000Z","note":"CreateComplaint OK"},{"status":"in_review","at":"2026-12-27T13:22:13.000Z","note":"GetComplaintStatus: IN_REVIEW"}],"hamZarf":["request","response"]}
+{"complaintNo":"CMP-2026-DCXHGEVJ","status":"RESOLVED","updatedAt":"2026-12-27T13:23:18.871Z"}
+
+# Kurum tarafı koşudan sonra zamanlayıcıyla RESOLVED oldu; yığın o sırada durdurulduğu için gateway'e eşitlenmedi.
