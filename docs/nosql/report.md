@@ -37,10 +37,10 @@ Raporun sırası ders isterlerinin sırasını izler. "Kanıt" sütunundaki dosy
 |---|---|---|---|---|
 | 1 | Yarı yapısal ve yapısal olmayan veri | 6 yarı yapısal, 5 yapısal olmayan veri türü | §2 | [samples-and-patterns.txt](../evidence/mongo/02-data-model/samples-and-patterns.txt) |
 | 2 | En az 20 koleksiyon | 24 koleksiyon (23 standart + 1 zaman serisi) | §3 | [02-count-collections.txt](../evidence/mongo/03-collections/02-count-collections.txt) |
-| 3 | En az 2 iç içe koleksiyon | 6 temel gömülü yapı | §4 | [samples-and-patterns.txt](../evidence/mongo/02-data-model/samples-and-patterns.txt) |
+| 3 | En az 2 iç içe koleksiyon | 7 temel gömülü yapı | §4 | [samples-and-patterns.txt](../evidence/mongo/02-data-model/samples-and-patterns.txt) |
 | 4 | En az 5 veri modeli | 9 modelleme biçimi, her biri bir sorguyla gösterildi | §5 | [04-modeling-patterns.txt](../evidence/mongo/03-collections/04-modeling-patterns.txt) |
 | 5 | CRUD | 39 mongosh örneği ve aynı işlemlerin REST API üzerinden izi | §6 | [03-crud.txt](../evidence/mongo/05-crud/03-crud.txt), [01-api-crud-trace.txt](../evidence/mongo/09-api-crud/01-api-crud-trace.txt) |
-| 6 | Kümeleme ve fonksiyonlar | Uygulamada kullanılan 4 ve ek 4 aggregation pipeline | §8 | [06-aggregation](../evidence/mongo/06-aggregation/01-stats.txt) |
+| 6 | Kümeleme ve fonksiyonlar | Uygulamada kullanılan 4 ve ek 5 aggregation pipeline | §8 | [06-aggregation](../evidence/mongo/06-aggregation/01-stats.txt) |
 | 7 | Kullanıcı tanımlı fonksiyon | 2 `$function`, 1 `$accumulator`, 2 kabuk fonksiyonu | §9 | [01-udf-demo.txt](../evidence/mongo/07-udf/01-udf-demo.txt) |
 | 8 | Sorgu performansı | 11 performans indeksi, 12 sorguda önce/sonra ölçümü | §10 | [03-measure.txt](../evidence/mongo/10-performance/03-measure.txt) |
 | 9 | Yetkilendirme | 7 veritabanı kullanıcısı, 6 özel rol, 22 senaryo | §11 | [01-authz-test.txt](../evidence/mongo/11-authz/01-authz-test.txt) |
