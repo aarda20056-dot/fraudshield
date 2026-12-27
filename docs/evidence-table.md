@@ -16,7 +16,7 @@ Bir isterin parçaları farklı durumdaysa satırın durumunu en geride kalan pa
 
 **Etiket:** Henüz `rc` ya da `v1.0` etiketi yok (ORT-05, #65). Aşağıdaki kanıtlar, yanlarındaki tarihte `main`'den alınmıştır. Kod dondurma günü (ORT-05) son koşu aynı etiketle alınıp bu sütun güncellenir.
 
-Son güncelleme: 2026-12-26 (`main`, #231, #232, #234 ve #237 birleştikten sonra; açık PR'lar aynı gün denetlendi).
+Son güncelleme: 2026-12-27 (`main` d75468d; #223, #243, #248–#254 ve #256 birleştikten sonra; açık PR'lar aynı gün denetlendi).
 
 ## Özet
 
@@ -33,6 +33,8 @@ Altı SOA isterinin altısının da kodu ve gerçek kiplerle alınmış kanıtı
 - **S4 Node.js/Vue.js:** Canlı kip ekranı ve tarayıcı ağ kaydı `main`'de (#217).
 - **S6 Mimariye uygun API:** Gerçek modelle `steps[]` çıktısı `main`'de (K2-10, #215).
 
+Gerçek kiplerle son koşu (`real`, `live`, `VITE_USE_MOCKS=false`; `main` 21275f9, 2026-12-26) [`evidence/final-run/`](evidence/final-run/README.md) altında: birim ve modül testleri, SoapUI, uçtan uca 13/13, canlı Safe Browsing ve ekran adımları (K3-12, #253). Etiketten önce alındığı için ORT-05'teki `v1.0-rc1` koşusunun yerine geçmez.
+
 2026-12-18'deki iki engel kalktı: gerçek model `main`'de (K1-08, #213), `training_samples` ve `model_versions` koleksiyonlarına yazan betikler birleşti (K1-09 #201, K1-10 #204). Ayrıntı ve sahipler en altta, [Açık işler](#açık-işler-ve-sahipleri) bölümünde.
 
 ## (a) SOA isterleri
@@ -43,7 +45,7 @@ Girdi: Kişi 2'nin izlenebilirlik tablosu ([`soa-layers.md`](soa-layers.md) §7,
 |---|---|---|---|---|---|---|---|---|
 | S1 | 6 katmanlı SOA tasarımı | Kişi 2 | Tasarım isteri; belge ve diyagramlar `main`'de | [`soa-layers.md`](soa-layers.md) §1 katman tablosu (§13.1'deki adlarla: İşletme alanı, İş prosesi, İş hizmeti, Altyapı hizmetleri, Bileşen gerçekleme, Operasyonel bileşenler), §2 bileşen ↔ katman, diyagramlar [`soa-layers.png`](diagrams/soa-layers.png) ve [`deployment.png`](diagrams/deployment.png); §3 slayt karşılaştırması ve gerçek kip kanıtlarına bağlı §7 izlenebilirlik tablosu (#232) | – | – | 2026-12-17 | **tamam** |
 | S2 | SOAP ile iletişim | Kişi 3 | var: `services/complaint-soap/`, [`complaint.wsdl`](../contracts/wsdl/complaint.wsdl), `gateway/src/clients/complaintSoapClient.js` | [`evidence/soap/`](evidence/soap/README.md): WSDL gerçek HTTP'den, port 8001 (`01`); `CreateComplaint`, `GetComplaintStatus` istek/yanıt zarfları (`02`–`04`); iki `ComplaintFault` (`05`, `06`); SoapUI koşusu ve görüntüleri (`11`–`16`); gateway ile complaint-soap loglarında aynı `requestId` ve `complaintNo` (`17`, ayrıca [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt)); complaint-soap kapalıyken `502 COMPLAINT_SERVICE_UNAVAILABLE` ve `failed` kaydı ([`k2-09-compose-retry.txt`](evidence/soap/k2-09-compose-retry.txt), uçtan uca senaryo 6a); Teknik ayrıntı paneli (`18`) | – | – | 2026-12-14 – 16 | **tamam** |
-| S3 | gRPC ile iletişim | Kişi 1 (sunucu), Kişi 2 (istemci) | var: `services/ml-service/app/server.py`, [`classifier.proto`](../contracts/proto/classifier.proto), `gateway/src/clients/classifierClient.js` | K1-08 (#213), `MODEL_BACKEND=real`, model `v1.0`: `ClassifierService/ClassifyMessage` için 15 demo mesajının `grpcurl` isteği ve yanıtı [`03-classify-15-demo.txt`](evidence/grpc/03-classify-15-demo.txt); aynı 15 `message_id` ile ml-service logu, açılış satırında `model_backend: real` ve `pattern_source: mongodb:scam_patterns` [`04-server-log.txt`](evidence/grpc/04-server-log.txt); `grpc.health.v1` denetimi ve `scam_patterns` boşken servisin açılmaması [`01-startup-without-patterns.txt`](evidence/grpc/01-startup-without-patterns.txt); kalıp denetimi [`02-check-patterns.txt`](evidence/grpc/02-check-patterns.txt). Gateway tarafı (K2-10, #215): `GET /health` içinde `modelBackend: real`, `POST /messages/analyze` HTTP 200 ve gateway ile ml-service loglarında aynı `message_id` [`05-gateway-real-model.txt`](evidence/grpc/05-gateway-real-model.txt) | #223: `06`, `07` ve ML sözleşme/altın küme testleri (değişiklik istendi; satırın durumunu değiştirmez) | – | 2026-12-18 – 21 | **tamam** |
+| S3 | gRPC ile iletişim | Kişi 1 (sunucu), Kişi 2 (istemci) | var: `services/ml-service/app/server.py`, [`classifier.proto`](../contracts/proto/classifier.proto), `gateway/src/clients/classifierClient.js` | K1-08 (#213), `MODEL_BACKEND=real`, model `v1.0`: `ClassifierService/ClassifyMessage` için 15 demo mesajının `grpcurl` isteği ve yanıtı [`03-classify-15-demo.txt`](evidence/grpc/03-classify-15-demo.txt); aynı 15 `message_id` ile ml-service logu, açılış satırında `model_backend: real` ve `pattern_source: mongodb:scam_patterns` [`04-server-log.txt`](evidence/grpc/04-server-log.txt); `grpc.health.v1` denetimi ve `scam_patterns` boşken servisin açılmaması [`01-startup-without-patterns.txt`](evidence/grpc/01-startup-without-patterns.txt); kalıp denetimi [`02-check-patterns.txt`](evidence/grpc/02-check-patterns.txt). Gateway tarafı (K2-10, #215): `GET /health` içinde `modelBackend: real`, `POST /messages/analyze` HTTP 200 ve gateway ile ml-service loglarında aynı `message_id` [`05-gateway-real-model.txt`](evidence/grpc/05-gateway-real-model.txt). Güncel modelle üç sınıfın `grpcurl` çağrısı ve sunucu logu (K1-11, #223): [`06-k1-11-three-calls.txt`](evidence/grpc/06-k1-11-three-calls.txt), [`07-k1-11-server-log.txt`](evidence/grpc/07-k1-11-server-log.txt); sözleşme ve altın küme testleri [`test_contract.py`](../services/ml-service/tests/test_contract.py), [`test_golden.py`](../services/ml-service/tests/test_golden.py) | – | – | 2026-12-18 – 21 | **tamam** |
 | S4 | Node.js/Vue.js ile yazılmış API | Kişi 2 (gateway, sözleşme), Kişi 5 (ön yüz) | var: Express gateway `gateway/src/` (35 operasyon, [`gateway.yaml`](../contracts/openapi/gateway.yaml)), Vue 3 ön yüz `frontend/` | Sözleşme ve Swagger UI `/api/v1/docs`; auth akışı [`auth-flow.txt`](evidence/gateway/05-auth/auth-flow.txt); stats uçları [`08-stats-api/`](evidence/mongo/08-stats-api/01-api-vs-mongosh.txt); ön yüzün gerçek gateway'e bağlı olduğu ekran [`10-stats-mapping/screens/`](evidence/mongo/10-stats-mapping/screens/00-admin-stats.png). Canlı kip (#217): "Canlı kip" rozeti, Gerçek Gateway, Gerçek ML Modeli ve Canlı Safe Browsing göstergeleri [`S4-canli-kip.png`](evidence/frontend/real-gateway/S4-canli-kip.png); tarayıcı ağ kaydında Gateway istekleri HTTP 200, service worker yok [`S4-Gercek-Gateway-Ag-Kaydi.md`](evidence/frontend/real-gateway/S4-Gercek-Gateway-Ag-Kaydi.md); SOA raporu §5.4 ve §10 bu kanıtlara bağlı (#232) | – | – | 2026-12-11 – 21 | **tamam** |
 | S5 | En az bir hazır API | Kişi 2 | var: Google Safe Browsing, `services/link-check/src/checkUrls.js` | [`01-live-match.txt`](evidence/safe-browsing/01-live-match.txt): `SAFE_BROWSING_MODE=live`, Google test adresi için `verdict: malicious`, `source: safe_browsing`; aynı mesaj tekrarında `source: blacklist`. Aynı isteğin link-check logu [`request-tracing.txt`](evidence/gateway/11-request-tracing/request-tracing.txt) içinde. Hazır API gerçek kipte; o koşuda model `stub` idi, bu satırı etkilemez | – | – | 2026-12-15 | **tamam** |
 | S6 | Mimariye uygun API | Kişi 2 | var: `gateway/src/modules/messages/` (`POST /api/v1/messages/analyze` akışı) | [`soa-layers.md`](soa-layers.md) §5 katman eşlemesi (2 İş prosesi → 3 İş hizmeti → 4 Altyapı hizmeti → 6 hazır API), [`analysis-flow.md`](analysis-flow.md); gerçek kipte (`MODEL_BACKEND=real`, `SAFE_BROWSING_MODE=live`) `steps[]` çıktısı: `classify`, `link_check`, `reported_number`, `persist`, `notify`, HTTP 200, `modelVersion: v1.0` [`10-live-analysis-steps.txt`](evidence/gateway/10-live-analysis-steps.txt) (#215); aynı adımların arayüzdeki görüntüsü [`S6-analiz-teknik-ayrinti.png`](evidence/frontend/real-gateway/S6-analiz-teknik-ayrinti.png) (#217); gerçek kipte servis hataları [`error-mapping-real.md`](evidence/gateway/10-error-mapping/error-mapping-real.md) (#217); izlenebilirlik tablosu bu kanıtlara bağlı ([`soa-layers.md`](soa-layers.md) §7, #232) | – | – | 2026-12-20 – 21 | **tamam** |
@@ -127,9 +129,8 @@ Entegrasyon gününden önce, bugün mümkün olan kısım denendi (`main` 61212
 
 Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin kendi kartına bağlı.
 
-| İş | Sahip | Kart | Durum (2026-12-26) |
+| İş | Sahip | Kart | Durum (2026-12-27) |
 |---|---|---|---|
-| ML testleri ve güncel gRPC kanıtı (`06`, `07`) (S3) | Kişi 1 | K1-11 #11 | PR'da bekliyor: #223; istenen değişiklik yapıldı (#11'deki maddeler işaretli), Kişi 2'nin yeniden incelemesi eksik |
 | N9 satırındaki iki yetki kanıtını (`01-authz-test.txt`, `k3-10-service-users/`) yenile; #184 birleşti ama bu iki dosyaya dokunmadı | Kişi 4 | K4-12 #48 | eksik |
 | `training_samples`'ın aynı koşuda sayımı ve örneği (c); öbür 23 koleksiyon tamam. Veri seti yalnız Kişi 1'de | Kişi 1 | ORT-08 #68 | eksik; aktarım kanıtı K1-09'da |
 | Her kanıtı sahibi olmayan biri doğrular; gizli bilgi taraması; paket, `v1.0` etiketi, `docs/delivery/` | Herkes, yürüten Kişi 3 | ORT-08 #68 | eksik (ORT-05, ORT-06 #66) |
@@ -145,6 +146,10 @@ Kartın teslim ölçütü için kapanması gerekenler. Her satır, sahibinin ken
 - İzlenebilirlik tablosu, slayt karşılaştırması ve SOA raporunun kanıt bağlantıları (S1, S4, S6; K2-12, #232).
 - NoSQL raporu, `nosql:evidence` komutu ve temiz kurulum koşusu [`01-clean-run.txt`](evidence/mongo/k4-12-nosql-evidence/01-clean-run.txt), maskeli örnek belgeler [`samples/export/`](nosql/samples/export/): 24 dosyanın 22'si dolu, `training_samples` ve `model_versions` boş, çünkü seed bu ikisine dokunmaz (K4-12, #237). ORT-05'teki sayım çıktısının yerine geçmez.
 
+- ML sözleşme ve altın küme testleri, güncel gRPC kanıtı (S3; K1-11, #223).
+- Gerçek kiplerle son koşu (K3-12, #253); 24 koleksiyonun sayımı ve örnek belgeleri (ORT-08, #248).
+- Compass görüntüsü yalnız Compass penceresine kırpıldı (K4-12, #249).
+
 Gizli bilgi taraması 2026-12-18'de depo public yapılmadan önce, 2026-12-26'da ikinci kez yapıldı (`main` b04010c). İkinci tarama gitleaks 8.30.1, ek desenler ve yerel `.env` değerlerinin birebir aranmasıyla yürütüldü:
 
 | Taranan | Sonuç |
@@ -155,6 +160,6 @@ Gizli bilgi taraması 2026-12-18'de depo public yapılmadan önce, 2026-12-26'da
 | Google (Safe Browsing), GitHub, AWS, Slack ve LLM anahtarı, özel anahtar desenleri | 0 |
 | Taramanın yapıldığı makinedeki `.env` parolaları ve `JWT_SECRET` | geçmişte ve GitHub metinlerinde yok; `.env` hiç commit'lenmemiş |
 | Geçerli T.C. kimlik no, IBAN | 0; telefonlar örnek ya da seed'in ürettiği numara, dosyalardaki e-postalar örnek alan adlarında (commit yazar adresleri git gereği herkese açık) |
-| `main`'deki 25 görüntü (gözle) | parola ya da anahtar yok; `mongo/01-setup/04-compass-connected.png` arka plandaki pencereyi de gösteriyor, kırpılması önerilir (Kişi 4) |
+| `main`'deki 25 görüntü (gözle) | parola ya da anahtar yok; `mongo/01-setup/04-compass-connected.png` arka plandaki pencereyi de gösteriyordu, #249 ile kırpıldı |
 
 Kapsam dışı: diğer üyelerin `.env` değerleri (herkes kendi makinesinde arar), issue düzenleme geçmişi, Actions günlükleri. `v1.0` etiketinden hemen önce, o güne dek eklenenler için yeniden yapılacak.
