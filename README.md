@@ -77,6 +77,25 @@ Arayüz http://localhost:5173 adresindedir; giriş için [demo hesapları](db/se
 
 - **Ön yüz (`frontend/`):** Node.js 26.x LTS (`26`, bkz. `frontend/.nvmrc` ve `frontend/package.json` `engines: ">=26 <27"`). Ayrıntılar için [`frontend/README.md`](frontend/README.md).
 
+## Bilinen sorunlar ve kısıtlar
+
+**Sorunlar**
+
+- **Dar telefonda çıkış düğmesi taşar.** Normal yazıda 375 pikselden dar, büyük yazıda 390 piksele kadar olan ekranlarda üst çubuktaki "Çıkış" düğmesi kısmen ya da tamamen ekran dışında kalır. Bilgisayarda sorun yoktur.
+- **Seed'den sonra "Etkin Model" boştur.** `npm run seed` model kaydı yazmaz. [Model aktarımındaki](services/ml-service/README.md#mongodbye-aktarım-k1-09) `--model` ve `--activate v1.0` adımlarından sonra dolar. Analiz bu adımlar olmadan da çalışır.
+- **ml-service bilinmeyen `channel` değerini reddetmez.** Kanalı gateway doğrular; fark yalnız doğrudan gRPC çağrısında görülür.
+
+**Kısıtlar**
+
+- Kurum servisi bir benzetimdir, ihbarlar gerçek bir kuruma gitmez.
+- Model, test bölmesindeki 24 dolandırıcılık mesajının 17'sini yakalar (duyarlılık 0,71; hedef 0,85'ti).
+- Google Safe Browsing v4 kullanımdan kaldırılıyor ve ticari kullanıma kapalıdır.
+- Adres kurallarındaki kurum ve bahis listeleri elle tutulur; listede olmayan bir kurumun taklidi yakalanmaz.
+- Gateway tek kopya çalışır, durursa ön yüz hiçbir servise ulaşamaz.
+- Oturum belirteçleri tarayıcının `localStorage` alanında durur.
+- Sistemin tamamına yük testi yapılmadı.
+- Ön yüz imajındaki `nginx:alpine` etiketi sürüme sabitlenmedi; ileride yapılan derleme başka bir nginx sürümü alabilir.
+
 ## Kurallar
 
 - Kod, klasör, uç, alan, koleksiyon ve enum adları **İngilizce**; belgeler ve arayüz metinleri Türkçe.
