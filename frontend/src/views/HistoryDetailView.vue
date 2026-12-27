@@ -48,14 +48,16 @@ watch(() => route.params.id, loadDetail, { immediate: true })
     />
 
     <template v-else-if="historyStore.current">
-      <div class="d-flex flex-wrap ga-4 mb-4 text-body-2 text-secondary">
+      <div class="fs-surface-card pa-4 d-flex flex-wrap ga-6 mb-4 text-body-2">
         <div>
-          <strong>Kanal:</strong>
-          {{ tr.channels[historyStore.current.channel] || historyStore.current.channel }}
+          <span class="fs-mono-label d-block">Kanal</span>
+          <strong class="font-mono">
+            {{ tr.channels[historyStore.current.channel] || historyStore.current.channel }}
+          </strong>
         </div>
         <div>
-          <strong>Gönderen:</strong>
-          {{ historyStore.current.sender || 'Belirtilmedi' }}
+          <span class="fs-mono-label d-block">Gönderen</span>
+          <strong class="font-mono">{{ historyStore.current.sender || 'Belirtilmedi' }}</strong>
         </div>
       </div>
 

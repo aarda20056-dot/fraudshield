@@ -6,6 +6,7 @@ import vuetify from './plugins/vuetify'
 import { initAppTheme } from './composables/useAppTheme.js'
 import './assets/tokens/index.css'
 import './assets/theme.css'
+import './assets/motion.css'
 
 if (typeof window !== 'undefined' && localStorage.getItem('fs_large_text') === 'true') {
   document.documentElement.classList.add('large-text')

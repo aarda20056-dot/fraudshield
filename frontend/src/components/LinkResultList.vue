@@ -18,15 +18,12 @@ function verdictIcon(verdict) {
 </script>
 
 <template>
-  <div v-if="links && links.length > 0" class="fs-links-box pa-4">
-    <h3 class="fs-mono-label mb-3">Bağlantılar · Güvenlik nedeniyle tıklanamaz</h3>
-    <v-list density="comfortable" class="pa-0 bg-transparent">
-      <v-list-item
-        v-for="(item, idx) in links"
-        :key="idx"
-        class="px-0 py-2 fs-link-item"
-        :class="{ 'fs-link-item--bordered': idx < links.length - 1 }"
-      >
+  <div v-if="links && links.length > 0" class="fs-links-box">
+    <h3 class="fs-part-title">
+      Bağlantılar <span class="fs-muted">güvenliğiniz için tıklanamaz</span>
+    </h3>
+    <v-list density="comfortable" class="fs-rows pa-0">
+      <v-list-item v-for="(item, idx) in links" :key="idx" class="px-4 py-3">
         <div class="d-flex flex-wrap align-center justify-space-between ga-2">
           <div class="d-flex align-center ga-2" style="min-width: 0">
             <v-icon
@@ -43,7 +40,7 @@ function verdictIcon(verdict) {
             variant="tonal"
             rounded="sm"
             size="small"
-            class="font-weight-bold font-mono"
+            class="font-weight-medium fs-verdict"
           >
             {{ tr.verdicts[item.verdict] || tr.verdicts.unknown }}
             <template v-if="item.source && tr.linkSources[item.source]">
@@ -64,28 +61,20 @@ function verdictIcon(verdict) {
 </template>
 
 <style scoped>
+.fs-verdict {
+  height: auto;
+  min-height: 1.6rem;
+  white-space: normal;
+}
+
 .fs-link-note {
-  color: var(--ink-2);
-  font-size: var(--fs-2);
-}
-
-.fs-links-box {
-  background: var(--tint);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-lg);
-}
-
-.fs-link-item--bordered {
-  border-bottom: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-size: var(--fs-3);
 }
 
 .fs-link-url {
   font-family: var(--f-mono);
   font-size: var(--fs-2);
-  padding: 0.2rem 0.45rem;
-  border-radius: var(--r-xs);
-  background: var(--surface);
-  border: 1px solid var(--rule);
   color: var(--ink);
   word-break: break-all;
   user-select: text;

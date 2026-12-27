@@ -154,13 +154,14 @@ watch(() => route.query, syncFromRoute, { immediate: true })
   <div>
     <PageHeader
       title="Mesaj Geçmişi"
+      tail="hepsi bir arada."
       subtitle="Daha önce kontrol ettiğiniz mesajları tür, risk düzeyi ve tarihe göre süzebilirsiniz."
     />
 
-    <v-card variant="outlined" class="pa-4 mb-5">
+    <section class="mb-8" aria-label="Filtreler">
       <v-row align="end">
         <v-col cols="12" sm="6" md="3">
-          <label for="hist-q" class="d-block font-weight-bold mb-1">Metin Ara</label>
+          <label for="hist-q" class="d-block font-weight-medium mb-1">Metin Ara</label>
           <v-text-field
             id="hist-q"
             v-model="searchQ"
@@ -174,7 +175,7 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         </v-col>
 
         <v-col cols="12" sm="6" md="3">
-          <label for="hist-label" class="d-block font-weight-bold mb-1">Mesaj Türü</label>
+          <label for="hist-label" class="d-block font-weight-medium mb-1">Mesaj Türü</label>
           <v-select
             id="hist-label"
             v-model="label"
@@ -187,7 +188,7 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         </v-col>
 
         <v-col cols="12" sm="6" md="3">
-          <label for="hist-risk" class="d-block font-weight-bold mb-1">Risk Seviyesi</label>
+          <label for="hist-risk" class="d-block font-weight-medium mb-1">Risk Seviyesi</label>
           <v-select
             id="hist-risk"
             v-model="riskLevel"
@@ -200,7 +201,7 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         </v-col>
 
         <v-col cols="12" sm="6" md="3">
-          <label for="hist-date" class="d-block font-weight-bold mb-1">Tarih Aralığı</label>
+          <label for="hist-date" class="d-block font-weight-medium mb-1">Tarih Aralığı</label>
           <v-select
             id="hist-date"
             :model-value="datePreset"
@@ -214,7 +215,7 @@ watch(() => route.query, syncFromRoute, { immediate: true })
 
         <template v-if="datePreset === 'custom'">
           <v-col cols="12" sm="6" md="3">
-            <label for="hist-from" class="d-block font-weight-bold mb-1">Başlangıç</label>
+            <label for="hist-from" class="d-block font-weight-medium mb-1">Başlangıç</label>
             <v-text-field
               id="hist-from"
               v-model="fromDate"
@@ -224,7 +225,7 @@ watch(() => route.query, syncFromRoute, { immediate: true })
             />
           </v-col>
           <v-col cols="12" sm="6" md="3">
-            <label for="hist-to" class="d-block font-weight-bold mb-1">Bitiş</label>
+            <label for="hist-to" class="d-block font-weight-medium mb-1">Bitiş</label>
             <v-text-field
               id="hist-to"
               v-model="toDate"
@@ -236,13 +237,19 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         </template>
 
         <v-col cols="12" class="d-flex flex-wrap ga-2 pt-2">
-          <v-btn color="primary" variant="flat" prepend-icon="mdi-filter" @click="applyFilters">
+          <v-btn
+            color="primary"
+            variant="flat"
+            rounded="sm"
+            prepend-icon="mdi-filter"
+            @click="applyFilters"
+          >
             Filtrele
           </v-btn>
-          <v-btn variant="outlined" @click="clearFilters">Filtreleri Temizle</v-btn>
+          <v-btn variant="outlined" rounded="sm" @click="clearFilters">Filtreleri Temizle</v-btn>
         </v-col>
       </v-row>
-    </v-card>
+    </section>
 
     <ErrorBox
       v-if="historyStore.error"
@@ -271,43 +278,50 @@ watch(() => route.query, syncFromRoute, { immediate: true })
         :items-per-page="historyStore.limit"
         :page="currentPage"
         hide-default-footer
-        class="border rounded-lg mb-4"
+        class="mb-4"
       >
         <template #[`item.createdAt`]="{ item }">
-          {{ formatDate(item.createdAt) }}
+          <span class="fs-num text-body-2 text-no-wrap">{{ formatDate(item.createdAt) }}</span>
         </template>
         <template #[`item.textPreview`]="{ item }">
           <span>{{ preview80(item.textPreview) }}</span>
         </template>
         <template #[`item.label`]="{ item }">
-          <strong>{{ tr.labels[item.label] || item.label }}</strong>
+          <span class="font-weight-medium">{{ tr.labels[item.label] || item.label }}</span>
         </template>
         <template #[`item.riskLevel`]="{ item }">
           <RiskIndicator :risk-level="item.riskLevel" :risk-score="item.riskScore" compact />
         </template>
         <template #[`item.actions`]="{ item }">
-          <v-btn variant="outlined" color="primary" size="small" :to="`/history/${item.id}`">
+          <v-btn
+            variant="text"
+            color="primary"
+            size="small"
+            rounded="sm"
+            append-icon="mdi-arrow-right"
+            :to="`/history/${item.id}`"
+          >
             Detay
           </v-btn>
         </template>
       </v-data-table-server>
 
-      <div v-else class="d-flex flex-column ga-3 mb-4">
-        <v-card v-for="item in historyStore.items" :key="item.id" variant="outlined" class="pa-4">
+      <div v-else class="fs-rows mb-4">
+        <div v-for="item in historyStore.items" :key="item.id" class="pa-4">
           <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-2">
-            <span class="text-body-2 text-secondary">{{ formatDate(item.createdAt) }}</span>
+            <span class="fs-num text-body-2 fs-muted">{{ formatDate(item.createdAt) }}</span>
             <RiskIndicator :risk-level="item.riskLevel" :risk-score="item.riskScore" compact />
           </div>
           <div class="font-weight-bold mb-1">{{ tr.labels[item.label] || item.label }}</div>
           <p class="text-body-1 mb-3">{{ preview80(item.textPreview) }}</p>
-          <v-btn color="primary" variant="outlined" block :to="`/history/${item.id}`">
+          <v-btn color="primary" variant="outlined" rounded="sm" block :to="`/history/${item.id}`">
             Detayı Gör
           </v-btn>
-        </v-card>
+        </div>
       </div>
 
       <div class="d-flex flex-wrap align-center justify-space-between ga-3">
-        <div class="text-body-2 text-secondary">Toplam {{ historyStore.total }} kayıt</div>
+        <div class="fs-num text-body-2 fs-muted">Toplam {{ historyStore.total }} kayıt</div>
         <v-pagination
           :model-value="currentPage"
           :length="totalPages"

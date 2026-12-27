@@ -89,14 +89,14 @@ async function sendWrongFeedback() {
 </script>
 
 <template>
-  <v-card class="pa-5 pa-md-6 fs-result-card">
+  <v-card class="fs-result-card">
     <div class="sr-only" aria-live="polite" aria-atomic="true">
       {{ summaryAnnouncement }}
     </div>
 
-    <RiskIndicator :risk-level="result.riskLevel" :risk-score="result.riskScore" class="mb-4">
+    <RiskIndicator :risk-level="result.riskLevel" :risk-score="result.riskScore" class="mb-6">
       <template #title>
-        <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mt-4">
           <h2 class="fs-result-title">Mesaj Türü: {{ labelText }}</h2>
           <v-btn
             v-if="result.riskLevel !== 'low'"
@@ -106,6 +106,7 @@ async function sendWrongFeedback() {
             rounded="sm"
             prepend-icon="mdi-book-open-variant"
             :to="learnRoute"
+            class="fs-learn-btn"
             data-testid="learn-scam-link"
           >
             {{ tr.buttons.learnScamType }}
@@ -131,23 +132,20 @@ async function sendWrongFeedback() {
       v-if="messageText"
       :text="messageText"
       :triggers="result.triggers || []"
-      class="mb-4"
+      :class="triggerCategories.length ? 'mb-3' : 'mb-6'"
     />
 
-    <div v-if="triggerCategories.length" class="d-flex flex-wrap ga-2 mb-4">
+    <div v-if="triggerCategories.length" class="d-flex flex-wrap ga-2 mb-6">
       <span v-for="category in triggerCategories" :key="category" class="fs-trigger-chip">
         <i class="fs-trigger-dot" aria-hidden="true" />
         {{ tr.categories[category] || category }}
       </span>
     </div>
 
-    <LinkResultList :links="result.links || []" class="mb-4" />
+    <LinkResultList :links="result.links || []" class="mb-6" />
 
-    <div
-      v-if="result.recommendations && result.recommendations.length"
-      class="fs-rec-box pa-4 mb-5"
-    >
-      <h3 class="fs-mono-label mb-3">Ne yapmalıyım?</h3>
+    <div v-if="result.recommendations && result.recommendations.length" class="fs-rec-box mb-6">
+      <h3 class="fs-part-title">Ne yapmalıyım?</h3>
       <ul class="fs-rec-list mb-0">
         <li v-for="(rec, idx) in result.recommendations" :key="idx">
           <v-icon
@@ -169,10 +167,10 @@ async function sendWrongFeedback() {
       :show-retry="false"
     />
 
-    <div class="d-flex flex-wrap align-center ga-3 pt-2" style="border-top: 1px solid var(--rule)">
+    <div class="d-flex flex-wrap align-center ga-2 pt-5" style="border-top: 1px solid var(--rule)">
       <v-btn
-        color="error"
-        variant="flat"
+        :color="result.riskLevel === 'low' ? undefined : 'error'"
+        :variant="result.riskLevel === 'low' ? 'outlined' : 'flat'"
         rounded="sm"
         prepend-icon="mdi-alert-circle-outline"
         @click="emit('report')"
@@ -182,7 +180,6 @@ async function sendWrongFeedback() {
 
       <template v-if="!feedbackSubmitted">
         <v-btn
-          color="success"
           variant="outlined"
           rounded="sm"
           prepend-icon="mdi-thumb-up-outline"
@@ -193,7 +190,6 @@ async function sendWrongFeedback() {
         </v-btn>
 
         <v-btn
-          color="secondary"
           variant="outlined"
           rounded="sm"
           prepend-icon="mdi-thumb-down-outline"
@@ -221,7 +217,7 @@ async function sendWrongFeedback() {
       <v-btn
         v-if="showNewButton"
         color="primary"
-        variant="outlined"
+        variant="text"
         rounded="sm"
         prepend-icon="mdi-plus"
         @click="emit('new-analysis')"
@@ -290,18 +286,28 @@ async function sendWrongFeedback() {
 </template>
 
 <style scoped>
+.fs-learn-btn {
+  height: auto !important;
+  min-height: 44px;
+  padding-block: 0.4rem;
+}
+
+.fs-learn-btn :deep(.v-btn__content) {
+  white-space: normal;
+  text-align: left;
+}
+
 .fs-result-card {
-  background: var(--surface);
+  background: transparent;
   color: var(--ink);
-  box-shadow: var(--ring);
-  border-radius: var(--r-xl);
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
 }
 
 .fs-result-title {
-  font-family: var(--f-display);
-  font-size: var(--fs-9);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: var(--fs-5);
+  font-weight: 500;
   line-height: 1.25;
   color: var(--ink);
 }
@@ -315,7 +321,7 @@ async function sendWrongFeedback() {
   background: var(--navy-soft);
   border: 1px solid color-mix(in srgb, var(--navy) 32%, transparent);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--fs-3);
 }
 
@@ -340,18 +346,12 @@ async function sendWrongFeedback() {
   flex: none;
 }
 
-.fs-rec-box {
-  background: var(--tint);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-lg);
-}
-
 .fs-rec-list {
   list-style: none;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.7rem;
 }
 
 .fs-rec-list li {
@@ -359,7 +359,7 @@ async function sendWrongFeedback() {
   align-items: flex-start;
   gap: 0.55rem;
   color: var(--ink-2);
-  font-size: var(--fs-4);
+  font-size: var(--fs-5);
   line-height: 1.5;
 }
 
@@ -380,5 +380,32 @@ async function sendWrongFeedback() {
 
 .fs-dialog-actions {
   border-top: 1px solid var(--rule);
+}
+
+/* karar önce gelir, ayrıntılar sırayla ardından */
+@media (prefers-reduced-motion: no-preference) {
+  .fs-result-card > :nth-child(n + 3) {
+    animation: fs-rise 0.6s var(--ease) backwards;
+  }
+
+  .fs-result-card > :nth-child(3) {
+    animation-delay: 0.22s;
+  }
+
+  .fs-result-card > :nth-child(4) {
+    animation-delay: 0.34s;
+  }
+
+  .fs-result-card > :nth-child(5) {
+    animation-delay: 0.46s;
+  }
+
+  .fs-result-card > :nth-child(n + 6) {
+    animation-delay: 0.58s;
+  }
+
+  .fs-trigger-chip {
+    animation: fs-rise 0.5s var(--ease) 0.95s backwards;
+  }
 }
 </style>

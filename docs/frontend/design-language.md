@@ -67,3 +67,27 @@ Nane vurgu (`#c2eae0` koyu / `#0e6b5a` açık) nadir ve bilinçli kullanılmalı
 
 - **Kullan:** Birincil eylem düğmesi (CTA), etkin gezinme/sekme göstergesi, klavye odak halkası (`:focus-visible`), seçili giriş kenarlığı.
 - **Kullanma:** Büyük kart zeminleri, gövde metni, dekoratif kenarlıklar, risk seviyesi bildirimleri (risk seviyeleri yalnızca yeşil/sarı/kırmızı renklerle gösterilir).
+
+## 7. Panel yerleşimi
+
+Panel, tanıtım sayfasının görünümünü sürdürür (`K5-15`):
+
+- **Üst menü:** Geniş ekranda gezinme üst çubuktadır, yönetici sayfaları "Yönetici" listesindedir. 960 px'in altında çekmece ve alt gezinme açılır. Büyük yazı kipinde bu eşik yazı boyuyla birlikte büyür.
+- **Arka plan:** `PanelBackdrop.vue` kenardaki nane ışığı (`--glow`) ve durağan ışık halkalarını çizer. Halkalar metnin arkasından geçmez: Mesaj Kontrol'de başlığı çevreler, diğer sayfalarda sağ kenardadır.
+- **Mesaj Kontrol:** Form ve sonuç yan yanadır. Sonuç alanı boşken risk göstergesi ve tek bir örnek düğmesi, beklerken kontrol adımları görünür. Dar ekranda sonuç formun altına iner ve ekran oraya kayar.
+- **Başlıklar:** `400` ağırlıkta, büyük ve sıkı aralıklıdır. `PageHeader` içindeki `tail` başlığın soluk devamıdır. Başlığın üstüne küçük etiket konmaz.
+- **Listeler:** Kart yığını yerine tek çerçeve içinde satırlar (`.fs-rows`). Bilgi notu `.fs-note`, ayar satırı `.fs-setting` sınıfını kullanır.
+- **İhbar et:** Orta ve yüksek riskte kırmızı dolu, düşük riskte çerçeveli düğmedir.
+- **Giriş ve kayıt:** `AuthLayout` formun yanına `AuthShowcase` koyar: demo mesajları sırayla kontrol edilir, "Durdur" düğmesiyle durur, sunucuya istek atmaz.
+
+## 8. Kalkan karakteri
+
+`ShieldBuddy.vue`, tanıtım sayfasının alt çizimindeki karakterdir. Logoda yalnız yüzü (`face`) kullanılır; eski balonlu simgenin yerini almıştır (tanıtım sayfası ve `favicon.svg` dahil). `mood` yüzünü belirler: `idle`, `reading`, `low`, `medium`, `high`. Karakter süstür (`aria-hidden`): riski her zaman yanındaki metin söyler. Renkleri `--buddy-1` … `--buddy-5` belirteçlerinden gelir.
+
+## 9. Hareket
+
+- Ortak hareketler `assets/motion.css` içindedir. Hepsi `prefers-reduced-motion: no-preference` altındadır; hareket kapalıyken içerik aynı yerde ve görünür kalır.
+- Asıl hareket sonucun gelişidir: halka çizilir, puan sayar, şüpheli ifadeler sırayla işaretlenir, arka plan risk rengini alır. Sonuç bu hareket için bekletilmez.
+- Yalnız `transform`, `opacity`, `filter`, `clip-path` ve çizgi özellikleri canlandırılır; yerleşimi değiştiren özellik kullanılmaz.
+- Arka plan ışığı risk rengindedir: yüksek kırmızı, orta sarı, düşük yeşil. Mesaj Kontrol gerçek sonucu, giriş ve kayıt sayfası yandaki örneği izler. Renk tek başına anlam taşımaz; risk her zaman yazıyla da söylenir.
+- **Alçak ekran** (`max-height: 860px`, geniş yerleşim): Mesaj Kontrol, giriş ve kayıt sayfaları boşlukları daraltır; 1532×729 görünür alana üçü de kaydırmadan sığar.

@@ -21,6 +21,55 @@ h3,
   font-family: var(--f-display);
 }
 
+/* tanıtım sayfasıyla aynı seçim, imleç ve kaydırma çubuğu */
+::selection {
+  background: var(--navy);
+  color: var(--on-accent);
+}
+
+input,
+textarea {
+  caret-color: var(--navy);
+}
+
+html {
+  scrollbar-color: var(--tint-2) var(--bg);
+}
+
+.v-btn {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.v-btn--variant-outlined {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border-color: var(--rule-2);
+  color: var(--ink) !important;
+}
+
+.v-btn--variant-outlined:hover {
+  border-color: var(--ink-3);
+}
+
+/* Vuetify alan yazısını 16 px'e sabitler; büyük yazı kipinde o da büyümeli */
+.v-field {
+  font-size: var(--fs-5);
+}
+
+/* giriş alanları: dolu zemin, ince çizgi, odakta nane */
+.v-field--variant-outlined {
+  background: var(--tint);
+  --v-field-border-opacity: 0.16;
+}
+
+.v-field--variant-outlined:hover {
+  --v-field-border-opacity: 0.32;
+}
+
+.v-field--variant-outlined.v-field--focused {
+  --v-field-border-opacity: 1;
+}
+
 code,
 pre,
 .font-mono,
@@ -40,17 +89,54 @@ pre,
   border: 0;
 }
 
+/* Vuetify 4 başlık ve paragraf boşluğunu sıfırlamaz; yardımcı sınıflar (mb-4 …) yine üstün gelir. */
+@layer vuetify-core {
+  :where(h1, h2, h3, h4, p, fieldset) {
+    margin: 0;
+  }
+}
+
+/* Vuetify 4'te kalkan yazı boyutu sınıfları */
+.text-body-1 {
+  font-size: var(--fs-5);
+  line-height: 1.55;
+}
+
+.text-body-2 {
+  font-size: var(--fs-3);
+  line-height: 1.55;
+}
+
+.text-subtitle-1,
+.text-h6 {
+  font-size: var(--fs-6);
+  line-height: 1.4;
+}
+
+.text-h5 {
+  font-size: var(--fs-9);
+  line-height: 1.3;
+}
+
+.text-caption {
+  font-size: var(--fs-2);
+  line-height: 1.5;
+}
+
+.fs-num {
+  font-variant-numeric: tabular-nums;
+}
+
 .fs-mono-label {
-  font-family: var(--f-mono);
-  font-size: var(--fs-1);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--f-body);
+  font-size: var(--fs-3);
+  font-weight: 400;
   color: var(--ink-3);
 }
 
 .fs-topbar {
-  background-color: var(--bg) !important;
+  background-color: color-mix(in srgb, var(--bg) 78%, transparent) !important;
+  backdrop-filter: blur(16px);
   color: var(--ink) !important;
   border-bottom: 1px solid var(--rule) !important;
   box-shadow: none !important;
@@ -80,24 +166,105 @@ pre,
 
 .v-table thead th,
 .v-data-table thead th {
-  background-color: var(--tint) !important;
+  background-color: transparent !important;
   color: var(--ink-3) !important;
-  font-family: var(--f-mono) !important;
-  font-size: var(--fs-1) !important;
-  font-weight: 500 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
+  font-size: var(--fs-2) !important;
+  font-weight: 400 !important;
   border-bottom: 1px solid var(--rule-2) !important;
 }
 
 .v-table tbody td,
 .v-data-table tbody td {
   border-bottom: 1px solid var(--rule) !important;
+  padding-block: 0.85rem !important;
+}
+
+.v-table tbody tr:last-child td,
+.v-data-table tbody tr:last-child td {
+  border-bottom: 0 !important;
 }
 
 .v-table tbody tr:hover td,
 .v-data-table tbody tr:hover td {
   background-color: var(--navy-soft);
+}
+
+.fs-surface-card {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--ring) !important;
+  border-radius: var(--r-xl) !important;
+}
+
+.fs-tint-box {
+  background-color: var(--tint);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+}
+
+.fs-section-heading {
+  font-family: var(--f-display);
+  font-size: var(--fs-9);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.fs-muted {
+  color: var(--ink-3);
+}
+
+.fs-feature-card {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: var(--ring) !important;
+  border-radius: var(--r-xl) !important;
+  transition:
+    background-color var(--t-base) var(--ease-ui),
+    box-shadow var(--t-base) var(--ease-ui);
+}
+
+.fs-feature-card:hover {
+  background-color: var(--tint) !important;
+  box-shadow: var(--ring-2) !important;
+}
+
+.fs-eyebrow {
+  font-family: var(--f-body);
+  font-size: var(--fs-3);
+  font-weight: 400;
+  color: var(--navy);
+}
+
+.fs-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink-3);
+  font-size: var(--fs-3);
+  text-decoration: none;
+  border-radius: var(--r-sm);
+  transition: color var(--t-fast) var(--ease-ui);
+}
+
+.fs-back-link:hover {
+  color: var(--navy);
+}
+
+.fs-band-low {
+  background-color: var(--green-soft);
+  color: var(--green-700);
+}
+
+.fs-band-medium {
+  background-color: var(--amber-soft);
+  color: var(--amber-700);
+}
+
+.fs-band-high {
+  background-color: var(--red-soft);
+  color: var(--red-700);
 }
 
 :focus-visible {
@@ -129,4 +296,101 @@ pre,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.v-chip--variant-outlined {
+  background: var(--bg);
+  border-color: var(--rule-2);
+}
+
+/* kapalı anahtar da seçilebilir göründüğünü belli etmeli */
+.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__track {
+  background: var(--tint-2);
+  box-shadow: inset 0 0 0 1px var(--ink-4);
+  opacity: 1;
+}
+
+.v-switch .v-selection-control:not(.v-selection-control--dirty) .v-switch__thumb {
+  background: var(--ink-3);
+}
+
+.v-btn--block {
+  flex: 0 0 auto;
+}
+
+/* tek çerçeve içinde satır satır liste: kart yığını yerine */
+.fs-rows {
+  background: var(--tint);
+  border-radius: var(--r-xl);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+
+.fs-rows > * + * {
+  border-top: 1px solid var(--rule);
+}
+
+.fs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--r-lg);
+  background: linear-gradient(var(--navy-soft), var(--navy-soft)), var(--bg);
+  border: 1px solid color-mix(in srgb, var(--navy) 24%, transparent);
+  color: var(--ink-2);
+  font-size: var(--fs-3);
+  line-height: 1.55;
+}
+
+.fs-note .v-icon {
+  color: var(--navy);
+}
+
+.fs-part-title {
+  margin-bottom: 0.6rem;
+  font: 500 var(--fs-4) / 1.4 var(--f-display);
+  color: var(--ink);
+}
+
+/* ayarlar: solda açıklama, sağda denetim */
+.fs-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 5vw, 4.5rem);
+  padding: 2rem 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.fs-setting > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.fs-setting > .fs-setting-head {
+  grid-column: 1;
+  grid-row: 1 / span 12;
+}
+
+@media (max-width: 860px) {
+  .fs-setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fs-setting > *,
+  .fs-setting > .fs-setting-head {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+.fs-figure {
+  font: 400 2.1rem / 1.15 var(--f-display);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
