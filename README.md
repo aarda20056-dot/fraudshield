@@ -83,7 +83,15 @@ Arayüz http://localhost:5173 adresindedir; giriş için [demo hesapları](db/se
 
 - **Dar telefonda çıkış düğmesi taşar.** Normal yazıda 375 pikselden dar, büyük yazıda 390 piksele kadar olan ekranlarda üst çubuktaki "Çıkış" düğmesi kısmen ya da tamamen ekran dışında kalır. Bilgisayarda sorun yoktur.
 - **Seed'den sonra "Etkin Model" boştur.** `npm run seed` model kaydı yazmaz. [Model aktarımındaki](services/ml-service/README.md#mongodbye-aktarım-k1-09) `--model` ve `--activate v1.0` adımlarından sonra dolar. Analiz bu adımlar olmadan da çalışır.
-- **ml-service bilinmeyen `channel` değerini reddetmez.** Kanalı gateway doğrular; fark yalnız doğrudan gRPC çağrısında görülür.
+- **Tam seed'den sonraki ilk 10 dakikada ihbar durumu geç güncellenebilir.** Eşitleme işi dakikada 100 ihbar sorar, tam seed yaklaşık 750 açık ihbar bırakır. Yeni ihbarın ilk durum değişikliği etkilenmez, ikincisi bu kuyruğu bekler. Demodan önce yığını en az 10 dakika açık tutun.
+- **Uzun parolanın sonu yok sayılabilir.** bcrypt ilk 72 baytı kullanır, sınır ise 72 karakterdir. ş, ğ, ı gibi harfler iki bayt tuttuğu için bu harfleri içeren uzun parolalarda görülür.
+- **Bazı hatalar yanlış kodla döner.** Kayıt yazılmaz:
+  - Yalnız boşluktan oluşan ad: 400 yerine 500. Ön yüz bunu önceden engeller.
+  - Yarım kalmış emoji içeren mesaj: 400 yerine 502 `ML_BAD_RESPONSE`.
+  - MongoDB kapalıyken giriş: 500. Oturum isteyen uçlar bu durumda 503 döner.
+- **Doğrudan servis çağrılarında denetim eksikleri var.** Gateway üzerinden gelen istekleri etkilemez:
+  - ml-service bilinmeyen `channel` değerini reddetmez.
+  - complaint-soap, WSDL'de olmayan bir öğede SOAP Fault içinde ham `TypeError` metni döndürür.
 
 **Kısıtlar**
 
