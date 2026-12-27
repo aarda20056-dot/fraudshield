@@ -136,7 +136,9 @@ JS
 
 Beklenen (tam seed'den hemen sonra): `demoHesap: 2`, `aileGrubu: 0`, `mesaj: 50000`, `sablon: 6`. `mongosh` çıktısında `fraudshield>` satırları da görünür, normaldir.
 
-**Son deneme (2026-12-26):** K1-K4 ve K6-K10 ayrı bir yığında, gerçek model (`v1.0`) ve tam seed ile çalıştırıldı, beklenen değerler alındı. K5'te bütün servisler `up`, `modelBackend` `real` idi; `safeBrowsingMode` `mock` kaldı, çünkü makinede Safe Browsing anahtarı yoktu. K5'in `live` kısmı ve K11 provada denetlenir. Aynı yığında §2.2'nin A1-A8 adımları demo hesaplarıyla ve M1 metniyle API üzerinden koştu: `fraud`, `high`, `familyNotified: true`; elle ilerletilen durum 45 sn sonra `in_review` oldu ve bildirimi geldi. Ekran adımları bu denemede yoktur.
+**Demo makinesi (2026-12-27, 16.38):** K1-K11'in hepsi `real` / `live` kipte, tam seed ile geçti. A1-A8 aynı gün ayrı bir yığında tarayıcıda denendi, sekizi de geçti ([`06-tarayici-akisi-real-live.txt`](../evidence/e2e/06-tarayici-akisi-real-live.txt)). İkisi de ORT-07'deki ekip provasının yerine geçmez; liste sunumdan hemen önce yeniden koşulur.
+
+**Önceki deneme (2026-12-26):** K1-K4 ve K6-K10 ayrı bir yığında, gerçek model (`v1.0`) ve tam seed ile çalıştırıldı, beklenen değerler alındı. K5'te bütün servisler `up`, `modelBackend` `real` idi; `safeBrowsingMode` `mock` kaldı, çünkü makinede Safe Browsing anahtarı yoktu. K5'in `live` kısmı ve K11 provada denetlenir. Aynı yığında §2.2'nin A1-A8 adımları demo hesaplarıyla ve M1 metniyle API üzerinden koştu: `fraud`, `high`, `familyNotified: true`; elle ilerletilen durum 45 sn sonra `in_review` oldu ve bildirimi geldi. Ekran adımları bu denemede yoktur.
 
 **Bir madde tutmazsa:**
 
