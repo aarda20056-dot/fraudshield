@@ -99,6 +99,7 @@ async function sendWrongFeedback() {
         <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
           <h2 class="fs-result-title">Mesaj Türü: {{ labelText }}</h2>
           <v-btn
+            v-if="result.riskLevel !== 'low'"
             variant="outlined"
             color="primary"
             size="small"
